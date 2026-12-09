@@ -38,6 +38,51 @@ const classicNames = [
   "Zander", "Zane", "Zara", "Zarek", "Zaria", "Zeke", "Zelda", "Zena", "Zephyr", "Zia", "Zinnia", "Zoe", "Zora", "Zuri",
 ]
 
+// Which names read as a woman's or a man's, so that a bot's sex can follow its name (builds.mjs planRoster). A
+// name in neither list (Kaelin, Rowan, Wren, Quinn, Sage...) suits either.
+const femaleNames = new Set(`
+  Brynn Cassia Elowen Hestia Isolde Lyra Nerys Quilla Sabine Vesper Yara
+  Aeliana Alya Amara Anya Aria Astrid Aurelia Beatrix Calista Camille Celeste Clara Cyra Daria Delia Eira Elena Elise
+  Ember Eris Esme Evelyn Faye Fiora Flora Freya Giselle Gwen Hana Hazel Helena Imogen Ines Iris Jade Jaina Jolene
+  Juno Kaia Kara Kaya Keira Kira Klara Kora Lana Lara Laurel Lena Leona Lila Lina Linnea Liora Livia Lucia Luna Lydia
+  Maeve Maia Mara Maren Margo Mavis Maya Meera Melina Mila Mina Mira Mireya Moira Mona Nadia Naomi Nessa Neve Nina Noemi
+  Nora Nova Octavia Olga Olive Opal Ophelia Orla Paloma Paige Pearl Petra Phaedra Phoebe Piper Pria Raina Rania
+  Raya Rhea Rina Rosa Ruby Saffron Saira Samira Scarlett Selene Sera Sienna Sigrid Silva Sofia Suki Sybil Sylvie Talia
+  Tamara Tamsin Taryn Terra Tessa Thalia Thea Tifa Ursa Vada Valeria Valkyrie Vara Veda Vega Vera Verena Viola Vivi
+  Vivian Waverly Willa Willow Winnie Xanthe Xena Yelena Yuna Zahara Zara Zaria Zelda Zena Zinnia Zora Zuri
+`.trim().split(/\s+/).map(name => name.toLowerCase()))
+const maleNames = new Set(`
+  Aldric Darian Fenwick Galen Jareth Marek Orin Perrin Tobin
+  Aiden Alaric Anders Arlo Asher Auron Balthazar Bastian Bram Caelum Caspian Cecil Cedric Corbin Corvus Damon Dante
+  Desmond Devin Dorian Draven Edgar Elian Elric Emil Enzo Evander Ezra Felix Flint Flynn Frey Gage Garrick Gideon Grant
+  Hadrian Harlan Hector Hugo Ignis Ilya Ivar Jasper Jaxon Jonas Jorah Kael Kain Kaspar Kenji Kieran Knox Lance
+  Leander Leif Leon Liam Loki Lucian Lukas Lycan Magnus Malik Marco Marius Mateo Maximus Mercer Miles Milo Nash Nero
+  Niko Niles Noel Nolan Oberon Odin Omar Oren Orion Osric Otis Otto Owen Pierce Rafael Rami Ramon Rasmus Reed Rhys Riku
+  Rocco Rohan Roman Ronan Ruben Sander Sayer Seth Silas Simeon Soren Stellan Sven Talon Tarek Taro Thane Theo Theron
+  Titus Toby Torin Tristan Tycho Ulric Uriah Valen Vance Vane Vaughn Voss Wade Warren Wells Wesley Wulf Wyatt Xander
+  Xavier Yasin Yuri Zaid Zain Zander Zane Zarek Zeke Zephyr
+`.trim().split(/\s+/).map(name => name.toLowerCase()))
+/** Every name the two lists above place, lower case, for the tests that check each is one the roster hands out. */
+export const sexedNames = Object.freeze([...femaleNames, ...maleNames])
+// Names made of syllables (below, and battlegroundNames) read by their ending: Selira and Valia as a woman's,
+// Kalric and Doros as a man's; Ashwyn, Torel or Melyn as either.
+const femaleEndings = ["ia", "ira"]
+const maleEndings = ["ion", "os", "us", "ar", "or", "ric", "eth", "an"]
+
+/**
+ * "F" or "M" when a bot's name reads as a woman's or a man's, undefined when it suits either. The number a name
+ * gets when the list comes round again (Aldric2) is left out.
+ */
+export function nameSex(name) {
+  const base = String(name).replace(/[0-9]+$/, "").toLowerCase()
+  if (femaleNames.has(base)) return "F"
+  if (maleNames.has(base)) return "M"
+  if (classicNameSet.has(base)) return undefined
+  if (femaleEndings.some(ending => base.endsWith(ending))) return "F"
+  if (maleEndings.some(ending => base.endsWith(ending))) return "M"
+  return undefined
+}
+
 const prefixes = [
   "Aer", "Ash", "Bel", "Cal", "Cor", "Cyr", "Dal", "Dar", "Del", "Dor", "Eld", "Ery", "Fae", "Fal", "Fen", "Gar",
   "Hal", "Hel", "Ith", "Jor", "Kae", "Kal", "Kel", "Kor", "Lor", "Lyr", "Mal", "Mar", "Mel", "Mor", "Nar", "Nor",
@@ -79,6 +124,47 @@ function buildBotNames(target = 1050) {
 }
 
 export const botNames = buildBotNames(1050)
+// The written names, whose sex the lists above decide; only the syllable names are read by their ending.
+const classicNameSet = new Set([...originalNames, ...classicNames].map(name => name.toLowerCase()))
+
+/**
+ * The name for the `index`th world bot: its own place in botNames (with a number once the list comes round), as
+ * before. A name already taken (by a bot renamed to fit its job, see planRoster) or one that does not fit `sex` (a
+ * Bard is always a man, a Dancer always a woman) gives way to the next free name that fits.
+ */
+export function botNameFor(index, { sex, taken = new Set() } = {}) {
+  for (let step = 0; step < botNames.length * 4; step++) {
+    const at = index + step
+    const name = botNames[at % botNames.length] + (at >= botNames.length ? String(Math.floor(at / botNames.length) + 1) : "")
+    if (taken.has(name.toLowerCase())) continue
+    const reads = nameSex(name)
+    if (sex && reads && reads !== sex) continue
+    return name
+  }
+  throw new Error(`No free bot name fits a ${sex === "F" ? "woman" : "man"} from position ${index}.`)
+}
+
+/**
+ * A new name for a saved bot renamed to fit its job (a Bard is a man, a Dancer a woman): a free name from the list
+ * that reads as `sex`, else one made of syllables with that sex's ending (Delira, Corric), never one the list will
+ * give a later bot. Prefixes that end in a vowel or y, or in the ending's first letter, are left out, so no name
+ * reads like Eryira or Cyrric.
+ */
+export function fittingName(sex, taken = new Set()) {
+  const free = name => !taken.has(name.toLowerCase())
+  const listed = botNames.find(name => free(name) && nameSex(name) === sex)
+  if (listed) return listed
+  const inList = new Set(botNames.map(name => name.toLowerCase()))
+  for (const ending of sex === "F" ? ["ira", "ia"] : ["ric", "or", "an"]) {
+    for (const prefix of prefixes) {
+      const name = prefix + ending
+      if (/[aeiouy]$/.test(prefix) || prefix.endsWith(ending[0])) continue
+      if (inList.has(name.toLowerCase()) || !free(name) || nameSex(name) !== sex) continue
+      return name
+    }
+  }
+  return undefined
+}
 
 /**
  * Names for battleground bots: the same syllables as the world's names, in pairs the world's list never reaches,
