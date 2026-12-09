@@ -34,6 +34,24 @@ test("every translation is plain English", () => {
   for (const line of lines) assert.match(line, /^[\x20-\x7e]+$/, line)
 })
 
+test("a translation fills only an untranslated line, so another install's English text stays", () => {
+  // The same id and line number hold other text in ROenglishRE's table and in the iRO client's own table.
+  const id = 999_991
+  itemTranslations.set(id, new Map([[0, "Wrong text from another table."], [1, "A translated line."]]))
+  try {
+    const lua = Buffer.concat([
+      Buffer.from(`tbl = { [${id}] = { identifiedDisplayName = "Test", identifiedDescriptionName = { "Already English.", "`),
+      Buffer.from(korean, "latin1"),
+      Buffer.from('" } } }\n'),
+    ])
+    const items = readItemInfo(lua)
+    assert.deepEqual(items.get(id).description, ["Already English.", "A translated line."])
+    assert.deepEqual(items.dropped.ids, [])
+  } finally {
+    itemTranslations.delete(id)
+  }
+})
+
 test("the installed client tables have no untranslated item or quest line left", { skip: !process.env.BIFROST_GAME_ASSETS }, async t => {
   const assets = await openAssets(process.env.BIFROST_GAME_ASSETS)
   t.after(() => assets.close())

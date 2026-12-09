@@ -3,7 +3,7 @@
 // verified against the installed client data.
 import { clientLine, listOf, plainText, readDatabase, titleCase } from "./util.mjs"
 import { decoders, loadLua } from "../lua/index.mjs"
-import { itemTranslations } from "./item-translations.mjs"
+import { itemTranslations, replacesEnglish } from "./item-translations.mjs"
 
 const typeNames = {
   healing: "Healing Item", usable: "Usable Item", delayconsume: "Delayed Usable Item", etc: "Miscellaneous",
@@ -135,12 +135,15 @@ export function readItemInfo(bytes) {
     if (description?.entries) {
       let missing = 0
       for (let n = 1; description.get(n) !== null; n++) {
+        const line = cleanItemLine(description.get(n))
         const translation = itemTranslations.get(id)?.get(n - 1)
-        if (translation !== undefined) {
+        // A translation fills a line the table left untranslated. The English tables differ between installs
+        // (ROenglishRE's releases, the iRO client), and the same id and line hold other text in each, so a line
+        // that is already English stays as it is unless the entry is marked as replacing it.
+        if (translation !== undefined && (line === null || replacesEnglish.get(id)?.has(n - 1))) {
           if (translation !== null) lines.push(plainText(translation))
           continue
         }
-        const line = cleanItemLine(description.get(n))
         if (line === null) missing++
         else lines.push(line)
       }
