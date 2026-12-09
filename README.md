@@ -222,6 +222,7 @@ rAthena's War of Emperium runs at its usual weekly times (Tuesday and Thursday 2
 
 - Bots take part in the game like players: they count as online characters, share maps and monsters, and can be seen in the admin panel's account and character lists.
 - Their accounts and plans are kept in `.bifrost/bots.json` and `.bifrost/bg-bots.json`; their passwords are random and only Bifrost uses them.
+- A bot's sex follows its name: Octavia is a woman and Omar a man, while names such as Rowan or Quinn can be either. Bards are always men and Dancers always women, so they get names that fit. Bots saved by an older Bifrost are brought in line at the next start while they are offline; a Bard or Dancer whose name did not fit gets a new one, and keeps its account and memories.
 - A host that stops during a battleground match takes its bots out of it. rAthena would count that as deserting, so Bifrost lifts that penalty when the bots sign in again.
 - To see where every bot is and what it is doing, send the bots' process the `USR2` signal (`kill -USR2 <pid>`); each bot prints one line.
 
