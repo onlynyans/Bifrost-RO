@@ -123,17 +123,22 @@ export function pickCount(giver, random = Math.random) {
  * town or for the night is taken up again. Otherwise one of the nearest givers for its `level` that `cost(map)`
  * (the trip's cost from where it stands, undefined for no way there) reaches within `maxCost`, with a hunt it can
  * reach (`reach(from, to)`); `cost(map, giver)` may also turn a giver down (undefined). Myu's thousand archers
- * are long work: a bot with other offers takes hers now and then. Returns { giver, id, count, resume }.
+ * are long work, and she gives to every level: a bot takes hers only when nothing else fits it, and not while
+ * `full(giver)` says enough bots are on her already (Bifrost's own limit: otherwise, with a thousand bots, more than
+ * 150 stood on her one hunting spot). A quest of hers left open waits too. Returns { giver, id, count, resume }.
  */
-export function chooseQuest({ level, log, cost, reach, random = Math.random, maxCost = 6 }) {
+export function chooseQuest({ level, log, cost, reach, random = Math.random, maxCost = 6, full = () => false }) {
   const open = openQuest(log)
-  if (open) return { ...open, count: Number(Object.keys(open.giver.quests).find(count => open.giver.quests[count] === open.id)), resume: true }
+  if (open && !(open.giver.fail && full(open.giver))) {
+    return { ...open, count: Number(Object.keys(open.giver.quests).find(count => open.giver.quests[count] === open.id)), resume: true }
+  }
+  if (open) return undefined
   const offers = giversFor(level)
     .map(giver => ({ giver, cost: cost(giver.map, giver) }))
     .filter(offer => offer.cost !== undefined && offer.cost <= maxCost && huntFor(offer.giver, reach))
     .sort((a, b) => a.cost - b.cost)
   const others = offers.filter(offer => !offer.giver.fail)
-  const pool = others.length && (offers.length === others.length || random() < 0.8) ? others.slice(0, 3) : offers.filter(offer => offer.giver.fail)
+  const pool = others.length ? others.slice(0, 3) : offers.filter(offer => offer.giver.fail && !full(offer.giver))
   if (!pool.length) return undefined
   const { giver } = pool[Math.floor(random() * pool.length)]
   const count = pickCount(giver, random)
