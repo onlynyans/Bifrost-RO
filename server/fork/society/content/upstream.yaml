@@ -1,0 +1,70 @@
+# Bifrost fork, living world (spec 01, "The out-of-place fix"): his 26 idle lines and 12 errand lines, from `lines`
+# in server/bots/social.mjs, each under its pool with its tags. This is the fork's one allowed copy of his text, so
+# that the fork can attach tags to it; a test checks it against his live pools both ways (every line of his is here,
+# and every line here is his), and the fix recognises his lines from his pools, never from this file.
+#
+# needs: the place a line needs, in the cards' terms. With Town talk off, the always-on fix drops a line only where
+#   these aren't met. Five lines have them.
+# retired: why Town talk never chooses the line. The fix still lets it play wherever his code says it, unless its
+#   needs aren't met. A line is retired when it claims a deed its speaker may not have done, which the layer can't
+#   check, or names something no town has.
+#
+# His idle pools (one per role in his `roles`, server/bots/builds.mjs) are said at the idle moment by bots of that
+# role; his errand pools at their errand's moment: errandShop, errandStorage, errandSave and backToTown.
+schema: 1
+upstream:
+  wanderer:
+    - say: "Anyone up for the Orc Dungeon later?"
+    - say: "Looking for a party, I can help clear."
+    - say: "Which way is Geffen from here?"
+      needs: { place.town: { none: [geffen] } }
+    - say: "Has anyone seen a Poring Card drop lately?"
+    - say: "Heading to Payon after this, anyone coming?"
+      needs: { place.town: { none: [payon] } }
+    - say: "The fountain is busy today."
+      needs: { place.features: { all: [fountain] } }
+    - say: "Good luck with your refines, everyone!"
+    - say: "Anyone putting together an Endless Tower party? Invite me!"
+    - say: "Just topped off my pots, ready to head out."
+      retired: "claims a deed the layer can't check: it just bought potions"
+  sitter:
+    - say: "Selling Red Potions, cheap. Ask me!"
+    - say: "Buying Jellopy, three Zeny each."
+    - say: "Resting for a moment, too many Porings out there."
+      retired: "claims a deed the layer can't check: it has been out fighting Porings"
+    - say: "Selling a spare Katana, make me an offer."
+    - say: "Anyone need Fly Wings? I have plenty."
+    - say: "Taking a quick SP break before the next run."
+    - say: "Invite me if you need another body for ET!"
+  buffer:
+    - say: "Free Blessing and Increase AGI by the fountain!"
+      needs: { place.here: { all: [fountain] } }
+    - say: "Stand still for a second and I will bless you."
+    - say: "Need a heal? Come over here."
+    - say: "Stay safe out there, adventurers!"
+    - say: "Got Blue Gems stocked if anyone is running Endless Tower."
+  hunter:
+    - say: "So many Porings today."
+      retired: "names Porings around it, and no town has them; Town talk swaps lines only in towns"
+    - say: "Another Jellopy. Still no card."
+      retired: "claims a deed the layer can't check: a Jellopy just dropped for it"
+    - say: "Anyone else hunting down here?"
+      needs: { place.inTown: false }
+    - say: "Lunatics are cute until they bite."
+    - say: "Warming up my aim before an MVP run."
+  errandShop:
+    - say: "Off to the Tool Dealer, back in a bit."
+    - say: "Need to restock potions."
+    - say: "Time to sell all this loot."
+    - say: "Running low on wings, quick shop trip."
+  errandStorage:
+    - say: "Dropping my cards off at the Kafra."
+    - say: "Kafra run, brb."
+    - say: "Bag's a mess, storing a few things."
+  errandSave:
+    - say: "Saving my respawn point here."
+    - say: "I'll make this town home, saving with the Kafra."
+  backToTown:
+    - say: "Bag's full, heading back to town."
+    - say: "Almost out of potions, going to restock."
+    - say: "Heading to town to sell the loot."
