@@ -44,7 +44,7 @@ import { gapFor, isDue } from "./pace.mjs"
  *
  * @typedef {object} SwapDeps
  * @property {() => State} state
- * @property {(text: string) => string} kindOf  greeting, reply or other, for a line that isn't idle or errand
+ * @property {(text: string) => { kind: string, pool?: string }} kindOf  what a line that isn't idle or errand is
  * @property {ReturnType<typeof import("./pace.mjs").createHeard>} heard
  * @property {{ note(line: import("./log.mjs").Line): void }} log
  * @property {(name: string, text: string) => boolean} fits  whether the game's chat packet takes the line
@@ -56,12 +56,13 @@ import { gapFor, isDue } from "./pace.mjs"
 const escaped = (/** @type {string} */ text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
 
 /**
- * Tells his other lines apart, for the talk log's kinds, from his live `lines` (server/bots/social.mjs): a line of
- * his `greetings` pool is a greeting, a line of any other pool is "other", and a line that is in no pool is a
- * reply (his `socialReply`, or an AI's), which can carry a player's words. His pools mark what they fill in with
- * %s, %n and the like.
+ * Tells his other lines apart, for the talk log, from his live `lines` (server/bots/social.mjs): a line of his
+ * `greetings` pool is a greeting, and anything else is "other", with its pool when it has one. A line in no pool
+ * is a reply to a player (his `socialReply`, or an AI's, which can echo the player's words) or one of the lines
+ * his code builds in place, such as a story quest's progress; the wrapper can't tell those apart, so the log keeps
+ * neither's text. His pools mark what they fill in with %s, %n and the like.
  * @param {Record<string, unknown>} lines
- * @returns {(text: string) => string}
+ * @returns {(text: string) => { kind: string, pool?: string }}
  */
 export function speechKinds(lines) {
   /** @type {Map<string, string>} */
@@ -77,7 +78,7 @@ export function speechKinds(lines) {
   }
   return text => {
     const pool = fixed.get(text) ?? filled.find(([, pattern]) => pattern.test(text))?.[0]
-    return pool === undefined ? "reply" : pool === "greetings" ? "greeting" : "other"
+    return { kind: pool === "greetings" ? "greeting" : "other", pool }
   }
 }
 
@@ -120,13 +121,13 @@ export function createSwap({ state, kindOf, heard, log, fits, playNow, wallNow, 
     const note = line => {
       if (!current.logging) return
       log.note({
-        at: wallNow(), play: playNow(), map: seen.map, username: seen.username, name: seen.name, heard: seen.listeners.length,
+        at: wallNow(), play: playNow(), map: seen.map, x: seen.at?.x, y: seen.at?.y, username: seen.username, name: seen.name, heard: seen.listeners.length,
         district: town && seen.at ? districtAt(content.places, seen.map, seen.at)?.name : undefined, ...line,
       })
     }
     if (!pool) {
       tally.other++
-      note({ kind: kindOf(text) })
+      note(kindOf(text))
       return text
     }
     const moment = /** @type {Record<string, string>} */ (errandPools)[pool] ?? "idle"
@@ -138,13 +139,13 @@ export function createSwap({ state, kindOf, heard, log, fits, playNow, wallNow, 
       if (verdict.card?.place.length) countPlaceBound(text, seen.map, verdict.keep)
       if (verdict.keep) tally.kept++
       else tally.outOfPlace++
-      note({ kind, moment, card: verdict.card?.id, text, dropped: verdict.keep ? undefined : "place" })
+      note({ kind, pool, moment, card: verdict.card?.id, text, dropped: verdict.keep ? undefined : "place" })
       return verdict.keep ? text : undefined
     }
     /** @param {"busy" | "notDue" | "nothingFit" | "tooLong"} reason @param {import("./log.mjs").Line["why"]} [why] */
     const drop = (reason, why) => {
       tally[reason]++
-      note({ kind, moment, dropped: reason, why })
+      note({ kind, pool, moment, dropped: reason, why })
       return undefined
     }
     if (kind === "idle" && seen.busy) return drop("busy")

@@ -32,6 +32,13 @@ import { createSwap, speechKinds } from "./swap.mjs"
 export const faultLimit = 20
 export const faultWindow = 10 * 60000
 /** How often each job runs, ms (spec 01: "Start-up, settings and content", "The talk log", "Heard memory"). */
+/**
+ * live.json carries every map's feed only while someone is reading it: whoever reads (the Town talk page, phase 1c)
+ * writes the file `watching` in the layer's folder, and the full feed is written while that file is younger than
+ * this, ms. Otherwise live.json carries the maps with a player on them. With 2,000 bots about 150 maps fill their
+ * 200 lines within the hour, which makes the full file some 8 MB, rewritten every 3 seconds, for nobody.
+ */
+export const watchedFor = 60000
 export const paces = Object.freeze({ bots: 2000, live: 3000, settings: 5000, record: 5000, content: 10000, clock: 30000, heard: 60000, prune: 10 * 60000 })
 
 /**
@@ -168,9 +175,14 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
     refresh()
   }
 
-  /** What the Town talk page (phase 1c) reads: the layer's state, its own running time and the live feed. */
-  function live() {
+  /**
+   * What the Town talk page (phase 1c) reads: the layer's state, its own running time and the live feed.
+   * @param {boolean} watched  whether every map's feed goes in, or only the maps with a player
+   */
+  function live(watched) {
     const his = hisLines(lines, roles)
+    const players = observer.players()
+    const feed = talk.feed()
     const reviewed = [...content.cards.values()].filter(card => card.reviewed && !card.retired).length
     return meter.timedJson("live", {
       version: 1, at: wall(), play: Math.round(clock.now()),
@@ -182,9 +194,10 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
         errors: contentProblems.slice(0, 50).map(describe), warnings: content.warnings.slice(0, 50).map(describe), untagged: untaggedLines(his, content.upstreamByText),
       },
       bots: { signedIn: bots.length, wrapped: observer.count() },
-      players: Object.fromEntries([...observer.players()].map(([map, here]) => [map, here.size])),
+      players: Object.fromEntries([...players].map(([map, here]) => [map, here.size])),
       heard: heard.size(), errors: { ...errors, recent: recent.length }, tally: swap.tally(), log: talk.tally(), cpu: meter.report(),
-      maps: talk.feed(),
+      feed: watched ? "every map" : "maps with a player", lines: Object.fromEntries(Object.entries(feed).map(([map, list]) => [map, list.length])),
+      maps: watched ? feed : Object.fromEntries(Object.entries(feed).filter(([map]) => players.has(map))),
     })
   }
 
@@ -200,7 +213,8 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
       const now = performance.now()
       if (!store.held() || (!talk.takeChanged() && now - liveAt < 15000)) return
       liveAt = now
-      await store.writeJson("live.json", live())
+      const watched = (await store.age("watching")) < watchedFor
+      await store.writeJson("live.json", meter.time("live", () => live(watched)))
     },
     settings: readSettings,
     record: () => (current.logging ? talk.flush(store) : undefined),
@@ -272,7 +286,7 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
     /** Runs one job now, as its timer would; for tests. */
     run,
     /** The layer's state as live.json holds it; for tests. */
-    live: () => JSON.parse(JSON.stringify(live())),
+    live: () => JSON.parse(JSON.stringify(live(true))),
     /** Counts an error as the layer's own entry points do; for tests. */
     fault,
     /** Stops the layer and gives every bot its own `say` back, saving what it keeps. The host has no stop hook: it ends the bot process, and the timers have saved by then. */

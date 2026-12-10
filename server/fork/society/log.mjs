@@ -13,7 +13,10 @@
 export const logDefaults = Object.freeze({ perMap: 200, perMapDay: 5000, megabytes: 200, days: 7 })
 /** The version each record carries, so a later reader knows its shape. */
 export const recordVersion = 1
-/** What a line can be marked as. */
+/**
+ * What a line can be marked as. The wrapper can't tell a reply from the other lines his code builds in place, so
+ * today it marks both "other"; "reply" is for a caller that knows, such as the director (phase 1d).
+ */
 export const kinds = Object.freeze(["idle", "card", "errand", "greeting", "reply", "other"])
 /** The kinds whose text is kept: the fork's own lines and the upstream's fixed idle and errand lines. */
 const textKinds = new Set(["idle", "card", "errand"])
@@ -24,10 +27,13 @@ const textKinds = new Set(["idle", "card", "errand"])
  * @property {number} at  wall clock, ms
  * @property {number} play  play time, ms
  * @property {string} map
+ * @property {number} [x]  the cell the speaker stood on
+ * @property {number} [y]
  * @property {string} [district]  the upstream's district the speaker stood in
  * @property {string} username  the speaker's account name, which a rename leaves alone
  * @property {string} name  the speaker's character name
  * @property {string} kind  one of `kinds`
+ * @property {string} [pool]  the upstream's pool the line came from, when it is one of his: wanderer, errandShop, partyRecruit
  * @property {string} [moment]  for an idle, errand or card line: idle, errand.shop and so on
  * @property {string} [card]  the card's id
  * @property {number} [beat]  which beat of the card, from 0
@@ -94,8 +100,8 @@ export function createTalkLog({ perMap = logDefaults.perMap, perMapDay = logDefa
       changed = true
       if (!(kept.heard > 0) || (kept.dropped && kept.dropped !== "nothingFit")) return
       const record = {
-        v: recordVersion, play: Math.round(kept.play), at: kept.at, map: kept.map, district: kept.district, username: kept.username, name: kept.name,
-        kind: kept.kind, moment: kept.moment, card: kept.card, beat: kept.beat, text: kept.dropped ? undefined : kept.text, heard: kept.heard,
+        v: recordVersion, play: Math.round(kept.play), at: kept.at, map: kept.map, x: kept.x, y: kept.y, district: kept.district, username: kept.username, name: kept.name,
+        kind: kept.kind, pool: kept.pool, moment: kept.moment, card: kept.card, beat: kept.beat, text: kept.dropped ? undefined : kept.text, heard: kept.heard,
         nothingFit: kept.dropped ? true : undefined, why: kept.why,
       }
       const file = `talk/${folderOf(kept.map)}/${dayOf(kept.at)}.jsonl`
