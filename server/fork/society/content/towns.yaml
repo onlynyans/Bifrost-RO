@@ -1,0 +1,45 @@
+# Bifrost fork, living world (spec 01, "Fact sheets"): a fact sheet for each of the 22 towns in his `cityDistricts`
+# (server/bots/cities.mjs), keyed by map id, which isn't always the town's name: Lutie is xmas. A map with a sheet is
+# a town; one without is a field, a dungeon or an inside map, where only the out-of-place fix applies.
+#
+# Phase 1a lists only what his lines need: that each map is a town, and its fountains. Sheets are cautious: a
+# feature nobody has checked isn't listed, because dropping a line is harmless and saying a wrong one is the bug.
+# Phase 1e completes them town by town, checked in game, with tags (capital, snowy...), weather, and the features
+# true everywhere in a town (snow, sand).
+#
+# A feature is a cell (x, y), a radius in cells round it that counts as "here" (place.here), and how it was checked.
+# Kafras and Tool Dealers aren't listed: they come from his errand tables (server/bots/errands.mjs) at run time.
+schema: 1
+towns:
+  prontera:
+    features:
+      # The basin fills 146-166 x 194-214 on the server's map cache (measured for the fork's town layout,
+      # server/fork/towns.mjs); rAthena's @go 0 sets a player down at 156,191, on its south rim. The radius reaches
+      # eight cells past the rim, to the middle of each of the fork's four crowds round the fountain (15 to 17 cells
+      # from its centre).
+      - { id: fountain, x: 156, y: 204, radius: 18, checked: "map cache, measured for the fork's town layout; confirm the radius in game" }
+  izlude:
+  payon:
+  geffen:
+  morocc:
+  alberta:
+  aldebaran:
+  yuno:
+  lighthalzen:
+    features:
+      - { id: fountain, x: 158, y: 162, radius: 12, checked: "his district names (Central Fountain); confirm in game" }
+  rachel:
+    features:
+      - { id: fountain, x: 130, y: 110, radius: 14, checked: "his district names (Central Fountain); confirm in game" }
+  comodo:
+  xmas:
+  einbroch:
+  hugel:
+  veins:
+  amatsu:
+  gonryun:
+  louyang:
+  ayothaya:
+  niflheim:
+  umbala:
+  moscovia:

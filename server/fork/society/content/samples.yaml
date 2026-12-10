@@ -1,0 +1,94 @@
+# Bifrost fork, living world (spec 01): sample cards for phase 1a, so the tests and the harness exercise exchanges,
+# slots, tiers and speaker facts before any line is written. They are unread (reviewed: false), so they play only
+# where the playUnreviewed setting is on, as in the test world. Phase 1e replaces them with the first batch of lines,
+# written in the style guide's voice and read by the host.
+schema: 1
+cards:
+  - id: sample.fountain.coins
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.role: { any: [sitter, wanderer] } }
+    needs:
+      place.here: { all: [fountain] }
+    prefer:
+      a.speaker.temperament: { any: [curious] }
+    beats:
+      - who: a
+        say:
+          - "Someone threw a {item:909} in the fountain again. Who does that?"
+          - "Another {item:909} in the fountain. People are strange."
+
+  - id: sample.kafra.queue
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 5 }
+    needs:
+      place.here: { all: [kafra] }
+    beats:
+      - { who: a, say: ["Is this the line for storage, or for saving?"] }
+      - { who: b, say: ["Both. The line in {town} never moves at this hour."], wait: 3 }
+      - { who: a, emote: sweat }
+
+  - id: sample.plans
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 5 }
+    needs:
+      place.inTown: true
+    beats:
+      - { who: a, say: ["Heading out today, {b}?", "Going anywhere later, {b}?"] }
+      - { who: b, say: ["Not yet. Still deciding where.", "Maybe. Depends who else is going."] }
+      - { who: a, say: ["Fair enough."], emote: ok }
+
+  - id: sample.district.prices
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.districtKind: { any: [market] }
+    beats:
+      - { who: a, say: ["Prices on {district} keep creeping up."] }
+
+  - id: sample.nearby.hunt
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.sitting: false }
+    needs:
+      place.inTown: true
+    beats:
+      - { who: a, say: ["Anyone know if {nearbyMonster} hunting near {town} is worth the walk?"] }
+
+  - id: sample.elsewhere.fountain
+    tier: ambient
+    moment: idle
+    reviewed: false
+    elsewhere: prontera
+    cast:
+      a: {}
+    needs:
+      place.inTown: true
+    beats:
+      - { who: a, say: ["I miss sitting by the fountain in {map:prontera}."] }
+
+  - id: sample.first.visit
+    tier: contextual
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      a.speaker.recent: { any: [firstVisit] }
+    beats:
+      - { who: a, say: ["First time in {town}. Where does everyone sit around here?"] }
