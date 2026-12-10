@@ -37,9 +37,14 @@ const textKinds = new Set(["idle", "card", "errand"])
  * @property {string} [moment]  for an idle, errand or card line: idle, errand.shop and so on
  * @property {string} [card]  the card's id
  * @property {number} [beat]  which beat of the card, from 0
+ * @property {number} [part]  which message of the beat, from 0, when the beat is a thought of several messages
  * @property {string} [text]  kept only for the kinds in `textKinds`
  * @property {number} heard  how many players were within hearing
- * @property {string} [dropped]  why it wasn't said: place (the fix), notDue, nothingFit, busy or tooLong
+ * @property {string} [dropped]  why it wasn't said: place (the fix), notDue, nothingFit, busy, tooLong, inExchange (the
+ *   speaker was in the middle of an exchange) or cutOff (an exchange that ended before this beat)
+ * @property {string} [cut]  for cutOff: what ended the exchange, such as walkedOff, busy, attack or playerSpoke
+ * @property {boolean} [added]  the director added the line near a listener who was due; without it, a card's line took
+ *   the place of one of the upstream's own
  * @property {{ tier?: string, matched?: string[], candidates?: number }} [why]  how a card was chosen
  */
 
@@ -101,8 +106,8 @@ export function createTalkLog({ perMap = logDefaults.perMap, perMapDay = logDefa
       if (!(kept.heard > 0) || (kept.dropped && kept.dropped !== "nothingFit")) return
       const record = {
         v: recordVersion, play: Math.round(kept.play), at: kept.at, map: kept.map, x: kept.x, y: kept.y, district: kept.district, username: kept.username, name: kept.name,
-        kind: kept.kind, pool: kept.pool, moment: kept.moment, card: kept.card, beat: kept.beat, text: kept.dropped ? undefined : kept.text, heard: kept.heard,
-        nothingFit: kept.dropped ? true : undefined, why: kept.why,
+        kind: kept.kind, pool: kept.pool, moment: kept.moment, card: kept.card, beat: kept.beat, part: kept.part, text: kept.dropped ? undefined : kept.text, heard: kept.heard,
+        nothingFit: kept.dropped ? true : undefined, added: kept.added, why: kept.why,
       }
       const file = `talk/${folderOf(kept.map)}/${dayOf(kept.at)}.jsonl`
       const waiting = pending.get(file)

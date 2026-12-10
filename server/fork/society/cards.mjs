@@ -13,6 +13,7 @@ import { roles } from "../../bots/builds.mjs"
 import { features, placesFrom, placeTags, vocabulary, weatherKinds } from "./facts.mjs"
 import { checkLine } from "./lines.mjs"
 import { checkCards, checkNeeds, moments, tiers } from "./schema.mjs"
+import { holdLimit, longestRun } from "./script.mjs"
 
 export { moments, partnerReach, reservedKeys, tiers } from "./schema.mjs"
 
@@ -109,13 +110,19 @@ export function checkContent(files) {
     if (!failed(file.name)) for (const card of found) cards.set(card.id, card)
   }
   for (const problem of checkUnreachable(cards, places)) warnings.push(problem)
+  for (const card of cards.values()) {
+    const longest = card.moment === "exchange" ? longestRun(card) : 0
+    if (longest > holdLimit) {
+      warnings.push({ file: card.file, where: `card ${card.id}`, message: `can take ${Math.round(longest / 1000)} seconds to play, and its bots are held in place for ${holdLimit / 1000} at most, so its last beats may be cut off` })
+    }
+  }
   /** @type {Map<string, Card[]>} */
   const byMoment = new Map(moments.map(moment => [moment, []]))
   const upstreamByText = new Map()
   let longestRepeat = 0
   for (const card of cards.values()) {
     if (!card.retired) byMoment.get(card.moment)?.push(card)
-    if (card.pool) upstreamByText.set(card.beats[0].say[0].text, card)
+    if (card.pool) upstreamByText.set(card.beats[0].say[0][0].text, card)
     longestRepeat = Math.max(longestRepeat, card.repeat)
   }
   const refused = [...new Set(errors.map(problem => problem.file))]
@@ -222,7 +229,7 @@ function checkUpstream(pools, file, context, error, warn) {
         retired: entry.retired, repeat: 0, place: needs.place,
         cast: { a: moment === "idle" ? [{ fact: "speaker.role", op: "any", values: [pool] }] : [] }, within: 0,
         preferPlace: [], preferCast: {}, specificity: needs.place.filter(condition => condition.op !== "none").length,
-        beats: [{ who: "a", say: [{ text: entry.say, parts: [{ text: entry.say }], longest: entry.say.length }] }], slotted: false,
+        beats: [{ who: "a", say: [[{ text: entry.say, parts: [{ text: entry.say }], longest: entry.say.length }]] }], slotted: false,
       })
     }
   }

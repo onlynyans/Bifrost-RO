@@ -3,9 +3,10 @@
 // connects its modules. The upstream's `runBots` (server/bots.mjs) loads it through one marked line, right after
 // its world worker is created, so only where that worker exists and the roster isn't a script's own.
 //
-// What it runs: the wrapper round every bot's `say` (observe.mjs installs it, swap.mjs decides), play time, the
-// settings and the content, reread when they change, heard memory and the talk log. Town talk is off by default;
-// with it off the wrapper only applies the always-on out-of-place fix. Everything the upstream's code or a timer
+// What it runs: the wrapper round every bot's `say` (observe.mjs installs it, swap.mjs decides), the director,
+// which adds lines and two-bot exchanges near players every 2 seconds (director.mjs, play.mjs, perform.mjs), play
+// time, the settings and the content, reread when they change, heard memory and the talk log. Town talk is off by
+// default; with it off the wrapper only applies the always-on out-of-place fix. Everything the upstream's code or a timer
 // reaches is caught here: an error falls back to his behaviour, and after 20 errors in 10 minutes the layer
 // switches itself off, back to his behaviour plus the fix, and says why once. Only the process holding the lock
 // writes files; without it, only the fix runs. It must not reach into bots (the observer does) or hold logic of its
@@ -18,15 +19,18 @@ import { roles } from "../../bots/builds.mjs"
 import { lines } from "../../bots/social.mjs"
 import { checkContent, contentDir as liveContent, describe, loadContent } from "./cards.mjs"
 import { createClock } from "./clock.mjs"
+import { createDirector, tickEvery } from "./director.mjs"
 import { createFix, hisLines, untaggedLines } from "./fix.mjs"
 import { itemsNamed, loadNames } from "./install.mjs"
 import { createTalkLog, dayOf } from "./log.mjs"
 import { createMeter } from "./meter.mjs"
 import { createObserver } from "./observe.mjs"
 import { createHeard } from "./pace.mjs"
+import { createPerformer, holdLimit } from "./perform.mjs"
+import { createStage } from "./play.mjs"
 import { areaSizeFrom, createSettings, hearingOf } from "./settings.mjs"
 import { createStore } from "./store.mjs"
-import { createSwap, speechKinds } from "./swap.mjs"
+import { createSwap, hearingMargin, speechKinds } from "./swap.mjs"
 
 /** The layer switches itself off after this many errors within this long (spec 01, "Failing safely"). */
 export const faultLimit = 20
@@ -39,7 +43,7 @@ export const faultWindow = 10 * 60000
  * 200 lines within the hour, which makes the full file some 8 MB, rewritten every 3 seconds, for nobody.
  */
 export const watchedFor = 60000
-export const paces = Object.freeze({ bots: 2000, live: 3000, settings: 5000, record: 5000, content: 10000, clock: 30000, heard: 60000, prune: 10 * 60000 })
+export const paces = Object.freeze({ bots: 2000, director: tickEvery, live: 3000, settings: 5000, record: 5000, content: 10000, clock: 30000, heard: 60000, prune: 10 * 60000 })
 
 /**
  * Starts the layer. Never throws: whatever goes wrong at start leaves the bots as the upstream's.
@@ -53,8 +57,10 @@ export const paces = Object.freeze({ bots: 2000, live: 3000, settings: 5000, rec
  * @param {boolean} [world.timers]  false in tests, which run the jobs themselves
  * @param {() => number} [world.wall]  the wall clock, ms; tests pass their own
  * @param {{ pid?: number, alive?: (pid: number) => boolean }} [world.lockAs]  for tests: a second process in one
+ * @param {(work: () => void, ms: number) => (() => void)} [world.schedule]  for tests: runs an exchange's next step later
+ * @param {() => number} [world.random]  for tests
  */
-export async function start({ bots, humanMaps, names, root, log = () => {}, contentDir = liveContent, timers = true, wall = Date.now, lockAs }) {
+export async function start({ bots, humanMaps, names, root, log = () => {}, contentDir = liveContent, timers = true, wall = Date.now, lockAs, schedule, random = Math.random }) {
   const meter = createMeter()
   const store = createStore(root, lockAs)
   const observer = createObserver({ bots, humanMaps, names })
@@ -118,14 +124,18 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
     }
   }
 
+  /** The struck cards as a set, rebuilt when the settings' list changes. */
+  let struck = new Set(settings.get().struck)
+  let struckFrom = settings.get().struck
   /** What the wrapper works from right now. @returns {import("./swap.mjs").State} */
   function stateNow() {
     const chosen = settings.get()
+    if (chosen.struck !== struckFrom) [struck, struckFrom] = [new Set(chosen.struck), chosen.struck]
     const writing = store.held() && !switchedOff
     return {
       content, fix, on: writing && chosen.townTalk && contentGood, logging: writing, hearing: hearingOf(areaSize),
       window: chosen.noRepeatMinutes * 60000, fixedGap: chosen.fixedGapSeconds ? chosen.fixedGapSeconds * 1000 : undefined,
-      playUnreviewed: chosen.playUnreviewed, names: install,
+      playUnreviewed: chosen.playUnreviewed, struck, exchangeShare: chosen.exchangeShare, names: install,
     }
   }
   let current = stateNow()
@@ -134,7 +144,31 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
 
   let clock = createClock(undefined, wall())
   const playNow = () => clock.step(wall())
-  const swap = createSwap({ state: () => current, kindOf, heard, log: talk, fits, playNow, wallNow: wall })
+  // The director and what plays its exchanges. An exchange's steps run on timers, each caught and timed here: a
+  // throw in a timer would end the bot process.
+  const timeout = (/** @type {() => void} */ work, /** @type {number} */ ms) => {
+    const timer = /** @type {any} */ (setTimeout(work, ms))
+    // Like the layer's own timer, a step waiting to play never keeps the bot process alive.
+    timer.unref?.()
+    return () => clearTimeout(timer)
+  }
+  const later = (/** @type {() => void} */ work, /** @type {number} */ ms) => (schedule ?? timeout)(() => {
+    try {
+      meter.time("play", work)
+    } catch (error) {
+      fault("an exchange's timer", error)
+    }
+  }, ms)
+  const performer = createPerformer({ actor: observer.actor, names, fault })
+  /** @type {ReturnType<typeof createDirector>} */
+  let director
+  const stage = createStage({
+    observer, performer, state: () => current, heard, log: talk, playNow, wallNow: wall, schedule: later, hearingMargin, holdLimit,
+    // A bot that ended an exchange waits its 40 seconds like one that said a line.
+    ended: playing => void (playing.kind === "exchange" && Object.values(playing.cast).forEach(actor => director.spoke(actor.username, playNow()))),
+  })
+  director = createDirector({ observer, stage, state: () => current, heard, log: talk, fits, playNow, wallNow: wall, hearingMargin, random })
+  const swap = createSwap({ state: () => current, kindOf, heard, log: talk, fits, playNow, wallNow: wall, random, gapOf: director.gapOf, speaking: stage.speaking, spoke: director.spoke, follow: stage.start })
   /** @type {import("./observe.mjs").Decide} */
   const decide = (text, look) => meter.time("wrapper", () => swap.decide(text, look))
 
@@ -204,7 +238,8 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
       },
       bots: { signedIn: bots.length, wrapped: observer.count() },
       players: Object.fromEntries([...players].map(([map, here]) => [map, here.size])),
-      heard: heard.size(), errors: { ...errors, recent: recent.length }, tally: swap.tally(), log: talk.tally(), cpu: meter.report(),
+      heard: heard.size(), errors: { ...errors, recent: recent.length }, tally: swap.tally(), director: { ...director.tally(), playing: stage.count(), ...stage.tally() },
+      log: talk.tally(), cpu: meter.report(),
       feed: watched ? "every map" : "maps with a player", lines: Object.fromEntries(Object.entries(feed).map(([map, list]) => [map, list.length])),
       maps: watched ? feed : Object.fromEntries(Object.entries(feed).filter(([map]) => players.has(map))),
     })
@@ -221,6 +256,10 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
       playNow()
       observer.wrapNew(decide, fault)
       observer.noteQuests(wall())
+    },
+    director() {
+      // Without the lock, or switched off, the director adds nothing; what is playing ends at its next step.
+      director.tick()
     },
     async live() {
       const now = performance.now()
@@ -312,6 +351,7 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
     /** Stops the layer and gives every bot its own `say` back, saving what it keeps. The host has no stop hook: it ends the bot process, which loses at most the last 5 seconds of the record and of heard memory. */
     async stop() {
       clearInterval(timer)
+      stage.endAll()
       observer.unwrap()
       for (const name of /** @type {const} */ (["record", "clock", "heard"])) await run(name)
       await store.release().catch(() => {})

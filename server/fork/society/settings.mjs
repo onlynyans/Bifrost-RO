@@ -3,18 +3,22 @@
 // .bifrost/world/society/settings.json, which the Town talk page will write (phase 1c) and a host can edit by hand
 // until then. Every value is checked: a missing file gives the defaults, a value out of range gives that setting's
 // default, and a file that can't be read as JSON (cut off mid-save) keeps the settings read last, so a half-written
-// file never flips Town talk. It also finds the game server's area_size, which sets how far chat is heard. It must
+// file never flips Town talk. It also holds the struck cards, which the host struck from the Town talk page and
+// which are never chosen again, and finds the game server's area_size, which sets how far chat is heard. It must
 // not read files or a clock: index.mjs passes the file's text every 5 seconds.
 
 /**
  * @typedef {{ townTalk: boolean, fixedGapSeconds: number, noRepeatMinutes: number, exchangeShare: number, playUnreviewed: boolean,
- *   logDays: number, logMegabytes: number }} Settings
+ *   logDays: number, logMegabytes: number, struck: string[] }} Settings
  */
+
+/** The most card ids the struck list keeps; a list longer than any content is a mistake, and the rest is left out. */
+export const struckMost = 5000
 
 /**
  * The defaults (spec 01, "Settings"): Town talk is off, and with it off bots behave as the upstream's do, apart
  * from the always-on out-of-place fix.
- * @type {Readonly<Settings>}
+ * @type {Readonly<Omit<Settings, "struck"> & { struck: readonly string[] }>}
  */
 export const settingsDefaults = Object.freeze({
   /** The Town talk switch. */
@@ -30,6 +34,8 @@ export const settingsDefaults = Object.freeze({
   /** How long the record of what players heard is kept, and how large it may grow. */
   logDays: 7,
   logMegabytes: 200,
+  /** The ids of cards the host struck: they are never chosen, and a struck card stops playing at once. */
+  struck: Object.freeze([]),
 })
 
 /** What each number may be: lowest, highest, and whether it is whole. A fixed gap may also be 0, for "match". */
@@ -48,7 +54,7 @@ const ranges = /** @type {const} */ ({
  */
 export function checkSettings(raw) {
   /** @type {Settings} */
-  const settings = { ...settingsDefaults }
+  const settings = { ...settingsDefaults, struck: [] }
   /** @type {string[]} */
   const problems = []
   if (raw === undefined) return { settings, problems }
@@ -58,6 +64,13 @@ export function checkSettings(raw) {
     if (key === "townTalk" || key === "playUnreviewed") {
       if (typeof value === "boolean") settings[key] = value
       else problems.push(`${key} is true or false; using ${settingsDefaults[key]}`)
+    } else if (key === "struck") {
+      // Each id is taken as it is: a card struck before its file was renamed or removed is simply never met.
+      const ids = Array.isArray(value) ? value.filter(id => typeof id === "string" && id.length > 0 && id.length <= 200) : []
+      if (!Array.isArray(value)) problems.push("struck is a list of card ids; striking nothing")
+      else if (ids.length !== value.length) problems.push("struck holds card ids as text; the rest is left out")
+      if (ids.length > struckMost) problems.push(`struck holds at most ${struckMost} card ids; the rest is left out`)
+      settings.struck = [...new Set(ids)].slice(0, struckMost)
     } else if (Object.hasOwn(ranges, key)) {
       const name = /** @type {keyof typeof ranges} */ (key)
       const [low, high, whole] = ranges[name]
@@ -75,7 +88,7 @@ export function checkSettings(raw) {
  */
 export function createSettings() {
   /** @type {Settings} */
-  let current = { ...settingsDefaults }
+  let current = { ...settingsDefaults, struck: [] }
   /** @type {string[]} */
   let found = []
   let lastText = /** @type {string | undefined | null} */ (null)

@@ -1,7 +1,9 @@
-// The fork's living world (spec 01, "The harness"): a short run of the talk harness (scripts/fork/talk-harness.mjs)
-// over a generated crowd. It must show no line out of place and no card repeated to a listener within the hour, and
-// choose a card in under 50 microseconds; the rest of its report (pool depth, lines an hour, cards never chosen) is
-// for tuning, and phase 1e's lines meet the depth. It never reads .bifrost, which holds every bot's password.
+// The fork's living world (spec 01, "The harness"): short runs of the talk harness (scripts/fork/talk-harness.mjs)
+// over a generated crowd, through the real wrapper decision, director and exchanges. It must show no line out of
+// place and no card repeated to a listener within the hour, choose a card in under 50 microseconds, and with the
+// short hold cut off at most 15% of exchanges; the rest of its report (pool depth, lines an hour, cards never
+// chosen) is for tuning, and phase 1e's lines meet the depth. It never reads .bifrost, which holds every bot's
+// password.
 import assert from "node:assert/strict"
 import path from "node:path"
 import test from "node:test"
@@ -23,7 +25,35 @@ test("a short run: no line out of place, no card repeated within the hour, choos
   assert.ok(report.spots.some(spot => spot.heard > 0))
   assert.ok(report.his.fixDropped > 0 && report.his.fixKept > 0, "his lines in fields went through the fix")
   assert.ok(report.exchanges.started > 0, "exchanges were tried")
+  assert.ok(report.solos.started > 0 && report.longest.messages === 3, "thoughts of several messages were said whole")
+  assert.ok(report.his.swapped > 0 && report.director.solo > 0, "his lines were swapped, and the director added more")
   assert.match(formatReport(report), /Lines out of place: 0/)
+})
+
+test("exchanges with the short hold: at most 15% cut off, no hold over 12 seconds, and far fewer cut off than without it", async () => {
+  // A no-repeat window of 5 minutes and half of all moments as exchanges, to play many exchanges from the few samples.
+  const busy = { bots: 800, hours: 3, seed: 1, fixedGap: 15000, window: 5 * 60000, exchangeShare: 0.5 }
+  const held = await runHarness(busy)
+  assert.ok(held.exchanges.started >= 200, `${held.exchanges.started} exchanges played`)
+  assert.equal(held.exchanges.started, held.exchanges.finished + held.exchanges.cutOff)
+  assert.ok(held.exchanges.cutOffShare <= 0.15, `${(held.exchanges.cutOffShare * 100).toFixed(1)}% cut off with the hold: ${JSON.stringify(held.exchanges.reasons)}`)
+  assert.ok(!held.exchanges.reasons.walkedOff && !held.exchanges.reasons.apart, "a held bot never walks off")
+  assert.equal(held.holds.set, 2 * held.exchanges.started)
+  assert.ok(held.holds.longestMs <= 12000 && held.holds.liftedEarly === held.exchanges.cutOff, "every hold is 12 seconds at most, and lifted when its exchange is cut off")
+  assert.deepEqual([held.outOfPlace, held.repeats], [[], []])
+  assert.ok(held.staging.faced === 2 * held.exchanges.started && held.staging.emoted > 0)
+  const loose = await runHarness({ ...busy, hold: false })
+  assert.ok(loose.exchanges.cutOffShare > 2 * held.exchanges.cutOffShare, `${(loose.exchanges.cutOffShare * 100).toFixed(1)}% without it`)
+  assert.ok(loose.exchanges.reasons.walkedOff > 0)
+  assert.match(formatReport(held), /Exchanges: \d+ started, \d+ finished, \d+ cut off \(\d+\.\d%, at most 15% wanted\)/)
+})
+
+test("struck cards are never played", async () => {
+  const struck = ["sample.plans", "sample.thought.bag", "upstream.wanderer.good-luck-with-your-refines-everyone"]
+  const report = await runHarness({ bots: 400, hours: 2, seed: 4, fixedGap: 15000, window: 5 * 60000, struck })
+  assert.deepEqual(report.struckPlayed, [])
+  for (const id of struck) assert.ok(report.cards.neverChosen.includes(id) === false && !report.cards.overChosen.includes(id), `${id} is out of the playable cards`)
+  assert.ok(report.lines > 1000)
 })
 
 test("at this host's area_size of 24, hearing 19 cells, the same holds", async () => {
