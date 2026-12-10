@@ -410,7 +410,7 @@ export function formatReport(report) {
     `Choosing a card: ${report.choosing.calls} timed, mean ${report.choosing.meanMicros.toFixed(1)} us, median ${report.choosing.medianMicros.toFixed(1)} us, p99 ${report.choosing.p99Micros.toFixed(1)} us (budget 50 us)`,
     `Exchanges: ${exchanges.started} started, ${exchanges.finished} finished, ${exchanges.cutOff} cut off (${(exchanges.cutOffShare * 100).toFixed(1)}%, at most 15% wanted)${exchanges.cutOff ? `: ${JSON.stringify(exchanges.reasons)}` : ""}`,
     `Holds: ${report.holds.set} set, ${report.holds.liftedEarly} lifted early, the longest ${(report.holds.longestMs / 1000).toFixed(1)} s (never over ${holdLimit / 1000} s)`,
-    `Solo thoughts of several messages: ${JSON.stringify(report.solos)}; the longest thought ${report.longest.messages} messages, the longest message ${report.longest.characters} characters`,
+    `Solo lines the director added, and thoughts of several messages played on after their first: ${JSON.stringify(report.solos)}; the longest thought ${report.longest.messages} messages, the longest message ${report.longest.characters} characters`,
     `His lines, through the wrapper: ${JSON.stringify(report.his)}`,
     `Director: ${JSON.stringify(report.director)}`,
     `Staging: ${JSON.stringify(report.staging)}`,
