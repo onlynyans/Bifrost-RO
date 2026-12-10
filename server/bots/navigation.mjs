@@ -52,6 +52,65 @@ export function isWalkable(grid, x, y) {
   return Boolean(grid && x >= 0 && y >= 0 && x < grid.width && y < grid.height && grid.cells[y * grid.width + x])
 }
 
+// Which connected area each walkable cell of a grid belongs to (Bifrost fork's own). A diagonal step needs both
+// cells beside it free (client/pathfinding.mjs), so four-way neighbours give exactly the areas the path-finder
+// can cross. Built once per grid object (no grid is edited after it is made) and kept while the grid lives, it
+// says at once whether a cell can be reached at all. A search for one that cannot looked at the whole map before
+// giving up, and did so at every step: 50 to 60 ms a step for each Lighthalzen bot walking to its Tool Dealer,
+// whose door no street reaches, and most of the bot process's time with 1,500 bots.
+const areaCache = new WeakMap()
+
+/** The area number of every cell of `grid` (0 for a cell that cannot be walked on). */
+export function areasOf(grid) {
+  let areas = areaCache.get(grid)
+  if (areas) return areas
+  const { width, height, cells } = grid
+  areas = new Int32Array(width * height)
+  const stack = []
+  let area = 0
+  for (let start = 0; start < cells.length; start++) {
+    if (!cells[start] || areas[start]) continue
+    areas[start] = ++area
+    stack.push(start)
+    while (stack.length) {
+      const cell = stack.pop()
+      const x = cell % width
+      const visit = next => {
+        if (cells[next] && !areas[next]) {
+          areas[next] = area
+          stack.push(next)
+        }
+      }
+      if (x > 0) visit(cell - 1)
+      if (x < width - 1) visit(cell + 1)
+      if (cell >= width) visit(cell - width)
+      if (cell < cells.length - width) visit(cell + width)
+    }
+  }
+  areaCache.set(grid, areas)
+  return areas
+}
+
+/**
+ * Where a walk from `from` to `to` should aim: `to` itself, or the nearest cell within `reach` of it that is in
+ * `from`'s area (beside a wall, a fountain or an NPC standing in the way). Null when no cell that near `to` can
+ * be reached from `from`. When `from` is not on a walkable cell of `grid` (a bot standing on a door, which the
+ * bots' grid leaves out), the areas cannot tell, and the goal is chosen as before: `to`, or its nearest walkable cell.
+ */
+export function reachableGoal(grid, from, to, reach = 6) {
+  const fx = Math.round(from.x)
+  const fy = Math.round(from.y)
+  const tx = Math.round(to.x)
+  const ty = Math.round(to.y)
+  const walk = (x, y) => isWalkable(grid, x, y)
+  if (!walk(fx, fy)) return walk(tx, ty) ? to : nearestWalkable(walk, grid.width, grid.height, to, reach) ?? to
+  const areas = areasOf(grid)
+  const area = areas[fy * grid.width + fx]
+  const inArea = (x, y) => x >= 0 && y >= 0 && x < grid.width && y < grid.height && areas[y * grid.width + x] === area
+  if (inArea(tx, ty)) return to
+  return nearestWalkable(inArea, grid.width, grid.height, { x: tx, y: ty }, reach) ?? null
+}
+
 /** Strips `.gat`/`.rsw`/`.gnd` and any 3-digit rAthena instance prefix (`0011@tower` -> `1@tower`). */
 export function normalizeMapName(name) {
   if (!name) return ""
@@ -151,20 +210,23 @@ export function hasLineOfSight(grid, from, to) {
 export function stepToward(grid, from, to, maxSteps = 10) {
   if (!grid || !from || !to) return undefined
   if (from.x === to.x && from.y === to.y) return undefined
+  // Nothing near `to` reachable from here: no step, at once, instead of searching the whole map (areasOf).
+  const goal = reachableGoal(grid, from, to)
+  if (goal === null) return undefined
   const walk = (x, y) => isWalkable(grid, x, y)
+  let route
   if (maxSteps < 14) {
-    const goal = walk(to.x, to.y) ? to : nearestWalkable(walk, grid.width, grid.height, to) ?? to
-    const route = planRoute(walk, grid.width, grid.height, from, goal)
+    route = planRoute(walk, grid.width, grid.height, from, goal)
     if (route && route.length > 1) {
       for (let index = Math.min(route.length - 1, maxSteps); index >= 1; index--) {
         if (legOk(grid, from, route[index])) return route[index]
       }
     }
   }
-  const leg = nextLeg(walk, grid.width, grid.height, from, to)
+  const leg = nextLeg(walk, grid.width, grid.height, from, goal)
   if (!leg || legOk(grid, from, leg)) return leg
-  const goal = walk(to.x, to.y) ? to : nearestWalkable(walk, grid.width, grid.height, to) ?? to
-  const route = planRoute(walk, grid.width, grid.height, from, goal)
+  // The route planned above, when there is one: the same search again would only find it again.
+  route ??= planRoute(walk, grid.width, grid.height, from, goal)
   for (let index = Math.min(route?.length - 1 || 0, 17); index >= 1; index--) if (legOk(grid, from, route[index])) return route[index]
   return undefined
 }
@@ -198,7 +260,8 @@ export function walkDurationMs(grid, from, to, speed = 150) {
 export function planWalk(grid, from, to) {
   if (!grid || !from || !to) return undefined
   const walk = (x, y) => isWalkable(grid, x, y)
-  const goal = walk(to.x, to.y) ? to : nearestWalkable(walk, grid.width, grid.height, to, 6)
+  // Unreachable from here: no route, at once (areasOf), not a search of every cell of a 400 by 400 field.
+  const goal = reachableGoal(grid, from, to)
   // As many cells as the map has: planRoute's default of 60,000 stopped short of a portal across a 400 by 400
   // field (gef_fild10 to gef_fild03, 382 steps; pay_fild01 to moc_fild03, 741), the walk found no leg, and the
   // leader gave the portal up after seven tries.
@@ -233,6 +296,8 @@ export function followRoute(grid, from, route, walkLimit = 10) {
 export function canReach(grid, from, to, limit = 4000) {
   if (!grid || !from || !to) return false
   if (from.x === to.x && from.y === to.y) return true
+  // In another area altogether: no search can find a way (areasOf).
+  if (reachableGoal(grid, from, to, 3) === null) return false
   const walk = (x, y) => isWalkable(grid, x, y)
   if (findPath(walk, grid.width, grid.height, from, to)) return true
   const goal = walk(to.x, to.y) ? to : nearestWalkable(walk, grid.width, grid.height, to, 3)
