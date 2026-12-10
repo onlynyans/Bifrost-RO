@@ -170,6 +170,11 @@ export function createStore(root, { pid = process.pid, alive = isAlive, now = Da
       }
       return found
     },
+    /** How long ago one of the layer's files was last written, ms; Infinity when there is none. @param {string} name */
+    async age(name) {
+      const info = await stat(at(name)).catch(() => undefined)
+      return info ? Math.max(0, now() - info.mtimeMs) : Infinity
+    },
     /** Removes one of the layer's files. Does nothing without the lock. @param {string} name */
     async remove(name) {
       if (held) await unlink(at(name)).catch(() => {})
