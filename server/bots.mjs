@@ -5740,6 +5740,7 @@ export async function runBots({
   // Concurrent staggered login waves: smoothly brings up to 1,000 bots online across Rune-Midgarts
   // without overwhelming MariaDB or rAthena's login/char handshake.
   const worldWorker = !battleground ? await createWorldWorker({root,bots,log,onTopology:updateTopology}) : undefined
+  if (worldWorker && !customRoster) import("./fork/society/index.mjs").then(society => society.start({ bots, humanMaps, names, root, log })).catch(error => log(`Town talk did not start: ${error?.message ?? error}`)) // Bifrost fork: Town talk (spec 01) wraps each bot's say; off without a world worker or with a custom roster.
   const quiet = roster.length > 16
   const { concurrency, staggerMs, reportEvery } = loginWaveTuning(roster.length)
   let nextIndex = 0
