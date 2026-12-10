@@ -38,6 +38,8 @@ test("seam: fileMap is still a literal the admin server looks a page up in, and 
   // His server resolves a file from server/admin-ui and takes its type from the ending.
   assert.match(read("server", "admin.mjs"), /const fullPath = path\.join\(uiDir, target\)/)
   assert.deepEqual(Object.keys(pages), ["/talk.html", "/talk-data.js", "/talk-draft.js"])
+  // The fork's line is applied after his literal, so a page of his at the same address would be replaced unseen.
+  for (const address of Object.keys(pages)) assert.ok(!hook.before.includes(`"${address}"`), `his fileMap has no ${address} of its own`)
   for (const file of Object.values(pages)) {
     assert.ok(existsSync(path.join(root, "server", "admin-ui", file)), `${file} exists`)
     assert.equal(path.dirname(path.join(root, "server", "admin-ui", file)), path.join(root, "server", "fork", "admin"), "the fork's pages live in the fork's folder")
@@ -140,7 +142,7 @@ test("the data script: one POST for each action, plain data back, and the layer'
   reply = { status: 500, body: {} }
   await assert.rejects(data.content(), (/** @type {any} */ error) => error.status === 500 && /500/.test(error.message))
 
-  assert.deepEqual(settingNames, Object.keys(settingsDefaults), "the settings the page knows are the ones the layer has")
+  assert.deepEqual(settingNames, Object.keys(settingsDefaults).filter(name => name !== "struck"), "the settings the page knows are the ones the layer has, apart from the struck list, which has its own action")
   const settings = { ...settingsDefaults, townTalk: true }
   const live = (/** @type {object} */ process, /** @type {object} */ state = {}) => ({ process: { running: true, everRan: true, ...process }, saved: { settings }, state: { mode: "on", settings, content: { good: true }, ...state } })
   assert.equal(layerState(live({ running: false, everRan: false })), "neverRan")

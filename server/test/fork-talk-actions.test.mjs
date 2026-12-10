@@ -30,7 +30,8 @@ test("settings: the defaults without a file, a save that changes only what it na
   const root = tempRoot()
   const actions = createTalkActions(root)
   const first = await ask(actions, "live")
-  assert.deepEqual(first.saved, { exists: false, readable: true, settings: { ...settingsDefaults }, struck: [], problems: [] })
+  const { struck: noneStruck, ...defaults } = settingsDefaults
+  assert.deepEqual(first.saved, { exists: false, readable: true, settings: defaults, struck: [...noneStruck], problems: [] })
 
   const { saved } = await ask(actions, "save", { settings: { townTalk: true, fixedGapSeconds: 30 } })
   assert.equal(saved.settings.townTalk, true)
