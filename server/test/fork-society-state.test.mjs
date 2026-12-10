@@ -64,6 +64,19 @@ test("the store: whole files are replaced, half-written ones are cleared at star
   assert.deepEqual((await store.talkFiles()).map(file => [file.map, file.day, file.bytes]), [["prontera", "2026-12-10", 11]])
   assert.ok(store.folder.endsWith(path.join(".bifrost", "world", "society")), "everything lives in the layer's own folder")
   await store.release()
+  // A temporary file left by a failed rename is swept once it is over a minute old.
+  let now = Date.now()
+  const later = createStore(root, { now: () => now })
+  await later.takeLock()
+  writeFileSync(later.path("live.json.5678.tmp"), "{}")
+  await later.sweep()
+  assert.ok(existsSync(later.path("live.json.5678.tmp")), "a fresh one may be a write under way")
+  now += 61000
+  await later.sweep()
+  assert.ok(!existsSync(later.path("live.json.5678.tmp")))
+  assert.equal(await later.age("heard.json") > 60000, true)
+  assert.equal(await later.age("nothing.json"), Infinity)
+  await later.release()
 })
 
 test("play time: each step adds the wall time passed, at most 10 seconds, and never goes back", () => {

@@ -136,14 +136,18 @@ export function createTalkLog({ perMap = logDefaults.perMap, perMapDay = logDefa
           let state = files.get(file)
           if (!state) files.set(file, (state = await store.lines(file)))
           const taken = full ? [] : lines.slice(0, Math.max(0, perMapDay - state.count))
+          if (taken.length && (await store.append(file, `${state.cutOff ? "\n" : ""}${taken.join("\n")}\n`))) {
+            state.count += taken.length + (state.cutOff ? 1 : 0)
+            state.cutOff = false
+            tally.recorded += taken.length
+          }
           tally.capped += lines.length - taken.length
-          if (!taken.length) continue
-          if (!(await store.append(file, `${state.cutOff ? "\n" : ""}${taken.join("\n")}\n`))) continue
-          state.count += taken.length + (state.cutOff ? 1 : 0)
-          state.cutOff = false
-          tally.recorded += taken.length
+          // Done with this file: only what an error interrupts is put back below.
+          batch.delete(file)
         }
       } finally {
+        // A write that failed keeps its records, and those of the files after it, for the next try, up to a day's cap.
+        for (const [file, lines] of batch) pending.set(file, [...lines, ...(pending.get(file) ?? [])].slice(0, perMapDay))
         flushing = false
       }
     },

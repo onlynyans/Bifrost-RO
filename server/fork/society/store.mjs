@@ -175,6 +175,18 @@ export function createStore(root, { pid = process.pid, alive = isAlive, now = Da
       const info = await stat(at(name)).catch(() => undefined)
       return info ? Math.max(0, now() - info.mtimeMs) : Infinity
     },
+    /**
+     * Removes temporary files over a minute old: `atomicJson` leaves one behind whenever its rename fails, as
+     * Windows makes it while a reader has the file open.
+     */
+    async sweep() {
+      if (!held) return
+      for (const name of await readdir(folder).catch(() => [])) {
+        if (!name.endsWith(".tmp")) continue
+        const info = await stat(path.join(folder, name)).catch(() => undefined)
+        if (info && now() - info.mtimeMs > 60000) await unlink(path.join(folder, name)).catch(() => {})
+      }
+    },
     /** Removes one of the layer's files. Does nothing without the lock. @param {string} name */
     async remove(name) {
       if (held) await unlink(at(name)).catch(() => {})
