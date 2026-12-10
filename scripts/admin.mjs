@@ -24,6 +24,7 @@ if (!requested && !args.includes("--new")) {
 
 const port = requested ? Number(requested) : await findFreePort(8100)
 const world = createWorldService({ root, preferences: createPlayerPreferences({ root }) })
+await import("../server/fork/admin/talk-actions.mjs").then(fork => fork.withTownTalk(world, { root, log: console.log })).catch(error => console.warn(`The Town talk page is off: ${error?.message ?? error}`)) // Bifrost fork: the Town talk page's actions (spec 01) wrap world.admin, as scripts/host.mjs does.
 const admin = await startAdmin({ world, root, projectDir: root, port, log: console.warn })
 
 console.log(`Bifrost Admin (local-only): ${admin.url}`)

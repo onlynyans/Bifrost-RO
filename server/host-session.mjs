@@ -252,6 +252,7 @@ export async function startHost(options, emitEvent = () => {}) {
 
     const preferences = createPlayerPreferences({ root })
     const world = createWorldService({ root, preferences })
+    await import("./fork/admin/talk-actions.mjs").then(fork => fork.withTownTalk(world, { root, log: say })).catch(error => say(`The Town talk page is off: ${error?.message ?? error}`, "warn")) // Bifrost fork: the Town talk page's actions (spec 01) wrap world.admin; world.handle, which serves players, is left alone.
     await world.prepare()
     step(3)
     // The bridge from the release that matches host/, or built with Go when there is none (bridge.mjs).

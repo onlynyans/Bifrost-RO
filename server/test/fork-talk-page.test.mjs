@@ -1,0 +1,222 @@
+// @ts-check
+// The fork's Town talk page (spec 01, "The Town talk page" and "Hooks into the upstream"). The page is a rough
+// draft until Bifrost's interface is reworked, so what is tested is what stays: the seams in the upstream's admin
+// server, which fail here when a rebase changes them; the data script (talk-data.js), which the reworked page will
+// call as it is; and the rules the draft keeps: every value is shown as text, data access is apart from drawing,
+// and nothing is taken from the admin page's styles. The seams: `fileMap` in server/admin.mjs is still there to
+// extend, `world.admin` is still where the admin server sends /api/world, and each of the three hooks is one
+// marked line beside his code.
+import assert from "node:assert/strict"
+import { existsSync, readFileSync } from "node:fs"
+import path from "node:path"
+import test from "node:test"
+import { createAdminBackend, startAdmin } from "../admin.mjs"
+import { pages } from "../fork/admin/pages.mjs"
+import { withTownTalk } from "../fork/admin/talk-actions.mjs"
+// @ts-ignore: a browser script with no types of its own; it runs here against a made-up fetch.
+import { createTalkData, layerState, pageToken, settingNames, settingsApplied, tokenKey } from "../fork/admin/talk-data.js"
+import { settingsDefaults } from "../fork/society/settings.mjs"
+import { createWorldService } from "../world/service.mjs"
+import { tempRoot } from "./fork-society-fakes.mjs"
+
+const root = path.resolve(import.meta.dirname, "../..")
+const read = (/** @type {string[]} */ ...parts) => readFileSync(path.join(root, ...parts), "utf8")
+const linesOf = (/** @type {string} */ text) => text.split(/\r?\n/)
+/** The one line of a file that carries the hook, with the lines beside it. @param {string} text @param {RegExp} hook */
+function hookIn(text, hook) {
+  const lines = linesOf(text)
+  const found = lines.map((line, index) => ({ line, before: lines[index - 1] ?? "", after: lines[index + 1] ?? "" })).filter(entry => hook.test(entry.line))
+  assert.equal(found.length, 1, `one line matches ${hook}`)
+  return found[0]
+}
+
+test("seam: fileMap is still a literal the admin server looks a page up in, and the fork's line extends it right after", () => {
+  const hook = hookIn(read("server", "admin.mjs"), /fork\/admin\/pages\.mjs/)
+  assert.match(hook.before, /^\s*const fileMap = \{ "\/": "index\.html".*\}\s*$/, "his fileMap literal is the line before")
+  assert.match(hook.after, /^\s*const target = fileMap\[pathname\]\s*$/, "and his lookup is the line after")
+  assert.match(hook.line, /^\s*Object\.assign\(fileMap, await import\("\.\/fork\/admin\/pages\.mjs"\)\.then\(fork => fork\.pages, \(\) => \(\{\}\)\)\) \/\/ Bifrost fork: /, "one statement, a dynamic import, and his pages still served if it fails")
+  // His server resolves a file from server/admin-ui and takes its type from the ending.
+  assert.match(read("server", "admin.mjs"), /const fullPath = path\.join\(uiDir, target\)/)
+  assert.deepEqual(Object.keys(pages), ["/talk.html", "/talk-data.js", "/talk-draft.js"])
+  for (const file of Object.values(pages)) {
+    assert.ok(existsSync(path.join(root, "server", "admin-ui", file)), `${file} exists`)
+    assert.equal(path.dirname(path.join(root, "server", "admin-ui", file)), path.join(root, "server", "fork", "admin"), "the fork's pages live in the fork's folder")
+  }
+})
+
+test("seam: world.admin is still the admin server's way in, and the hosts wrap it with one marked line each", () => {
+  assert.match(read("server", "admin.mjs"), /pathname==="\/api\/world" && world && \["GET","POST"\]\.includes\(request\.method\)\) \{\s*try\{return sendJson\(response,200,await world\.admin\(request\.method,/, "POST /api/world goes to world.admin")
+  for (const [file, made] of /** @type {const} */ ([["host.mjs", /^\s*const world = createWorldService\(\{ root, preferences \}\)\s*$/], ["admin.mjs", /^const world = createWorldService\(\{ root, preferences: createPlayerPreferences\(\{ root \}\) \}\)\s*$/]])) {
+    const hook = hookIn(read("scripts", file), /fork\/admin\/talk-actions\.mjs/)
+    assert.match(hook.before, made, `${file}: right after his world service is made`)
+    assert.match(hook.line, /^\s*await import\("\.\.\/server\/fork\/admin\/talk-actions\.mjs"\)\.then\(fork => fork\.withTownTalk\(world, \{ root, log: console\.log \}\)\)\.catch\(error => console\.warn\(.*\)\) \/\/ Bifrost fork: /, `${file}: one statement that can't stop the host`)
+  }
+  // His service still has the two ways in the wrapper tells apart: `admin` for the host, `handle` for players.
+  const world = createWorldService({ root: tempRoot(), preferences: /** @type {any} */ ({}) })
+  assert.equal(typeof world.admin, "function")
+  assert.equal(typeof world.handle, "function")
+  const { admin, handle } = world
+  /** @type {string[]} */
+  const told = []
+  withTownTalk(world, { root: tempRoot(), log: message => told.push(message) })
+  assert.notEqual(world.admin, admin)
+  assert.equal(world.handle, handle, "world.handle, which serves players, is left alone")
+  assert.equal(told.length, 1, "the host is told once where the draft page is")
+  assert.match(told[0], /talk\.html/)
+})
+
+test("three hooks, not four: no page of the upstream's links to the draft", () => {
+  const marked = (/** @type {string} */ text) => linesOf(text).filter(line => /Bifrost fork: the Town talk page/.test(line)).length
+  assert.equal(marked(read("scripts", "host.mjs")) + marked(read("scripts", "admin.mjs")) + marked(read("server", "admin.mjs")), 3)
+  for (const file of ["index.html", "admin.js", "world.html", "world.js"]) assert.ok(!/talk\.html|Town talk/.test(read("server", "admin-ui", file)), `${file} is as the upstream wrote it`)
+})
+
+test("the admin server serves the draft behind his own rules, and answers its actions only with the admin token", async t => {
+  const home = tempRoot()
+  /** @type {unknown[][]} */
+  const his = []
+  const world = withTownTalk({ admin: async (/** @type {string} */ method, /** @type {unknown} */ input) => (his.push([method, input]), { his: true }) }, { root: home })
+  // His own tests start the admin server this way (server/test/admin.test.mjs); his options carry no types for it.
+  const admin = await startAdmin(/** @type {any} */ ({ root: home, token: "page-token", backend: createAdminBackend(/** @type {any} */ ({ root: home, queryDb: () => [] })), world }))
+  t.after(() => admin.close())
+  const base = `http://127.0.0.1:${admin.port}`
+  const types = { "/talk.html": "text/html; charset=utf-8", "/talk-data.js": "text/javascript; charset=utf-8", "/talk-draft.js": "text/javascript; charset=utf-8" }
+  assert.deepEqual(Object.keys(types), Object.keys(pages))
+  for (const [address, type] of Object.entries(types)) {
+    const response = await fetch(`${base}${address}`)
+    assert.equal(response.status, 200, address)
+    assert.equal(response.headers.get("content-type"), type)
+    assert.equal(response.headers.get("cache-control"), "no-store")
+    assert.equal(await response.text(), read("server", "fork", "admin", address.slice(1)))
+  }
+  assert.equal((await fetch(`${base}/`)).status, 200, "his page is still served")
+  assert.equal((await fetch(`${base}/world.html`)).status, 200)
+  assert.equal((await fetch(`${base}/talk-actions.mjs`)).status, 404, "only the files the list names")
+
+  // The data script, as the page uses it, against the real admin server.
+  const data = createTalkData({ token: "page-token", address: `${base}/api/world` })
+  const live = await data.live("prontera")
+  assert.equal(layerState(live), "neverRan")
+  assert.equal(settingsApplied(live), false)
+  assert.deepEqual(live.feed, { map: "prontera", written: false, lines: [] })
+  assert.equal((await data.save({ townTalk: true })).settings.townTalk, true)
+  await assert.rejects(data.save({ logDays: 0 }), (/** @type {any} */ error) => error.status === 400 && /logDays is a whole number from 1 to 365/.test(error.message))
+  assert.deepEqual((await data.strike("sample.plans", true)).struck, ["sample.plans"])
+  await assert.rejects(data.strike("no.such.card", true), (/** @type {any} */ error) => error.status === 404)
+  assert.equal((await data.content()).cards.find((/** @type {any} */ card) => card.id === "sample.plans").struck, true)
+  assert.deepEqual(await data.record("", ""), { files: [], names: {}, records: null })
+  assert.deepEqual((await data.record("2026-12-10", "prontera")).records, [])
+  await assert.rejects(createTalkData({ token: "wrong", address: `${base}/api/world` }).live(), (/** @type {any} */ error) => error.status === 401, "no token, no answer")
+  await assert.rejects(createTalkData({ token: "page-token", address: "http://127.0.0.1:1/api/world" }).live(), (/** @type {any} */ error) => error.status === 0 && /not answering/.test(error.message))
+  const tunnelled = await fetch(`${base}/api/world`, { method: "POST", headers: { Authorization: "Bearer page-token", "Content-Type": "application/json", "X-Forwarded-For": "1.2.3.4" }, body: '{"action":"townTalk.live"}' })
+  assert.equal(tunnelled.status, 403, "and never through a tunnel")
+  assert.deepEqual(his, [], "none of these reached his function")
+})
+
+test("the data script: one POST for each action, plain data back, and the layer's state in one word", async () => {
+  /** @type {any[]} */
+  const sent = []
+  /** @type {any} */
+  let reply = { status: 200, body: { saved: { settings: {}, struck: ["a.card"] } } }
+  const fetched = async (/** @type {string} */ address, /** @type {any} */ options) => {
+    sent.push({ address, ...options, body: JSON.parse(options.body) })
+    return { ok: reply.status < 400, status: reply.status, json: async () => reply.body }
+  }
+  const data = createTalkData({ token: "t0ken", fetch: /** @type {any} */ (fetched) })
+  await data.live("payon")
+  await data.live("")
+  await data.content()
+  await data.record("2026-12-10", "payon")
+  await data.record("", "payon")
+  assert.deepEqual(await data.save({ townTalk: true }), reply.body.saved)
+  assert.deepEqual(await data.strike("a.card", true), reply.body.saved)
+  assert.deepEqual(sent.map(request => request.body), [
+    { action: "townTalk.live", map: "payon" }, { action: "townTalk.live" }, { action: "townTalk.content" }, { action: "townTalk.record", day: "2026-12-10", map: "payon" },
+    { action: "townTalk.record" }, { action: "townTalk.save", settings: { townTalk: true } }, { action: "townTalk.strike", card: "a.card", struck: true },
+  ])
+  for (const request of sent) assert.deepEqual([request.address, request.method, request.headers], ["/api/world", "POST", { Authorization: "Bearer t0ken", "Content-Type": "application/json" }])
+  reply = { status: 400, body: { error: "logDays is a whole number from 1 to 365" } }
+  await assert.rejects(data.save({ logDays: 0 }), (/** @type {any} */ error) => error.status === 400 && error.message === "logDays is a whole number from 1 to 365")
+  reply = { status: 500, body: {} }
+  await assert.rejects(data.content(), (/** @type {any} */ error) => error.status === 500 && /500/.test(error.message))
+
+  assert.deepEqual(settingNames, Object.keys(settingsDefaults), "the settings the page knows are the ones the layer has")
+  const settings = { ...settingsDefaults, townTalk: true }
+  const live = (/** @type {object} */ process, /** @type {object} */ state = {}) => ({ process: { running: true, everRan: true, ...process }, saved: { settings }, state: { mode: "on", settings, content: { good: true }, ...state } })
+  assert.equal(layerState(live({ running: false, everRan: false })), "neverRan")
+  assert.equal(layerState(live({ running: false })), "stopped")
+  assert.equal(layerState(live({})), "on")
+  assert.equal(layerState(live({}, { mode: "switchedOff" })), "switchedOff")
+  assert.equal(layerState(live({}, { mode: "noLock" })), "noLock")
+  assert.equal(layerState(live({}, { mode: "off", settings: settingsDefaults })), "off")
+  assert.equal(layerState(live({}, { mode: "off", content: { good: false } })), "refused", "the switch is on, but the lines failed their checks")
+  assert.equal(settingsApplied(live({})), true)
+  assert.equal(settingsApplied(live({}, { settings: settingsDefaults })), false, "saved, not yet picked up")
+  assert.equal(settingsApplied(live({ running: false })), false)
+
+  // The token comes from the address once, and from what the admin page remembered after that.
+  const stored = new Map()
+  const storage = { getItem: (/** @type {string} */ key) => stored.get(key) ?? null, setItem: (/** @type {string} */ key, /** @type {string} */ value) => void stored.set(key, value) }
+  /** @type {unknown[]} */
+  const cleaned = []
+  const history = { replaceState: (/** @type {unknown[]} */ ...args) => void cleaned.push(args) }
+  // Stand-ins for the browser's own objects, with only what the script uses.
+  const page = (/** @type {string} */ hash) => /** @type {any} */ ({ location: { hash, pathname: "/talk.html" }, storage, history })
+  assert.equal(pageToken(page("")), "")
+  assert.equal(pageToken(page("#admin=abc123")), "abc123")
+  assert.equal(stored.get(tokenKey), "abc123")
+  assert.deepEqual(cleaned, [[null, "", "/talk.html"]], "the token is taken out of the address")
+  assert.equal(pageToken(page("")), "abc123")
+  assert.match(read("server", "admin-ui", "admin.js"), new RegExp(`const tokenKey = "${tokenKey}"`), "the key is still the admin page's")
+})
+
+test("the page shows every value as text: its scripts have no way to turn text into HTML", () => {
+  let builders = 0
+  for (const name of ["talk-data.js", "talk-draft.js"]) {
+    const code = read("server", "fork", "admin", name).replace(/^\s*\/\/.*$/gm, "")
+    for (const banned of [
+      /innerHTML/, /outerHTML/, /insertAdjacentHTML/, /insertAdjacentElement/, /createContextualFragment/, /DOMParser/, /parseFromString/, /setHTML/, /srcdoc/,
+      /document\.write/, /\beval\s*\(/, /new\s+Function\b/, /\.html\s*\(/, /javascript:/i, /createElement\(\s*["'`]/,
+      /setAttribute\(\s*["'`](on\w+|href|src|style)["'`]/i, /\.(href|src)\s*=[^=]/, /set(Timeout|Interval)\(\s*["'`]/,
+    ]) assert.ok(!banned.test(code), `${name} uses ${banned}`)
+    // One element builder makes every element. It sets text with textContent and takes attributes by name, so
+    // no attribute that loads or runs anything may be passed to it.
+    builders += [...code.matchAll(/createElement\(/g)].length
+    for (const [, attributes] of code.matchAll(/\bel\(\s*["'`]\w+["'`]\s*,\s*\{([^}]*)\}/g)) {
+      for (const [, attribute] of attributes.matchAll(/(?:^|,)\s*["'`]?([\w-]+)["'`]?\s*:/g)) {
+        assert.ok(["class", "text", "onclick", "type", "value"].includes(attribute), `${name} sets the attribute ${attribute}`)
+      }
+    }
+    for (const [, tag] of code.matchAll(/\bel\(\s*["'`](\w+)["'`]/g)) assert.ok(!["script", "iframe", "object", "embed", "style", "link", "a", "img", "form"].includes(tag), `${name} makes a ${tag} element`)
+  }
+  assert.equal(builders, 1, "document.createElement is called in one place")
+  assert.match(read("server", "fork", "admin", "talk-draft.js"), /const node = document\.createElement\(tag\)[\s\S]*?node\.textContent = String\(value\)/)
+})
+
+test("data access is apart from drawing: the data script never touches the document, and the draft never asks the server itself", () => {
+  const code = (/** @type {string} */ name) => read("server", "fork", "admin", name).replace(/^\s*\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "")
+  const data = code("talk-data.js")
+  assert.ok(!/\bdocument\b/.test(data), "talk-data.js draws nothing")
+  assert.ok(!/^import /m.test(data), "and stands alone")
+  const draft = code("talk-draft.js")
+  assert.ok(!/\bfetch\s*\(|XMLHttpRequest|\/api\//.test(draft), "talk-draft.js asks through talk-data.js only")
+  assert.ok(!/sessionStorage|localStorage/.test(draft), "and leaves the token to it")
+  assert.deepEqual([...draft.matchAll(/^import .* from "([^"]+)"$/gm)].map(match => match[1]), ["/talk-data.js"])
+})
+
+test("the draft says it is a draft, takes nothing from the admin page's styles, and holds every block and element its script looks up", () => {
+  const page = read("server", "fork", "admin", "talk.html")
+  const script = read("server", "fork", "admin", "talk-draft.js")
+  assert.match(page, /<p class="draft"><strong>Draft\.<\/strong> .*it will be replaced/, "a line at the top says so")
+  assert.ok(page.indexOf('class="draft"') < page.indexOf("<h1>"), "before anything else")
+  assert.ok(!/admin\.css|<link\b/.test(page), "no stylesheet of his, and none loaded at all")
+  assert.deepEqual([...page.matchAll(/<script\b[^>]*>/g)].map(match => match[0]), ['<script type="module" src="/talk-draft.js">'], "one script, loaded from the admin server")
+  assert.ok(!/\son[a-z]+\s*=/i.test(page), "no inline handlers")
+  assert.deepEqual([...page.matchAll(/(?:href|src)="([^"]+)"/g)].map(match => match[1]), ["/talk-draft.js"], "nothing is loaded from outside the admin server")
+  assert.deepEqual([...page.matchAll(/<h2>([^<]+)<\/h2>/g)].map(match => match[1]), ["1. State", "2. Switch and settings", "3. Live feed, by town", "4. What players heard", "5. Lines"], "one plainly labelled block for each thing")
+  const ids = new Set([...page.matchAll(/\sid="([^"]+)"/g)].map(match => match[1]))
+  const asked = new Set([...script.matchAll(/(?:\$|list|numberIn)\("([a-z][\w-]*)"/g)].map(match => match[1]))
+  for (const [, group] of script.matchAll(/for \(const id of \[([^\]]+)\]\)/g)) for (const [, id] of group.matchAll(/"([^"]+)"/g)) asked.add(id)
+  assert.ok(asked.size >= 30, "the lookups are found")
+  for (const id of asked) assert.ok(ids.has(id), `talk.html has no element with the id ${id}`)
+})

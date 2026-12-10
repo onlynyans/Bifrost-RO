@@ -324,9 +324,10 @@ export function createTalkActions(root, { now = Date.now, alive = isAlive, conte
  * Wraps `world.admin` so the page's actions are answered here. Everything else reaches the upstream's function
  * with the arguments it was given.
  * @param {{ admin: (method: string, input?: any) => Promise<any> }} world  his world service (server/world/service.mjs)
- * @param {{ root: string, now?: () => number, alive?: (pid: number) => boolean, contentDir?: string }} options
+ * @param {{ root: string, log?: (message: string) => void, now?: () => number, alive?: (pid: number) => boolean, contentDir?: string }} options
+ *   `log` is told once where the draft page is
  */
-export function withTownTalk(world, { root, ...options }) {
+export function withTownTalk(world, { root, log, ...options }) {
   const his = world.admin
   if (typeof his !== "function") throw new Error("world.admin is no longer the admin's way in")
   const actions = createTalkActions(root, options)
@@ -334,5 +335,7 @@ export function withTownTalk(world, { root, ...options }) {
     const ours = method === "POST" && isMap(input) && typeof input.action === "string" && input.action.startsWith(prefix)
     return ours ? actions.run(input) : his.call(world, method, input)
   }
+  // No page of his links to the draft page, so the host is told its address: the admin link carries the token after the #.
+  log?.("  Town talk (draft page): the Admin panel link, with talk.html put before the #.")
   return world
 }
