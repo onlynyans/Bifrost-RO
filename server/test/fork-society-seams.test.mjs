@@ -54,6 +54,10 @@ test("#event still calls the waiters", () => {
   assert.ok(from > 0 && to > from, "#event is followed by until")
   const body = botClass.slice(from, to)
   assert.ok(body.trimEnd().endsWith("for (const waiter of [...this.waiters]) waiter(event)\n    }"), "the last thing #event does is hand the event to every waiter")
+  // Every event reaches that last line only while nothing in #event returns before it. Today nothing does, in the
+  // method or in a callback inside it; a rebase that adds a return anywhere in it must be read against the
+  // listeners that end an exchange (perform.mjs).
+  assert.ok(!/\breturn\b/.test(body), "#event has no return, so no event skips the waiters")
   assert.match(botClass, /\n    waiters = \[\]\n/, "waiters is a public list")
 })
 
