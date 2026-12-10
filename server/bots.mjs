@@ -5257,6 +5257,7 @@ export async function runBots({
         return this.#pause(between(1000, 2200, this.random))
       }
 
+      if (this.townTalkHold > now) return this.#pause(Math.min(400, this.townTalkHold - now), { fixed: true }) // Bifrost fork: a bot cast in a Town talk exchange (spec 01) waits here, in its town routine alone, until its hold ends, 12 seconds at most (the performer of the fork's society layer sets the time).
       if (role === "buffer") {
         // Town Priest (Bifrost's pacing): keeps to its own corner of town (Prontera's Priests mostly the Sanctuary),
         // now and then steps to a free spot nearby, and heals and buffs players. A cast stops a walk under way

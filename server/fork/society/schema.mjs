@@ -1,13 +1,14 @@
 // @ts-check
 // Bifrost fork, living world (spec 01, "Cards"): schema 1 for written cards. One shape for every beat (who, say,
-// emote, wait); the operators all, any and none, and true or false for yes-or-no facts; the cast, a and an
+// emote, wait), where each variant of `say` is one thought in one to three messages; the operators all, any and
+// none, and true or false for yes-or-no facts; the cast, a and an
 // exchange's b standing near it; needs and preferences in the closed list of facts (facts.mjs); the reserved keys
 // later schemas define, refused; and the rule that a line naming a feature needs it. Split from cards.mjs, which
 // loads the files, checks the fact sheets and his lines, and indexes what passes. It must not read files or reach
 // into bots.
 import { emotes } from "../../bots/builds.mjs"
 import { factList, featuresNamed } from "./facts.mjs"
-import { checkLine, literalText } from "./lines.mjs"
+import { checkLine, literalText, messagesMost } from "./lines.mjs"
 
 /** Tiers, lowest first: a fitting card of a higher tier always wins (spec 01, "Choosing a card"). */
 export const tiers = Object.freeze(["ambient", "contextual"])
@@ -24,7 +25,7 @@ const idPattern = /^[a-z0-9-]+(?:\.[a-z0-9-]+)*$/
 /**
  * @typedef {import("./facts.mjs").Condition} Condition
  * @typedef {import("./lines.mjs").Variant} Variant
- * @typedef {{ who: string, say: Variant[], emote?: string, wait?: number }} Beat
+ * @typedef {{ who: string, say: Variant[], emote?: string, wait?: number }} Beat  `say`: the variants, one picked each time
  * @typedef {object} Card
  * @property {string} id
  * @property {string} file
@@ -160,6 +161,21 @@ function checkCast(raw, moment, where, context, error) {
 }
 
 /**
+ * One variant of a beat's `say`: one message, or a list of one to three messages the speaker says in a row (spec 01,
+ * "The voice": one thought may take up to three messages, the way people type in chat).
+ * @param {unknown} raw
+ * @param {string[]} parts
+ * @param {string} where
+ * @param {(where: string, message: string) => void} error
+ * @returns {Variant}
+ */
+function checkVariant(raw, parts, where, error) {
+  if (!Array.isArray(raw)) return [checkLine(raw, parts, where, error)]
+  if (!raw.length || raw.length > messagesMost) error(where, `a variant is one message, or a list of one to ${messagesMost} messages said in a row`)
+  return raw.slice(0, messagesMost).map((text, index) => checkLine(text, parts, `${where}[${index}]`, error))
+}
+
+/**
  * The beats (spec 01: one shape for every beat): a solo line has one, an exchange 2 to 4 in which both parts speak.
  * @param {any} raw
  * @param {string} moment
@@ -194,7 +210,7 @@ function checkBeats(raw, moment, parts, where, error) {
       error(`${at}.wait`, "wait: 1 to 10 seconds before a beat after the first")
     }
     if (beat.say !== undefined && (!Array.isArray(beat.say) || !beat.say.length)) error(`${at}.say`, "say: a list of variants, one picked each time")
-    const say = Array.isArray(beat.say) ? beat.say.map((text, variant) => checkLine(text, parts, `${at}.say[${variant}]`, error)) : []
+    const say = Array.isArray(beat.say) ? beat.say.map((variant, index) => checkVariant(variant, parts, `${at}.say[${index}]`, error)) : []
     if (!say.length && beat.emote === undefined) error(at, "a beat says something, emotes, or both")
     if (solo && !say.length) error(at, "a solo line says something")
     beats.push({ who: beat.who, say, emote: beat.emote, wait: beat.wait })
@@ -251,7 +267,7 @@ export function checkCards(list, file, context, error) {
       id: raw.id, file, tier: raw.tier, rank: tiers.indexOf(raw.tier), moment: raw.moment, reviewed: raw.reviewed === true,
       retired: raw.retired, elsewhere: raw.elsewhere, repeat: (raw.repeat ?? 0) * 60000, place, cast, within,
       preferPlace: prefer.place, preferCast: prefer.cast, specificity: positive, beats,
-      slotted: beats.some(beat => beat.say.some(variant => variant.parts.some(part => "slot" in part && part.slot !== "cast"))),
+      slotted: beats.some(beat => beat.say.some(variant => variant.some(message => message.parts.some(part => "slot" in part && part.slot !== "cast")))),
     })
   }
   return found
@@ -269,15 +285,13 @@ export function checkCards(list, file, context, error) {
 function checkFeatureWords(beats, needs, elsewhere, places, where, error) {
   const needed = (/** @type {string} */ feature) => needs.some(condition => (condition.fact === "place.here" || condition.fact === "place.features")
     && "values" in condition && (condition.op === "all" ? condition.values.includes(feature) : condition.op === "any" && condition.values.length === 1 && condition.values[0] === feature))
-  for (const beat of beats) {
-    for (const variant of beat.say) {
-      for (const feature of featuresNamed(literalText(variant))) {
-        if (needed(feature)) continue
-        if (elsewhere && places.towns.get(elsewhere)?.featureIds.has(feature)) continue
-        error(where, elsewhere
-          ? `"${variant.text}" names a ${feature}, which ${elsewhere}'s fact sheet doesn't list`
-          : `"${variant.text}" names a ${feature} but doesn't need one (place.here or place.features), nor talk about another town (elsewhere)`)
-      }
+  for (const message of beats.flatMap(beat => beat.say.flat())) {
+    for (const feature of featuresNamed(literalText(message))) {
+      if (needed(feature)) continue
+      if (elsewhere && places.towns.get(elsewhere)?.featureIds.has(feature)) continue
+      error(where, elsewhere
+        ? `"${message.text}" names a ${feature}, which ${elsewhere}'s fact sheet doesn't list`
+        : `"${message.text}" names a ${feature} but doesn't need one (place.here or place.features), nor talk about another town (elsewhere)`)
     }
   }
 }

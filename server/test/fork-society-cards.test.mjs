@@ -1,14 +1,17 @@
 // The fork's living world (spec 01): the content checks of schema 1 (server/fork/society/cards.mjs and lines.mjs).
 // Unknown facts, values, slots and cast names fail, and so do missing features, feature words a card doesn't need,
-// text that isn't plain ASCII, lines over 110 characters at their longest fill, duplicate ids and reserved keys. A
-// refused file leaves the others standing. Every fixture is written here; none comes from a host's files.
+// text that isn't plain ASCII, messages longer than the game's chat takes at their longest fill, thoughts of more
+// than three messages, duplicate ids and reserved keys. A refused file leaves the others standing. Every fixture is
+// written here; none comes from a host's files.
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import path from "node:path"
 import test from "node:test"
 import { stringify } from "yaml"
 import { checkContent, contentDir, describe, loadContent } from "../fork/society/cards.mjs"
-import { canFill, fillLine, lineFor } from "../fork/society/lines.mjs"
+import { chatMessage } from "../../client/protocol.mjs"
+import { canFill, chatLimit, fillLine, fillVariant, lineLimit, linesFor, nameLongest } from "../fork/society/lines.mjs"
+import { holdLimit, longestRun } from "../fork/society/script.mjs"
 
 const towns = { name: "towns.yaml", text: readFileSync(path.join(contentDir, "towns.yaml"), "utf8") }
 const plain = { id: "test.plain", tier: "ambient", moment: "idle", reviewed: false, cast: { a: {} }, beats: [{ who: "a", say: ["Nice and quiet today."] }] }
@@ -108,14 +111,55 @@ test("text is plain ASCII: curly quotes, dashes and ellipses arrive as ? over La
   refuses(/spaces at an end/, card({ beats: [{ who: "a", say: ["Quiet. "] }] }))
 })
 
-test("a line is at most 110 characters at its longest fill", () => {
+test("a message is as long as the game's chat takes beside the longest name, and no longer", () => {
+  // The game takes 200 bytes of "name : text" (his chatMessage throws past it); a name runs to 23 characters.
+  assert.deepEqual([chatLimit, nameLongest, lineLimit], [200, 23, 174])
+  const longestName = "N".repeat(nameLongest)
+  assert.doesNotThrow(() => chatMessage(longestName, "x".repeat(lineLimit)), "a message at the limit fits with the longest name")
+  assert.throws(() => chatMessage(longestName, "x".repeat(lineLimit + 1)), "and one character more doesn't")
   const at = (/** @type {number} */ length) => card({ beats: [{ who: "a", say: ["x".repeat(length)] }] })
-  assert.deepEqual(errors(at(110)), [])
-  refuses(/runs to 111 characters/, at(111))
-  // An item's name may run to 50 characters (rAthena's ITEM_NAME_LENGTH), so 61 more is one too many.
-  assert.deepEqual(errors(card({ beats: [{ who: "a", say: [`${"x".repeat(60)}{item:909}`] }] })), [])
-  refuses(/runs to 111 characters/, card({ beats: [{ who: "a", say: [`${"x".repeat(61)}{item:909}`] }] }))
-  refuses(/runs to 1\d\d characters/, { ...pair, beats: [{ who: "a", say: [`${"y".repeat(90)}, {b}`] }, ...pair.beats.slice(1)] })
+  assert.deepEqual(errors(at(174)), [])
+  refuses(/runs to 175 characters at its longest fill; the limit is 174/, at(175))
+  // An item's name may run to 50 characters (rAthena's ITEM_NAME_LENGTH), so 125 more is one too many.
+  assert.deepEqual(errors(card({ beats: [{ who: "a", say: [`${"x".repeat(124)}{item:909}`] }] })), [])
+  refuses(/runs to 175 characters/, card({ beats: [{ who: "a", say: [`${"x".repeat(125)}{item:909}`] }] }))
+  // A speaker's name in a line counts at its longest too.
+  refuses(/runs to 1\d\d characters/, { ...pair, beats: [{ who: "a", say: [`${"y".repeat(150)}, {b}`] }, ...pair.beats.slice(1)] })
+  // Each message of a thought has the limit to itself.
+  assert.deepEqual(errors(card({ beats: [{ who: "a", say: [["x".repeat(174), "y".repeat(174), "z".repeat(174)]] }] })), [])
+  refuses(/runs to 175 characters/, card({ beats: [{ who: "a", say: [["x".repeat(174), "y".repeat(175)]] }] }))
+})
+
+test("a variant of say is one message, or a thought of one to three messages said in a row", () => {
+  const thought = card({ beats: [{ who: "a", say: ["Just one.", ["First of two.", "Second of two."], ["One.", "Two.", "Three."]] }] })
+  assert.deepEqual(errors(thought), [])
+  const [beat] = check(thought).cards.get("test.plain")?.beats ?? []
+  assert.deepEqual(beat.say.map(variant => variant.map(message => message.text)), [["Just one."], ["First of two.", "Second of two."], ["One.", "Two.", "Three."]])
+  refuses(/a list of one to 3 messages said in a row/, card({ beats: [{ who: "a", say: [["One.", "Two.", "Three.", "Four."]] }] }))
+  refuses(/a list of one to 3 messages said in a row/, card({ beats: [{ who: "a", say: [[]] }] }))
+  refuses(/a line is some text/, card({ beats: [{ who: "a", say: [["Fine.", 7]] }] }))
+  // Every message is checked like any line: its text, its slots and the features it names.
+  refuses(/U\+2019/, card({ beats: [{ who: "a", say: [["Fine.", "It’s not."]] }] }))
+  refuses(/unknown slot \{weather\}/, card({ beats: [{ who: "a", say: [["Fine.", "Some {weather}."]] }] }))
+  refuses(/names a fountain but doesn't need one/, card({ beats: [{ who: "a", say: [["Nice day.", "The fountain is lovely."]] }] }))
+  // A thought fills whole or not at all, in order.
+  const slots = check(card({ beats: [{ who: "a", say: [["Here in {town}.", "Mind the {item:909}."], "Hello, {a}."] }] })).cards.get("test.plain")
+  const names = { map: () => "Prontera, the Capital", item: () => "Jellopy" }
+  assert.deepEqual(fillVariant(slots?.beats[0].say[0] ?? [], { town: "prontera", names }), ["Here in Prontera.", "Mind the Jellopy."])
+  assert.equal(fillVariant(slots?.beats[0].say[0] ?? [], { town: "prontera", names: { map: names.map } }), undefined, "one message that can't be filled leaves the thought out")
+  assert.deepEqual(linesFor(slots?.beats[0] ?? { say: [] }, { town: "prontera", cast: { a: "Ann" }, names: { map: names.map } }, () => 0), ["Hello, Ann."], "and another variant is said")
+  assert.ok(slots?.slotted)
+})
+
+test("an exchange that can outlast the hold is warned about, not refused", () => {
+  const long = { ...pair, id: "test.long", beats: [
+    { who: "a", say: [["One.", "Two.", "Three."]] }, { who: "b", say: [["Four.", "Five."]], wait: 5 }, { who: "a", say: ["Six."], wait: 5 }, { who: "b", say: ["Seven."] },
+  ] }
+  const content = check(pair, long)
+  assert.deepEqual(content.errors, [])
+  assert.deepEqual(content.warnings.map(problem => [problem.where, problem.message]), [["card test.long", "can take 20 seconds to play, and its bots are held in place for 12 at most, so its last beats may be cut off"]])
+  assert.equal(longestRun(/** @type {any} */ (content.cards.get("test.long"))), 20000)
+  assert.ok(longestRun(/** @type {any} */ (content.cards.get("test.pair"))) <= holdLimit)
 })
 
 test("ids are lowercase words, used once in all the content", () => {
@@ -162,7 +206,7 @@ test("fact sheets list checked features only, and never the errand NPCs his tabl
 test("slots fill in the install's words: towns up to the comma, nothing when a name is missing", () => {
   const content = check(card({ beats: [{ who: "a", say: ["In {town}, {a}? Mind the {item:909}."] }] }), card({ id: "test.near", beats: [{ who: "a", say: ["{nearbyMonster} again."] }] }))
   assert.deepEqual(content.errors, [])
-  const [variant] = content.cards.get("test.plain")?.beats[0].say ?? []
+  const [[variant]] = content.cards.get("test.plain")?.beats[0].say ?? [[]]
   const names = { map: () => "Prontera, the Capital of Rune-Midgarts Kingdom", item: (/** @type {number} */ id) => (id === 909 ? "Jellopy" : undefined) }
   assert.equal(fillLine(variant, { town: "prontera", cast: { a: "Aldric" }, names }), "In Prontera, Aldric? Mind the Jellopy.")
   assert.equal(fillLine(variant, { town: "prontera", cast: { a: "Aldric" }, names: { map: names.map } }), undefined, "no item name on this install")
@@ -170,5 +214,5 @@ test("slots fill in the install's words: towns up to the comma, nothing when a n
   assert.ok(near?.slotted)
   assert.ok(!canFill(near?.beats ?? [], { town: "prontera", names: {} }))
   const monsters = { monster: (/** @type {number} */ id) => `Monster ${id}`, nearbyMonsters: () => [1002] }
-  assert.equal(lineFor(near?.beats[0] ?? { say: [] }, { town: "prontera", names: monsters }, () => 0), "Monster 1002 again.")
+  assert.deepEqual(linesFor(near?.beats[0] ?? { say: [] }, { town: "prontera", names: monsters }, () => 0), ["Monster 1002 again."])
 })

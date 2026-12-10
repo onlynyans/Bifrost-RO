@@ -1,7 +1,8 @@
 // @ts-check
 // Bifrost fork, living world (spec 01, "The pace" and "Heard memory and play time"): how often each listener hears
 // a line, and what each has heard. Matching the writing, a listener's gap is the no-repeat window times 1.5 over the
-// number of cards that fit their spot, so towns get livelier as lines are written; a host may set a fixed gap
+// number of cards a free bot near them can say (the director counts them, choose.mjs `countSayable`), so towns get
+// livelier as lines are written; a host may set a fixed gap
 // instead. Heard memory keeps, for each listener, the cards they heard and when, within caps, and goes to and from
 // plain JSON for the store (phase 1b). Every time here is play time, passed in, never read from a clock; nothing
 // here reaches into bots or touches files.
@@ -21,9 +22,9 @@ export const paceDefaults = Object.freeze({
 
 /**
  * The gap between lines a listener hears, ms: the host's fixed gap when set, otherwise the window times 1.5 over
- * the cards that fit the spot, and never under 15 seconds. With about 100 fitting cards that is a line a minute,
- * and twice the writing halves it. Infinity when nothing fits.
- * @param {number} fitting  cards that fit the listener's spot (choose.mjs `countFitting`)
+ * the cards a free bot near the listener can say, and never under 15 seconds. With about 100 such cards that is a
+ * line a minute, and twice the writing halves it. Infinity when nothing fits.
+ * @param {number} fitting  cards a free bot nearby can say (choose.mjs `countSayable`)
  * @param {{ window?: number, fixedGap?: number }} [settings]
  */
 export function gapFor(fitting, { window = paceDefaults.window, fixedGap } = {}) {

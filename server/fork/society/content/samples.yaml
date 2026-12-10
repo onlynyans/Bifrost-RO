@@ -1,7 +1,8 @@
-# Bifrost fork, living world (spec 01): sample cards for phase 1a, so the tests and the harness exercise exchanges,
-# slots, tiers and speaker facts before any line is written. They are unread (reviewed: false), so they play only
-# where the playUnreviewed setting is on, as in the test world. Phase 1e replaces them with the first batch of lines,
-# written in the style guide's voice and read by the host.
+# Bifrost fork, living world (spec 01): sample cards, so the tests, the harness and the test world exercise
+# exchanges, thoughts of several messages, slots, tiers and speaker facts before any line is written. They are
+# unread (reviewed: false), so they play only where the playUnreviewed setting is on, as in the test world. Phase 1e
+# replaces them with the first batch of lines, written in the style guide's voice, checked, and read by the host.
+# A variant of `say` is one message, or a list of one to three messages the speaker says in a row.
 schema: 1
 cards:
   - id: sample.fountain.coins
@@ -92,3 +93,67 @@ cards:
       a.speaker.recent: { any: [firstVisit] }
     beats:
       - { who: a, say: ["First time in {town}. Where does everyone sit around here?"] }
+
+  # Phase 1d's samples: thoughts of two and three messages, and more exchanges for the director to cast.
+  - id: sample.thought.bag
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.inTown: true
+    beats:
+      - who: a
+        say:
+          - - "I told myself I'd only stop in {town} for a minute to sort my bag out."
+            - "That was a while ago now, and I haven't even opened it yet."
+            - "I should probably just admit that I'm not going anywhere today."
+          - - "I keep meaning to sit down and count how much zeny I actually have."
+            - "I think I'm a little afraid of what the number is going to be."
+
+  - id: sample.exchange.leveling
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 5 }
+    needs:
+      place.inTown: true
+    beats:
+      - { who: a, say: ["Where are you leveling these days, {b}? I keep going back to the same place and I think I'm wasting my time there."] }
+      - who: b
+        say:
+          - - "I haven't settled on anywhere, to be honest."
+            - "I go wherever the party I end up in wants to go, and that changes every day."
+          - "Nowhere worth telling you about. I was hoping you had found somewhere good."
+      - { who: a, say: ["That still sounds less boring than what I've been doing."] }
+
+  - id: sample.exchange.waiting
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 5 }
+    needs:
+      place.inTown: true
+    beats:
+      - { who: a, say: ["Are you waiting for someone, or are you just resting?"] }
+      - { who: b, say: ["A bit of both. My friend told me an hour ago that they'd be here in five minutes."] }
+      - { who: a, say: ["I have a friend like that too."], emote: sweat }
+      - { who: b, say: ["I'll give them a little longer before I go without them."] }
+
+  - id: sample.exchange.seat
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: { speaker.sitting: true }
+      b: { near: a, within: 5, speaker.sitting: false }
+    needs:
+      place.inTown: true
+    beats:
+      - { who: a, say: ["You can sit down here if you like. There's plenty of room and nobody minds."] }
+      - { who: b, say: ["Thanks, but if I sit down now I don't think I'll get up again today."], wait: 3 }

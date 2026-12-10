@@ -82,6 +82,6 @@ export async function loadNames(root, { itemIds = [], towns = [] } = {}) {
  */
 export function itemsNamed(cards) {
   const ids = new Set()
-  for (const card of cards) for (const beat of card.beats) for (const variant of beat.say) for (const part of variant.parts) if ("slot" in part && part.slot === "item") ids.add(part.id)
+  for (const card of cards) for (const beat of card.beats) for (const message of beat.say.flat()) for (const part of message.parts) if ("slot" in part && part.slot === "item") ids.add(part.id)
   return ids
 }

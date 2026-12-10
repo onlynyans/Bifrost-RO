@@ -8,16 +8,19 @@
 // - With Town talk off, and anywhere outside a town with a fact sheet, his idle or errand line passes too, unless
 //   the always-on fix (fix.mjs) finds its place doesn't fit. That is the whole of the off state.
 // - With Town talk on, in a town, his idle or errand line is replaced by a fitting card for the same moment. It is
-//   dropped when the speaker is busy, when a player within hearing isn't due a line yet (idle lines only), and
-//   when no card fits; his own text is never said there.
+//   dropped when the speaker is busy or in the middle of an exchange, when a player within hearing isn't due a
+//   line yet (idle lines only), and when no card fits; his own text is never said there. A card's line may be a
+//   thought of up to three messages: the first is said in his line's place, and the rest are handed on to be said
+//   after it (play.mjs).
 //
 // Every line is noted for the talk log. It must not reach into bots, read a clock or touch files: the view, the
 // times and the state all come in from index.mjs, which also catches whatever this throws and says his text.
 import { errandPools } from "./cards.mjs"
 import { chooseCard, countFitting } from "./choose.mjs"
 import { districtAt, placeFacts, speakerFacts } from "./facts.mjs"
-import { lineFor } from "./lines.mjs"
+import { linesFor } from "./lines.mjs"
 import { gapFor, isDue } from "./pace.mjs"
+import { gapAfter } from "./script.mjs"
 
 /**
  * The speaker at the moment it speaks, as the observer sees it: plain data, never a bot.
@@ -40,6 +43,8 @@ import { gapFor, isDue } from "./pace.mjs"
  * @property {number} window  the no-repeat window, ms
  * @property {number | undefined} fixedGap  the host's fixed gap, ms, or undefined to match the writing
  * @property {boolean} playUnreviewed
+ * @property {ReadonlySet<string>} struck  the ids of the cards the host struck, which are never chosen
+ * @property {number} exchangeShare  the share of the director's moments that are two-bot exchanges
  * @property {import("./lines.mjs").Names} names
  *
  * @typedef {object} SwapDeps
@@ -51,6 +56,10 @@ import { gapFor, isDue } from "./pace.mjs"
  * @property {() => number} playNow  play time, ms
  * @property {() => number} wallNow  wall clock, ms
  * @property {() => number} [random]
+ * @property {(listener: string) => number | undefined} [gapOf]  the director's gap for a listener it has met, ms
+ * @property {(username: string) => boolean} [speaking]  whether the bot is in the middle of an exchange or a solo thought
+ * @property {(username: string, now: number) => void} [spoke]  told when a bot says a card's line, for the director's 40 seconds between fork lines
+ * @property {(playing: import("./play.mjs").Playing) => boolean} [follow]  says the further messages of a thought after its first
  */
 
 const escaped = (/** @type {string} */ text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
@@ -90,14 +99,14 @@ export function speechKinds(lines) {
 export const hearingMargin = 2
 
 /** @param {SwapDeps} deps */
-export function createSwap({ state, kindOf, heard, log, fits, playNow, wallNow, random = Math.random }) {
+export function createSwap({ state, kindOf, heard, log, fits, playNow, wallNow, random = Math.random, gapOf, speaking, spoke, follow }) {
   const tally = {
     /** His other lines, passed as they are. */
     other: 0,
     /** His idle and errand lines where only the fix applies: kept, and dropped as out of place. */
     kept: 0, outOfPlace: 0,
     /** Town talk: lines swapped for a card, and dropped for each reason. */
-    swapped: 0, notDue: 0, nothingFit: 0, busy: 0, tooLong: 0,
+    swapped: 0, notDue: 0, nothingFit: 0, busy: 0, tooLong: 0, inExchange: 0,
     /** Each of his place-bound lines: where it was kept and where it was dropped, by map. */
     placeBound: /** @type {Record<string, { kept: Record<string, number>, dropped: Record<string, number> }>} */ ({}),
   }
@@ -149,34 +158,48 @@ export function createSwap({ state, kindOf, heard, log, fits, playNow, wallNow, 
       note({ kind, pool, moment, card: verdict.card?.id, text, dropped: verdict.keep ? undefined : "place" })
       return verdict.keep ? text : undefined
     }
-    /** @param {"busy" | "notDue" | "nothingFit" | "tooLong"} reason @param {import("./log.mjs").Line["why"]} [why] */
+    /** @param {"busy" | "notDue" | "nothingFit" | "tooLong" | "inExchange"} reason @param {import("./log.mjs").Line["why"]} [why] */
     const drop = (reason, why) => {
       tally[reason]++
       note({ kind, pool, moment, dropped: reason, why })
       return undefined
     }
     if (kind === "idle" && seen.busy) return drop("busy")
+    // A bot in the middle of an exchange, or of a thought of several messages, says nothing of its own between them.
+    const midway = speaking?.(seen.username) === true
+    if (kind === "idle" && midway) return drop("inExchange")
     const now = playNow()
     if (kind === "idle") {
       for (const listener of seen.listeners) {
-        const spot = placeFacts(content.places, seen.map, listener.at, current.hearing)
-        const fitting = countFitting(content, spot, { playUnreviewed: current.playUnreviewed, moments: ["idle"] })
-        if (!isDue(heard.lastLine(listener.key), now, gapFor(fitting, { window: current.window, fixedGap: current.fixedGap }))) return drop("notDue")
+        // The director's gap counts the cards a free bot near the listener can say; a listener it hasn't met yet
+        // (it looks every 2 seconds) gets the count by place alone.
+        const gap = gapOf?.(listener.key) ?? gapFor(countFitting(content, placeFacts(content.places, seen.map, listener.at, current.hearing),
+          { playUnreviewed: current.playUnreviewed, struck: current.struck, moments: ["idle"] }), { window: current.window, fixedGap: current.fixedGap })
+        if (!isDue(heard.lastLine(listener.key), now, gap)) return drop("notDue")
       }
     }
     const fill = { town: seen.map, district: districtAt(content.places, seen.map, seen.at)?.name, cast: { a: seen.name }, names: current.names }
     const choice = chooseCard(content, moment, {
       place: placeFacts(content.places, seen.map, seen.at), cast: { a: { facts: speakerFacts(seen.view, wallNow()), at: seen.at } },
-      listeners: seen.listeners.map(listener => listener.key), heard, now, window: current.window, playUnreviewed: current.playUnreviewed, fill, random,
+      listeners: seen.listeners.map(listener => listener.key), heard, now, window: current.window, playUnreviewed: current.playUnreviewed,
+      struck: current.struck, fill, random,
     })
     if (!choice) return drop("nothingFit", { candidates: 0 })
-    const line = lineFor(choice.card.beats[0], fill, random)
-    // The content checks keep every line to 110 characters, so this only catches an install's very long name.
-    if (line === undefined || !fits(seen.name, line)) return drop("tooLong", choice.why)
-    for (const listener of seen.listeners) heard.record(listener.key, choice.card.id, now)
+    const { card } = choice
+    const messages = linesFor(card.beats[0], fill, random)
+    // The content checks keep every message within the game's limit beside the longest name, so this only catches
+    // an install whose own names for things run very long.
+    if (!messages?.length || messages.some(line => !fits(seen.name, line))) return drop("tooLong", choice.why)
+    for (const listener of seen.listeners) heard.record(listener.key, card.id, now)
     tally.swapped++
-    note({ kind: "card", moment, card: choice.card.id, beat: 0, text: line, why: choice.why })
-    return line
+    spoke?.(seen.username, now)
+    note({ kind: "card", moment, card: card.id, beat: 0, part: messages.length > 1 ? 0 : undefined, text: messages[0], why: choice.why })
+    if (messages.length > 1 && !midway && follow) {
+      let at = 0
+      const steps = messages.map((text, index) => ({ at: index ? (at += gapAfter(messages[index - 1].length)) : 0, who: "a", beat: 0, message: index, messages: messages.length, text }))
+      follow({ kind: "solo", card, moment, map: seen.map, cast: { a: { username: seen.username, name: seen.name } }, script: { steps, length: at }, from: 1, since: now })
+    }
+    return messages[0]
   }
   return { decide, tally: () => structuredClone(tally) }
 }

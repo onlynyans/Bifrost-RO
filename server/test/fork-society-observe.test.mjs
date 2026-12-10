@@ -57,11 +57,12 @@ test("busy and free, from his public fields", () => {
   const { look, observer } = watch([bot])
   const now = Date.now()
   assert.equal(look(bot).busy, false)
-  assert.deepEqual(observer.standing(bot, now), { at: { x: 100, y: 100 }, busy: false, free: true })
+  const standing = () => /** @type {import("../fork/society/observe.mjs").Standing} */ (observer.stand(bot.plan.username, now))
+  assert.deepEqual(standing(), { map: "prontera", at: { x: 100, y: 100 }, busy: false, free: true, listeners: [] })
   for (const [field, value] of /** @type {[string, unknown][]} */ ([["dead", true], ["busyDialog", true], ["party", { name: "p" }], ["marketOpen", true], ["errand", { kind: "town" }], ["guildOrder", { castle: "prtg_cas01" }]])) {
     Object.assign(bot, { [field]: value })
     assert.equal(look(bot).busy, true, `${field} makes it busy`)
-    assert.equal(observer.standing(bot, now).free, false)
+    assert.equal(standing().free, false)
     Object.assign(bot, { [field]: field === "dead" || field === "busyDialog" || field === "marketOpen" ? false : undefined })
   }
   bot.session.idle = true
@@ -69,7 +70,7 @@ test("busy and free, from his public fields", () => {
   bot.session.idle = false
   for (const [field, value] of /** @type {[string, unknown][]} */ ([["companion", { owner: {} }], ["worldExplore", { zone: {} }], ["walkEnd", now + 5000]])) {
     Object.assign(bot, { [field]: value })
-    assert.deepEqual([look(bot).busy, observer.standing(bot, now).free], [false, false], `${field}: not busy, but not free to be cast`)
+    assert.deepEqual([look(bot).busy, standing().free], [false, false], `${field}: not busy, but not free to be cast`)
     Object.assign(bot, { [field]: field === "walkEnd" ? 0 : undefined })
   }
 })

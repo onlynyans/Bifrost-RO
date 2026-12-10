@@ -19,6 +19,7 @@ import { canFill } from "./lines.mjs"
  * @property {number} now  play time, ms
  * @property {number} window  the host's no-repeat window, ms
  * @property {boolean} [playUnreviewed]  whether cards the host hasn't read may play (on in the test world)
+ * @property {ReadonlySet<string>} [struck]  the ids of the cards the host struck, which are never chosen
  * @property {import("./lines.mjs").Fill} [fill]  for cards with slots: the town, the district and the install's names
  * @property {() => number} random
  * @typedef {{ facts: import("./facts.mjs").Facts, at?: import("./facts.mjs").Cell }} Speaker
@@ -105,7 +106,7 @@ export function chooseCard(content, moment, at) {
   /** @type {{ card: import("./cards.mjs").Card, weight: number }[]} */
   const eligible = []
   for (const card of pool) {
-    if (card.rank < rank || (!card.reviewed && !at.playUnreviewed)) continue
+    if (card.rank < rank || (!card.reviewed && !at.playUnreviewed) || at.struck?.has(card.id)) continue
     if (!holdsAll(card.place, at.place) || !castFits(card, at.cast)) continue
     const window = card.repeat > at.window ? card.repeat : at.window
     let since = Infinity
@@ -140,16 +141,51 @@ export function chooseCard(content, moment, at) {
 }
 
 /**
- * How many cards could play at a listener's spot: those of the director's moments whose place needs are met
- * somewhere within hearing (spec 01, "The pace"). `spot` is `placeFacts` for the hearing square.
+ * How many cards could play at a listener's spot by its place alone: those of the director's moments whose place
+ * needs are met somewhere within hearing. `spot` is `placeFacts` for the hearing square. The pace counted this way
+ * until phase 1d; it is still what the wrapper falls back on for a listener the director hasn't met yet, and what
+ * the harness reports as a spot's pool.
  * @param {import("./cards.mjs").Content} content
  * @param {import("./facts.mjs").Facts} spot
- * @param {{ playUnreviewed?: boolean, moments?: readonly string[] }} [options]
+ * @param {{ playUnreviewed?: boolean, struck?: ReadonlySet<string>, moments?: readonly string[] }} [options]
  */
-export function countFitting(content, spot, { playUnreviewed = false, moments = ["idle", "exchange"] } = {}) {
+export function countFitting(content, spot, { playUnreviewed = false, struck, moments = ["idle", "exchange"] } = {}) {
   let count = 0
   for (const moment of moments) {
-    for (const card of content.byMoment.get(moment) ?? []) if ((card.reviewed || playUnreviewed) && holdsAll(card.place, spot)) count++
+    for (const card of content.byMoment.get(moment) ?? []) if ((card.reviewed || playUnreviewed) && !struck?.has(card.id) && holdsAll(card.place, spot)) count++
+  }
+  return count
+}
+
+/**
+ * A free bot near a listener, for the pace: the place facts where it stands, its speaker facts, and whether another
+ * free bot stands close enough to be its partner in an exchange.
+ * @typedef {{ place: import("./facts.mjs").Facts, facts: import("./facts.mjs").Facts, paired: boolean }} Nearby
+ */
+
+/**
+ * How many cards a free bot near a listener can say (spec 01, "The pace", as changed on 2026-12-10): a solo card
+ * counts when one of the bots meets its place needs where it stands and its part's needs; an exchange counts when
+ * one bot with a partner in reach can be its a and another such bot its b. Counting by place alone asked the
+ * Priests at the church for more lines than they could say. It is an estimate for the pace, not a casting: who
+ * stands next to whom is asked only as `paired`.
+ * @param {import("./cards.mjs").Content} content
+ * @param {readonly Nearby[]} nearby
+ * @param {{ playUnreviewed?: boolean, struck?: ReadonlySet<string> }} [options]
+ */
+export function countSayable(content, nearby, { playUnreviewed = false, struck } = {}) {
+  if (!nearby.length) return 0
+  const paired = nearby.filter(who => who.paired)
+  let count = 0
+  for (const card of content.byMoment.get("idle") ?? []) {
+    if ((!card.reviewed && !playUnreviewed) || struck?.has(card.id)) continue
+    if (nearby.some(who => holdsAll(card.cast.a, who.facts) && holdsAll(card.place, who.place))) count++
+  }
+  if (paired.length < 2) return count
+  for (const card of content.byMoment.get("exchange") ?? []) {
+    if ((!card.reviewed && !playUnreviewed) || struck?.has(card.id)) continue
+    const first = paired.findIndex(who => holdsAll(card.cast.a, who.facts) && holdsAll(card.place, who.place))
+    if (first >= 0 && paired.some((who, index) => index !== first && holdsAll(card.cast.b, who.facts))) count++
   }
   return count
 }
