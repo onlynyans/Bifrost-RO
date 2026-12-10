@@ -246,11 +246,11 @@ test("the test world never starts in the repository's main checkout, where the h
   assert.ok(checkoutOf(mkdtempSync(path.join(os.tmpdir(), "bifrost-nogit-"))).refusal)
 })
 
-test("--bots is a whole number from 0 to 2,000, 20 when not given", () => {
+test("--bots is a whole number from 0 to 1,000, 20 when not given", () => {
   assert.equal(botCount([]), 20)
   assert.equal(botCount(["--bots", "0"]), 0)
-  assert.equal(botCount(["--bots", "2000"]), 2000)
-  for (const bad of [["--bots"], ["--bots", "2001"], ["--bots", "-1"], ["--bots", "1.5"], ["--bots", "many"], ["--bots", "--assets"]]) {
+  assert.equal(botCount(["--bots", "1000"]), 1000)
+  for (const bad of [["--bots"], ["--bots", "1001"], ["--bots", "2000"], ["--bots", "-1"], ["--bots", "1.5"], ["--bots", "many"], ["--bots", "--assets"]]) {
     assert.equal(botCount(bad), undefined, bad.join(" "))
   }
 })

@@ -1,7 +1,7 @@
 // The test world (living-world spec 01, phase 0): a second, separate Bifrost world on this computer, run from the
 // checkout this script is in, so an agent checks its own branch there and never in the host's own world.
 //
-//   node scripts/fork/test-world.mjs start [--bots N] [--assets <folder>]   20 bots unless told, up to 2,000
+//   node scripts/fork/test-world.mjs start [--bots N] [--assets <folder>]   20 bots unless told, up to 1,000
 //   node scripts/fork/test-world.mjs status                                   exits 0 while it runs, 3 when not
 //   node scripts/fork/test-world.mjs stop
 //   node scripts/fork/test-world.mjs account <name> [--admin | --player]      a new test account, or its group
@@ -33,8 +33,11 @@ export const ports = Object.freeze({ login: 16900, char: 16121, map: 15121, web:
 // The host's world: never published, listened on or signed into from here.
 export const hostPorts = Object.freeze([6900, 6121, 5121, 8099, 8100])
 export const defaultBots = 20
-export const maxBots = 2000
-const largeCrowd = 1000
+// Measured on 2026-12-10 beside the host's world and its 2,000 bots: about 1,300 test bots into the sign-in wave,
+// Windows ran out of loopback ports (WSAEADDRINUSE and WSAENOBUFS in the test bridge's log). Every connection on the
+// PC draws on those, so new connections to either world can fail while it lasts. 1,000 stays below that, and it is
+// the most bots upstream's own host takes from v0.9.8 on (scripts/host.mjs).
+export const maxBots = 1000
 
 const root = path.resolve(import.meta.dirname, "..", "..")
 const files = dir => ({
@@ -99,7 +102,7 @@ const canonical = place => {
 }
 export const samePath = (a, b) => canonical(a) === canonical(b)
 
-// --bots N: a whole number from 0 to 2,000, 20 when not given; undefined when it is not one.
+// --bots N: a whole number from 0 to 1,000, 20 when not given; undefined when it is not one.
 export function botCount(args) {
   if (!args.includes("--bots")) return defaultBots
   const value = args[args.indexOf("--bots") + 1]
@@ -284,7 +287,7 @@ function takeStartLock() {
   }
 }
 
-// The end of a log, read without loading all of it: a long run with 2,000 bots writes a lot.
+// The end of a log, read without loading all of it: a long run with 1,000 bots writes a lot.
 function tail(file, bytes = 256 * 1024) {
   let fd
   try {
@@ -311,7 +314,7 @@ function printWorld(dir, host) {
 
 async function start(args) {
   const bots = botCount(args)
-  if (bots === undefined) refuse(`--bots takes a number of bot players from 0 to ${maxBots}, for example: start --bots 200`)
+  if (bots === undefined) refuse(`--bots takes a number of bot players from 0 to ${maxBots}, for example: start --bots 200. More than that beside the host's world can run this PC out of loopback ports.`)
   const { main, refusal } = checkoutOf(root)
   if (refusal) refuse(refusal)
   const release = takeStartLock()
@@ -338,9 +341,6 @@ async function start(args) {
     if (taken.length) refuse(`The test world's port${taken.length > 1 ? "s" : ""} ${taken.join(", ")} ${taken.length > 1 ? "are" : "is"} taken on 127.0.0.1. Free ${taken.length > 1 ? "them" : "it"}, or stop what runs there, then start again.`)
 
     say(`Starting the test world from ${root}, with ${bots} bots.`)
-    // Measured on 2026-12-10 beside the host's 2,000 bots: about 1,300 test bots into the sign-in wave, Windows ran out
-    // of loopback ports (WSAEADDRINUSE, WSAENOBUFS) for a while, which every new connection on the PC shares.
-    if (bots > largeCrowd) say(`  Caution: beside a busy world, more than ${largeCrowd} bots signing in at once can run this PC out of loopback ports for a minute, and new connections to either world can fail meanwhile.`)
     borrowNodeModules(main)
     await borrowBridge(main)
     nameProjectInEnvFile()
