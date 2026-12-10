@@ -5,7 +5,11 @@
 // (including Basic Skill Lv.9 so bots can sit, emote, join parties, and trade), and a weight-safe
 // supply kit (<50% weight even for low-STR casters so natural HP/SP regeneration stays active).
 import { randomBytes } from "node:crypto"
-import { battlegroundNames, botNameFor, botNames, fittingName, fitsLevel, homeLayout, homeLoad, huntZones, nameSex, placeHome, townZones, worldZoneFor } from "./world.mjs"
+import { battlegroundNames, botNames, fitsLevel, homeLayout, homeLoad, huntZones, placeHome, townZones, worldZoneFor } from "./world.mjs"
+// Bifrost fork: its names and town layout adjust the rosters planned below through one-line hooks.
+import { fitSavedBots } from "../fork/roster.mjs"
+import { fitIdentity, newBotName, sexFor, takeName } from "../fork/names.mjs"
+import { roleFor } from "../fork/towns.mjs"
 
 export { battlegroundNames, botNames, fitsLevel, homeLayout, homeLoad, huntZones, placeHome, townZones, worldZoneFor }
 
@@ -1182,15 +1186,8 @@ export function planRoster(count, saved = []) {
     seenSavedUsers.add(key)
     uniqueSaved.push(bot)
   }
-  // Names already spoken for: every kept bot's name, and the name inside every kept account (a bot renamed to fit its
-  // job keeps its old account), so a new bot's `bot<name>` account never collides with one already made.
-  const taken = new Set(uniqueSaved.slice(0, count).flatMap(bot => [bot.name.toLowerCase(), bot.username.toLowerCase().replace(/^bot/, "")]))
-  const kept = uniqueSaved.slice(0, count).map((bot, index) => fitIdentity({
-    ...bot,
-    level: Number.isInteger(bot.level) ? bot.level : levelFor(bot.name, bot.job),
-    // A bot from an older layout takes the role this layout deals it, and so a new home below.
-    role: bot.layout === homeLayout || bot.role === "battleground" ? bot.role : roleFor(index, jobOf(bot.job)),
-  }, { taken, rename: sex => fittingName(sex, taken) ?? botNameFor(index, { sex, taken }) }))
+  const kept = uniqueSaved.slice(0, count).map(bot => ({ ...bot, level: Number.isInteger(bot.level) ? bot.level : levelFor(bot.name, bot.job) }))
+  const taken = fitSavedBots(kept, { homeLayout, jobOf })
   const stays = bot => bot.layout === homeLayout && bot.home && (bot.role !== "hunter" || fitsLevel(bot.home.map, bot.level))
   // Bots already on this layout, on ground they can hold, stay where they are; the others are placed around them.
   for (const bot of kept) if (stays(bot)) load.add(bot.home, bot.job)
@@ -1203,13 +1200,37 @@ export function planRoster(count, saved = []) {
     if (bot.home?.map !== zone.map || bot.relocate) entry.relocate = true
     return entry
   })
+  const usedUsers = new Set(roster.map(bot => bot.username.toLowerCase()))
+  const usedNames = new Set(roster.map(bot => bot.name.toLowerCase()))
+  let cursor = roster.length
+  const nextUniqueName = () => {
+    while (true) {
+      const idx = cursor++
+      const candidate = botNames[idx % botNames.length] + (idx >= botNames.length ? String(Math.floor(idx / botNames.length) + 1) : "")
+      const user = `bot${candidate.toLowerCase()}`
+      if (!usedUsers.has(user) && !usedNames.has(candidate.toLowerCase())) {
+        usedUsers.add(user)
+        usedNames.add(candidate.toLowerCase())
+        return { name: candidate, username: user }
+      }
+    }
+  }
   for (let index = roster.length; index < count; index++) {
-    const job = jobs[index % jobs.length]
-    const name = botNameFor(index, { sex: job.sex, taken })
-    taken.add(name.toLowerCase())
-    const username = `bot${name.toLowerCase()}`
+    const { name, username } = newBotName(index, jobs[index % jobs.length].sex, taken)
     const random = seeded(index * 7919 + 17)
-    const role = roleFor(index, job)
+    const job = jobs[index % jobs.length]
+    // First 12 keep the classic town-heavy balance; larger rosters send ~45% into fields & dungeons worldwide.
+    let role
+    if (job.buffer) {
+      role = "buffer"
+    } else if (index < 12) {
+      role = index % 4 === 3 ? "hunter" : index % 3 === 0 ? "sitter" : "wanderer"
+    } else {
+      // Every other bot hunts. Jobs come round every 22 bots, an even number, so the turn flips with each round:
+      // otherwise the same eleven jobs would always hunt and the other eleven never leave town.
+      role = (index + Math.floor(index / jobs.length)) % 2 === 1 ? "hunter" : index % 5 === 0 ? "sitter" : "wanderer"
+    }
+    role = roleFor(index, job)
     const level = levelFor(name, job.name)
     const zone = placeHome(index, role, job.name, load, level)
     roster.push({
@@ -1237,74 +1258,6 @@ export function planRoster(count, saved = []) {
 }
 
 export const jobOf = name => jobs.find(job => job.name === name)
-
-/**
- * The role of the world bot at `index` (Bifrost's own split). Priests and High Priests buff in town. The first 12
- * keep the classic town-heavy balance. After them, seven in ten bots live in a town, where players meet them, and
- * three hunt in the fields and dungeons; of the town bots two in five mostly sit. The roll is a hash of the index,
- * not its place in the round of jobs, so every job has hunters and town bots alike. Bots past the first 1,000 lean
- * the other way, two in three hunting, so a world of 1,500 has about 900 in town and 600 out in the world.
- */
-export function roleFor(index, job) {
-  if (job?.buffer) return "buffer"
-  if (index < 12) return index % 4 === 3 ? "hunter" : index % 3 === 0 ? "sitter" : "wanderer"
-  const roll = (Math.imul(index + 1, 2654435761) >>> 0) % 1000
-  // Buffers already make about one in eleven bots, so hunters take a third of the rest for three in ten overall.
-  if (roll < (index < 1000 ? 330 : 660)) return "hunter"
-  return roll % 5 < 2 ? "sitter" : "wanderer"
-}
-
-// A bot's sex: what its job requires (Bard, Dancer), else what its name reads as, else a coin toss. The toss is
-// still drawn for every bot whose job leaves it free, so the looks drawn after it from the same seed stay as before.
-function sexFor(job, name, random) {
-  if (job?.sex) return job.sex
-  const toss = random() < 0.5 ? "M" : "F"
-  return nameSex(name) ?? toss
-}
-
-/**
- * Takes a name out of `names` for a bot of `sex`: the first that reads as that sex, else the first that suits
- * either, else the first. Without a sex it is simply the first, as before.
- */
-function takeName(names, sex) {
-  const tests = sex ? [name => nameSex(name) === sex, name => !nameSex(name), () => true] : [() => true]
-  for (const fits of tests) {
-    const at = names.findIndex(fits)
-    if (at >= 0) return names.splice(at, 1)[0]
-  }
-  return undefined
-}
-
-/**
- * Makes a saved bot's sex fit its name. Its sex follows the name; a Bard or Dancer, whose sex the job fixes, gets
- * a new name that fits instead (`rename`). Either change is marked `identity` with what the character had, so that
- * the host writes it to the account and character while the bot is offline (bots.mjs, identityStatements); the
- * account (`username`), and the bot's memories kept under it, stay.
- */
-function fitIdentity(bot, { taken, rename }) {
-  if (bot.identity) return bot
-  const fixed = jobOf(bot.job)?.sex
-  const reads = nameSex(bot.name)
-  if (fixed && reads && reads !== fixed) {
-    const name = rename(fixed)
-    taken.add(name.toLowerCase())
-    return { ...bot, name, sex: fixed, identity: { name: bot.name, sex: bot.sex } }
-  }
-  if (!fixed && reads && bot.sex !== reads) return { ...bot, sex: reads, identity: { name: bot.name, sex: bot.sex } }
-  return bot
-}
-
-/**
- * SQL that gives a saved bot's account and character the sex and name its plan now has (fitIdentity). The
- * character is found by the account, so it works whatever name the character still has.
- */
-export function identityStatements(bot) {
-  const account = `(SELECT account_id FROM login WHERE userid=${quote(bot.username)})`
-  return [
-    `UPDATE login SET sex=${quote(bot.sex)} WHERE userid=${quote(bot.username)};`,
-    `UPDATE \`char\` SET name=${quote(bot.name)}, sex=${quote(bot.sex)} WHERE account_id=${account} AND char_num=0;`,
-  ].join("\n")
-}
 
 // ---- battleground bots (Bifrost's own) ----
 
@@ -1389,15 +1342,14 @@ export function planBattlegroundRoster(count, saved = [], tier = "standard") {
     const job = battlegroundJob(index)
     const at = unused.findIndex(old => old.job === job)
     if (at >= 0) {
-      const [saved] = unused.splice(at, 1)
-      const old = fitIdentity(saved, { taken: used, rename: sex => takeName(names, sex) })
+      const old = fitIdentity(unused.splice(at, 1)[0], { fixed: jobOf(job)?.sex, taken: used, rename: sex => takeName(names, sex) })
       // A new tier means new gear: provision again.
       roster.push({ ...old, group: groupOfJob.get(job), home: { ...battlegroundLobby }, ready: old.ready && old.gearTier === tier, gearTier: tier, costume: old.costume ?? costumeFor(old.name) })
       continue
     }
-    const plan = jobOf(job)
-    const name = takeName(names, plan.sex)
+    const name = takeName(names, jobOf(job)?.sex)
     const random = seeded(nameSeed(name))
+    const plan = jobOf(job)
     roster.push({
       name,
       username: `botbg${name.toLowerCase()}`.slice(0, 23),

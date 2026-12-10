@@ -145,6 +145,24 @@ export const townChanges = {
 }
 
 /**
+ * The role of the world bot at `index`. Priests and High Priests buff in town. The first 12 keep the upstream's
+ * classic town-heavy balance. After them, seven in ten bots live in a town, where players meet them, and three hunt
+ * in the fields and dungeons; of the town bots two in five mostly sit. The roll is a hash of the index, not its
+ * place in the round of jobs, so every job has hunters and town bots alike. Bots past the first 1,000 lean the other
+ * way, two in three hunting, so a world of 2,000 has about 1,100 in town and 900 out in the world.
+ * @param {number} index
+ * @param {{ buffer?: boolean } | undefined} job
+ */
+export function roleFor(index, job) {
+  if (job?.buffer) return "buffer"
+  if (index < 12) return index % 4 === 3 ? "hunter" : index % 3 === 0 ? "sitter" : "wanderer"
+  const roll = (Math.imul(index + 1, 2654435761) >>> 0) % 1000
+  // Buffers already make about one in eleven bots, so hunters take a third of the rest for three in ten overall.
+  if (roll < (index < 1000 ? 330 : 660)) return "hunter"
+  return roll % 5 < 2 ? "sitter" : "wanderer"
+}
+
+/**
  * The fork's town list from the upstream's: Prontera's spots first, in place of its districts (`hub`), then every
  * other town in the upstream's order, changed as `townChanges` says. A spot after a town's first is marked `extra`,
  * so code that wants one spot per town (world.mjs `worldZoneFor`) can leave it out.

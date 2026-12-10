@@ -20,9 +20,11 @@ import { nonStackableKinds } from "../client/state.mjs"
 import {
   accountStatements, batchAccountStatements, batchCharacterStatements, batchLoadoutStatements, botNames, buffs,
   buildInventory, buildSkills, buildVersion, cards, consumables, efst, emotes, fitsLevel, gearScore, homunculusSpecFor,
-  homunculusStatements, homunculusTemplates, huntZones, identityStatements, isTranscendent, jobOf, jobs, levelOf, places, planBattlegroundRoster,
+  homunculusStatements, homunculusTemplates, huntZones, isTranscendent, jobOf, jobs, levelOf, places, planBattlegroundRoster,
   planRoster, quote, roles, seeded, setupStatements, skills, townSpots, townZones, wear, worldZoneFor,
 } from "./bots/builds.mjs"
+// Bifrost fork: saved bots whose names and sexes it brings in line are written to the database (fork/names.mjs).
+import { fitIdentities } from "./fork/names.mjs"
 import {
   battleSpot, battleView, battlegroundQueues, chooseForQueue, dangerAt, defenderReach, dutyFor, dutyPoint, enemyBaseFor,
   castWindowMs, escapeCell, flankCell, freshFieldState, freshTeamPlan, hasObjectives, isBattlegroundMap, nearestEnemy,
@@ -102,43 +104,6 @@ async function untilOffline(plans, root, log) {
     waiting = online()
   }
 }
-/**
- * Writes the sex and name that saved bots' plans now have (builds.mjs fitIdentity) to their accounts and characters,
- * once they are offline: rAthena writes a character back as it lets go of it. A bot whose character is not made yet
- * is made that way; one still online keeps its change for the next start. Character names are unique, so a new
- * name another character holds gets a number (Lyra2), which reads the same.
- */
-async function fitIdentities(plans, { root, log, existingLogins, names }) {
-  const made = plans.filter(plan => existingLogins.has(plan.username.toLowerCase()))
-  for (const plan of plans) if (!made.includes(plan)) delete plan.identity
-  if (!made.length) return
-  await untilOffline(made, root, log)
-  const users = made.map(plan => quote(plan.username)).join(", ")
-  const online = new Set(database(`SELECT LOWER(l.userid) FROM \`char\` c JOIN login l ON l.account_id = c.account_id WHERE l.userid IN (${users}) AND c.online > 0;`, root).map(([user]) => user))
-  const owners = new Map(database("SELECT LOWER(c.name), LOWER(l.userid) FROM `char` c JOIN login l ON l.account_id = c.account_id;", root))
-  const ready = made.filter(plan => !online.has(plan.username.toLowerCase()))
-  for (const plan of ready) {
-    const user = plan.username.toLowerCase()
-    const holder = name => owners.get(name.toLowerCase())
-    if (holder(plan.name) && holder(plan.name) !== user) {
-      const base = plan.name.replace(/[0-9]+$/, "")
-      for (let suffix = 2; suffix <= 999 && holder(plan.name) && holder(plan.name) !== user; suffix++) plan.name = `${base}${suffix}`
-    }
-    owners.set(plan.name.toLowerCase(), user)
-  }
-  const renamed = ready.filter(plan => plan.name !== plan.identity.name).length
-  if (ready.length) database(ready.map(plan => identityStatements(plan)).join("\n"), root)
-  for (const plan of ready) {
-    names.delete(plan.identity.name)
-    names.add(plan.name)
-    delete plan.identity
-  }
-  const waiting = made.length - ready.length
-  log(`Matched ${ready.length} bot(s) to the sex their name reads as`
-    + `${renamed ? `, renaming ${renamed} Bard(s) and Dancer(s) to fit their job` : ""}`
-    + `${waiting ? `; ${waiting} still online will change at the next start` : ""}.`)
-}
-
 const between = (low, high, random = Math.random) => low + random() * (high - low)
 const pick = (list, random) => list[Math.floor(random() * list.length)]
 
@@ -403,11 +368,7 @@ export async function runBots({
 
   // Batch-provision all new, outdated, or DB-missing bots in MariaDB in ~1 second.
   const existingLogins = new Set(database("SELECT LOWER(userid) FROM login WHERE userid LIKE 'bot%';", root).map(([u]) => u))
-  const identities = roster.filter(plan => plan.identity)
-  if (identities.length) {
-    await fitIdentities(identities, { root, log, existingLogins, names })
-    await save()
-  }
+  if (await fitIdentities(roster, { root, log, existingLogins, names, database, quote, untilOffline })) await save()
   // A bot given a new home (builds.mjs planRoster `relocate`) is set up again too, so its character starts there.
   const toProvision = roster.filter(plan => !plan.ready || plan.relocate || (plan.version ?? 1) < buildVersion || !existingLogins.has(plan.username.toLowerCase()))
   if (toProvision.length) {

@@ -1,8 +1,10 @@
 // @ts-check
 // World-wide Pre-Renewal Rune-Midgarts distribution (80 verified maps: 22 towns, 16 fields, 43 dungeons)
 // and 1,050 unique classic RPG/RO player names so up to 1,000 bots populate every city and dungeon naturally.
-// Bifrost fork: its own town layout (fork/towns.mjs) shapes the town list and the home scores below.
+// Bifrost fork: its own town layout (fork/towns.mjs) and names (fork/names.mjs) reshape the lists below through
+// one-line hooks, so this file stays as its owner writes it.
 import { forkHomeLayout, homeScore, withForkTowns } from "../fork/towns.mjs"
+import { withForkNames } from "../fork/names.mjs"
 
 // Original 24 names stay first so existing saved rosters and tests keep exact indices 0..23.
 const originalNames = [
@@ -40,53 +42,6 @@ const classicNames = [
   "Zander", "Zane", "Zara", "Zarek", "Zaria", "Zeke", "Zelda", "Zena", "Zephyr", "Zia", "Zinnia", "Zoe", "Zora", "Zuri",
 ]
 
-// Which names read as a woman's or a man's, so that a bot's sex can follow its name (builds.mjs planRoster). A
-// name in neither list (Kaelin, Rowan, Wren, Quinn, Sage...) suits either.
-const femaleNames = new Set(`
-  Brynn Cassia Elowen Hestia Isolde Lyra Nerys Quilla Sabine Vesper Yara
-  Aeliana Alya Amara Anya Aria Astrid Aurelia Beatrix Calista Camille Celeste Clara Cyra Daria Delia Eira Elena Elise
-  Ember Eris Esme Evelyn Faye Fiora Flora Freya Giselle Gwen Hana Hazel Helena Imogen Ines Iris Jade Jaina Jolene
-  Juno Kaia Kara Kaya Keira Kira Klara Kora Lana Lara Laurel Lena Leona Lila Lina Linnea Liora Livia Lucia Luna Lydia
-  Maeve Maia Mara Maren Margo Mavis Maya Meera Melina Mila Mina Mira Mireya Moira Mona Nadia Naomi Nessa Neve Nina Noemi
-  Nora Nova Octavia Olga Olive Opal Ophelia Orla Paloma Paige Pearl Petra Phaedra Phoebe Piper Pria Raina Rania
-  Raya Rhea Rina Rosa Ruby Saffron Saira Samira Scarlett Selene Sera Sienna Sigrid Silva Sofia Suki Sybil Sylvie Talia
-  Tamara Tamsin Taryn Terra Tessa Thalia Thea Tifa Ursa Vada Valeria Valkyrie Vara Veda Vega Vera Verena Viola Vivi
-  Vivian Waverly Willa Willow Winnie Xanthe Xena Yelena Yuna Zahara Zara Zaria Zelda Zena Zinnia Zora Zuri
-`.trim().split(/\s+/).map(name => name.toLowerCase()))
-const maleNames = new Set(`
-  Aldric Darian Fenwick Galen Jareth Marek Orin Perrin Tobin
-  Aiden Alaric Anders Arlo Asher Auron Balthazar Bastian Bram Caelum Caspian Cecil Cedric Corbin Corvus Damon Dante
-  Desmond Devin Dorian Draven Edgar Elian Elric Emil Enzo Evander Ezra Felix Flint Flynn Frey Gage Garrick Gideon Grant
-  Hadrian Harlan Hector Hugo Ignis Ilya Ivar Jasper Jaxon Jonas Jorah Kael Kain Kaspar Kenji Kieran Knox Lance
-  Leander Leif Leon Liam Loki Lucian Lukas Lycan Magnus Malik Marco Marius Mateo Maximus Mercer Miles Milo Nash Nero
-  Niko Niles Noel Nolan Oberon Odin Omar Oren Orion Osric Otis Otto Owen Pierce Rafael Rami Ramon Rasmus Reed Rhys Riku
-  Rocco Rohan Roman Ronan Ruben Sander Sayer Seth Silas Simeon Soren Stellan Sven Talon Tarek Taro Thane Theo Theron
-  Titus Toby Torin Tristan Tycho Ulric Uriah Valen Vance Vane Vaughn Voss Wade Warren Wells Wesley Wulf Wyatt Xander
-  Xavier Yasin Yuri Zaid Zain Zander Zane Zarek Zeke Zephyr
-`.trim().split(/\s+/).map(name => name.toLowerCase()))
-/** Every name the two lists above place, lower case, for the tests that check each is one the roster hands out. */
-export const sexedNames = Object.freeze([...femaleNames, ...maleNames])
-// Names made of syllables (below, and battlegroundNames) read by their ending: Selira and Valia as a woman's,
-// Kalric and Doros as a man's; Ashwyn, Torel or Melyn as either.
-// The endings of the later syllables (laterSuffixes, past the first 1,050 names) read the same way: Kestuna and
-// Livette as a woman's, Havard and Drenond as a man's (Bifrost's own).
-const femaleEndings = ["ia", "ira", "una", "ette", "ane"]
-const maleEndings = ["ion", "os", "us", "ar", "or", "ric", "eth", "an", "ard", "ond"]
-
-/**
- * "F" or "M" when a bot's name reads as a woman's or a man's, undefined when it suits either. The number a name
- * gets when the list comes round again (Aldric2) is left out.
- */
-export function nameSex(name) {
-  const base = String(name).replace(/[0-9]+$/, "").toLowerCase()
-  if (femaleNames.has(base)) return "F"
-  if (maleNames.has(base)) return "M"
-  if (classicNameSet.has(base)) return undefined
-  if (femaleEndings.some(ending => base.endsWith(ending))) return "F"
-  if (maleEndings.some(ending => base.endsWith(ending))) return "M"
-  return undefined
-}
-
 const prefixes = [
   "Aer", "Ash", "Bel", "Cal", "Cor", "Cyr", "Dal", "Dar", "Del", "Dor", "Eld", "Ery", "Fae", "Fal", "Fen", "Gar",
   "Hal", "Hel", "Ith", "Jor", "Kae", "Kal", "Kel", "Kor", "Lor", "Lyr", "Mal", "Mar", "Mel", "Mor", "Nar", "Nor",
@@ -99,18 +54,8 @@ const suffixes = [
 // Extra syllables used only after all original prefix+suffix pairs so indices 0..1050 never shift for saved rosters.
 const extraPrefixes = ["Bran", "Cael", "Drav", "Fyr", "Gael", "Lorn", "Nyr", "Orv", "Syr", "Tael", "Vael", "Zyr"]
 const extraSuffixes = ["al", "in", "ul", "as"]
-// Bifrost's own: syllables for world bots past the first 1,050 (rosters of up to 2,000). Every name made from them
-// has at least one syllable the lists above lack, so the first 1,050 names stay where they were, and the
-// battleground names (the old syllables' pairs the world never reaches) stay the same and apart from the world's.
-const laterPrefixes = [
-  "Ael", "Bryn", "Cass", "Dren", "Elar", "Finn", "Gwen", "Hav", "Isk", "Jas", "Kest", "Liv", "Mae", "Nim", "Oss",
-  "Pry", "Quel", "Rho", "Sev", "Tam", "Ulf", "Ves", "Wil", "Xer", "Yev", "Zev", "Brae", "Cind", "Dun", "Ell",
-]
-const laterSuffixes = ["ane", "ard", "ell", "ori", "una", "ys", "ond", "ette"]
-// How many names the first two sets of syllables give the world; later ones come from the new syllables.
-const classicNameCount = 1050
 
-function buildBotNames(target = classicNameCount) {
+function buildBotNames(target = 1050) {
   const seen = new Set()
   const list = []
   const add = raw => {
@@ -122,76 +67,22 @@ function buildBotNames(target = classicNameCount) {
   }
   for (const name of originalNames) add(name)
   for (const name of classicNames) add(name)
-  const classic = Math.min(target, classicNameCount)
-  for (let s = 0; s < suffixes.length && list.length < classic; s++) {
-    for (let p = 0; p < prefixes.length && list.length < classic; p++) {
+  for (let s = 0; s < suffixes.length && list.length < target; s++) {
+    for (let p = 0; p < prefixes.length && list.length < target; p++) {
       add(prefixes[p] + suffixes[s])
     }
   }
   const allPrefixes = [...prefixes, ...extraPrefixes]
   const allSuffixes = [...suffixes, ...extraSuffixes]
-  for (let s = 0; s < allSuffixes.length && list.length < classic; s++) {
-    for (let p = 0; p < allPrefixes.length && list.length < classic; p++) {
+  for (let s = 0; s < allSuffixes.length && list.length < target; s++) {
+    for (let p = 0; p < allPrefixes.length && list.length < target; p++) {
       add(allPrefixes[p] + allSuffixes[s])
     }
   }
-  // Past 1,050: a new prefix with any ending, then an old prefix with a new ending. A pair that spells the same
-  // as one of the old syllables' pairs is left to the battlegrounds, and two vowels at the join read badly.
-  const oldPairs = new Set(allPrefixes.flatMap(prefix => allSuffixes.map(suffix => (prefix + suffix).toLowerCase())))
-  const later = (prefix, suffix) => {
-    if (/[aeiouy]$/i.test(prefix) && /^[aeiouy]/i.test(suffix)) return
-    if (prefix.slice(-1).toLowerCase() === suffix[0] && prefix.slice(-2).toLowerCase() === suffix.slice(0, 2)) return
-    if (!oldPairs.has((prefix + suffix).toLowerCase())) add(prefix + suffix)
-  }
-  for (const suffix of [...allSuffixes, ...laterSuffixes]) for (const prefix of laterPrefixes) later(prefix, suffix)
-  for (const suffix of laterSuffixes) for (const prefix of allPrefixes) later(prefix, suffix)
   return list
 }
 
-export const botNames = buildBotNames(2100)
-// The written names, whose sex the lists above decide; only the syllable names are read by their ending.
-const classicNameSet = new Set([...originalNames, ...classicNames].map(name => name.toLowerCase()))
-
-/**
- * The name for the `index`th world bot: its own place in botNames (with a number once the list comes round), as
- * before. A name already taken (by a bot renamed to fit its job, see planRoster) or one that does not fit `sex` (a
- * Bard is always a man, a Dancer always a woman) gives way to the next free name that fits.
- * @param {number} index
- * @param {{ sex?: string, taken?: Set<string> }} [options]
- */
-export function botNameFor(index, { sex, taken = new Set() } = {}) {
-  for (let step = 0; step < botNames.length * 4; step++) {
-    const at = index + step
-    const name = botNames[at % botNames.length] + (at >= botNames.length ? String(Math.floor(at / botNames.length) + 1) : "")
-    if (taken.has(name.toLowerCase())) continue
-    const reads = nameSex(name)
-    if (sex && reads && reads !== sex) continue
-    return name
-  }
-  throw new Error(`No free bot name fits a ${sex === "F" ? "woman" : "man"} from position ${index}.`)
-}
-
-/**
- * A new name for a saved bot renamed to fit its job (a Bard is a man, a Dancer a woman): a free name from the list
- * that reads as `sex`, else one made of syllables with that sex's ending (Delira, Corric), never one the list will
- * give a later bot. Prefixes that end in a vowel or y, or in the ending's first letter, are left out, so no name
- * reads like Eryira or Cyrric.
- */
-export function fittingName(sex, taken = new Set()) {
-  const free = name => !taken.has(name.toLowerCase())
-  const listed = botNames.find(name => free(name) && nameSex(name) === sex)
-  if (listed) return listed
-  const inList = new Set(botNames.map(name => name.toLowerCase()))
-  for (const ending of sex === "F" ? ["ira", "ia"] : ["ric", "or", "an"]) {
-    for (const prefix of prefixes) {
-      const name = prefix + ending
-      if (/[aeiouy]$/.test(prefix) || prefix.endsWith(ending[0])) continue
-      if (inList.has(name.toLowerCase()) || !free(name) || nameSex(name) !== sex) continue
-      return name
-    }
-  }
-  return undefined
-}
+export const botNames = withForkNames(buildBotNames(1050), { written: [...originalNames, ...classicNames], prefixes, extraPrefixes, suffixes, extraSuffixes })
 
 /**
  * Names for battleground bots: the same syllables as the world's names, in pairs the world's list never reaches,
