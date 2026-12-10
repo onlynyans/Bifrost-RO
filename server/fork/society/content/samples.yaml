@@ -27,7 +27,7 @@ cards:
     reviewed: false
     cast:
       a: {}
-      b: { near: a, within: 5 }
+      b: { near: a, within: 7 }
     needs:
       place.here: { all: [kafra] }
     beats:
@@ -41,7 +41,7 @@ cards:
     reviewed: false
     cast:
       a: {}
-      b: { near: a, within: 5 }
+      b: { near: a, within: 7 }
     needs:
       place.inTown: true
     beats:
@@ -118,7 +118,7 @@ cards:
     reviewed: false
     cast:
       a: {}
-      b: { near: a, within: 5 }
+      b: { near: a, within: 7 }
     needs:
       place.inTown: true
     beats:
@@ -136,7 +136,7 @@ cards:
     reviewed: false
     cast:
       a: {}
-      b: { near: a, within: 5 }
+      b: { near: a, within: 7 }
     needs:
       place.inTown: true
     beats:
@@ -151,7 +151,7 @@ cards:
     reviewed: false
     cast:
       a: { speaker.sitting: true }
-      b: { near: a, within: 5, speaker.sitting: false }
+      b: { near: a, within: 7, speaker.sitting: false }
     needs:
       place.inTown: true
     beats:

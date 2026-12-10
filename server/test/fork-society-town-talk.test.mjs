@@ -32,19 +32,24 @@ function contentWith(cards) {
 const pairCard = { id: "test.pair", tier: "ambient", moment: "exchange", reviewed: true, cast: { a: { "speaker.sitting": true }, b: { near: "a", within: 5 } }, needs: { "place.inTown": true },
   beats: [{ who: "a", say: ["Sit down if you like, {b}."] }, { who: "b", say: [["In a moment.", "I want to look round first."]], wait: 3 }, { who: "a", say: ["As you wish."], emote: "ok", wait: 3 }] }
 const soloCard = { id: "test.solo", tier: "ambient", moment: "idle", reviewed: true, cast: { a: {} }, needs: { "place.inTown": true }, beats: [{ who: "a", say: ["Quiet today."] }] }
+/** More written solo lines, so the director has something to add for a while. */
+const soloCards = ["Busy today.", "Warm today.", "Cold today.", "Slow today.", "Loud today."].map((text, index) => ({ ...soloCard, id: `test.solo.${index}`, beats: [{ who: "a", say: [text] }] }))
+const otherPair = { ...pairCard, id: "test.pair.two", beats: [{ who: "a", say: ["Still here, {b}?"] }, { who: "b", say: ["Still here."], wait: 3 }] }
 
 /**
  * A layer over a sitter and a wanderer three cells apart in Payon, with a player in sight of both.
- * @param {{ settings?: Record<string, unknown>, cards?: object[], names?: [string, string], random?: () => number }} [options]
+ * @param {{ settings?: Record<string, unknown>, cards?: object[], names?: [string, string], random?: () => number, before?: (root: string) => void,
+ *   bAt?: [number, number] }} [options]  `before` changes the folder before the layer starts; `bAt` moves the wanderer
  */
-async function town({ settings = playing, cards = [pairCard, soloCard], names: [first, second] = ["Sitter", "Walker"], random = () => 0 } = {}) {
+async function town({ settings = playing, cards = [pairCard, soloCard], names: [first, second] = ["Sitter", "Walker"], random = () => 0, before, bAt = [153, 100] } = {}) {
   const clock = handClock()
   const root = tempRoot()
   writeSettings(root, settings)
   writeLocale(root)
+  before?.(root)
   const a = new FakeBot({ name: first, role: "sitter" }, "payon", 150, 100)
   a.sitting = true
-  const b = new FakeBot({ name: second, role: "wanderer" }, "payon", 153, 100)
+  const b = new FakeBot({ name: second, role: "wanderer" }, "payon", ...bAt)
   const bots = [a, b]
   for (const bot of bots) bot.units.set(900001, { id: 900001, kind: 0, name: "Player", position: { x: 152, y: 104 } })
   /** @type {string[]} */
@@ -67,12 +72,13 @@ test("the director's job runs every 2 seconds", () => {
 })
 
 test("Town talk on: the director adds an exchange near a due listener, holds both bots, and drops their own idle lines meanwhile", async () => {
-  const { layer, clock, root, a, b, pass, held } = await town()
+  const { layer, clock, root, a, b, pass, held } = await town({ cards: [pairCard, soloCard, ...soloCards] })
   assert.equal(layer.live().mode, "on")
   await layer.run("director")
   assert.deepEqual([a.spoken, b.spoken], [["Sit down if you like, Walker."], []], "the sitter is cast first and speaks at once")
   for (const ms of held()) assert.ok(ms > 0 && ms <= holdLimit, `held, 12 seconds at most (${ms})`)
   assert.deepEqual([a.acts[0], b.acts[0]], [["turn", 6], ["turn", 2]], "facing each other")
+  const set = [a.townTalkHold, b.townTalkHold]
   // Their own routines speak during the exchange: an idle line is dropped, and any other line of his passes.
   a.say(hisIdle)
   b.say(hisIdle)
@@ -85,23 +91,28 @@ test("Town talk on: the director adds an exchange near a due listener, holds bot
   assert.deepEqual(b.spoken.slice(1), ["In a moment.", "I want to look round first."], "a beat of two messages, in order, a second or two apart")
   await pass(4000)
   assert.deepEqual([a.spoken, a.acts.at(-1)], [["Sit down if you like, Walker.", "As you wish."], ["emote", 21]])
-  assert.deepEqual(held(), [0, 0], "released when it ends")
+  assert.deepEqual([a.townTalkHold, b.townTalkHold], set, "an exchange that plays through leaves its holds to run out a moment after the last word")
   assert.equal(a.waiters.length + b.waiters.length, 0)
   const live = layer.live()
   assert.deepEqual([live.director.exchanges, live.director.holds.set, live.director.playing], [{ started: 1, finished: 1, cutOff: 0, reasons: {} }, 2, 0])
+  assert.deepEqual([live.director.exchangesCast, live.director.solo], [1, 0], "the director's own counts keep their own names beside the stage's")
   assert.ok(live.cpu.parts.director.calls >= 4, "the director's own time is measured")
   const feed = live.maps.payon.filter((/** @type {any} */ line) => line.card === "test.pair")
   assert.deepEqual(feed.map((/** @type {any} */ line) => [line.name, line.beat, line.part, line.text, line.heard, line.added]), [
     ["Sitter", 0, undefined, "Sit down if you like, Walker.", 1, true], ["Walker", 1, 0, "In a moment.", 1, true], ["Walker", 1, 1, "I want to look round first.", 1, true], ["Sitter", 2, undefined, "As you wish.", 1, true],
   ])
   // The listener heard the card, so it doesn't come again within the hour; solo lines fill the gaps, 40 seconds apart for each bot.
-  // The upstream's own tagged lines are cards too, so the director adds those as well.
-  await pass(120000)
+  // The director adds written cards only: the upstream's own tagged lines are cards too, but they keep his pacer.
+  await pass(180000)
   const later = layer.live()
   assert.equal(later.director.exchanges.started, 1)
   assert.deepEqual([a.spoken.filter(line => line === "Quiet today.").length, b.spoken.filter(line => line === "Quiet today.").length].sort(), [0, 1], "the solo card, heard once")
   const added = later.maps.payon.filter((/** @type {any} */ line) => line.added && !line.dropped && line.moment === "idle")
-  assert.ok(added.length >= 4 && new Set(added.map((/** @type {any} */ line) => line.card)).size === added.length, `solo lines were added, no card twice (${added.length})`)
+  assert.equal(added.length, 6, "each of the six written solo lines was added once, and then nothing fit")
+  assert.equal(new Set(added.map((/** @type {any} */ line) => line.card)).size, 6, "no card twice")
+  assert.ok(added.every((/** @type {any} */ line) => String(line.card).startsWith("test.solo")), "none of his own lines among them")
+  assert.equal(later.maps.payon.filter((/** @type {any} */ line) => line.added && line.dropped === "nothingFit").length, 1, "the record says nothing fit once, not at every try")
+  assert.ok(later.director.nothingFit > 1)
   for (const name of ["Sitter", "Walker"]) {
     const times = added.filter((/** @type {any} */ line) => line.name === name).map((/** @type {any} */ line) => line.play)
     assert.ok(times.every((/** @type {number} */ at, /** @type {number} */ index) => index === 0 || at - times[index - 1] >= 40000), `${name}'s fork lines are 40 seconds apart: ${times}`)
@@ -113,7 +124,7 @@ test("Town talk on: the director adds an exchange near a due listener, holds bot
 })
 
 test("an interruption through the layer: the exchange ends, both are released, and the bots are cast again only after 40 seconds", async () => {
-  const { layer, a, b, pass, held } = await town({ cards: [pairCard] })
+  const { layer, a, b, pass, held } = await town({ cards: [pairCard, otherPair] })
   await layer.run("director")
   assert.equal(a.spoken.length, 1)
   b.event({ type: "partyInvite", partyId: 3, name: "Party" })
@@ -123,6 +134,14 @@ test("an interruption through the layer: the exchange ends, both are released, a
   const live = layer.live()
   assert.deepEqual(live.director.exchanges, { started: 1, finished: 0, cutOff: 1, reasons: { partyInvite: 1 } })
   assert.equal(live.maps.payon.at(-1).cut, "partyInvite")
+  // The listener was due again 15 seconds on, and another exchange is written for these two; it waits for the 40
+  // seconds every bot keeps between fork lines, counted from the cut.
+  await pass(18000)
+  assert.equal(layer.live().director.exchanges.started, 1, "38 seconds after the cut: not yet")
+  await pass(4000)
+  const again = layer.live()
+  assert.equal(again.director.exchanges.started, 2, "and at 40 seconds they are cast again")
+  assert.equal(a.spoken[1], "Still here, Walker?")
   await layer.stop()
 })
 
@@ -139,14 +158,58 @@ test("Town talk off: the director adds nothing, holds nobody, and bots speak as 
   await layer.stop()
 })
 
-test("switching Town talk off during an exchange ends it at its next beat", async () => {
+test("Town talk going off ends an exchange at once: the host's switch, and the layer switching itself off", async () => {
   const { layer, root, a, b, pass, held } = await town({ cards: [pairCard] })
   await layer.run("director")
+  assert.ok(held().every(ms => ms > 0))
   writeSettings(root, { ...playing, townTalk: false })
   await layer.run("settings")
+  assert.deepEqual([held(), a.waiters.length + b.waiters.length], [[0, 0], 0], "released as the setting is read, not at the next beat")
+  assert.deepEqual(layer.live().director.exchanges, { started: 1, finished: 0, cutOff: 1, reasons: { switchedOff: 1 } })
   await pass(10000)
-  assert.deepEqual([a.spoken.length, b.spoken, held()], [1, [], [0, 0]])
-  assert.deepEqual(layer.live().director.exchanges.reasons, { switchedOff: 1 })
+  assert.deepEqual([a.spoken.length, b.spoken], [1, []])
+  await layer.stop()
+  // Twenty errors in ten minutes switch the layer off, and that ends what is playing too.
+  const faulty = await town({ cards: [pairCard] })
+  await faulty.layer.run("director")
+  assert.ok(faulty.held().every(ms => ms > 0))
+  for (let count = 0; count < 20; count++) faulty.layer.fault("a test", new Error("broken"))
+  assert.equal(faulty.layer.live().mode, "switchedOff")
+  assert.deepEqual([faulty.held(), faulty.a.waiters.length + faulty.b.waiters.length], [[0, 0], 0])
+  assert.deepEqual(faulty.layer.live().director.exchanges.reasons, { switchedOff: 1 })
+  await faulty.layer.stop()
+})
+
+test("live.json is written again at once when a setting changed, though the feed didn't and 15 seconds haven't passed", async () => {
+  const { layer, root } = await town({ cards: [soloCard], settings: { ...playing, townTalk: false } })
+  const file = path.join(root, ".bifrost", "world", "society", "live.json")
+  const mode = () => JSON.parse(readFileSync(file, "utf8")).mode
+  await layer.run("live")
+  assert.equal(mode(), "off")
+  await layer.run("live")
+  writeSettings(root, playing)
+  await layer.run("settings")
+  await layer.run("live")
+  assert.equal(mode(), "on", "the page sees the switch at its next read")
+  writeSettings(root, { ...playing, townTalk: false })
+  await layer.run("settings")
+  await layer.run("live")
+  assert.equal(mode(), "off")
+  await layer.stop()
+})
+
+test("matching the writing: a bot heard from past the director's count still says its line in place, as the upstream's bots would", async () => {
+  // The wanderer stands 10 cells from the player: inside hearing (9) and the two cells allowed past it, outside the
+  // 8 cells the director counts bots in. The sitter is signed out. The director's count finds nothing to say here.
+  const { layer, a, b, pass } = await town({ settings: { townTalk: true, playUnreviewed: true }, cards: [soloCard], bAt: [162, 104] })
+  a.session.idle = true
+  await pass(4000)
+  const live = layer.live()
+  assert.deepEqual(live.director.pace, [{ gapSeconds: null, sayable: 0, addable: 0 }])
+  assert.deepEqual([b.spoken, live.director.nothingFit, live.director.solo], [[], 0, 0], "the director has nothing to add, and tries nothing")
+  b.say(hisIdle)
+  assert.equal(b.spoken.length, 1, "his own idle line is swapped for a card and said: the spot is no quieter than without Town talk")
+  assert.deepEqual([layer.live().tally.swapped, layer.live().tally.notDue], [1, 0])
   await layer.stop()
 })
 
@@ -178,19 +241,25 @@ test("the longest message with the longest name is said, and one byte more is ne
   assert.equal(`${speaker} : ${longest}`.length, 200)
   assert.doesNotThrow(() => chatMessage(speaker, longest))
   await layer.stop()
-  // The content checks let a slot's longest fill count; an install whose own name runs longer still can't push a line past the limit.
+  // The content checks count a slot at its longest fill: 50 characters for an item's name. An install whose own name
+  // for the item runs to 51 makes the line 175 characters, 201 bytes with the longest name, and it is never sent.
   const slotted = { ...soloCard, id: "test.item", beats: [{ who: "a", say: [`${"y".repeat(lineLimit - 50)}{item:909}`] }] }
-  const over = await town({ settings: { ...playing, exchangeShare: 0 }, cards: [slotted], names })
-  const items = path.join(over.root, ".bifrost", "locale", "en", "items", "0.json")
-  writeFileSync(items, JSON.stringify({ 909: { id: 909, name: "J".repeat(51) } }))
-  writeFileSync(path.join(over.root, ".bifrost", "world", "society", "settings.json"), JSON.stringify({ ...playing, exchangeShare: 0, noRepeatMinutes: 2 }))
-  await over.layer.run("settings")
-  await over.layer.run("content")
-  await over.pass(10000)
+  const longItem = (/** @type {string} */ root) => writeFileSync(path.join(root, ".bifrost", "locale", "en", "items", "0.json"), JSON.stringify({ 909: { id: 909, name: "J".repeat(51) } }))
+  const over = await town({ settings: { ...playing, exchangeShare: 0 }, cards: [slotted], names, before: longItem })
+  await over.pass(40000)
   const live = over.layer.live()
-  if (live.director.tooLong) assert.deepEqual([...over.a.spoken, ...over.b.spoken], [], "the line that would run to 201 bytes is not said")
-  else assert.ok([...over.a.spoken, ...over.b.spoken].every(line => `${names[0]} : ${line}`.length <= 200))
+  assert.deepEqual([...over.a.spoken, ...over.b.spoken], [], "the line that would run to 201 bytes is not said")
+  assert.ok(live.director.tooLong >= 2, `the director counts each try (${live.director.tooLong})`)
+  assert.deepEqual([live.director.solo, live.director.nothingFit], [0, 0])
+  const dropped = live.maps.payon.filter((/** @type {any} */ line) => line.dropped === "tooLong")
+  assert.deepEqual(dropped.map((/** @type {any} */ line) => [line.card ?? null, line.text ?? null, line.added]), [[null, null, true]], "and the feed says so once")
+  // The same card with the item's name at its 50 characters is said: the limit is exactly the game's.
+  const fitsJust = await town({ settings: { ...playing, exchangeShare: 0 }, cards: [slotted], names,
+    before: root => writeFileSync(path.join(root, ".bifrost", "locale", "en", "items", "0.json"), JSON.stringify({ 909: { id: 909, name: "J".repeat(50) } })) })
+  await fitsJust.pass(4000)
+  assert.deepEqual([...fitsJust.a.spoken, ...fitsJust.b.spoken].map(line => line.length), [lineLimit])
   await over.layer.stop()
+  await fitsJust.layer.stop()
 })
 
 test("what throws on the way is counted and never reaches the upstream's code", async () => {
@@ -213,7 +282,7 @@ test("what throws on the way is counted and never reaches the upstream's code", 
   b.units = new Map()
   const live = layer.live()
   assert.match(live.errors.last.where, /the director job/)
-  assert.deepEqual(held(), [0, 0])
+  assert.ok(held().every(ms => ms <= holdLimit) && a.spoken.length === 2, "nobody is held anew and nothing more is said")
   assert.equal(live.mode, "on", "a few errors don't switch the layer off")
   await layer.stop()
 })
