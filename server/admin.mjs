@@ -1463,6 +1463,7 @@ export async function startAdmin({
       }
 
       const fileMap = { "/": "index.html", "/index.html": "index.html", "/admin.css": "admin.css", "/admin.js": "admin.js", "/world.html": "world.html", "/world.js": "world.js" }
+      Object.assign(fileMap, await import("./fork/admin/pages.mjs").then(fork => fork.pages, () => ({}))) // Bifrost fork: the Town talk page's files (spec 01), which live in server/fork/admin.
       const target = fileMap[pathname]
       if (!target) {
         response.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" })

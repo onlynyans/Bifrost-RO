@@ -1,0 +1,101 @@
+<!doctype html>
+<!-- Bifrost fork, living world (spec 01, "The Town talk page"): a rough draft of the Town talk page. It shows
+     roughly what the page will hold, one plainly labelled block for each thing, and works well enough to use
+     until Bifrost's interface is reworked; then it is replaced. It takes nothing from the admin page's styles.
+     talk-data.js asks the admin actions for plain data; talk-draft.js draws it, every value as text. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Town talk (draft)</title>
+  <style>
+    body { font: 14px/1.45 sans-serif; max-width: 1000px; margin: 1em auto; padding: 0 1em; }
+    section { border: 1px solid #999; padding: 0 1em 1em; margin: 1em 0; }
+    .draft { border: 2px dashed #b8860b; padding: .5em 1em; }
+    .small { font-size: 12px; color: #555; }
+    .problem { color: #b00020; }
+    .line { border-top: 1px solid #ccc; padding: .4em 0; }
+    .line p { margin: .1em 0; }
+    input[type="number"] { width: 6em; }
+    td, th { text-align: left; padding: 0 1em 0 0; }
+  </style>
+</head>
+<body>
+  <p class="draft"><strong>Draft.</strong> This page shows roughly what the Town talk page will hold and where. It works, and it will be replaced when Bifrost's interface is reworked.</p>
+  <h1>Town talk</h1>
+  <p id="notice" class="problem" hidden></p>
+
+  <section>
+    <h2>1. State</h2>
+    <p id="state"><strong id="state-word">Checking</strong></p>
+    <ul id="state-facts"></ul>
+    <h3>Town talk's own CPU time</h3>
+    <p id="cpu"></p>
+    <table><thead><tr><th>Part</th><th>Time, ms</th><th>Runs</th></tr></thead><tbody id="cpu-parts"></tbody></table>
+    <h3>What became of bots' lines since the bots started</h3>
+    <table><tbody id="tally"></tbody></table>
+  </section>
+
+  <section>
+    <h2>2. Switch and settings</h2>
+    <form id="settings">
+      <p><label><input id="set-on" type="checkbox"> <strong>Town talk on</strong></label><br>
+        <span class="small">On: near a player in a town, bots say lines that fit the place and the speaker. Off: bots speak as they did before Town talk. Either way, a line that names something its place lacks is dropped.</span></p>
+      <p>How often a player hears a line:<br>
+        <label><input id="set-pace-match" type="radio" name="pace"> Match the writing: the more lines are written, the more often bots speak</label><br>
+        <label><input id="set-pace-fixed" type="radio" name="pace"> A fixed gap of <input id="set-gap" type="number"> seconds between lines (15 to 3600)</label></p>
+      <p><label>A player doesn't hear the same line again within <input id="set-repeat" type="number"> minutes (1 to 1440)</label></p>
+      <p><label>Conversations between two bots: <input id="set-exchanges" type="number" step="any"> % of the times bots speak (0 to 100)</label></p>
+      <p><label><input id="set-unchecked" type="checkbox"> Play lines that nobody has checked yet</label> <span class="small">For a test world. On a world with players, leave it off.</span></p>
+      <p><label>Keep the record of what players heard for <input id="set-days" type="number"> days (1 to 365)</label>, <label>and at most <input id="set-megabytes" type="number"> MB (1 to 10000)</label></p>
+      <p><button type="submit">Save settings</button> <button id="settings-undo" type="button">Undo changes</button> <span id="settings-status" class="small"></span></p>
+      <ul id="settings-problems" class="problem" hidden></ul>
+    </form>
+  </section>
+
+  <section>
+    <h2>3. Live feed, by town</h2>
+    <p class="small">What bots are saying now, with why each line was chosen. The last 200 lines of each map, since the bots started.</p>
+    <p><label>Town or map <select id="feed-map"></select></label>
+      <label><input id="feed-heard" type="checkbox"> Only lines a player heard</label>
+      <label><input id="feed-said" type="checkbox"> Hide lines that were not said</label>
+      <label><input id="feed-pause" type="checkbox"> Pause</label></p>
+    <p id="feed-status" class="small"></p>
+    <div id="feed-list"></div>
+  </section>
+
+  <section>
+    <h2>4. What players heard</h2>
+    <p class="small">Kept on disk. A line is recorded when a player was within hearing of the bot that said it.</p>
+    <p><label>Day (UTC) <select id="record-day"></select></label>
+      <label>Town or map <select id="record-map"></select></label>
+      <button id="record-read" type="button">Read again</button></p>
+    <p id="record-status" class="small"></p>
+    <div id="record-list"></div>
+  </section>
+
+  <section>
+    <h2>5. Lines</h2>
+    <p id="content-summary"></p>
+    <h3>Files refused</h3>
+    <ul id="content-errors"></ul>
+    <h3>Original bot lines not yet tagged</h3>
+    <ul id="content-untagged"></ul>
+    <h3>Cards, with a button to strike one</h3>
+    <p class="small">Town talk never chooses a struck card. Striking takes effect within about 5 seconds.</p>
+    <p id="strike-notice" class="problem" hidden></p>
+    <p><label>Show <select id="content-filter">
+        <option value="all">All cards</option>
+        <option value="written">Lines written for Town talk</option>
+        <option value="unchecked">Not checked yet</option>
+        <option value="his">Original bot lines</option>
+        <option value="struck">Struck</option>
+      </select></label>
+      <label>Find by id or words <input id="content-find" type="search"></label></p>
+    <p id="content-status" class="small"></p>
+    <div id="content-cards"></div>
+  </section>
+
+  <script type="module" src="/talk-draft.js"></script>
+</body>
+</html>
