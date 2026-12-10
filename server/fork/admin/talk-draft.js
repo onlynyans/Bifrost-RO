@@ -143,7 +143,9 @@ function drawSettings() {
 async function saveSettings(event) {
   event.preventDefault()
   try {
-    live.saved = await data.save(readForm())
+    // The page may have drawn nothing yet (its first read failed); the save still happened.
+    const saved = await data.save(readForm())
+    if (live) live.saved = saved
     filledFrom = ""
     drawSettings()
   } catch (error) {
@@ -163,7 +165,8 @@ function strikeButton(card) {
   const struck = live?.saved.struck.includes(card)
   return el("p", {}, struck && el("strong", { text: "Struck. " }), el("button", { type: "button", text: struck ? "Take the strike back" : "Strike this card", onclick: async () => {
     try {
-      live.saved = await data.strike(card, !struck)
+      const saved = await data.strike(card, !struck)
+      if (live) live.saved = saved
       feedDrawn = cardsDrawn = ""
       drawFeed()
       if (record?.records) drawRecord()

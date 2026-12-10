@@ -33,14 +33,17 @@ export const struckLimit = 5000
 /** How many records of one day and town are sent at most: the record's own cap for a day (log.mjs). */
 export const recordLimit = 5000
 
-const settingKeys = /** @type {(keyof typeof settingsDefaults)[]} */ (Object.keys(settingsDefaults))
+/** The settings the save action takes. The struck list sits in the same file and has an action of its own (strike). */
+const settingKeys = /** @type {Exclude<keyof typeof settingsDefaults, "struck">[]} */ (Object.keys(settingsDefaults).filter(key => key !== "struck"))
 /** A card's id, as schema 1 writes it (schema.mjs) and as the tagged copy of his lines builds it (cards.mjs). */
 const cardId = /^[a-z0-9-]+(?:\.[a-z0-9-]+)*$/
 /** A map's folder in the talk record (log.mjs `folderOf`) and a day's file. */
 const mapFolder = /^[a-z0-9_@-]{1,40}$/
 const dayName = /^\d{4}-\d{2}-\d{2}$/
 /** Windows refuses to replace a file another process has open for a moment (the bot process reading it). */
-const busyCodes = new Set(["EPERM", "EBUSY", "EACCES"])
+// ENOENT is the bot process starting between this save's write and its rename: taking its lock, it sweeps every
+// .tmp file of the folder (store.mjs), this save's among them. Each try writes a new one.
+const busyCodes = new Set(["EPERM", "EBUSY", "EACCES", "ENOENT"])
 
 const isMap = (/** @type {unknown} */ value) => value !== null && typeof value === "object" && !Array.isArray(value)
 
