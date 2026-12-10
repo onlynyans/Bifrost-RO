@@ -1242,14 +1242,15 @@ export const jobOf = name => jobs.find(job => job.name === name)
  * The role of the world bot at `index` (Bifrost's own split). Priests and High Priests buff in town. The first 12
  * keep the classic town-heavy balance. After them, seven in ten bots live in a town, where players meet them, and
  * three hunt in the fields and dungeons; of the town bots two in five mostly sit. The roll is a hash of the index,
- * not its place in the round of jobs, so every job has hunters and town bots alike.
+ * not its place in the round of jobs, so every job has hunters and town bots alike. Bots past the first 1,000 lean
+ * the other way, two in three hunting, so a world of 1,500 has about 900 in town and 600 out in the world.
  */
 export function roleFor(index, job) {
   if (job?.buffer) return "buffer"
   if (index < 12) return index % 4 === 3 ? "hunter" : index % 3 === 0 ? "sitter" : "wanderer"
   const roll = (Math.imul(index + 1, 2654435761) >>> 0) % 1000
   // Buffers already make about one in eleven bots, so hunters take a third of the rest for three in ten overall.
-  if (roll < 330) return "hunter"
+  if (roll < (index < 1000 ? 330 : 660)) return "hunter"
   return roll % 5 < 2 ? "sitter" : "wanderer"
 }
 

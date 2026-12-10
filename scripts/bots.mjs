@@ -64,7 +64,7 @@ async function main() {
   const tier = (tierArg && !tierArg.startsWith("--") ? tierArg : process.env.BIFROST_BG_TIER ?? "standard").toLowerCase()
   if (battleground && !gearTiers.includes(tier)) throw new Error(`Battleground gear is one of ${gearTiers.join(", ")}: --battleground standard`)
   const count = Number(flag("--count") ?? (battleground ? battlegroundRosterSize : process.env.BIFROST_BOTS ?? 6))
-  if (!Number.isInteger(count) || count < 1 || count > 1000) throw new Error("Give a number of bots from 1 to 1000: --count 1000")
+  if (!Number.isInteger(count) || count < 1 || count > 2000) throw new Error("Give a number of bots from 1 to 2000: --count 1500")
   checkMapServerFdLimit(count)
   // The host says which gear tier it wants (server/battleground-crew.mjs). Heard from the start, because a player
   // can choose while the bots are still signing in.
