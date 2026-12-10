@@ -287,6 +287,12 @@ export function decideSurvival(ctx) {
   return undefined
 }
 
+/**
+ * Monster ids whose element is Undead, filled by the host from its leveling table (db/pre-re/mob_db.yml, read by
+ * server/locale/leveling.mjs), for Priests who Heal them as an attack. Empty when the table is missing.
+ */
+export const undeadMobs = new Set()
+
 /** Support (Priest / High Priest) tactical AI: Res > Emergency Heal > Status Recovery > Safety Wall > Buffs > Lex Aeterna. */
 function decideSupport(ctx, allies, mobs) {
   const { self, inventory, statuses, now, forceBuff, forceHeal, forceRes } = ctx
@@ -415,6 +421,13 @@ function decideSupport(ctx, allies, mobs) {
     if (!hasStatus(statuses, self.accountId, efst.gloria, now) && canCast(ctx, skills.gloria, 20) && now - (ctx.lastGloriaAt ?? 0) > 32000) {
       return { type: "useSkill", skill: skills.gloria, level: 5, targetId: self.accountId, tracksStatus: efst.gloria, statusMs: 28000, tag: "gloria" }
     }
+  }
+
+  // 8b. Nobody needs a hand: Heal hurts the Undead (Bifrost's own addition; in rAthena AL_HEAL on an Undead-element
+  //     target deals half the heal as Holy damage, skill.cpp). Only with SP to spare, so the party's healing comes first.
+  if (self.maxSp > 0 && pct(self.sp, self.maxSp) >= 0.5 && canCast(ctx, skills.heal, 40)) {
+    const undead = mobs.find(m => undeadMobs.has(m.job) && !m.dead && distance(self.position, m.position) <= 9 && hasLos(ctx, m.position))
+    if (undead) return { type: "useSkill", skill: skills.heal, level: 10, targetId: undead.id }
   }
 
   // 8. Kite away if monsters crowd the Priest directly.

@@ -30,7 +30,7 @@ import {
   ownBaseFor, queueForMap, queueWants, raiderReach, refugeFor, retreating, sideFor, teamFocus, teamShape,
   marchIndependently, unstackCell, withBattlefieldWalls,
 } from "./bots/battle.mjs"
-import { afterCastDelays, companionRests, decideAction, decideHomunculus, decideSurvival, findItem, missingItemCauses, reuseDelays, visibleMonsters } from "./bots/combat.mjs"
+import { afterCastDelays, companionRests, decideAction, decideHomunculus, decideSurvival, findItem, missingItemCauses, reuseDelays, undeadMobs, visibleMonsters } from "./bots/combat.mjs"
 import { battleMove, lineOf, nextBuff, playbookOf } from "./bots/playbooks.mjs"
 import {
   canReach, distance, facingDirection, findDenseCluster, findNamedNpc, findReachablePortal, formationSpot,
@@ -281,6 +281,10 @@ export async function runBots({
   // English map names for what bots say about where they go (the host's text tables; ids when there are none).
   const mapNames = JSON.parse(await readFile(path.join(root, ".bifrost", "locale", "en", "maps.json"), "utf8").catch(() => "{}"))
   const mapName = map => mapNames[map] ?? map
+  // Which monsters are Undead, for Priests who Heal them as an attack (bots/combat.mjs undeadMobs). The host's
+  // leveling table has each monster's element; without it Priests simply never do it.
+  const leveling = JSON.parse(await readFile(path.join(root, ".bifrost", "locale", "en", "leveling.json"), "utf8").catch(() => "{}"))
+  for (const [id, monster] of Object.entries(leveling.monsters ?? {})) if (monster?.element === "Undead") undeadMobs.add(Number(id))
 
   const mapPacers = new Map()
   const pacerFor = map => {
@@ -642,12 +646,17 @@ export async function runBots({
     forceSpUntil = 0
     nextTownPauseUntil = 0
     townGoal
+    // When a town Priest set out for its `townGoal`; a walk it cannot finish in half a minute is given up.
+    townGoalSince = 0
 
     // Errands (bots/errands.mjs): the one under way ({ kind: "town" | "party" | "member", ... }), when the next
     // may start, the party this bot was asked to join, its Zeny and weight (in tenths, as rAthena sends them),
     // when a hunter last came out of town and how long it hunts before going back, and its town for errands.
     errand
     nextErrandAt = 0
+    // A town bot's next outing (a party hunt, a quest, a story run, a squad, or joining another bot's) waits until
+    // this time, so it stays home for half an hour or more and players find it there (Bifrost's own pacing).
+    nextOutingAt = 0
     invitedTo
     zeny = 0
     weight = 0
@@ -753,6 +762,8 @@ export async function runBots({
       this.independentFocus = this.random() < 0.55
       // The first errand comes a few minutes in, at a different moment for each bot, so a town does not empty at once.
       this.nextErrandAt = Date.now() + between(15000, 90000, this.random)
+      // Town bots leave on their first outing anywhere in the first hour, not all at once.
+      this.nextOutingAt = Date.now() + between(5 * 60000, 60 * 60000, this.random)
       this.huntLengthMs = between(10 * 60000, 30 * 60000, this.random)
       this.session = new GameSession(loginCodec, event => this.#event(event))
     }
@@ -3480,7 +3491,12 @@ export async function runBots({
     /** A bot a party leader may ask along: a town bot on its own, with nothing under way. */
     #isFree() {
       return this.plan.role !== "hunter" && this.plan.role !== "battleground" && !this.errand && !this.party && !this.dead
-        && !this.guildOrder && !this.busyDialog && !this.session.idle && Boolean(this.position)
+        && !this.guildOrder && !this.busyDialog && !this.session.idle && Boolean(this.position) && this.#homeTimeOver()
+    }
+
+    /** Whether a town bot has stayed home long enough for another outing (always, for a hunter). */
+    #homeTimeOver(now = Date.now()) {
+      return this.plan.role === "hunter" || now >= this.nextOutingAt
     }
 
     #freeNear() {
@@ -3688,12 +3704,14 @@ export async function runBots({
 
     /** Starts the errand `chooseErrand` picks, if there is one; otherwise decides when to think about it again. */
     #startErrand(now) {
-      if (this.#startWorldHunt(now)) return true
-      if (this.#startBiolabRun(now)) return true
-      if (this.#startHocusParty(now)) return true
-      if (this.#startBranchParty(now)) return true
+      // A town bot still home from its last outing only shops or stores (bots/errands.mjs), whatever else is on.
+      const outing = this.#homeTimeOver(now)
+      if (outing && this.#startWorldHunt(now)) return true
+      if (outing && this.#startBiolabRun(now)) return true
+      if (outing && this.#startHocusParty(now)) return true
+      if (outing && this.#startBranchParty(now)) return true
       // A healthy slice of bots run native story & dungeon-access quests so the world feels genuinely alive.
-      if (now >= this.nextAdventureAt && !this.party && !this.guildOrder && this.plan.role !== "buffer"
+      if (outing && now >= this.nextAdventureAt && !this.party && !this.guildOrder && this.plan.role !== "buffer"
         && potionCount(this.inventory) >= 15 && bots.filter(bot => bot.errand?.kind === "adventure").length < Math.max(2, Math.floor(bots.length / 18))
         && this.random() < 0.35) {
         this.nextAdventureAt = now + between(8 * 60000, 20 * 60000, this.random)
@@ -3711,7 +3729,7 @@ export async function runBots({
       }
       const town = this.#errandTown()
       const keep = this.#keep()
-      const quest = this.#questOffer(now)
+      const quest = outing ? this.#questOffer(now) : undefined
       const errand = (town || quest) && chooseErrand({
         role: this.plan.role,
         town,
@@ -3724,7 +3742,7 @@ export async function runBots({
         cards: storable(this.inventory, keep).length,
         huntedMs: now - this.huntStartedAt,
         huntLengthMs: this.huntLengthMs,
-        partyOk: this.#mayLeadParty(),
+        partyOk: outing && this.#mayLeadParty(),
         questOk: Boolean(quest),
         questOpen: Boolean(quest?.resume),
       }, this.random)
@@ -3777,6 +3795,8 @@ export async function runBots({
       }
       if (errand.kind === "quest") this.nextQuestAt = now + between(10 * 60000, 25 * 60000, this.random)
       this.nextErrandAt = now + (this.plan.role === "hunter" ? 20000 : between(3 * 60000, 8 * 60000, this.random))
+      // Back from an outing, a town bot stays home 30 to 60 minutes before the next (a shop visit does not count).
+      if (this.plan.role !== "hunter" && errand.kind !== "town") this.nextOutingAt = now + between(30 * 60000, 60 * 60000, this.random)
     }
 
     #errandTick(now) {
@@ -4489,7 +4509,9 @@ export async function runBots({
         return costs.get(map)
       }
       const reach = (from, to) => Boolean(planWorldRoute(travelGraph, from, to, { maxCost: 8 }))
-      const offer = chooseQuest({ level: levelOf(this.plan), log: this.questLog, cost, reach, random: this.random })
+      // Myu's Favor takes a dozen bots at a time at most (bots/quests.mjs chooseQuest).
+      const full = giver => bots.filter(bot => bot !== this && bot.errand?.kind === "quest" && bot.errand.giver === giver).length >= 12
+      const offer = chooseQuest({ level: levelOf(this.plan), log: this.questLog, cost, reach, random: this.random, full })
       if (!offer) this.nextQuestAt = now + between(8 * 60000, 15 * 60000, this.random)
       return offer
     }
@@ -5269,12 +5291,20 @@ export async function runBots({
       }
 
       if (role === "buffer") {
-        // Town Priest: roams across city districts, keeps personal space, heals & buffs nearby players.
-        const occupied = this.#occupiedPlayerPositions()
-        if (this.random() < 0.35) {
-          const district = pickCityDistrict(this.map, this.position, { occupiedPositions: occupied, preferKinds: ["plaza", "avenue", "gate"], random: this.random })
-          const spot = pickUncrowdedCell(this.walkGrid ?? this.grid, district ?? homeAnchor, district?.radius ?? 10, occupied, this.random)
-          if (spot) this.#walkToward(spot)
+        // Town Priest (Bifrost's pacing): keeps to its own corner of town (Prontera's Priests mostly the Sanctuary),
+        // now and then steps to a free spot nearby, and heals and buffs players. A cast stops a walk under way
+        // (rAthena's unit_skilluse_id), so a step is finished before the next cast: casting at once left the
+        // Priests a cell or two from where they signed in.
+        if (this.townGoal && this.position && distance(this.position, this.townGoal) > 2 && now - this.townGoalSince < 30000) {
+          this.#walkToward(this.townGoal)
+          return this.#pause(between(1500, 2500, this.random))
+        }
+        this.townGoal = undefined
+        if (this.random() < 0.15) {
+          const occupied = this.#occupiedPlayerPositions()
+          this.townGoal = pickUncrowdedCell(this.walkGrid ?? this.grid, homeAnchor, Math.min(9, homeZone.radius ?? 9), occupied, this.random)
+          this.townGoalSince = now
+          if (this.townGoal) return this.#pause(300)
         }
         const players = [...this.units.values()].filter(u => u.kind === 0 && !u.dead && u.position && distance(u.position, this.position) <= 9)
         const familiar=players.filter(player=>(this.life?.relationships[player.name]?.trust??0)>0)
@@ -5287,16 +5317,24 @@ export async function runBots({
       }
 
       if (role === "sitter") {
-        // Pick an uncrowded spot across ANY district of this city (never clumping on top of Prontera fountain), sit & chat!
+        // Bifrost's pacing: a sitter keeps to its home spot (Prontera's are mostly round the fountain), sits a few
+        // minutes at a time and only now and then moves to a free cell nearby. Sitting still also costs the server
+        // and every client in view almost nothing, which a crowded plaza needs.
         const occupied = this.#occupiedPlayerPositions()
-        const district = pickCityDistrict(this.map, this.position, { occupiedPositions: occupied, random: this.random })
-        const spot = pickUncrowdedCell(this.walkGrid ?? this.grid, district ?? homeAnchor, district?.radius ?? 12, occupied, this.random) ?? homeAnchor
-        if (spot) this.#walkToward(spot)
-        await this.#pause(between(2500, 5500, this.random))
+        const radius = homeZone.radius ?? 12
+        if (!this.position || distance(this.position, homeAnchor) > radius + 2) {
+          this.#walkToward(pickUncrowdedCell(this.walkGrid ?? this.grid, homeAnchor, radius, occupied, this.random) ?? homeAnchor)
+          return this.#pause(between(1500, 2500, this.random))
+        }
+        if (this.random() < 0.35) {
+          const spot = pickUncrowdedCell(this.walkGrid ?? this.grid, homeAnchor, radius, occupied, this.random)
+          if (spot) this.#walkToward(spot)
+          await this.#pause(between(2500, 5500, this.random))
+        }
         if (this.#withParty() || stopping) return
-        this.#face(district ?? homeAnchor)
+        this.#face(homeAnchor)
         this.session.sit(true)
-        const end = Date.now() + between(30000, 85000, this.random)
+        const end = Date.now() + between(2 * 60000, 6 * 60000, this.random)
         while (!stopping && !this.#withParty() && Date.now() < end && !this.session.idle) {
           this.#chat(0.25)
           if (this.random() < 0.12) this.session.emote(pick([emotes.smile, emotes.think, emotes.music], this.random))
@@ -5306,11 +5344,12 @@ export async function runBots({
         return this.#pause(1500)
       }
 
-      // Wanderer: actively explores ALL districts of its city (avenues, markets, docks, sanctuaries, gates)
-      // with anti-clumping cell dispersion, and occasionally takes sightseeing trips to neighboring cities!
+      // Wanderer: strolls about its own district, now and then visits another district of its city, and rarely
+      // takes a sightseeing trip to a neighboring city (Bifrost's pacing: most strolls stay near home, so a town's
+      // plaza keeps its crowd and players find the same faces there).
       if (!this.townGoal || (this.position && distance(this.position, this.townGoal) <= 4)) {
-        // Occasionally visit another Pre-Renewal city for 6-12 minutes so towns circulate naturally.
-        if (!this.worldExplore && townMapSet.has(this.map) && this.random() < 0.06 && now >= this.cityTourEndsAt) {
+        // Rarely visit another Pre-Renewal city for 6-12 minutes so towns still circulate.
+        if (!this.worldExplore && townMapSet.has(this.map) && this.random() < 0.01 && now >= this.cityTourEndsAt) {
           const visitMap = pickNeighborCity(this.map, this.random)
           const visitDistricts = districtsFor(visitMap)
           if (visitDistricts.length && planWorldRoute(travelGraph, this.map, visitMap, { maxCost: 8, visibleWarper: this.#visibleWarper() })) {
@@ -5325,7 +5364,7 @@ export async function runBots({
           }
         }
         const occupied = this.#occupiedPlayerPositions()
-        const district = pickCityDistrict(this.map, this.position, { occupiedPositions: occupied, random: this.random })
+        const district = this.random() < 0.15 ? pickCityDistrict(this.map, this.position, { occupiedPositions: occupied, random: this.random }) : undefined
         if (district) {
           this.cityDistrict = district
           this.townGoal = pickUncrowdedCell(this.walkGrid ?? this.grid, district, district.radius ?? 12, occupied, this.random) ?? district
@@ -5344,7 +5383,8 @@ export async function runBots({
         }
         this.#chat(0.14)
         if (this.random() < 0.12) this.session.emote(pick([emotes.smile, emotes.music, emotes.nod], this.random))
-        return this.#pause(between(4500, 12000, this.random))
+        // A wanderer stands about a while before its next stroll.
+        return this.#pause(between(8000, 25000, this.random))
       }
       this.#walkToward(this.townGoal)
       return this.#pause(between(2000, 4000, this.random))

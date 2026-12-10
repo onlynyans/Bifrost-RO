@@ -131,6 +131,8 @@ const classicNameSet = new Set([...originalNames, ...classicNames].map(name => n
  * The name for the `index`th world bot: its own place in botNames (with a number once the list comes round), as
  * before. A name already taken (by a bot renamed to fit its job, see planRoster) or one that does not fit `sex` (a
  * Bard is always a man, a Dancer always a woman) gives way to the next free name that fits.
+ * @param {number} index
+ * @param {{ sex?: string, taken?: Set<string> }} [options]
  */
 export function botNameFor(index, { sex, taken = new Set() } = {}) {
   for (let step = 0; step < botNames.length * 4; step++) {
@@ -203,13 +205,17 @@ export function battlegroundNames(count) {
 
 // Verified walkable town districts across Rune-Midgarts (every coordinate verified in map_cache.dat).
 export const townZones = [
-  // Prontera spread across six distinct districts so bots explore the whole capital instead of piling on the fountain.
-  { map: "prontera", x: 156, y: 185, radius: 14, kind: "town", hub: true },
-  { map: "prontera", x: 156, y: 280, radius: 14, kind: "town", hub: true },
-  { map: "prontera", x: 234, y: 312, radius: 14, kind: "town", hub: true },
-  { map: "prontera", x: 75, y: 205, radius: 14, kind: "town", hub: true },
-  { map: "prontera", x: 238, y: 205, radius: 14, kind: "town", hub: true },
-  { map: "prontera", x: 156, y: 78, radius: 14, kind: "town", hub: true },
+  // Prontera, the capital (Bifrost's own layout): about a quarter of all town bots, most of them round the central
+  // fountain. `weight` is a hub's share counted in towns (an ordinary town is 1), so the seven hubs together hold
+  // about 7.8 towns' worth. A hub with `jobs` is mostly theirs: Priests at the Sanctuary, the knightly orders on the
+  // castle avenue. Coordinates are bots/cities.mjs's districts, walkable on the server's map cache.
+  { map: "prontera", x: 156, y: 185, radius: 14, kind: "town", hub: true, weight: 3.2 },
+  { map: "prontera", x: 234, y: 312, radius: 14, kind: "town", hub: true, weight: 1, jobs: ["Priest", "High Priest"] },
+  { map: "prontera", x: 86, y: 108, radius: 14, kind: "town", hub: true, weight: 0.9 },
+  { map: "prontera", x: 156, y: 78, radius: 14, kind: "town", hub: true, weight: 0.9 },
+  { map: "prontera", x: 156, y: 280, radius: 14, kind: "town", hub: true, weight: 0.8, jobs: ["Knight", "Lord Knight", "Crusader", "Paladin"] },
+  { map: "prontera", x: 75, y: 205, radius: 14, kind: "town", hub: true, weight: 0.5 },
+  { map: "prontera", x: 238, y: 205, radius: 14, kind: "town", hub: true, weight: 0.5 },
   // Major Pre-Renewal cities.
   { map: "izlude", x: 128, y: 114, radius: 16, kind: "town" },
   { map: "payon", x: 152, y: 230, radius: 18, kind: "town" },
@@ -308,9 +314,10 @@ const pronteraHubs = townZones.filter(z => z.hub)
  * The version of the way homes are dealt out. A saved bot whose `layout` is older gets a new home the next time
  * the roster is planned (its account, character and job stay). Layout 1 handed out towns in a cycle of 42 bots
  * while jobs came round every 21, so every town got one job only (all Bards in Payon, all Assassin Crosses in
- * Geffen); layout 2 deals homes by job (`placeHome`).
+ * Geffen); layout 2 deals homes by job (`placeHome`). Layout 4 (Bifrost's own) also deals roles again, seven in ten
+ * bots living in a town (builds.mjs `roleFor`), with Prontera's weighted hubs.
  */
-export const homeLayout = 3
+export const homeLayout = 4
 
 const zoneKey = zone => `${zone.map}:${zone.x}:${zone.y}`
 
@@ -360,8 +367,11 @@ export function placeHome(index, role, job, load, level = 99) {
       // bots of one round of jobs filled the first towns and the next round's the rest, so towns came out in two
       // sets of jobs that never met (Payon and Geffen one, Amatsu the other).
       const jitter = (Math.imul(index + 1, 2654435761) ^ Math.imul(order + 1, 40503)) >>> 0
-      // Six Prontera districts at 0.5 weight each equal 3.0 towns total, keeping Prontera lively without agglomerating.
-      const score = entry.total / (candidate.hub ? 0.5 : 1) + 2 * (entry.jobs.get(job) ?? 0) + (jitter / 4294967296) * 0.9
+      // A hub fills in proportion to its `weight` (Prontera's seven hubs hold about a quarter of the town bots). A hub
+      // kept for some jobs welcomes them without the usual one-of-each-job spread, and others only once it is full.
+      const own = candidate.jobs?.includes(job)
+      const spread = own ? -3 : 2 * (entry.jobs.get(job) ?? 0) + (candidate.jobs ? 6 : 0)
+      const score = entry.total / (candidate.weight ?? 1) + spread + (jitter / 4294967296) * 0.9
       if (score < bestScore) {
         zone = candidate
         bestScore = score

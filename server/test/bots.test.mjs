@@ -10,6 +10,7 @@ import {
 import { companionRests } from "../bots/combat.mjs"
 import { identityStatements, planBattlegroundRoster } from "../bots/builds.mjs"
 import { fittingName, nameSex, sexedNames } from "../bots/world.mjs"
+import { undeadMobs } from "../bots/combat.mjs"
 
 test("a roster is the same every time, with valid account names and a role for each bot", () => {
   const first = planRoster(12)
@@ -406,6 +407,35 @@ test("High Priest prioritizes Resurrection > Urgent Heal > Status Recovery > Buf
   assert.equal(lex.targetId, 900)
 })
 
+test("a party Priest with nobody to help Heals an Undead monster, and leaves the living alone", () => {
+  const busy = (extra = {}) => {
+    const ctx = makeCtx("High Priest", { lastMagniAt: 95000, lastSafetyWallAt: 95000, lastGloriaAt: 95000, lastLexAt: 99000, ...extra })
+    for (const id of [100, 200]) {
+      ctx.statuses.set(id, new Map([[efst.blessing, Infinity], [efst.incAgi, Infinity], [efst.assumptio, Infinity], [efst.magnificat, Infinity], [efst.gloria, Infinity], [efst.impositio, Infinity]]))
+    }
+    return ctx
+  }
+  undeadMobs.add(1015)
+  try {
+    const zombie = busy()
+    zombie.units.set(901, { id: 901, kind: 5, job: 1015, maxHp: 534, position: { x: 25, y: 20 }, dead: false })
+    const heal = decideAction(zombie)
+    assert.equal(heal.skill, skills.heal)
+    assert.equal(heal.targetId, 901)
+    // A Poring is not Undead: no Heal thrown at it.
+    const poring = busy()
+    poring.units.set(902, { id: 902, kind: 5, job: 1002, maxHp: 50, position: { x: 25, y: 20 }, dead: false })
+    assert.notEqual(decideAction(poring)?.targetId, 902)
+    // Low on SP, the Priest keeps it for the party.
+    const tired = busy()
+    tired.self.sp = 500
+    tired.units.set(901, { id: 901, kind: 5, job: 1015, maxHp: 534, position: { x: 25, y: 20 }, dead: false })
+    assert.notEqual(decideAction(tired)?.targetId, 901)
+  } finally {
+    undeadMobs.delete(1015)
+  }
+})
+
 test("survival uses Yggdrasil Berry when critical, Green Pot on silence, and stays dead for ET Resurrection", () => {
   const crit = makeCtx("Lord Knight")
   crit.self.hp = 2000
@@ -508,7 +538,10 @@ test("500-bot world roster produces unique names, spans all 80 maps, and builds 
   const allMaps = new Set([...townZones.map(z => z.map), ...huntZones.map(z => z.map)])
   assert.ok(allMaps.size >= 80)
   assert.equal(byMap.size, allMaps.size, "every Pre-Renewal town, field, and dungeon in the world list is populated at 500 bots")
-  assert.ok(byMap.get("prontera") >= 15 && byMap.get("prontera") <= 45, `Prontera hub stays bustling but uncapped: ${byMap.get("prontera")}`)
+  // Prontera, the capital, holds about a quarter of the town bots (world.mjs hub weights).
+  const townBots = roster.filter(bot => bot.role !== "hunter").length
+  const share = byMap.get("prontera") / townBots
+  assert.ok(share >= 0.2 && share <= 0.33, `Prontera holds about a quarter of the town bots: ${byMap.get("prontera")} of ${townBots}`)
 
   const accSql = batchAccountStatements(roster.slice(0, 3))
   assert.match(accSql, /INSERT INTO login/)
@@ -1219,4 +1252,26 @@ test("a companion rests beside its owner, and goes back to its owner before rest
   assert.equal(companionRests({ ...worn, besideOwner: true, resting: false, threat: 2 }), false)
   assert.equal(companionRests({ ...worn, besideOwner: true, resting: false, dead: true }), false)
   assert.equal(companionRests({ ...worn, besideOwner: true, resting: false, settings: undefined }), false)
+})
+
+test("seven in ten world bots live in a town, Prontera's Priests at the Sanctuary and its knights by the castle", () => {
+  const roster = planRoster(1000)
+  const town = roster.filter(bot => bot.role !== "hunter")
+  assert.ok(town.length >= 650 && town.length <= 750, `town bots: ${town.length}`)
+  const sitters = town.filter(bot => bot.role === "sitter").length
+  assert.ok(sitters >= 200, `sitters: ${sitters}`)
+  const prontera = town.filter(bot => bot.home.map === "prontera")
+  const at = (x, y) => prontera.filter(bot => bot.home.x === x && bot.home.y === y)
+  // The fountain is the biggest hub.
+  const fountain = at(156, 185).length
+  for (const hub of townZones.filter(zone => zone.hub && !(zone.x === 156 && zone.y === 185))) assert.ok(at(hub.x, hub.y).length <= fountain)
+  const sanctuary = at(234, 312)
+  assert.ok(sanctuary.filter(bot => ["Priest", "High Priest"].includes(bot.job)).length > sanctuary.length / 2, "the Sanctuary is mostly Priests")
+  const castle = at(156, 280)
+  assert.ok(castle.filter(bot => ["Knight", "Lord Knight", "Crusader", "Paladin"].includes(bot.job)).length > castle.length / 2, "the castle avenue is mostly knights")
+  // A roster saved under the old layout takes the new split, keeping each bot's job and level.
+  const old = planRoster(200).map(bot => ({ ...bot, layout: 3, role: "hunter" }))
+  const again = planRoster(200, old)
+  assert.ok(again.filter(bot => bot.role !== "hunter").length > 120)
+  assert.ok(again.every((bot, index) => bot.job === old[index].job && bot.level === old[index].level))
 })

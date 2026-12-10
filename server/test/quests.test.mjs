@@ -89,7 +89,7 @@ test("a bot goes for one of the nearest quests its level allows, with a hunt it 
   const seen = new Set()
   for (let seed = 0; seed < 40; seed++) {
     let calls = 0
-    const random = () => [0.1, (seed % 10) / 10, 0.3, 0.6][calls++ % 4]
+    const random = () => [(seed % 10) / 10, 0.3, 0.6][calls++ % 3]
     const choice = chooseQuest({ level: 55, log, cost, reach: (from, to) => to !== "ayo_fild02", random })
     seen.add(choice.giver.npc)
     assert.equal(choice.resume, false)
@@ -106,12 +106,18 @@ test("a bot goes for one of the nearest quests its level allows, with a hunt it 
   for (const roll of [0, 0.4, 0.9]) assert.notEqual(chooseQuest({ level: 55, log, cost: shoneOff, reach: reachAll, random: () => roll }).giver.npc, "Shone")
 })
 
-test("Myu's thousand archers are for the top levels, and now and then for others", () => {
+test("Myu's thousand archers are only for bots nothing else fits, a dozen at a time", () => {
   const cost = costs({ gef_fild05: 3.4, moc_fild17: 2 })
   assert.equal(chooseQuest({ level: 99, log: new Map(), cost, reach: reachAll, random: () => 0.5 }).giver.npc, "Myu")
   assert.equal(chooseQuest({ level: 99, log: new Map(), cost, reach: reachAll, random: () => 0.5 }).count, 1000)
   assert.equal(chooseQuest({ level: 40, log: new Map(), cost, reach: reachAll, random: () => 0.1 }).giver.npc, "Shone")
-  assert.equal(chooseQuest({ level: 40, log: new Map(), cost, reach: reachAll, random: () => 0.95 }).giver.npc, "Myu")
+  assert.notEqual(chooseQuest({ level: 40, log: new Map(), cost, reach: reachAll, random: () => 0.95 }).giver.npc, "Myu")
+  // With enough bots on her already, she is not taken, and a quest of hers left open waits.
+  const full = giver => Boolean(giver.fail)
+  assert.equal(chooseQuest({ level: 99, log: new Map(), cost, reach: reachAll, random: () => 0.5, full }), undefined)
+  const open = new Map([[byNpc("Myu").quests[1000], { objectives: [{ count: 10, max: 1000 }] }]])
+  assert.equal(chooseQuest({ level: 99, log: open, cost, reach: reachAll, full }), undefined)
+  assert.equal(chooseQuest({ level: 99, log: open, cost, reach: reachAll }).resume, true)
   // Her archers live on Geffen's field 12 and Comodo's field 8, whichever is reachable.
   const myu = byNpc("Myu")
   assert.equal(huntFor(myu, () => true).map, "gef_fild12")

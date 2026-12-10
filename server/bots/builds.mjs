@@ -1185,8 +1185,12 @@ export function planRoster(count, saved = []) {
   // Names already spoken for: every kept bot's name, and the name inside every kept account (a bot renamed to fit its
   // job keeps its old account), so a new bot's `bot<name>` account never collides with one already made.
   const taken = new Set(uniqueSaved.slice(0, count).flatMap(bot => [bot.name.toLowerCase(), bot.username.toLowerCase().replace(/^bot/, "")]))
-  const kept = uniqueSaved.slice(0, count).map((bot, index) => fitIdentity({ ...bot, level: Number.isInteger(bot.level) ? bot.level : levelFor(bot.name, bot.job) },
-    { taken, rename: sex => fittingName(sex, taken) ?? botNameFor(index, { sex, taken }) }))
+  const kept = uniqueSaved.slice(0, count).map((bot, index) => fitIdentity({
+    ...bot,
+    level: Number.isInteger(bot.level) ? bot.level : levelFor(bot.name, bot.job),
+    // A bot from an older layout takes the role this layout deals it, and so a new home below.
+    role: bot.layout === homeLayout || bot.role === "battleground" ? bot.role : roleFor(index, jobOf(bot.job)),
+  }, { taken, rename: sex => fittingName(sex, taken) ?? botNameFor(index, { sex, taken }) }))
   const stays = bot => bot.layout === homeLayout && bot.home && (bot.role !== "hunter" || fitsLevel(bot.home.map, bot.level))
   // Bots already on this layout, on ground they can hold, stay where they are; the others are placed around them.
   for (const bot of kept) if (stays(bot)) load.add(bot.home, bot.job)
@@ -1205,17 +1209,7 @@ export function planRoster(count, saved = []) {
     taken.add(name.toLowerCase())
     const username = `bot${name.toLowerCase()}`
     const random = seeded(index * 7919 + 17)
-    // First 12 keep the classic town-heavy balance; larger rosters send ~45% into fields & dungeons worldwide.
-    let role
-    if (job.buffer) {
-      role = "buffer"
-    } else if (index < 12) {
-      role = index % 4 === 3 ? "hunter" : index % 3 === 0 ? "sitter" : "wanderer"
-    } else {
-      // Every other bot hunts. Jobs come round every 22 bots, an even number, so the turn flips with each round:
-      // otherwise the same eleven jobs would always hunt and the other eleven never leave town.
-      role = (index + Math.floor(index / jobs.length)) % 2 === 1 ? "hunter" : index % 5 === 0 ? "sitter" : "wanderer"
-    }
+    const role = roleFor(index, job)
     const level = levelFor(name, job.name)
     const zone = placeHome(index, role, job.name, load, level)
     roster.push({
@@ -1243,6 +1237,21 @@ export function planRoster(count, saved = []) {
 }
 
 export const jobOf = name => jobs.find(job => job.name === name)
+
+/**
+ * The role of the world bot at `index` (Bifrost's own split). Priests and High Priests buff in town. The first 12
+ * keep the classic town-heavy balance. After them, seven in ten bots live in a town, where players meet them, and
+ * three hunt in the fields and dungeons; of the town bots two in five mostly sit. The roll is a hash of the index,
+ * not its place in the round of jobs, so every job has hunters and town bots alike.
+ */
+export function roleFor(index, job) {
+  if (job?.buffer) return "buffer"
+  if (index < 12) return index % 4 === 3 ? "hunter" : index % 3 === 0 ? "sitter" : "wanderer"
+  const roll = (Math.imul(index + 1, 2654435761) >>> 0) % 1000
+  // Buffers already make about one in eleven bots, so hunters take a third of the rest for three in ten overall.
+  if (roll < 330) return "hunter"
+  return roll % 5 < 2 ? "sitter" : "wanderer"
+}
 
 // A bot's sex: what its job requires (Bard, Dancer), else what its name reads as, else a coin toss. The toss is
 // still drawn for every bot whose job leaves it free, so the looks drawn after it from the same seed stay as before.
