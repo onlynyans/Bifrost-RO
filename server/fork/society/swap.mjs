@@ -1,0 +1,174 @@
+// @ts-check
+// Bifrost fork, living world (spec 01, "The out-of-place fix" and "Town talk"): what becomes of a line a bot is
+// about to say. The observer's wrapper round each bot's `say` asks here, with the line and a plain view of the
+// speaker, and says what comes back through the upstream's own `say`, or nothing.
+//
+// - A line that isn't one of the upstream's idle or errand lines passes as it is: greetings, replies, party and
+//   quest lines. That costs one lookup.
+// - With Town talk off, and anywhere outside a town with a fact sheet, his idle or errand line passes too, unless
+//   the always-on fix (fix.mjs) finds its place doesn't fit. That is the whole of the off state.
+// - With Town talk on, in a town, his idle or errand line is replaced by a fitting card for the same moment. It is
+//   dropped when the speaker is busy, when a player within hearing isn't due a line yet (idle lines only), and
+//   when no card fits; his own text is never said there.
+//
+// Every line is noted for the talk log. It must not reach into bots, read a clock or touch files: the view, the
+// times and the state all come in from index.mjs, which also catches whatever this throws and says his text.
+import { errandPools } from "./cards.mjs"
+import { chooseCard, countFitting } from "./choose.mjs"
+import { districtAt, placeFacts, speakerFacts } from "./facts.mjs"
+import { lineFor } from "./lines.mjs"
+import { gapFor, isDue } from "./pace.mjs"
+
+/**
+ * The speaker at the moment it speaks, as the observer sees it: plain data, never a bot.
+ * @typedef {object} Look
+ * @property {string} username
+ * @property {string} name  its character name
+ * @property {string} map
+ * @property {import("./facts.mjs").Cell | undefined} at  where it is now, a walking bot part-way along its walk
+ * @property {boolean} busy  dead, in a party, in an NPC dialog, at a stall, on an errand or signed out
+ * @property {import("./facts.mjs").SpeakerView} view
+ * @property {{ key: string, at: import("./facts.mjs").Cell }[]} listeners  the players within hearing
+ *
+ * What the layer is doing right now; index.mjs rebuilds it when settings or content change.
+ * @typedef {object} State
+ * @property {import("./cards.mjs").Content} content
+ * @property {ReturnType<typeof import("./fix.mjs").createFix>} fix
+ * @property {boolean} on  Town talk plays: the switch is on, the content is good, and the layer hasn't switched itself off
+ * @property {boolean} logging  whether lines are noted; off without the lock and once the layer switched itself off
+ * @property {number} hearing  how far chat is heard, in cells each way
+ * @property {number} window  the no-repeat window, ms
+ * @property {number | undefined} fixedGap  the host's fixed gap, ms, or undefined to match the writing
+ * @property {boolean} playUnreviewed
+ * @property {import("./lines.mjs").Names} names
+ *
+ * @typedef {object} SwapDeps
+ * @property {() => State} state
+ * @property {(text: string) => string} kindOf  greeting, reply or other, for a line that isn't idle or errand
+ * @property {ReturnType<typeof import("./pace.mjs").createHeard>} heard
+ * @property {{ note(line: import("./log.mjs").Line): void }} log
+ * @property {(name: string, text: string) => boolean} fits  whether the game's chat packet takes the line
+ * @property {() => number} playNow  play time, ms
+ * @property {() => number} wallNow  wall clock, ms
+ * @property {() => number} [random]
+ */
+
+const escaped = (/** @type {string} */ text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+
+/**
+ * Tells his other lines apart, for the talk log's kinds, from his live `lines` (server/bots/social.mjs): a line of
+ * his `greetings` pool is a greeting, a line of any other pool is "other", and a line that is in no pool is a
+ * reply (his `socialReply`, or an AI's), which can carry a player's words. His pools mark what they fill in with
+ * %s, %n and the like.
+ * @param {Record<string, unknown>} lines
+ * @returns {(text: string) => string}
+ */
+export function speechKinds(lines) {
+  /** @type {Map<string, string>} */
+  const fixed = new Map()
+  /** @type {[string, RegExp][]} */
+  const filled = []
+  for (const [pool, list] of Object.entries(lines)) {
+    for (const text of Array.isArray(list) ? list : [list]) {
+      if (typeof text !== "string") continue
+      if (!/%[a-z]/.test(text)) fixed.set(text, pool)
+      else filled.push([pool, new RegExp(`^${text.split(/%[a-z]/).map(escaped).join(".+")}$`, "s")])
+    }
+  }
+  return text => {
+    const pool = fixed.get(text) ?? filled.find(([, pattern]) => pattern.test(text))?.[0]
+    return pool === undefined ? "reply" : pool === "greetings" ? "greeting" : "other"
+  }
+}
+
+/** @param {SwapDeps} deps */
+export function createSwap({ state, kindOf, heard, log, fits, playNow, wallNow, random = Math.random }) {
+  const tally = {
+    /** His other lines, passed as they are. */
+    other: 0,
+    /** His idle and errand lines where only the fix applies: kept, and dropped as out of place. */
+    kept: 0, outOfPlace: 0,
+    /** Town talk: lines swapped for a card, and dropped for each reason. */
+    swapped: 0, notDue: 0, nothingFit: 0, busy: 0, tooLong: 0,
+    /** Each of his place-bound lines: where it was kept and where it was dropped, by map. */
+    placeBound: /** @type {Record<string, { kept: Record<string, number>, dropped: Record<string, number> }>} */ ({}),
+  }
+  /**
+   * @param {string} text
+   * @param {string} map
+   * @param {boolean} keep
+   */
+  const countPlaceBound = (text, map, keep) => {
+    const entry = (tally.placeBound[text] ??= { kept: {}, dropped: {} })
+    const side = keep ? entry.kept : entry.dropped
+    side[map] = (side[map] ?? 0) + 1
+  }
+  /**
+   * What to say in place of `text`: the same text, a card's line, or undefined for nothing.
+   * @param {string} text  what the upstream's code is about to say
+   * @param {(reach: number) => Look} look  the speaker, with the players within `reach` cells; asked only when needed
+   * @returns {string | undefined}
+   */
+  function decide(text, look) {
+    const current = state()
+    const pool = current.fix.poolOf(text)
+    if (!pool && !current.logging) return text
+    const seen = look(current.logging || current.on ? current.hearing : 0)
+    const { content } = current
+    const town = content.places.towns.has(seen.map)
+    /** @param {Partial<import("./log.mjs").Line> & { kind: string }} line */
+    const note = line => {
+      if (!current.logging) return
+      log.note({
+        at: wallNow(), play: playNow(), map: seen.map, username: seen.username, name: seen.name, heard: seen.listeners.length,
+        district: town && seen.at ? districtAt(content.places, seen.map, seen.at)?.name : undefined, ...line,
+      })
+    }
+    if (!pool) {
+      tally.other++
+      note({ kind: kindOf(text) })
+      return text
+    }
+    const moment = /** @type {Record<string, string>} */ (errandPools)[pool] ?? "idle"
+    const kind = moment === "idle" ? "idle" : "errand"
+    // A bot between maps has no place yet: nothing can be judged, so his line passes.
+    if (!seen.map || !seen.at) return text
+    if (!current.on || !town) {
+      const verdict = current.fix.check(text, seen.map, seen.at)
+      if (verdict.card?.place.length) countPlaceBound(text, seen.map, verdict.keep)
+      if (verdict.keep) tally.kept++
+      else tally.outOfPlace++
+      note({ kind, moment, card: verdict.card?.id, text, dropped: verdict.keep ? undefined : "place" })
+      return verdict.keep ? text : undefined
+    }
+    /** @param {"busy" | "notDue" | "nothingFit" | "tooLong"} reason @param {import("./log.mjs").Line["why"]} [why] */
+    const drop = (reason, why) => {
+      tally[reason]++
+      note({ kind, moment, dropped: reason, why })
+      return undefined
+    }
+    if (kind === "idle" && seen.busy) return drop("busy")
+    const now = playNow()
+    if (kind === "idle") {
+      for (const listener of seen.listeners) {
+        const spot = placeFacts(content.places, seen.map, listener.at, current.hearing)
+        const fitting = countFitting(content, spot, { playUnreviewed: current.playUnreviewed, moments: ["idle"] })
+        if (!isDue(heard.lastLine(listener.key), now, gapFor(fitting, { window: current.window, fixedGap: current.fixedGap }))) return drop("notDue")
+      }
+    }
+    const fill = { town: seen.map, district: districtAt(content.places, seen.map, seen.at)?.name, cast: { a: seen.name }, names: current.names }
+    const choice = chooseCard(content, moment, {
+      place: placeFacts(content.places, seen.map, seen.at), cast: { a: { facts: speakerFacts(seen.view, wallNow()), at: seen.at } },
+      listeners: seen.listeners.map(listener => listener.key), heard, now, window: current.window, playUnreviewed: current.playUnreviewed, fill, random,
+    })
+    if (!choice) return drop("nothingFit", { candidates: 0 })
+    const line = lineFor(choice.card.beats[0], fill, random)
+    // The content checks keep every line to 110 characters, so this only catches an install's very long name.
+    if (line === undefined || !fits(seen.name, line)) return drop("tooLong", choice.why)
+    for (const listener of seen.listeners) heard.record(listener.key, choice.card.id, now)
+    tally.swapped++
+    note({ kind: "card", moment, card: choice.card.id, beat: 0, text: line, why: choice.why })
+    return line
+  }
+  return { decide, tally: () => structuredClone(tally) }
+}
