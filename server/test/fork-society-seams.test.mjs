@@ -8,10 +8,13 @@ import { readFileSync } from "node:fs"
 import path from "node:path"
 import test from "node:test"
 import { chatMessage } from "../../client/protocol.mjs"
-import { levelOf, roles } from "../bots/builds.mjs"
+import { emotes, levelOf, roles } from "../bots/builds.mjs"
+import { facingDirection } from "../bots/navigation.mjs"
 import { giverOf, questDone, questFailed } from "../bots/quests.mjs"
 import { lines } from "../bots/social.mjs"
+import { routineRole } from "../bots/world.mjs"
 import { errandPools } from "../fork/society/cards.mjs"
+import { interruptions, replyReach } from "../fork/society/perform.mjs"
 import { atomicJson } from "../world/store.mjs"
 
 const root = path.resolve(import.meta.dirname, "../..")
@@ -82,4 +85,89 @@ test("the hook: one marked statement in runBots, right after his world worker is
   assert.match(hook, /\/\/ Bifrost fork: /, "marked, so git grep finds it")
   assert.ok(!/^import .*fork\/society/m.test(source), "no import line at the top")
   for (const shared of ["const bots = []", "const humanMaps = new Set()", "const names = new Set(roster.map(bot => bot.name))"]) assert.ok(source.includes(shared), `runBots still has ${shared}`)
+})
+
+// Phase 1d: what the director, the exchanges and the performer newly rely on.
+
+test("the hold: one marked statement in his town routine, after his errands and his fighting, before his three town roles", () => {
+  const lines = source.split("\n")
+  const holds = lines.filter(line => line.includes("townTalkHold"))
+  assert.equal(holds.length, 1, "the hold is read in one place, and set nowhere in his files")
+  const [hold] = holds
+  assert.equal(hold.trim().split(" // Bifrost fork: ")[0], "if (this.townTalkHold > now) return this.#pause(Math.min(400, this.townTalkHold - now), { fixed: true })",
+    "one statement: wait while the hold's time lies ahead, in steps of 400 ms at most, so a hold that is lifted early is noticed at once and none outlasts its time")
+  assert.match(hold, /\/\/ Bifrost fork: /, "marked, so git grep finds it")
+  assert.equal(lines[lines.indexOf(hold) + 1], "      if (role === \"buffer\") {", "right before the first of his town roles")
+  // Where it sits in #soloTick: everything that must never be held has returned before it.
+  const from = botClass.indexOf("\n    async #soloTick() {")
+  const to = botClass.indexOf("\n    /** A battleground bot:", from)
+  assert.ok(from > 0 && to > from, "his #soloTick is found")
+  const body = botClass.slice(from, to)
+  const order = [
+    "const now = Date.now()",
+    "if(this.#marketTick(now))return this.#pause(1200)",
+    "if (this.errand) return this.#errandTick(now)",
+    "&& this.#startErrand(now)) return this.#pause(300)",
+    "if (await this.#followRoute(homeZone.map, now)) return",
+    "const role = ",
+    "if (role === \"hunter\") {",
+    "this.#chat(0.08)\n        return this.#pause(between(1000, 2200, this.random))\n      }\n",
+    "townTalkHold",
+    "if (role === \"buffer\") {",
+    "if (role === \"sitter\") {",
+    "// Wanderer: strolls about its own district",
+  ]
+  let at = -1
+  for (const step of order) {
+    const next = body.indexOf(step, at + 1)
+    assert.ok(next > at, `in his #soloTick, after what came before: ${step.split("\n")[0]}`)
+    at = next
+  }
+  assert.equal(body.split("townTalkHold").length, 3, "the statement names the hold twice, and nothing else in the routine does")
+  // His loop reaches #soloTick only for a bot with no guild order and no player in its party, and never for a dead one.
+  const live = botClass.slice(botClass.indexOf("\n    async live() {"))
+  for (const step of ["if (this.plan.role === \"battleground\") {", "} else if (this.guildOrder && this.guildId) {", "} else if (this.#withParty()) {", "if (this.dead && !inParty) {", "await this.#soloTick()"]) {
+    assert.ok(live.includes(step), `his loop still has: ${step}`)
+  }
+  assert.ok(live.indexOf("} else if (this.#withParty()) {") < live.indexOf("await this.#soloTick()") && live.indexOf("if (this.dead && !inParty) {") < live.indexOf("await this.#soloTick()"))
+  assert.match(botClass, /\n    #pause\(ms, \{ fixed = false \} = \{\}\) \{/, "his #pause takes a fixed time")
+  assert.match(botClass, /const delay = Math\.max\(50, Math\.round\(ms \* scale\)\)/, "and waits at least 50 ms, so the hold's last wait can't spin")
+})
+
+test("his session still turns and emotes, and his facingDirection and emotes are what the performer expects", () => {
+  assert.match(session, /\n {2}turn\(direction, headDirection = 0\) \{ return this\.#act\(\(\) => changeDirection\(direction, headDirection\)\) \}/)
+  assert.match(session, /\n {2}emote\(id\) \{ return this\.#act\(\(\) => sendEmote\(id\)\) \}/)
+  assert.match(botClass, /\n    #face\(targetPos\) \{\n      if \(!this\.position \|\| !targetPos\) return\n      if \(this\.position\.x === targetPos\.x && this\.position\.y === targetPos\.y\) return\n      this\.session\.turn\(facingDirection\(this\.position, targetPos\)\)\n    \}/, "the performer faces a cell the way his #face does")
+  // The game's eight directions, counted from north round by the west: 0 north, 2 west, 4 south, 6 east.
+  const from = { x: 10, y: 10 }
+  assert.deepEqual([[10, 11], [9, 11], [9, 10], [9, 9], [10, 9], [11, 9], [11, 10], [11, 11]].map(([x, y]) => facingDirection(from, { x, y })), [0, 1, 2, 3, 4, 5, 6, 7])
+  assert.equal(facingDirection(from, { x: 13, y: 10 }), 6)
+  assert.ok(Object.keys(emotes).length >= 10 && Object.values(emotes).every(id => Number.isInteger(id) && id >= 0), "his emotes are ids by name")
+  for (const name of ["sweat", "ok", "smile", "think", "nod", "question", "surprise"]) assert.ok(Object.hasOwn(emotes, name), `the cards use his emote ${name}`)
+  assert.ok((botClass.match(/this\.session\.emote\(emotes\.\w+\)/g) ?? []).length >= 5, "his own code emotes the same way")
+})
+
+test("what ends an exchange is still told the way the performer's listener reads it", () => {
+  const events = readFileSync(path.join(root, "client", "map-events.mjs"), "utf8").replace(/\r\n/g, "\n")
+  assert.match(events, /return \{ type: "partyInvite", partyId: /, "a party invite")
+  assert.match(events, /return \{ type: "whisper", from: text\(/, "a whisper names who sent it")
+  assert.match(botClass, /\n    #onWhisper\(event\) \{\n      if \(names\.has\(event\.from\)\) return/, "and his own code tells a roster bot's whisper by that name")
+  assert.match(events, /return \{ type: "chat", id: data\.getUint32\(4, true\), text: /, "public chat names its speaker by id")
+  assert.match(events, /return \{ type: "chat", self: true, text: /, "and the bot's own line is marked")
+  assert.match(botClass, /case "chat":\n {10}if \(!event\.self && !this\.#withParty\(\)\) this\.#onPublicChat\(event\)/)
+  assert.match(botClass, /\n    #onPublicChat\(event\) \{\n      const speaker = this\.units\.get\(event\.id\)\n      if \(!speaker \|\| speaker\.kind !== 0 \|\| names\.has\(speaker\.name\)\) return\n      if \(!this\.position \|\| !speaker\.position \|\| distance\(this\.position, speaker\.position\) > 7\) return/,
+    "he answers a player speaking within 7 cells, which is the reach that ends an exchange")
+  assert.equal(replyReach, 7)
+  assert.match(botClass, /if \(event\.target === this\.accountId && event\.source !== this\.accountId\) \{\n {12}this\.lastHitAt = now/, "an attack on the bot")
+  assert.match(botClass, /case "vanish":\n {10}if \(event\.id === this\.accountId\) \{\n {12}if \(event\.reason === 1\) \{\n {14}this\.dead = true/, "a death is a vanish of the bot itself with reason 1")
+  assert.match(botClass, /case "map":\n {10}this\.accountId = event\.accountId\n {10}this\.#onMapEntered\(event\.map, event\.position\)\n {10}break\n {8}case "changeMap":/, "a map change")
+  assert.deepEqual([...interruptions].sort(), ["attack", "death", "mapChange", "partyInvite", "playerSpoke", "whisper"])
+})
+
+test("his routineRole still sends hunters, and anyone outside a town, to the hunting loop the hold doesn't reach", () => {
+  assert.deepEqual([routineRole("wanderer", "prontera"), routineRole("sitter", "prontera"), routineRole("buffer", "prontera")], ["wanderer", "sitter", "buffer"])
+  assert.equal(routineRole("hunter", "prontera"), "hunter", "a hunter passing through a town keeps hunting's loop, so it is never cast in an exchange")
+  assert.equal(routineRole("wanderer", "prt_fild08"), "hunter")
+  assert.match(botClass, /routineRole\(this\.plan\.role, this\.map\)/, "his #soloTick picks the routine with it")
+  assert.match(botClass, /const homeZone = this\.worldExplore\?\.zone \?\? this\.plan\.home \?\? /, "and a bot's home is its plan's")
 })
