@@ -646,7 +646,7 @@ export async function runBots({
     forceSpUntil = 0
     nextTownPauseUntil = 0
     townGoal
-    // When a town Priest set out for its `townGoal`; a walk it cannot finish in half a minute is given up.
+    // When a town Priest set out for its `townGoal`; a walk it cannot finish in a minute and a half is given up.
     townGoalSince = 0
 
     // Errands (bots/errands.mjs): the one under way ({ kind: "town" | "party" | "member", ... }), when the next
@@ -2034,11 +2034,14 @@ export async function runBots({
       const previousGoal=this.life.goal
       const goal = chooseLifeGoal(this.life, {name:this.plan.name,inTown,resting:this.sitting,bagFull:this.maxWeight>0&&this.weight/this.maxWeight>0.45,canQuest:!this.#withParty()}, now)
       if(this.#withParty())this.worldExplore=undefined
-      if(goal!==previousGoal && goal==="explore" && !this.party && !this.errand && this.hp>this.maxHp*0.6 && this.weight<this.maxWeight*0.45){
+      // A town bot still home from its last outing does not set off exploring either (Bifrost's pacing).
+      if(goal!==previousGoal && goal==="explore" && !this.party && !this.errand && this.hp>this.maxHp*0.6 && this.weight<this.maxWeight*0.45 && this.#homeTimeOver(now)){
         const zone=huntZones.filter(zone=>zone.map!==this.map&&zone.level<=levelOf(this.plan)&&zone.level>=levelOf(this.plan)-25)
           .sort((a,b)=>(this.life.visits[a.map]??0)-(this.life.visits[b.map]??0)).slice(0,6)
           .find(zone=>Boolean(planWorldRoute(travelGraph,this.map,zone.map,{maxCost:4})))
         if(zone)this.worldExplore={zone,until:this.life.goalUntil}
+        // Back from exploring, a town bot stays home a while, as after any outing.
+        if(zone && this.plan.role!=="hunter")this.nextOutingAt=this.life.goalUntil+between(30*60000,60*60000,this.random)
       }
       if (goal!==previousGoal && (goal === "story" || goal === "market")) this.nextErrandAt = Math.min(this.nextErrandAt, now)
       if (this.map && !this.life.visits[this.map]) {
@@ -3749,7 +3752,7 @@ export async function runBots({
       // A quest turned down for now is looked at again in a while, not at every thought.
       if (quest && errand?.kind !== "quest") this.nextQuestAt = now + between(4 * 60000, 12 * 60000, this.random)
       if (!errand) {
-        this.nextErrandAt = now + (this.plan.role === "hunter" ? 20000 : between(3 * 60000, 8 * 60000, this.random))
+        this.nextErrandAt = now + (this.plan.role === "hunter" ? 20000 : between(10 * 60000, 20 * 60000, this.random))
         return false
       }
       this.errand = { ...errand, since: now, stage: errand.kind === "party" ? "recruit" : "go", tries: 0, stuck: 0, reentries: 0, settleTries: 0 }
@@ -3794,7 +3797,10 @@ export async function runBots({
         this.huntLengthMs = between(15 * 60000, 30 * 60000, this.random)
       }
       if (errand.kind === "quest") this.nextQuestAt = now + between(10 * 60000, 25 * 60000, this.random)
-      this.nextErrandAt = now + (this.plan.role === "hunter" ? 20000 : between(3 * 60000, 8 * 60000, this.random))
+      // A town bot thinks of its next errand 15 to 30 minutes on (Bifrost's pacing). Every 3 to 8 minutes, one whose
+      // bag could not take 25 potions (a Priest's heavy kit) or whose Zeny ran short went back to the Tool Dealer
+      // again and again, and town bots crowded the cell outside Prontera's tool shop door.
+      this.nextErrandAt = now + (this.plan.role === "hunter" ? 20000 : between(15 * 60000, 30 * 60000, this.random))
       // Back from an outing, a town bot stays home 30 to 60 minutes before the next (a shop visit does not count).
       if (this.plan.role !== "hunter" && errand.kind !== "town") this.nextOutingAt = now + between(30 * 60000, 60 * 60000, this.random)
     }
@@ -5295,12 +5301,15 @@ export async function runBots({
         // now and then steps to a free spot nearby, and heals and buffs players. A cast stops a walk under way
         // (rAthena's unit_skilluse_id), so a step is finished before the next cast: casting at once left the
         // Priests a cell or two from where they signed in.
-        if (this.townGoal && this.position && distance(this.position, this.townGoal) > 2 && now - this.townGoalSince < 30000) {
+        if (this.townGoal && this.position && distance(this.position, this.townGoal) > 2 && now - this.townGoalSince < 90000) {
           this.#walkToward(this.townGoal)
           return this.#pause(between(1500, 2500, this.random))
         }
         this.townGoal = undefined
-        if (this.random() < 0.15) {
+        // Away from its corner (out of a shop, back from an outing), it walks straight home rather than buffing
+        // where it stands: Priests out of Prontera's tool shop stood on the cell by its door.
+        const away = !this.position || distance(this.position, homeAnchor) > (homeZone.radius ?? 9) + 3
+        if (away || this.random() < 0.15) {
           const occupied = this.#occupiedPlayerPositions()
           this.townGoal = pickUncrowdedCell(this.walkGrid ?? this.grid, homeAnchor, Math.min(9, homeZone.radius ?? 9), occupied, this.random)
           this.townGoalSince = now

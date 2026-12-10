@@ -1262,11 +1262,17 @@ test("seven in ten world bots live in a town, Prontera's Priests at the Sanctuar
   assert.ok(sitters >= 200, `sitters: ${sitters}`)
   const prontera = town.filter(bot => bot.home.map === "prontera")
   const at = (x, y) => prontera.filter(bot => bot.home.x === x && bot.home.y === y)
-  // The fountain is the biggest hub.
-  const fountain = at(156, 185).length
-  for (const hub of townZones.filter(zone => zone.hub && !(zone.x === 156 && zone.y === 185))) assert.ok(at(hub.x, hub.y).length <= fountain)
-  const sanctuary = at(234, 312)
-  assert.ok(sanctuary.filter(bot => ["Priest", "High Priest"].includes(bot.job)).length > sanctuary.length / 2, "the Sanctuary is mostly Priests")
+  // The four hubs round the fountain together are the biggest crowd, about 24 at 1,000 bots and 32 at 1,500.
+  const ring = [[156, 219], [156, 189], [139, 204], [173, 204]]
+  const fountain = ring.reduce((sum, [x, y]) => sum + at(x, y).length, 0)
+  for (const hub of townZones.filter(zone => zone.hub && !ring.some(([x, y]) => zone.x === x && zone.y === y))) assert.ok(at(hub.x, hub.y).length <= fountain)
+  assert.ok(fountain >= 18 && fountain <= 40, `fountain crowd: ${fountain}`)
+  // The Sanctuary's three spots before the church are each mostly Priests.
+  for (const [x, y] of [[226, 311], [205, 309], [217, 295]]) {
+    const sanctuary = at(x, y)
+    assert.ok(sanctuary.length > 0, `${x},${y} has bots`)
+    assert.ok(sanctuary.filter(bot => ["Priest", "High Priest"].includes(bot.job)).length > sanctuary.length / 2, `${x},${y} is mostly Priests`)
+  }
   const castle = at(156, 280)
   assert.ok(castle.filter(bot => ["Knight", "Lord Knight", "Crusader", "Paladin"].includes(bot.job)).length > castle.length / 2, "the castle avenue is mostly knights")
   // A roster saved under the old layout takes the new split, keeping each bot's job and level.
