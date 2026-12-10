@@ -41,19 +41,26 @@ services:
     environment:
       BIFROST_STORAGES: "${BIFROST_STORAGES:-9}"
       BIFROST_HELPERS: "${BIFROST_HELPERS:-off}"
+      # Bifrost fork: a second world beside the first runs its game server on other ports, which rAthena must
+      # listen on and tell the client (rathena/start.sh). Unset, rAthena keeps its own 6900, 6121 and 5121.
+      BIFROST_LOGIN_PORT: "${BIFROST_LOGIN_PORT:-}"
+      BIFROST_CHAR_PORT: "${BIFROST_CHAR_PORT:-}"
+      BIFROST_MAP_PORT: "${BIFROST_MAP_PORT:-}"
     depends_on:
       db:
         condition: service_healthy
+    # Bifrost fork: published on the ports rAthena listens on, the same numbers inside and out.
     ports:
-      - "127.0.0.1:6900:6900"
-      - "127.0.0.1:6121:6121"
-      - "127.0.0.1:5121:5121"
+      - "127.0.0.1:${BIFROST_LOGIN_PORT:-6900}:${BIFROST_LOGIN_PORT:-6900}"
+      - "127.0.0.1:${BIFROST_CHAR_PORT:-6121}:${BIFROST_CHAR_PORT:-6121}"
+      - "127.0.0.1:${BIFROST_MAP_PORT:-5121}:${BIFROST_MAP_PORT:-5121}"
     # Ready once all three servers listen and the map server has signed in to the character server. The map
     # server opens its port before that, and until then the character server leaves a player who picks a
     # character waiting with no answer. Its sign-in is the only open connection to 127.0.0.1:6121 (17E9) from
     # inside the container (state 01 in /proc/net/tcp); the probes above are closed by then.
+    # Bifrost fork: the ports follow the ones above; /proc/net/tcp gives the character server's in hex.
     healthcheck:
-      test: [CMD, bash, -ec, "for port in 6900 6121 5121; do (true </dev/tcp/127.0.0.1/$$port); done; grep -q ' 0100007F:17E9 01 ' /proc/net/tcp"]
+      test: [CMD, bash, -ec, "for port in ${BIFROST_LOGIN_PORT:-6900} ${BIFROST_CHAR_PORT:-6121} ${BIFROST_MAP_PORT:-5121}; do (true </dev/tcp/127.0.0.1/$$port); done; grep -q ' 0100007F:'$$(printf %04X ${BIFROST_CHAR_PORT:-6121})' 01 ' /proc/net/tcp"]
       interval: 3s
       timeout: 3s
       retries: 25

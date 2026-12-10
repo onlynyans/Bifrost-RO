@@ -159,6 +159,22 @@ EOF
 if [ -f conf/import/bifrost_login.txt ]; then
     cat conf/import/bifrost_login.txt >> conf/import/login_conf.txt
 fi
+# Bifrost fork: a second world beside the first runs its servers on other ports (BIFROST_LOGIN_PORT,
+# BIFROST_CHAR_PORT and BIFROST_MAP_PORT, from compose.yml). Docker publishing them is not enough: the login
+# server tells the client where the character server is, and the character server where the map server is.
+# Unset, nothing is written and rAthena keeps its own 6900, 6121 and 5121.
+if [ -n "${BIFROST_LOGIN_PORT:-}${BIFROST_CHAR_PORT:-}${BIFROST_MAP_PORT:-}" ]; then
+    login_port="${BIFROST_LOGIN_PORT:-6900}" char_port="${BIFROST_CHAR_PORT:-6121}" map_port="${BIFROST_MAP_PORT:-5121}"
+    for port in "$login_port" "$char_port" "$map_port"; do
+        if ! [[ "$port" =~ ^[1-9][0-9]{0,4}$ ]] || ((port > 65535)); then
+            echo "The game server's ports must be numbers from 1 to 65535, not '$port'." >&2
+            exit 1
+        fi
+    done
+    printf 'login_port: %s\n' "$login_port" >> conf/import/login_conf.txt
+    printf 'login_port: %s\nchar_port: %s\n' "$login_port" "$char_port" >> conf/import/char_conf.txt
+    printf 'char_port: %s\nmap_port: %s\n' "$char_port" "$map_port" >> conf/import/map_conf.txt
+fi
 # Optional quality-of-life @ commands for group-0 players, written by the admin panel.
 if [ -f conf/import/bifrost_groups.yml ]; then
     cp conf/import/bifrost_groups.yml conf/import/groups.yml
