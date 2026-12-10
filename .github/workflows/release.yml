@@ -13,6 +13,8 @@ permissions:
 
 jobs:
   release:
+    # Only the original repository publishes releases; a fork's version tags must not.
+    if: github.repository == 'LemonMantis5571/Bifrost-RO'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
