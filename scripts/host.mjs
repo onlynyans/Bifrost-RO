@@ -53,6 +53,11 @@ const hostDir = path.join(root, "host")
 const binary = path.join(hostDir, "bin", process.platform === "win32" ? "bifrost-host.exe" : "bifrost-host")
 const version = await readVersion(root)
 const preferredPort = 8099
+// Bifrost fork: a second world beside the first runs its game server on other ports (BIFROST_LOGIN_PORT and the rest,
+// compose.yml). Its bridge lets players reach only those, and the page and the bots find its login server by the
+// ?login= in their address (client/session.mjs). Unset, nothing changes.
+const gamePorts = [process.env.BIFROST_LOGIN_PORT || "6900", process.env.BIFROST_CHAR_PORT || "6121", process.env.BIFROST_MAP_PORT || "5121"]
+const pageQuery = gamePorts.join() === "6900,6121,5121" ? "" : `?login=${gamePorts[0]}`
 // While the host runs, where it is and its invite, for the bots and the director (scripts/director.mjs).
 const hostFile = path.join(root, ".bifrost", "host.json")
 
@@ -310,6 +315,7 @@ async function start() {
   // A page served from another address (a self-run tunnel) must be named to the bridge to open a game session.
   const bridgeArgs = ["-listen", `${share === "lan" ? "0.0.0.0" : "127.0.0.1"}:${port}`, "-token", token, "-max-sessions", String(maxSessions), "-web-upstream", `127.0.0.1:${web.address().port}`]
   if (sharing.publicUrl) bridgeArgs.push("-origin", new URL(sharing.publicUrl).host)
+  if (pageQuery) bridgeArgs.push("-allow", gamePorts.map(port => `127.0.0.1:${port}`).join(",")) // Bifrost fork: see gamePorts.
   const bridge = spawn(binary, bridgeArgs, {
     cwd: root, stdio: ["ignore", "pipe", "inherit"],
   })
@@ -349,7 +355,7 @@ async function start() {
     // from this computer at 127.0.0.1.
     const address = listening.replace(/^(0\.0\.0\.0|\[::\]):/, "127.0.0.1:")
     const invite = new URLSearchParams({ invite: bridgeToken })
-    const local = `http://${address}/#${invite}`
+    const local = `http://${address}/${pageQuery}#${invite}`
     let publicURL
     const printLinks = () => {
       const lines = [
@@ -360,7 +366,7 @@ async function start() {
       if (publicURL) lines.push(`  Friends:     ${publicURL}/#${invite}`)
       console.log(`${lines.join("\n")}\n`)
     }
-    const url = `http://${address}/`
+    const url = `http://${address}/${pageQuery}`
     const writeHostInfo = () => {
       const info = {
         url, token: bridgeToken, invite: local, admin: admin.url,

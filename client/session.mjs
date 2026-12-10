@@ -19,6 +19,13 @@ import { ui } from "./strings.mjs"
 
 const tick = () => Math.floor(performance.now()) >>> 0
 
+// Bifrost fork: the login server listens on 6900 unless the page's own address names another port, ?login=16900, as
+// a second world beside the first does (scripts/host.mjs). The bots' address carries it too.
+const loginPort = () => {
+  const port = Number(new URLSearchParams(globalThis.location?.search).get("login"))
+  return Number.isInteger(port) && port > 0 && port < 65536 ? port : 6900
+}
+
 export class GameSession {
   #codec
   #notify
@@ -57,7 +64,7 @@ export class GameSession {
     this.#token = token
     this.#registering = Boolean(register)
     this.#phase = "login"
-    this.#open("login", "127.0.0.1:6900", this.#codec.encodeLogin(name, password))
+    this.#open("login", `127.0.0.1:${loginPort()}`, this.#codec.encodeLogin(name, password))
   }
 
   close() {
