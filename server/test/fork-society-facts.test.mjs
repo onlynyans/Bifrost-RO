@@ -62,16 +62,9 @@ test("the fact sheets cover his 22 towns by map id, both ways", () => {
   assert.ok(places.towns.has("xmas"), "Lutie is keyed by its map id")
 })
 
-test("fountains are listed only where the evidence is, and his district names still back two of them", () => {
+test("fountains are listed only where the evidence is: a district's name alone is not evidence", () => {
   const withFountain = [...places.towns.values()].filter(place => place.features.some(feature => feature.id === "fountain")).map(place => place.town)
-  assert.deepEqual(withFountain.sort(), ["lighthalzen", "prontera", "rachel"])
-  for (const town of ["lighthalzen", "rachel"]) {
-    const fountain = places.towns.get(town)?.features.find(feature => feature.id === "fountain")
-    assert.ok(fountain)
-    const named = cityDistricts[town].find(district => district.name === "Central Fountain")
-    assert.ok(named, `${town} still has a district named Central Fountain`)
-    assert.ok(Math.hypot(named.x - fountain.x, named.y - fountain.y) <= named.radius, `${town}'s fountain lies in it`)
-  }
+  assert.deepEqual(withFountain, ["prontera"])
 })
 
 test("weather kinds match his weatherForMap, for every town and any sheet that records one", () => {
