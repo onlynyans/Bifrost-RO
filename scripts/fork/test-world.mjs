@@ -1,7 +1,7 @@
 // The test world (living-world spec 01, phase 0): a second, separate Bifrost world on this computer, run from the
 // checkout this script is in, so an agent checks its own branch there and never in the host's own world.
 //
-//   node scripts/fork/test-world.mjs start [--bots N] [--assets <folder>]   20 bots unless told, up to 1,000
+//   node scripts/fork/test-world.mjs start [--bots N] [--assets <folder>]   20 bots unless told; up to 2,000, or 1,000 beside the host's world
 //   node scripts/fork/test-world.mjs status                                   exits 0 while it runs, 3 when not
 //   node scripts/fork/test-world.mjs stop
 //   node scripts/fork/test-world.mjs account <name> [--admin | --player]      a new test account, or its group
@@ -36,8 +36,19 @@ export const defaultBots = 20
 // Measured on 2026-12-10 beside the host's world and its 2,000 bots: about 1,300 test bots into the sign-in wave,
 // Windows ran out of loopback ports (WSAEADDRINUSE and WSAENOBUFS in the test bridge's log). Every connection on the
 // PC draws on those, so new connections to either world can fail while it lasts. 1,000 stays below that, and it is
-// the most bots upstream's own host takes from v0.9.8 on (scripts/host.mjs).
-export const maxBots = 1000
+// the most while the host's world is up. With the host's world stopped there is no second crowd, and the test world
+// takes what the fork's own launcher does (scripts/host.mjs): the 2,000-bot checks of the living world need that.
+export const maxBots = 2000
+export const maxBotsBesideHost = 1000
+// The host's world counts as up while its launcher's web port answers: that process runs its bots and its bridge.
+// Its game server's containers may stay up after it; they hold no bot connections.
+export const hostWebPort = 8099
+
+// Why a crowd is refused, or undefined when it may start.
+export function crowdRefusal(bots, hostUp) {
+  if (!hostUp || bots <= maxBotsBesideHost) return undefined
+  return `The host's world is running (its page answers on port ${hostWebPort}), and more than ${maxBotsBesideHost} test bots beside it can run this PC out of loopback ports. Start with --bots ${maxBotsBesideHost} or fewer, or wait until the host's world is stopped.`
+}
 
 const root = path.resolve(import.meta.dirname, "..", "..")
 const files = dir => ({
@@ -102,7 +113,7 @@ const canonical = place => {
 }
 export const samePath = (a, b) => canonical(a) === canonical(b)
 
-// --bots N: a whole number from 0 to 1,000, 20 when not given; undefined when it is not one.
+// --bots N: a whole number from 0 to 2,000, 20 when not given; undefined when it is not one.
 export function botCount(args) {
   if (!args.includes("--bots")) return defaultBots
   const value = args[args.indexOf("--bots") + 1]
@@ -228,6 +239,22 @@ export function portTaken(port) {
   })
 }
 
+// Does anything answer on 127.0.0.1:port? Only a connection is tried, and it is closed at once: this is asked of
+// the host's own web port, which this script never listens on. A port that hangs counts as answering.
+export function portAnswers(port) {
+  return new Promise(resolve => {
+    const probe = net.connect({ port, host: "127.0.0.1" })
+    const done = answer => {
+      probe.destroy()
+      resolve(answer)
+    }
+    probe.setTimeout(1500)
+    probe.once("connect", () => done(true))
+    probe.once("timeout", () => done(true))
+    probe.once("error", () => done(false))
+  })
+}
+
 // A new worktree has no node_modules: it borrows the main checkout's, as the local pre-push hook does.
 function borrowNodeModules(main) {
   const here = path.join(root, "node_modules")
@@ -314,7 +341,9 @@ function printWorld(dir, host) {
 
 async function start(args) {
   const bots = botCount(args)
-  if (bots === undefined) refuse(`--bots takes a number of bot players from 0 to ${maxBots}, for example: start --bots 200. More than that beside the host's world can run this PC out of loopback ports.`)
+  if (bots === undefined) refuse(`--bots takes a number of bot players from 0 to ${maxBots}, for example: start --bots 200.`)
+  const crowd = crowdRefusal(bots, bots > maxBotsBesideHost && (await portAnswers(hostWebPort)))
+  if (crowd) refuse(crowd)
   const { main, refusal } = checkoutOf(root)
   if (refusal) refuse(refusal)
   const release = takeStartLock()
@@ -491,7 +520,7 @@ async function account(args) {
 
 const usage = `Usage: node scripts/fork/test-world.mjs <command>
 
-  start [--bots N] [--assets <folder>]   start the test world from this checkout (${defaultBots} bots unless told, 0 to ${maxBots})
+  start [--bots N] [--assets <folder>]   start the test world from this checkout (${defaultBots} bots unless told, 0 to ${maxBots}; ${maxBotsBesideHost} at most while the host's world is up)
   status                                 whether it runs, its invite link and its bots (exit status 0 running, 3 not)
   stop                                   stop it, wherever it was started from; its database volume stays
   account <name> [--admin | --player]    make a test world account, or change its group`
