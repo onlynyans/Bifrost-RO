@@ -41,3 +41,14 @@ test("the engine never imports render code, and every module says what it is for
     assert.match(second, /^\/\/ Bifrost fork, living world/, `${path.relative(root, file)} opens with what it is for`)
   }
 })
+
+test("only the store, the content loader, the install's names and the start-up module touch files", () => {
+  const readers = new Set(["store.mjs", "cards.mjs", "install.mjs", "index.mjs"])
+  for (const file of engine) {
+    if (readers.has(path.basename(file))) continue
+    assert.ok(!/from\s+["']node:(fs|fs\/promises|child_process|net)["']/.test(readFileSync(file, "utf8")), `${path.relative(root, file)} reads or writes files`)
+  }
+  const store = readFileSync(path.join(society, "store.mjs"), "utf8")
+  assert.ok(/import \{ atomicJson \} from "\.\.\/\.\.\/world\/store\.mjs"/.test(store), "whole files are written with his atomicJson")
+  assert.ok(!/lives\.json["'`]/.test(store.replace(/^\/\/.*$/gm, "")), "and never his lives.json")
+})
