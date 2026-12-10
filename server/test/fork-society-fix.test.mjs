@@ -16,7 +16,7 @@ const keeps = (/** @type {string} */ text, /** @type {string} */ map, /** @type 
 test("\"The fountain is busy today.\" needs a fountain in the town", () => {
   const line = "The fountain is busy today."
   assert.ok(keeps(line, "prontera", 60, 330), "anywhere in Prontera")
-  assert.ok(keeps(line, "rachel", 65, 130))
+  assert.ok(!keeps(line, "rachel", 65, 130), "his district name there is not evidence of a fountain")
   assert.ok(!keeps(line, "louyang", 217, 100), "Louyang has none")
   assert.ok(!keeps(line, "aldebaran", 140, 131))
   assert.ok(!keeps(line, "prt_fild08", 200, 200), "nor has a field")

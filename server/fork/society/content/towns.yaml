@@ -25,12 +25,10 @@ towns:
   alberta:
   aldebaran:
   yuno:
+  # His districts name a "Central Fountain" in Lighthalzen and in Rachel, but the fork's research found no source for
+  # either (Rachel has Freya's Spring, a park, elsewhere). Neither is listed until phase 1e sees one in game.
   lighthalzen:
-    features:
-      - { id: fountain, x: 158, y: 162, radius: 12, checked: "his district names (Central Fountain); confirm in game" }
   rachel:
-    features:
-      - { id: fountain, x: 130, y: 110, radius: 14, checked: "his district names (Central Fountain); confirm in game" }
   comodo:
   xmas:
   einbroch:
