@@ -14,6 +14,8 @@ export const cityDistricts = {
     { name: "West Market Street", x: 75, y: 205, radius: 14, kind: "market" },
     { name: "East Market Boulevard", x: 238, y: 205, radius: 14, kind: "market" },
     { name: "Southwest Quarter", x: 86, y: 108, radius: 14, kind: "quarter" },
+    // Bifrost's own: the open avenue south-west of the fountain, home to part of its crowd (world.mjs townZones).
+    { name: "South Avenue", x: 119, y: 117, radius: 12, kind: "avenue" },
     { name: "Southeast Fountain Walk", x: 224, y: 108, radius: 14, kind: "quarter" },
     { name: "South Gate Road", x: 156, y: 78, radius: 14, kind: "gate" },
     { name: "West Gate Plaza", x: 46, y: 206, radius: 12, kind: "gate" },
