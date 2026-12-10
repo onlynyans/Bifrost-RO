@@ -3,8 +3,10 @@
 // Every coordinate is verified walkable and connected to its city's central plaza in rAthena's map_cache.dat,
 // so town bots stroll across avenues, markets, docks, sanctuaries, and gates instead of piling on one fountain.
 import { distance, isWalkable } from "./navigation.mjs"
+// Bifrost fork: its own districts are added to the list below (fork/towns.mjs).
+import { withForkDistricts } from "../fork/towns.mjs"
 
-export const cityDistricts = {
+export const cityDistricts = withForkDistricts({
   prontera: [
     { name: "Central Fountain", x: 156, y: 185, radius: 14, kind: "plaza" },
     { name: "North Castle Avenue", x: 156, y: 280, radius: 14, kind: "avenue" },
@@ -14,8 +16,6 @@ export const cityDistricts = {
     { name: "West Market Street", x: 75, y: 205, radius: 14, kind: "market" },
     { name: "East Market Boulevard", x: 238, y: 205, radius: 14, kind: "market" },
     { name: "Southwest Quarter", x: 86, y: 108, radius: 14, kind: "quarter" },
-    // Bifrost's own: the open avenue south-west of the fountain, home to part of its crowd (world.mjs townZones).
-    { name: "South Avenue", x: 119, y: 117, radius: 12, kind: "avenue" },
     { name: "Southeast Fountain Walk", x: 224, y: 108, radius: 14, kind: "quarter" },
     { name: "South Gate Road", x: 156, y: 78, radius: 14, kind: "gate" },
     { name: "West Gate Plaza", x: 46, y: 206, radius: 12, kind: "gate" },
@@ -149,7 +149,7 @@ export const cityDistricts = {
     { name: "Harbor Pier", x: 165, y: 75, radius: 12, kind: "docks" },
     { name: "Palace Promenade", x: 255, y: 140, radius: 12, kind: "landmark" },
   ],
-}
+})
 
 export const allCityMaps = Object.keys(cityDistricts)
 
