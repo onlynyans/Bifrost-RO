@@ -1,0 +1,141 @@
+name: upstream-watch
+
+# This fork's own workflow (not upstream's). Each night it checks whether LemonMantis5571's Bifrost has commits
+# that this fork's `mine` does not. If it has, it tries rebasing `mine` onto them in this runner's throwaway
+# checkout, runs the tests and the live rAthena check on the result, and opens an issue saying what came in,
+# whether `mine` rebased cleanly (and which files conflicted if not) and whether the tests passed. It never pushes:
+# the real rebase is done by hand, on the host's PC. Each upstream commit is reported once; a newer report closes
+# the older ones.
+on:
+  schedule:
+    - cron: "0 13 * * *" # 13:00 UTC every day
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  watch:
+    # Only in forks: upstream has nothing upstream of itself.
+    if: github.repository != 'LemonMantis5571/Bifrost-RO'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      UPSTREAM: https://github.com/LemonMantis5571/Bifrost-RO.git
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: mine
+          fetch-depth: 0
+
+      - name: Look for new upstream commits
+        id: look
+        run: |
+          git remote add upstream "$UPSTREAM"
+          git fetch --quiet upstream main
+          new=$(git rev-list --count HEAD..upstream/main)
+          sha=$(git rev-parse --short upstream/main)
+          title="Upstream watch: $sha"
+          # Reported already (open or closed)? Then there is nothing new to say.
+          seen=$(gh issue list --state all --search "\"$title\" in:title" --json number --jq 'length')
+          echo "new=$new" >> "$GITHUB_OUTPUT"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "title=$title" >> "$GITHUB_OUTPUT"
+          echo "report=$([ "$new" != 0 ] && [ "$seen" = 0 ] && echo yes || echo no)" >> "$GITHUB_OUTPUT"
+          echo "Upstream main is $sha; mine lacks $new of its commits; reported before: $seen."
+
+      - name: Try the rebase
+        id: rebase
+        if: steps.look.outputs.report == 'yes'
+        run: |
+          git config user.name "upstream-watch"
+          git config user.email "upstream-watch@users.noreply.github.com"
+          git log --no-merges --format='- %h %s' HEAD..upstream/main > "$RUNNER_TEMP/incoming.md"
+          if git rebase upstream/main > "$RUNNER_TEMP/rebase.log" 2>&1; then
+            echo "clean=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "clean=no" >> "$GITHUB_OUTPUT"
+            git log -1 --format='%h %s' REBASE_HEAD > "$RUNNER_TEMP/stopped.txt" 2>/dev/null || true
+            git diff --name-only --diff-filter=U | sed 's/^/- /' > "$RUNNER_TEMP/conflicts.md"
+            git rebase --abort
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.rebase.outputs.clean == 'yes'
+        with:
+          node-version: 22
+
+      - uses: actions/setup-go@v5
+        if: steps.rebase.outputs.clean == 'yes'
+        with:
+          go-version-file: host/go.mod
+
+      - name: Test the rebased mine
+        id: test
+        if: steps.rebase.outputs.clean == 'yes'
+        run: |
+          if { npm ci && npm run build && npm test; } > "$RUNNER_TEMP/test.log" 2>&1; then
+            echo "result=passed" >> "$GITHUB_OUTPUT"
+          else
+            echo "result=failed" >> "$GITHUB_OUTPUT"
+            grep -E "^not ok|✖|FAIL|Error" "$RUNNER_TEMP/test.log" | head -20 > "$RUNNER_TEMP/failures.txt" || true
+          fi
+
+      - name: Live check against rAthena
+        id: live
+        if: steps.test.outputs.result == 'passed'
+        env:
+          BIFROST_HELPERS: "on"
+        run: |
+          if docker compose up -d --build --wait --wait-timeout 180 > "$RUNNER_TEMP/live.log" 2>&1 \
+            && npm run test:rathena >> "$RUNNER_TEMP/live.log" 2>&1; then
+            echo "result=passed" >> "$GITHUB_OUTPUT"
+          else
+            echo "result=failed" >> "$GITHUB_OUTPUT"
+          fi
+          docker compose down -v > /dev/null 2>&1 || true
+
+      - name: Open the issue
+        if: steps.look.outputs.report == 'yes'
+        env:
+          NEW: ${{ steps.look.outputs.new }}
+          SHA: ${{ steps.look.outputs.sha }}
+          TITLE: ${{ steps.look.outputs.title }}
+          CLEAN: ${{ steps.rebase.outputs.clean }}
+          TESTS: ${{ steps.test.outputs.result }}
+          LIVE: ${{ steps.live.outputs.result }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          {
+            echo "LemonMantis5571's Bifrost has **$NEW commit(s)** that \`mine\` doesn't have yet. Upstream \`main\` is now \`$SHA\`."
+            echo
+            echo "### Coming in"
+            cat "$RUNNER_TEMP/incoming.md"
+            echo
+            echo "### Trial rebase of \`mine\`"
+            if [ "$CLEAN" = yes ]; then
+              echo "**Clean**: every commit of \`mine\` applies on top."
+              echo
+              if [ "$TESTS" = passed ]; then echo "- Tests: **passed**"; else
+                echo "- Tests: **failed**. First failures:"; echo '```'; cat "$RUNNER_TEMP/failures.txt" 2>/dev/null; echo '```'; fi
+              if [ "$LIVE" = passed ]; then echo "- Live check against rAthena: **passed**"
+              elif [ "$LIVE" = failed ]; then echo "- Live check against rAthena: **failed** (see the run's log)"
+              else echo "- Live check against rAthena: not run, because the tests failed"; fi
+            else
+              echo "**Conflicts**: the rebase stopped at \`$(cat "$RUNNER_TEMP/stopped.txt" 2>/dev/null)\`, in:"
+              cat "$RUNNER_TEMP/conflicts.md"
+              echo
+              echo "Those files need resolving by hand when updating (the guide's update flow, step 4)."
+            fi
+            echo
+            echo "Nothing was pushed. [The run]($RUN) has the full logs."
+          } > "$RUNNER_TEMP/issue.md"
+          url=$(gh issue create --title "$TITLE" --body-file "$RUNNER_TEMP/issue.md")
+          echo "Opened $url"
+          # Older reports are out of date now.
+          for n in $(gh issue list --state open --search '"Upstream watch:" in:title' --json number,title \
+              --jq ".[] | select(.title != \"$TITLE\") | .number"); do
+            gh issue close "$n" --comment "Superseded by $url."
+          done
