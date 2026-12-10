@@ -15,8 +15,12 @@ export const tiers = Object.freeze(["ambient", "contextual"])
 export const moments = Object.freeze(["idle", "errand.shop", "errand.storage", "errand.save", "errand.back", "exchange"])
 /** Keys later schemas define (the catalogue's relationship scenes); schema 1 refuses them, so no file means two things. */
 export const reservedKeys = Object.freeze(["requires", "effects", "llm", "branches"])
-/** How far an exchange's second speaker may stand from its first, in cells: the director's reach (spec 01, "Hearing"). */
-export const partnerReach = 5
+/**
+ * How far an exchange's second speaker may stand from its first, in cells: the director's reach. The spec began at
+ * 5; the upstream's town routine keeps bots about 6 cells apart (`pickUncrowdedCell` in server/bots/cities.mjs
+ * rewards up to 6 cells of room), so at 5 a small host saw almost no exchanges, and the lead set 7 on 2026-12-10.
+ */
+export const partnerReach = 7
 
 const cardKeys = new Set(["id", "tier", "moment", "reviewed", "cast", "needs", "prefer", "beats", "elsewhere", "repeat", "retired"])
 const beatKeys = new Set(["who", "say", "emote", "wait"])
@@ -212,6 +216,9 @@ function checkBeats(raw, moment, parts, where, error) {
     if (beat.say !== undefined && (!Array.isArray(beat.say) || !beat.say.length)) error(`${at}.say`, "say: a list of variants, one picked each time")
     const say = Array.isArray(beat.say) ? beat.say.map((variant, index) => checkVariant(variant, parts, `${at}.say[${index}]`, error)) : []
     if (!say.length && beat.emote === undefined) error(at, "a beat says something, emotes, or both")
+    // What a listener heard is noted when a line is said: an exchange that opened with an emote alone would leave
+    // them due, and a second moment would start over the first.
+    if (!solo && index === 0 && !say.length) error(at, "an exchange opens with a line: its first beat says something")
     if (solo && !say.length) error(at, "a solo line says something")
     beats.push({ who: beat.who, say, emote: beat.emote, wait: beat.wait })
   }

@@ -2,19 +2,23 @@
 // The fork's living world (spec 01, phase 1d): the director (server/fork/society/director.mjs), over plain views of a
 // map, with no bots at all. It does nothing while Town talk is off, on a map without a player or outside a town;
 // for a listener who is due it picks the moment, the speaker, the partner and the card, in that order; it casts
-// sitters first and only bots the hold reaches; it keeps a bot's fork lines 40 seconds apart, leaves a player who
-// hasn't moved for 15 minutes alone, and waits a full gap after nothing fit. The pace counts what the bots near a
-// listener can say. Struck cards are never chosen.
+// sitters first and only bots the hold reaches; it adds written cards only, never the upstream's own lines; it keeps
+// a bot's fork lines 40 seconds apart, leaves a player who hasn't moved for an hour alone, and after nothing fit
+// tries again within half a minute. The pace counts what the bots near a listener can say, and where that is
+// nothing the wrapper still lets the upstream's lines through. Struck cards are never chosen.
 import assert from "node:assert/strict"
 import test from "node:test"
 import { stringify } from "yaml"
 import { checkContent } from "../fork/society/cards.mjs"
 import { chooseCard, countFitting, countSayable } from "../fork/society/choose.mjs"
-import { createDirector, forkGap, nearestFew, paceKept, stillFor, tickEvery } from "../fork/society/director.mjs"
+import { createDirector, forkGap, nearestFew, paceKept, paceLeast, retryMost, stillFor, tickEvery } from "../fork/society/director.mjs"
 import { placeFacts, speakerFacts } from "../fork/society/facts.mjs"
+import { createFix } from "../fork/society/fix.mjs"
 import { createObserver } from "../fork/society/observe.mjs"
 import { createHeard, gapFor } from "../fork/society/pace.mjs"
+import { partnerReach } from "../fork/society/schema.mjs"
 import { checkSettings, struckMost } from "../fork/society/settings.mjs"
+import { createSwap } from "../fork/society/swap.mjs"
 import { FakeBot } from "./fork-society-fakes.mjs"
 
 const any = { tier: "ambient", reviewed: true }
@@ -23,10 +27,18 @@ const cards = [
   { ...any, id: "solo.two", moment: "idle", cast: { a: {} }, beats: [{ who: "a", say: ["Two."] }] },
   { ...any, id: "solo.sitter", moment: "idle", cast: { a: { "speaker.role": { any: ["sitter"] } } }, beats: [{ who: "a", say: ["I like it here."] }] },
   { ...any, id: "solo.priest", moment: "idle", cast: { a: { "speaker.role": { any: ["buffer"] } } }, beats: [{ who: "a", say: ["Blessings."] }] },
-  { ...any, id: "pair.one", moment: "exchange", cast: { a: {}, b: { near: "a", within: 5 } }, beats: [{ who: "a", say: ["Hello, {b}."] }, { who: "b", say: ["Hello, {a}."] }] },
+  { ...any, id: "pair.one", moment: "exchange", cast: { a: {}, b: { near: "a", within: 7 } }, beats: [{ who: "a", say: ["Hello, {b}."] }, { who: "b", say: ["Hello, {a}."] }] },
 ]
-const content = checkContent([{ name: "towns.yaml", text: stringify({ schema: 1, towns: { prontera: {}, louyang: {} } }) }, { name: "test.yaml", text: stringify({ schema: 1, cards }) }])
+/** One line standing for the upstream's own: a card of his wanderer pool, which the wrapper may say and the director never adds. */
+const hisLine = "Anyone seen my party?"
+const content = checkContent([
+  { name: "towns.yaml", text: stringify({ schema: 1, towns: { prontera: {}, louyang: {} } }) },
+  { name: "test.yaml", text: stringify({ schema: 1, cards }) },
+  { name: "upstream.yaml", text: stringify({ schema: 1, upstream: { wanderer: [{ say: hisLine }] } }) },
+])
 assert.deepEqual(content.errors, [])
+const hisCard = "upstream.wanderer.anyone-seen-my-party"
+assert.equal(content.cards.get(hisCard)?.pool, "wanderer")
 
 const listener = { key: "1/Player", id: 1, name: "Player", at: { x: 100, y: 100 } }
 /** A bot's plain view on the map. @param {string} name @param {number} x @param {number} y @param {Partial<import("../fork/society/observe.mjs").Stand> & { role?: string }} [more] */
@@ -142,7 +154,7 @@ test("the order: the moment, then the speaker, then the partner, then the card, 
   assert.ok(pair.did.indexOf("view bot_ann") > 1 && pair.did.indexOf("view bot_ben") > pair.did.indexOf("view bot_ann"), "then the partner")
   assert.equal(pair.did.at(-1), "start exchange pair.one Ann+Ben", "and the card last")
   assert.ok(pair.did.slice(pair.did.indexOf("view bot_ben")).filter(step => step === "random").length >= 1, "the card is drawn after both are known")
-  assert.deepEqual(pair.director.tally().exchanges, 1)
+  assert.deepEqual([pair.director.tally().exchangesCast, pair.director.tally().solo], [1, 0])
   const [playing] = pair.started
   assert.deepEqual([playing.kind, playing.moment, playing.added, playing.cast, playing.script.steps.map(step => step.text)], [
     "exchange", "exchange", true, { a: { username: "bot_ann", name: "Ann" }, b: { username: "bot_ben", name: "Ben" } }, ["Hello, Ben.", "Hello, Ann."],
@@ -174,7 +186,8 @@ test("the speaker: a free bot within hearing less one, at random among the neare
   assert.equal(midway.started[0].cast.a.name, "Ben", "a bot in the middle of an exchange is passed over")
 })
 
-test("an exchange is cast from bots the hold reaches, sitters first, with the nearest partner within 5 cells and within hearing", () => {
+test("an exchange is cast from bots the hold reaches, sitters first, with the nearest partner within 7 cells and within hearing", () => {
+  assert.equal(partnerReach, 7, "the upstream's town routine keeps bots about 6 cells apart")
   const exchange = (/** @type {ReturnType<typeof stand>[]} */ speakers, rolls = [0, 0]) => {
     const one = directing(speakers, { state: { exchangeShare: 1 }, rolls })
     one.director.tick()
@@ -184,9 +197,10 @@ test("an exchange is cast from bots the hold reaches, sitters first, with the ne
   assert.equal(exchange([stand("Stander", 101, 100), stand("Sitter", 104, 100, { sitting: true }), stand("Near", 105, 100), stand("Seat", 107, 100, { sitting: true })]), "start exchange pair.one Sitter+Seat")
   // Among partners of one kind, the nearest to the speaker.
   assert.equal(exchange([stand("Ann", 101, 100), stand("Three", 104, 100), stand("Two", 101, 102)]), "start exchange pair.one Ann+Two")
-  // Six cells from the speaker is too far; the next speaker with someone in reach is taken instead.
-  assert.match(String(exchange([stand("Ann", 100, 101), stand("Ben", 106, 101)])), /^start solo /)
-  assert.equal(exchange([stand("Alone", 100, 101), stand("Ben", 106, 104), stand("Cid", 106, 107)]), "start exchange pair.one Ben+Cid")
+  // Seven cells from the speaker is in reach, eight is too far; the next speaker with someone in reach is taken instead.
+  assert.equal(exchange([stand("Ann", 100, 101), stand("Ben", 107, 101)]), "start exchange pair.one Ann+Ben")
+  assert.match(String(exchange([stand("Ann", 100, 101), stand("Ben", 108, 101)])), /^start solo /)
+  assert.equal(exchange([stand("Alone", 100, 95), stand("Ben", 106, 104), stand("Cid", 106, 107)]), "start exchange pair.one Ben+Cid")
   // A partner must be within hearing of the listener too.
   assert.match(String(exchange([stand("Ann", 108, 100), stand("Out", 111, 100)])), /^start solo /)
   // A hunter passing through, or a bot away from home, can't be held, so neither is cast in an exchange.
@@ -245,33 +259,130 @@ test("a bot says a fork line at most once every 40 seconds outside an exchange, 
   assert.equal(told.started.length, 1)
 })
 
-test("a player who hasn't moved for 15 minutes isn't a listener for the director, until they move again", () => {
+test("a player who hasn't moved for an hour isn't a listener for the director, until they move again", () => {
+  assert.equal(stillFor, 3600000, "a player who stands and listens for an hour is served, as the spec's goal says")
   const speakers = [stand("Ann", 101, 100), stand("Ben", 102, 100), stand("Cid", 103, 100), stand("Dee", 104, 100)]
   const player = { ...listener, at: { x: 100, y: 100 } }
   const one = directing(speakers, { players: [player], state: { window: 10000 } })
   one.run(stillFor - tickEvery)
   const before = one.started.length
-  assert.ok(before > 50, `lines while they are about (${before})`)
+  assert.ok(before > 200, `lines for the whole hour they stand there (${before})`)
   one.run(10 * 60000)
-  assert.deepEqual([one.started.length, one.director.tally().still], [before, 1], "none once they have stood still for 15 minutes")
+  assert.deepEqual([one.started.length, one.director.tally().still], [before, 1], "none once they have stood still for an hour")
   player.at = { x: 101, y: 101 }
   one.run(tickEvery)
   assert.deepEqual([one.started.length, one.director.tally().still], [before + 1, 0], "one step, and they are a listener again")
 })
 
-test("after nothing fit, a listener waits one full gap, and the record says so once", () => {
-  const one = directing([stand("Ann", 101, 100), stand("Ben", 102, 100)], { state: { struck: new Set(cards.map(card => card.id)), fixedGap: 60000 } })
-  one.run(58000)
-  assert.deepEqual([one.started, one.noted.map(line => [line.dropped, line.heard, line.added, line.text])], [[], [["nothingFit", 1, true, undefined]]], "one try in a gap, not one every 2 seconds")
-  one.run(4000)
-  assert.equal(one.noted.length, 2, "and the next once the gap has passed")
-  assert.equal(one.director.tally().nothingFit, 2)
+test("after nothing fit, the next try comes a gap later and within half a minute, and the record says so once", () => {
+  assert.equal(retryMost, 30000)
+  const long = directing([stand("Ann", 101, 100), stand("Ben", 102, 100)], { state: { struck: new Set(cards.map(card => card.id)), fixedGap: 600000 } })
+  long.run(retryMost)
+  assert.deepEqual([long.started, long.director.tally().nothingFit], [[], 1], "one try, not one every 2 seconds")
+  assert.deepEqual(long.noted.map(line => [line.dropped, line.heard, line.added, line.text]), [["nothingFit", 1, true, undefined]])
+  long.run(10 * 60000)
+  assert.equal(long.director.tally().nothingFit, 21, "then one every half minute, though the gap is ten minutes")
+  assert.equal(long.noted.length, 1, "the record says it once, not at every try")
+  const short = directing([stand("Ann", 101, 100), stand("Ben", 102, 100)], { state: { struck: new Set(cards.map(card => card.id)) } })
+  short.run(60000)
+  assert.equal(short.director.tally().nothingFit, 4, "a gap shorter than half a minute is waited as it is: 15 seconds")
+  // Once a card can play again, it does, and a later "nothing fit" is recorded anew.
+  short.state.struck = new Set(cards.map(card => card.id).filter(id => id !== "solo.one"))
+  short.run(16000)
+  assert.deepEqual(short.started.map(playing => playing.card.id), ["solo.one"])
+  short.run(60000)
+  assert.equal(short.noted.length, 2)
+})
+
+test("matching the writing: one nothing-fit never silences a listener, who hears a line within seconds of walking to where bots have one", () => {
+  // At the gate one Priest stands, with three cards to say: a gap of half an hour. The player heard all three
+  // within the hour, the last of them 31 minutes ago, so they are due and nothing fits.
+  const gate = stand("Priest", 101, 100, { role: "buffer" })
+  const plaza = [stand("Ann", 151, 100), stand("Ben", 153, 100)]
+  const player = { ...listener, at: { x: 100, y: 100 } }
+  const one = directing([gate, ...plaza], { players: [player], state: { fixedGap: undefined, exchangeShare: 1 } })
+  for (const id of ["solo.one", "solo.two", "solo.priest"]) one.heard.record(player.key, id, one.now() - 31 * 60000)
+  one.run(tickEvery)
+  assert.deepEqual([one.director.gapOf(player.key), one.director.tally().nothingFit, one.noted.length], [30 * 60000, 1, 1])
+  one.run(retryMost)
+  assert.equal(one.director.tally().nothingFit, 2, "the next try is half a minute on, not half an hour")
+  // They walk 50 cells to the plaza, where two bots stand who can play the exchange they haven't heard.
+  player.at = { x: 150, y: 100 }
+  one.run(paceLeast + tickEvery)
+  assert.deepEqual(one.started.map(playing => `${playing.kind} ${playing.card.id}`), ["exchange pair.one"], "a line within seconds of arriving: the new count ended the wait")
+})
+
+test("matching the writing: where no bot near has a written card to say, the director tries nothing and records nothing", () => {
+  const matching = { fixedGap: undefined }
+  // Nobody free in hearing: nothing sayable at all.
+  const nobody = directing([stand("Far", 120, 100)], { state: matching })
+  nobody.run(60000)
+  assert.deepEqual([nobody.director.gapOf(listener.key), nobody.started, nobody.noted], [Infinity, [], []])
+  assert.deepEqual(nobody.director.tally().pace, [{ gapSeconds: null, sayable: 0, addable: 0 }])
+  // A new player by a hunter who pauses near them: a free bot in reach, a listener who has heard nothing, and no
+  // card it could say. Nothing is tried, so no wait is set that could outlast the bots who arrive later.
+  const speakers = [stand("Hunter", 101, 100, { role: "hunter", settled: false })]
+  const hunter = directing(speakers, { state: { ...matching, struck: new Set(cards.map(card => card.id)) } })
+  hunter.run(60000)
+  assert.deepEqual([hunter.did.filter(step => step.startsWith("start")), hunter.noted, hunter.director.tally().nothingFit], [[], [], 0])
+  assert.ok(hunter.director.tally().nothingToAdd >= 29, "it is asked at every tick, and each time has nothing to add")
+  hunter.state.struck = new Set()
+  hunter.run(tickEvery)
+  assert.equal(hunter.started.length, 1, "as soon as the content has a card for the bot there, a line is added")
+  // Only the upstream's own line can be said here: the gap follows it, for the wrapper, but the director adds nothing.
+  const his = directing([stand("Wanderer", 101, 100)], { state: { ...matching, struck: new Set(cards.map(card => card.id)) } })
+  his.run(60000)
+  assert.deepEqual(his.director.tally().pace, [{ gapSeconds: 5400, sayable: 1, addable: 0 }])
+  assert.deepEqual([his.started, his.noted], [[], []])
+})
+
+test("the director adds written cards only: the upstream's own tagged lines are left to his pacer", () => {
+  const one = directing([stand("Ann", 101, 100), stand("Ben", 103, 100), stand("Cid", 105, 100)], { state: { window: 10000 } })
+  one.run(10 * 60000)
+  assert.ok(one.started.length > 30)
+  assert.ok(one.started.every(playing => !playing.card.pool && playing.card.id.startsWith("solo.")), "a wanderer could say his line too, and the director never picks it")
+  // Choosing itself: his line is a card for the wrapper, and left out when only written cards are asked for.
+  const moment = { place: placeFacts(content.places, "prontera", listener.at), cast: { a: { facts: speakerFacts({ username: "x", role: "wanderer" }, 0), at: listener.at } },
+    listeners: [], heard: createHeard(), now: 0, window: 3600000, struck: new Set(["solo.one", "solo.two"]), random: Math.random }
+  assert.equal(chooseCard(content, "idle", moment)?.card.id, hisCard)
+  assert.equal(chooseCard(content, "idle", { ...moment, written: true }), undefined)
+})
+
+test("the wrapper never drops the upstream's line because the director's count found nothing: it falls back to the place", () => {
+  const heard = createHeard()
+  let now = 5000000
+  /** @type {number | undefined} */
+  let directed = Infinity
+  const state = /** @type {any} */ ({ content, fix: createFix({ lines: { wanderer: [hisLine] }, roles: ["wanderer"], content }), on: true, logging: false, hearing: 9, window: 3600000,
+    fixedGap: undefined, playUnreviewed: true, struck: new Set(), exchangeShare: 0.25, names: {} })
+  const swap = createSwap({ state: () => state, kindOf: () => ({ kind: "other" }), heard, log: { note() {} }, fits: () => true, playNow: () => now, wallNow: () => now, random: () => 0, gapOf: () => directed })
+  // A wanderer 10 cells from the player: heard, though past the bots the director counts (hearing less one).
+  const look = () => ({ username: "bot_w", name: "Wanderer", map: "prontera", at: { x: 110, y: 100 }, busy: false, view: { username: "bot_w", role: "wanderer" }, listeners: [{ key: listener.key, at: listener.at }] })
+  const said = swap.decide(hisLine, look)
+  assert.equal(typeof said, "string", "a card is said in place of his line, as after phase 1b")
+  assert.deepEqual([swap.tally().swapped, swap.tally().notDue], [1, 0])
+  // By the place, five solo cards fit: a gap of 18 minutes. Within it his next line is held back, and after it one plays.
+  now += 17 * 60000
+  assert.equal(swap.decide(hisLine, look), undefined)
+  now += 2 * 60000
+  assert.equal(typeof swap.decide(hisLine, look), "string")
+  assert.deepEqual([swap.tally().swapped, swap.tally().notDue], [2, 1])
+  // A count that found something is the director's to keep: its gap holds.
+  directed = 45 * 60000
+  now += 30 * 60000
+  assert.equal(swap.decide(hisLine, look), undefined, "30 minutes into a gap of 45")
+  now += 15 * 60000
+  assert.equal(typeof swap.decide(hisLine, look), "string")
+  // A listener the director hasn't met yet gets the place count too.
+  directed = undefined
+  now += 20 * 60000
+  assert.equal(typeof swap.decide(hisLine, look), "string")
 })
 
 test("the pace counts the cards a free bot near the listener can say, not the cards that fit the place", () => {
   const matching = { fixedGap: undefined }
   const spot = placeFacts(content.places, "prontera", listener.at, 9)
-  assert.equal(countFitting(content, spot), 5, "by place alone, every card fits")
+  assert.equal(countFitting(content, spot), 6, "by place alone, every card fits")
   // Only Priests stand here, alone: the two general lines and their own, and no exchange.
   const priests = directing([stand("P1", 101, 100, { role: "buffer" }), stand("P2", 108, 108, { role: "buffer" })], { state: matching })
   priests.director.tick()
@@ -284,11 +395,7 @@ test("the pace counts the cards a free bot near the listener can say, not the ca
   // A pair the hold can't reach plays no exchange; bots that aren't free, or stand past hearing, say nothing.
   const loose = directing([stand("W1", 101, 100, { settled: false }), stand("W2", 102, 100, { settled: false }), stand("S1", 103, 100, { role: "sitter", free: false }), stand("P9", 115, 100, { role: "buffer" })], { state: matching })
   loose.director.tick()
-  assert.equal(loose.director.tally().pace[0].sayable, 2)
-  // Nobody free near: nothing can be said, so the listener is never due and nothing is tried.
-  const nobody = directing([stand("Far", 120, 100)], { state: matching })
-  nobody.run(60000)
-  assert.deepEqual([nobody.director.gapOf(listener.key), nobody.started, nobody.noted], [Infinity, [], []])
+  assert.deepEqual(loose.director.tally().pace[0], { gapSeconds: 1800, sayable: 3, addable: 2 }, "two written lines and his own, which sets the gap with them")
   // The count is kept half a minute, then taken again; a fixed gap counts nothing.
   const speakers = [stand("P1", 101, 100, { role: "buffer" })]
   const kept = directing(speakers, { state: matching })
@@ -298,18 +405,26 @@ test("the pace counts the cards a free bot near the listener can say, not the ca
   assert.equal(kept.director.tally().pace[0].sayable, 3)
   kept.run(tickEvery)
   assert.equal(kept.director.tally().pace[0].sayable, 5)
+  // A listener who walks is counted again after 4 cells, but at most once in 6 seconds however far they go.
+  const walker = { ...listener, at: { x: 100, y: 100 } }
+  const walking = directing([stand("P1", 101, 100, { role: "buffer" })], { players: [walker], state: matching })
+  for (let step = 0; step < 30; step++) {
+    walker.at = { x: 100 + (step % 2) * 5, y: 100 }
+    walking.run(tickEvery)
+  }
+  assert.equal(walking.director.tally().counts, 60000 / paceLeast, "ten counts in a minute of walking, not thirty")
   const fixed = directing(speakers)
   fixed.director.tick()
-  assert.deepEqual([fixed.director.gapOf(listener.key), fixed.director.tally().pace], [15000, [{ gapSeconds: 15, sayable: null }]])
+  assert.deepEqual([fixed.director.gapOf(listener.key), fixed.director.tally().pace, fixed.director.tally().counts], [15000, [{ gapSeconds: 15, sayable: null, addable: null }], 0])
   assert.equal(fixed.director.gapOf("9/Stranger"), undefined, "a listener it hasn't met has no gap yet: the wrapper falls back to the place")
   // countSayable itself, on plain facts.
   const facts = (/** @type {string} */ role) => speakerFacts({ username: "x", role }, 0)
   const place = placeFacts(content.places, "prontera", listener.at)
-  assert.equal(countSayable(content, []), 0)
-  assert.equal(countSayable(content, [{ place, facts: facts("wanderer"), paired: false }]), 2)
-  assert.equal(countSayable(content, [{ place, facts: facts("wanderer"), paired: true }]), 2, "one bot alone plays no exchange")
-  assert.equal(countSayable(content, [{ place, facts: facts("wanderer"), paired: true }, { place, facts: facts("sitter"), paired: true }]), 4)
-  assert.equal(countSayable(content, [{ place, facts: facts("wanderer"), paired: true }, { place, facts: facts("sitter"), paired: true }], { struck: new Set(["pair.one", "solo.one"]) }), 2)
+  assert.deepEqual(countSayable(content, []), { sayable: 0, addable: 0 })
+  assert.deepEqual(countSayable(content, [{ place, facts: facts("wanderer"), paired: false }]), { sayable: 3, addable: 2 }, "his own line counts toward the gap, and isn't the director's to add")
+  assert.deepEqual(countSayable(content, [{ place, facts: facts("wanderer"), paired: true }]), { sayable: 3, addable: 2 }, "one bot alone plays no exchange")
+  assert.deepEqual(countSayable(content, [{ place, facts: facts("wanderer"), paired: true }, { place, facts: facts("sitter"), paired: true }]), { sayable: 5, addable: 4 })
+  assert.deepEqual(countSayable(content, [{ place, facts: facts("wanderer"), paired: true }, { place, facts: facts("sitter"), paired: true }], { struck: new Set(["pair.one", "solo.one", hisCard]) }), { sayable: 2, addable: 2 })
 })
 
 test("struck cards are never chosen: the settings' list, choosing, both counts and the director", () => {
@@ -324,7 +439,7 @@ test("struck cards are never chosen: the settings' list, choosing, both counts a
   const moment = { place, cast: { a: { facts: speakerFacts({ username: "x", role: "sitter" }, 0), at: listener.at } }, listeners: [], heard: createHeard(), now: 0, window: 3600000, random: Math.random }
   for (let turn = 0; turn < 200; turn++) assert.equal(chooseCard(content, "idle", { ...moment, struck: new Set(["solo.one", "solo.sitter"]) })?.card.id, "solo.two")
   assert.equal(chooseCard(content, "idle", { ...moment, struck: new Set(["solo.one", "solo.two", "solo.sitter"]) }), undefined)
-  assert.equal(countFitting(content, place, { struck: new Set(["solo.one", "pair.one"]) }), 3)
+  assert.equal(countFitting(content, place, { struck: new Set(["solo.one", "pair.one"]) }), 4)
   // The director: a struck exchange is never cast, and a struck line never added.
   const one = directing([stand("Ann", 101, 100), stand("Ben", 102, 100), stand("Cid", 103, 100)], { state: { exchangeShare: 1, struck: new Set(["pair.one", "solo.two"]), window: 10000 } })
   one.run(120000)

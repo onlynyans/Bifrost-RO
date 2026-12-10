@@ -5,10 +5,11 @@
 // speaker, for an exchange the nearest free partner, and then the card. That order never looks at pairs of bots.
 //
 // It adds a line only when a listener is due and no line came: a line of the upstream's that was swapped for a card
-// has already been heard, and then the listener isn't due. It takes no turns from the upstream's chat pacer. A bot
-// says a fork line at most once every 40 seconds outside an exchange. A player who hasn't moved for 15 minutes
-// isn't a listener here, though the upstream's own lines still play round them. After "nothing fit" a listener
-// waits one full gap.
+// has already been heard, and then the listener isn't due. It adds written cards only: the upstream's own tagged
+// lines keep his pacer, and reach a listener when the wrapper swaps one in. It takes no turns from that pacer. A bot
+// says a fork line at most once every 40 seconds outside an exchange. A player who hasn't moved for an hour isn't
+// a listener here, though the upstream's own lines still play round them. After "nothing fit" a listener waits a
+// gap, half a minute at most, and where no bot near them has a written card to say, nothing is tried at all.
 //
 // It also keeps the pace (spec 01, "The pace"): a listener's gap follows the cards a free bot near them can say,
 // counted again every half minute. Exchanges are cast from bots sitting or standing still in their town routine,
@@ -22,15 +23,26 @@ import { scriptOf } from "./script.mjs"
 
 /** How often the director looks, ms (spec 01, "The director"). */
 export const tickEvery = 2000
-/** A player who hasn't moved for this long, in play time, isn't a listener for the director. */
-export const stillFor = 15 * 60000
+/**
+ * A player who hasn't moved for this long, in play time, isn't a listener for the director. The spec began at 15
+ * minutes; its goal has a player stand in a town for an hour and hear no line twice, so the lead set an hour on
+ * 2026-12-10. Counting a line said or sitting down as being there can come later.
+ */
+export const stillFor = 60 * 60000
 /** A bot says a fork line at most once in this long outside an exchange, play time. */
 export const forkGap = 40000
 /** The speaker is picked at random among this many of the nearest free bots. */
 export const nearestFew = 5
-/** A listener's count of sayable cards is kept this long, or until they walk this many cells. */
+/**
+ * A listener's count of sayable cards is kept this long, or until they walk this many cells; and however far they
+ * walk, it is taken at most once in `paceLeast`, so a player crossing a crowded plaza costs one count in 6 seconds,
+ * not one every tick.
+ */
 export const paceKept = 30000
 export const paceCells = 4
+export const paceLeast = 6000
+/** After "nothing fit" the next try comes a gap later, and this soon at the latest. */
+export const retryMost = 30000
 /** A listener nobody has seen for this long is forgotten. */
 const forgetAfter = 20 * 60000
 
@@ -42,8 +54,10 @@ const forgetAfter = 20 * 60000
  * @property {Cell} at
  * @property {number} movedAt  play time they last changed cell
  * @property {number} seenAt
- * @property {number} retryAt  after "nothing fit": no new try before this
- * @property {{ gap: number, fitting: number | undefined, at: Cell, when: number, state: unknown } | undefined} pace
+ * @property {number} retryAt  after "nothing fit": no new try before this; a new count clears it
+ * @property {boolean} told  whether the record already says nothing fit, since the last moment they heard
+ * @property {{ gap: number, sayable: number | undefined, addable: number | undefined, at: Cell, when: number, state: unknown } | undefined} pace
+ *   `sayable` sets the gap; `addable` is how many of those are written cards, which the director may add
  *
  * @typedef {object} DirectorDeps
  * @property {{ scenes(now: number): Map<string, import("./observe.mjs").Scene>, view(username: string): import("./facts.mjs").SpeakerView | undefined }} observer
@@ -66,11 +80,12 @@ export function createDirector({ observer, stage, state, heard, log, fits, playN
   const ears = new Map()
   /** When each bot last said a fork line outside an exchange, or ended one, in play time. @type {Map<string, number>} */
   const lastFork = new Map()
-  const tally = { ticks: 0, maps: 0, listeners: 0, still: 0, solo: 0, exchanges: 0, nothingFit: 0, notDue: 0, noSpeaker: 0, tooLong: 0 }
+  const tally = { ticks: 0, maps: 0, listeners: 0, still: 0, solo: 0, exchangesCast: 0, nothingFit: 0, nothingToAdd: 0, notDue: 0, noSpeaker: 0, tooLong: 0, counts: 0 }
 
   /**
-   * The gap of one listener, counted again when it is old, when they have walked on, or when settings or content
-   * changed. With a fixed gap nothing is counted.
+   * The gap of one listener, counted again when it is old, when they have walked on (at most once in 6 seconds), or
+   * when settings or content changed. A new count ends the wait after "nothing fit": other bots may stand near now.
+   * With a fixed gap nothing is counted.
    * @param {Ears} listener
    * @param {Stand[]} speakers  the bots on the listener's map
    * @param {string} map
@@ -80,12 +95,13 @@ export function createDirector({ observer, stage, state, heard, log, fits, playN
    */
   function paceOf(listener, speakers, map, current, now, wall) {
     const kept = listener.pace
-    if (kept && kept.state === current && now - kept.when < paceKept && cells(kept.at, listener.at) < paceCells) return kept
-    /** @type {number | undefined} */
-    let fitting
+    if (kept && kept.state === current && (now - kept.when < paceLeast || (now - kept.when < paceKept && cells(kept.at, listener.at) < paceCells))) return kept
+    /** @type {{ sayable: number, addable: number } | undefined} */
+    let counted
     if (!current.fixedGap) {
+      tally.counts++
       const near = speakers.filter(who => who.free && cells(who.at, listener.at) <= current.hearing - 1)
-      fitting = countSayable(current.content, near.map(who => {
+      counted = countSayable(current.content, near.map(who => {
         const view = observer.view(who.username)
         return {
           place: placeFacts(current.content.places, map, who.at), facts: view ? speakerFacts(view, wall) : {},
@@ -93,7 +109,9 @@ export function createDirector({ observer, stage, state, heard, log, fits, playN
         }
       }), current)
     }
-    return (listener.pace = { gap: gapFor(fitting ?? 0, { window: current.window, fixedGap: current.fixedGap }), fitting, at: listener.at, when: now, state: current })
+    listener.retryAt = 0
+    return (listener.pace = { gap: gapFor(counted?.sayable ?? 0, { window: current.window, fixedGap: current.fixedGap }), sayable: counted?.sayable, addable: counted?.addable,
+      at: listener.at, when: now, state: current })
   }
 
   /** Whether a bot may be given a line now: free, not in the middle of one, and past its 40 seconds. @param {Stand} who @param {number} now */
@@ -150,7 +168,8 @@ export function createDirector({ observer, stage, state, heard, log, fits, playN
     const place = placeFacts(content.places, map, a.at)
     const first = { facts: speakerFacts(view, wall), at: a.at }
     const district = districtAt(content.places, map, a.at)?.name
-    const basis = { place, heard, now, window: current.window, playUnreviewed: current.playUnreviewed, struck: current.struck, random }
+    // Written cards only: the upstream's own lines are his pacer's to say.
+    const basis = { place, heard, now, window: current.window, playUnreviewed: current.playUnreviewed, struck: current.struck, written: true, random }
     const cast = { a: { username: a.username, name: a.name } }
     if (b) {
       const other = observer.view(b.username)
@@ -159,22 +178,28 @@ export function createDirector({ observer, stage, state, heard, log, fits, playN
       const script = choice ? scriptOf(choice.card, { fill, random, fits }) : undefined
       if (script && "problem" in script) tally.tooLong++
       else if (choice && script && stage.start({ kind: "exchange", card: choice.card, moment: "exchange", map, cast: { ...cast, b: { username: b.username, name: b.name } }, script, why: choice.why, added: true })) {
-        return void tally.exchanges++
+        listener.told = false
+        return void tally.exchangesCast++
       }
     }
     const fill = { town: map, district, cast: { a: a.name }, names: current.names }
     const choice = chooseCard(content, "idle", { ...basis, cast: { a: first }, listeners: aloneWith.map(one => one.key), fill })
     const script = choice ? scriptOf(choice.card, { fill, random, fits }) : undefined
     if (!choice || !script || "problem" in script) {
-      // Nothing fit, or what fit can't be said on this install: the listener waits one full gap before the next try.
+      // Nothing fit, or what fit can't be said on this install: the listener waits a gap before the next try, half a
+      // minute at the most, since another bot may fit by then. The record says so once, until they hear a moment again.
       if (choice) tally.tooLong++
       else tally.nothingFit++
-      listener.retryAt = now + (listener.pace?.gap ?? 0)
-      log.note({ at: wall, play: now, map, x: a.at.x, y: a.at.y, district, username: a.username, name: a.name, kind: "card", moment: "idle", heard: aloneWith.length,
-        dropped: choice ? "tooLong" : "nothingFit", why: choice?.why ?? { candidates: 0 }, added: true })
+      listener.retryAt = now + Math.min(listener.pace?.gap ?? retryMost, retryMost)
+      if (!listener.told) {
+        log.note({ at: wall, play: now, map, x: a.at.x, y: a.at.y, district, username: a.username, name: a.name, kind: "card", moment: "idle", heard: aloneWith.length,
+          dropped: choice ? "tooLong" : "nothingFit", why: choice?.why ?? { candidates: 0 }, added: true })
+      }
+      listener.told = true
       return
     }
     if (!stage.start({ kind: "solo", card: choice.card, moment: "idle", map, cast, script, why: choice.why, added: true })) return
+    listener.told = false
     lastFork.set(a.username, now)
     tally.solo++
   }
@@ -195,7 +220,7 @@ export function createDirector({ observer, stage, state, heard, log, fits, playN
         // First what every player on the map is doing, so each has a gap before any moment asks whether they are due.
         for (const player of scene.players.values()) {
           let known = ears.get(player.key)
-          if (!known) ears.set(player.key, (known = { at: player.at, movedAt: now, seenAt: now, retryAt: 0, pace: undefined }))
+          if (!known) ears.set(player.key, (known = { at: player.at, movedAt: now, seenAt: now, retryAt: 0, told: false, pace: undefined }))
           if (known.at.x !== player.at.x || known.at.y !== player.at.y) Object.assign(known, { at: player.at, movedAt: now })
           known.seenAt = now
           paceOf(known, scene.speakers, map, current, now, wall)
@@ -207,6 +232,11 @@ export function createDirector({ observer, stage, state, heard, log, fits, playN
             still++
             continue
           }
+          // Where no bot near them has a written card to say, the director has nothing to add and tries nothing.
+          if (known.pace?.addable === 0) {
+            tally.nothingToAdd++
+            continue
+          }
           if (now < known.retryAt || !isDue(heard.lastLine(player.key), now, known.pace?.gap ?? Infinity)) continue
           moment(player, known, scene, map, current, now, wall)
         }
@@ -216,19 +246,25 @@ export function createDirector({ observer, stage, state, heard, log, fits, playN
       for (const [key, known] of ears) if (now - known.seenAt > forgetAfter) ears.delete(key)
       for (const [username, at] of lastFork) if (now - at > forkGap) lastFork.delete(username)
     },
-    /** The gap of a listener the director has met, for the wrapper's "not due yet". @param {string} listener */
+    /**
+     * The gap of a listener the director has met, for the wrapper's "not due yet"; undefined for one it hasn't met,
+     * and Infinity where its count found nothing a bot near them can say.
+     * @param {string} listener
+     */
     gapOf: listener => ears.get(listener)?.pace?.gap,
     /** Notes that a bot said a fork line, or ended an exchange: it isn't given another for 40 seconds. @param {string} username @param {number} now */
     spoke(username, now) {
       lastFork.set(username, now)
     },
     /**
-     * What the director did, and the pace of each listener it knows, for the Town talk page: the gap, and the cards
-     * a free bot near them could say when it was last counted (null under a fixed gap). No listener is named.
+     * What the director did, and the pace of each listener it knows, for the Town talk page: the gap, the cards a
+     * free bot near them could say when it was last counted, and how many of those the director may add (both null
+     * under a fixed gap). No listener is named.
      */
     tally: () => ({
       ...tally,
-      pace: [...ears.values()].map(known => ({ gapSeconds: known.pace && Number.isFinite(known.pace.gap) ? Math.round(known.pace.gap / 1000) : null, sayable: known.pace?.fitting ?? null })),
+      pace: [...ears.values()].map(known => ({ gapSeconds: known.pace && Number.isFinite(known.pace.gap) ? Math.round(known.pace.gap / 1000) : null,
+        sayable: known.pace?.sayable ?? null, addable: known.pace?.addable ?? null })),
     }),
   }
 }

@@ -3,12 +3,14 @@
 // the director cast, or the further messages of a solo thought. It works from plain data: the observer answers how
 // a bot stands by its username, and the performer acts on it.
 //
-// An exchange: both bots turn to each other, are held in place for its length (12 seconds at most, perform.mjs)
-// and are listened on. Before every step both are checked again: still free, on the map, within reach of each
-// other, with a listener in hearing, Town talk still on and the card not struck. An exchange that can't go on ends
-// quietly, with nothing said about it in the game. A party invite, a player's whisper, an attack, a map change, a
-// death, or a player speaking within reply reach ends it at once. However it ends, the holds are lifted and the
-// listeners taken off. Everyone who heard any step counts as having heard the card.
+// An exchange: both bots turn to each other, are held in place for its length and a moment more (12 seconds at
+// most, perform.mjs) and are listened on. Before every step both are checked again: still free, on the map, within
+// reach of each other, with a listener in hearing, Town talk still on and the card not struck. An exchange that
+// can't go on ends quietly, with nothing said about it in the game. A party invite, a player's whisper, an attack,
+// a map change, a death, or a player speaking within reply reach ends it at once, and so does the layer going off.
+// An exchange that is cut off has its holds lifted at once; one that plays to its end leaves them to run out by
+// themselves a moment after the last word. Either way the listeners are taken off. Everyone who heard any step
+// counts as having heard the card.
 //
 // A solo thought of several messages has no hold and no listener; it stops when its speaker gets busy or leaves, and
 // before a message that would reach a player who heard the card within the no-repeat window: a speaker may walk
@@ -19,7 +21,11 @@
 import { districtAt } from "./facts.mjs"
 import { partnerReach } from "./schema.mjs"
 
-/** A cast bot stays held this long after its exchange's last step, within the limit, so it doesn't turn away on its last word. */
+/**
+ * A cast bot stays held this long after its exchange's last step, within the limit, so it doesn't walk off on its
+ * last word. The hold is set once, at the start, for the script's length and this tail; a finished exchange leaves
+ * it to run out by itself, which a time does without help.
+ */
 export const holdTail = 800
 
 /**
@@ -87,7 +93,8 @@ export function createStage({ observer, performer, state, heard, log, playNow, w
   }
 
   /**
-   * Ends a script: its timer, its holds and its listeners go, and its bots are free to be cast again.
+   * Ends a script: its timer and its listeners go, and its bots are free to be cast again. A script that was cut
+   * off has its holds lifted now; one that played to its end keeps them for the tail they were set with.
    * @param {Run} run
    * @param {string} [reason]  why it was cut off; undefined when it played to its end
    */
@@ -99,7 +106,7 @@ export function createStage({ observer, performer, state, heard, log, playNow, w
     const script = run.playing
     for (const actor of Object.values(script.cast)) {
       if (playing.get(actor.username) === run) playing.delete(actor.username)
-      if (run.held) performer.release(actor.username)
+      if (run.held && reason !== undefined) performer.release(actor.username)
     }
     const counts = script.kind === "exchange" ? tally.exchanges : tally.solos
     if (reason === undefined) counts.finished++
