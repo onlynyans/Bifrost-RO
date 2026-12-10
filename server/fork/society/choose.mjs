@@ -20,6 +20,7 @@ import { canFill } from "./lines.mjs"
  * @property {number} window  the host's no-repeat window, ms
  * @property {boolean} [playUnreviewed]  whether cards the host hasn't read may play (on in the test world)
  * @property {ReadonlySet<string>} [struck]  the ids of the cards the host struck, which are never chosen
+ * @property {boolean} [written]  only written cards: the upstream's own tagged lines are left out, as for what the director adds
  * @property {import("./lines.mjs").Fill} [fill]  for cards with slots: the town, the district and the install's names
  * @property {() => number} random
  * @typedef {{ facts: import("./facts.mjs").Facts, at?: import("./facts.mjs").Cell }} Speaker
@@ -106,7 +107,7 @@ export function chooseCard(content, moment, at) {
   /** @type {{ card: import("./cards.mjs").Card, weight: number }[]} */
   const eligible = []
   for (const card of pool) {
-    if (card.rank < rank || (!card.reviewed && !at.playUnreviewed) || at.struck?.has(card.id)) continue
+    if (card.rank < rank || (!card.reviewed && !at.playUnreviewed) || at.struck?.has(card.id) || (at.written && card.pool)) continue
     if (!holdsAll(card.place, at.place) || !castFits(card, at.cast)) continue
     const window = card.repeat > at.window ? card.repeat : at.window
     let since = Infinity
@@ -169,23 +170,32 @@ export function countFitting(content, spot, { playUnreviewed = false, struck, mo
  * one bot with a partner in reach can be its a and another such bot its b. Counting by place alone asked the
  * Priests at the church for more lines than they could say. It is an estimate for the pace, not a casting: who
  * stands next to whom is asked only as `paired`.
+ *
+ * Two counts come back. `sayable` is every such card, the upstream's tagged lines included, since the wrapper says
+ * those in place of his own: it sets the gap. `addable` leaves his lines out: it is what the director itself may
+ * add, and with none of those it has nothing to try.
  * @param {import("./cards.mjs").Content} content
  * @param {readonly Nearby[]} nearby
  * @param {{ playUnreviewed?: boolean, struck?: ReadonlySet<string> }} [options]
+ * @returns {{ sayable: number, addable: number }}
  */
 export function countSayable(content, nearby, { playUnreviewed = false, struck } = {}) {
-  if (!nearby.length) return 0
+  const counts = { sayable: 0, addable: 0 }
+  if (!nearby.length) return counts
   const paired = nearby.filter(who => who.paired)
-  let count = 0
+  const count = (/** @type {import("./cards.mjs").Card} */ card) => {
+    counts.sayable++
+    if (!card.pool) counts.addable++
+  }
   for (const card of content.byMoment.get("idle") ?? []) {
     if ((!card.reviewed && !playUnreviewed) || struck?.has(card.id)) continue
-    if (nearby.some(who => holdsAll(card.cast.a, who.facts) && holdsAll(card.place, who.place))) count++
+    if (nearby.some(who => holdsAll(card.cast.a, who.facts) && holdsAll(card.place, who.place))) count(card)
   }
-  if (paired.length < 2) return count
+  if (paired.length < 2) return counts
   for (const card of content.byMoment.get("exchange") ?? []) {
     if ((!card.reviewed && !playUnreviewed) || struck?.has(card.id)) continue
     const first = paired.findIndex(who => holdsAll(card.cast.a, who.facts) && holdsAll(card.place, who.place))
-    if (first >= 0 && paired.some((who, index) => index !== first && holdsAll(card.cast.b, who.facts))) count++
+    if (first >= 0 && paired.some((who, index) => index !== first && holdsAll(card.cast.b, who.facts))) count(card)
   }
-  return count
+  return counts
 }

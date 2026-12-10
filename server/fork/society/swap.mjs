@@ -171,10 +171,14 @@ export function createSwap({ state, kindOf, heard, log, fits, playNow, wallNow, 
     const now = playNow()
     if (kind === "idle") {
       for (const listener of seen.listeners) {
-        // The director's gap counts the cards a free bot near the listener can say; a listener it hasn't met yet
-        // (it looks every 2 seconds) gets the count by place alone.
-        const gap = gapOf?.(listener.key) ?? gapFor(countFitting(content, placeFacts(content.places, seen.map, listener.at, current.hearing),
-          { playUnreviewed: current.playUnreviewed, struck: current.struck, moments: ["idle"] }), { window: current.window, fixedGap: current.fixedGap })
+        // The director's gap counts the cards a free bot near the listener can say. A listener it hasn't met yet (it
+        // looks every 2 seconds) gets the count by place alone, and so does one where its count found nothing: this
+        // speaker may stand a few cells past the bots it counted and still be heard, and Town talk must never leave
+        // a spot quieter than the upstream's own bots would.
+        const directed = gapOf?.(listener.key)
+        const gap = directed !== undefined && Number.isFinite(directed) ? directed
+          : gapFor(countFitting(content, placeFacts(content.places, seen.map, listener.at, current.hearing), { playUnreviewed: current.playUnreviewed, struck: current.struck, moments: ["idle"] }),
+            { window: current.window, fixedGap: current.fixedGap })
         if (!isDue(heard.lastLine(listener.key), now, gap)) return drop("notDue")
       }
     }

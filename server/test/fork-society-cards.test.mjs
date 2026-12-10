@@ -183,7 +183,10 @@ test("beats keep one shape: solo lines have one, exchanges 2 to 4 with both part
   refuses(/a solo line has one beat/, card({ beats: [{ who: "a", say: ["Hi."] }, { who: "a", say: ["Bye."] }] }))
   refuses(/a solo line says something/, card({ beats: [{ who: "a", emote: "smile" }] }))
   refuses(/exchange needs a part b/, { ...pair, cast: { a: {} } })
-  refuses(/within: 1 to 5 cells/, { ...pair, cast: { a: {}, b: { near: "a", within: 9 } } })
+  refuses(/within: 1 to 7 cells/, { ...pair, cast: { a: {}, b: { near: "a", within: 9 } } })
+  assert.deepEqual(errors({ ...pair, cast: { a: {}, b: { near: "a", within: 7 } } }), [], "7 cells: the upstream's town routine keeps bots about 6 apart")
+  // An exchange opens with a line: what a listener heard is noted when something is said.
+  refuses(/an exchange opens with a line/, { ...pair, beats: [{ who: "a", emote: "smile" }, { who: "b", say: ["Not really."] }, { who: "a", say: ["Oh."] }] })
   refuses(/b never speaks/, { ...pair, beats: [{ who: "a", say: ["Hi."] }, { who: "b", emote: "smile" }] })
   refuses(/an exchange has 2 to 4 beats/, { ...pair, beats: [pair.beats[0]] })
   refuses(/wait: 1 to 10 seconds/, { ...pair, beats: [{ ...pair.beats[0], wait: 2 }, ...pair.beats.slice(1)] })

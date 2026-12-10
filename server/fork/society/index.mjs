@@ -139,8 +139,19 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
     }
   }
   let current = stateNow()
-  /** Rebuilds it; called whenever the settings, the content or the layer's own state change. */
-  const refresh = () => void (current = stateNow())
+  /** Whether what live.json says changed since it was written: the page shows a switch within one write, not 15 seconds on. */
+  let stateChanged = false
+  /**
+   * Rebuilds it; called whenever the settings, the content or the layer's own state change. When Town talk goes
+   * off (the host's switch, the layer switching itself off, or the lock lost), what is playing ends at once and
+   * its bots are released.
+   */
+  const refresh = () => {
+    const was = current.on
+    current = stateNow()
+    stateChanged = true
+    if (was && !current.on) stage.endAll("switchedOff")
+  }
 
   let clock = createClock(undefined, wall())
   const playNow = () => clock.step(wall())
@@ -238,6 +249,7 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
       },
       bots: { signedIn: bots.length, wrapped: observer.count() },
       players: Object.fromEntries([...players].map(([map, here]) => [map, here.size])),
+      // The director's own counts (exchangesCast, solo and the rest) beside the stage's (exchanges, solos, said, holds).
       heard: heard.size(), errors: { ...errors, recent: recent.length }, tally: swap.tally(), director: { ...director.tally(), playing: stage.count(), ...stage.tally() },
       log: talk.tally(), cpu: meter.report(),
       feed: watched ? "every map" : "maps with a player", lines: Object.fromEntries(Object.entries(feed).map(([map, list]) => [map, list.length])),
@@ -258,12 +270,15 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
       observer.noteQuests(wall())
     },
     director() {
-      // Without the lock, or switched off, the director adds nothing; what is playing ends at its next step.
+      // Without the lock, or switched off, the director adds nothing.
       director.tick()
     },
     async live() {
       const now = performance.now()
-      if (!store.held() || (!talk.takeChanged() && now - liveAt < 15000)) return
+      // Both are asked, so neither flag is left standing: a changed setting counts like a changed feed.
+      const changed = [talk.takeChanged(), stateChanged].some(Boolean)
+      if (!store.held() || (!changed && now - liveAt < 15000)) return
+      stateChanged = false
       liveAt = now
       const watched = (await store.age("watching")) < watchedFor
       await store.writeJson("live.json", meter.time("live", () => live(watched)))

@@ -3,7 +3,8 @@
 // real observer and performer under the module that plays a script (server/fork/society/play.mjs, perform.mjs).
 // An exchange plays its beats in order, the two facing each other; every way it can end early ends it quietly, with
 // its holds lifted and its listeners taken off; and the short hold is a time 12 seconds ahead at the most, so it
-// ends by itself whatever happens. A thought of several messages plays in order and stops when its speaker is busy.
+// ends by itself whatever happens, a moment after the last word when the exchange plays through. A thought of
+// several messages plays in order and stops when its speaker is busy.
 import assert from "node:assert/strict"
 import test from "node:test"
 import { stringify } from "yaml"
@@ -118,14 +119,20 @@ test("an exchange plays its beats in order: facing each other, emotes, and speec
   assert.equal(a.waiters.length + b.waiters.length, 0, "the listeners are gone")
 })
 
-test("the hold: both bots, for the exchange's length and a moment more, lifted when it ends, and never over 12 seconds", () => {
-  const { clock, a, b, other, exchange, held, stage } = scene()
+test("the hold: both bots, for the exchange's length and a moment more, left to run out when it plays through, and never over 12 seconds", () => {
+  const { clock, a, b, other, exchange, held, stage, ended } = scene()
+  const before = Date.now()
   exchange("test.chat")
   for (const ms of held()) assert.ok(ms > 8000 && ms <= 8000 + holdTail, `held for the exchange's 8 seconds and a moment more (${ms})`)
   assert.equal(other.townTalkHold, undefined, "nobody else is held")
+  const set = [a.townTalkHold, b.townTalkHold]
   clock.pass(8000)
-  assert.deepEqual(held(), [0, 0], "lifted with the last beat")
-  assert.deepEqual([a.townTalkHold, b.townTalkHold], [0, 0])
+  assert.deepEqual(ended, [["test.chat", undefined]])
+  // The last beat doesn't lift the hold: it was set for the length and the tail, and that time runs out by itself,
+  // so neither bot walks off on the last word. Nothing extends it either.
+  assert.deepEqual([a.townTalkHold, b.townTalkHold], set, "the hold set at the start is left as it is")
+  for (const until of /** @type {number[]} */ (set)) assert.ok(until >= before + 8000 + holdTail && until <= Date.now() + 8000 + holdTail, "it ends 800 ms after the last beat is due")
+  assert.equal(stage.tally().holds.liftedEarly, 0)
   // An exchange that runs to 20 seconds holds its bots for 12, and plays on.
   const long = scene()
   long.exchange("test.long")
@@ -214,7 +221,7 @@ test("before each beat both bots are checked again, and an exchange that can't g
     ["busy", ({ b }) => void (b.session.idle = true)],
     ["walkedOff", ({ b }) => void Object.assign(b, { walkFrom: { x: 103, y: 100 }, walkTo: { x: 104, y: 100 }, walkStart: Date.now(), walkEnd: Date.now() + 60000, position: { x: 104, y: 100 } })],
     ["walkedOff", ({ a }) => void (a.worldExplore = /** @type {any} */ ({ zone: {} }))],
-    ["apart", ({ b }) => void (b.position = { x: 106, y: 100 })],
+    ["apart", ({ b }) => void (b.position = { x: 108, y: 100 })],
     ["gone", ({ a }) => void (a.map = "prt_fild08")],
     ["noListener", ({ a, b }) => void [a, b].forEach(bot => bot.units.clear())],
     ["switchedOff", ({ state }) => void (state.on = false)],
@@ -244,8 +251,9 @@ test("before each beat both bots are checked again, and an exchange that can't g
 })
 
 test("an exchange doesn't start when its bots can't play it, and a bot plays one script at a time", () => {
-  const far = scene({ bAt: [107, 100] })
-  assert.equal(far.exchange("test.chat"), false, "seven cells apart")
+  const far = scene({ bAt: [108, 100] })
+  assert.equal(far.exchange("test.chat"), false, "eight cells apart: the partner reach is 7")
+  assert.equal(scene({ bAt: [107, 100] }).exchange("test.chat"), true, "seven is in reach")
   assert.deepEqual([far.a.spoken, far.held(), far.a.waiters.length, far.stage.tally().exchanges.started], [[], [0, 0], 0, 0], "nothing said, held or listened on")
   const alone = scene({ player: null })
   assert.equal(alone.exchange("test.chat"), false, "nobody within hearing")
