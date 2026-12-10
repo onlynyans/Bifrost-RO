@@ -172,9 +172,10 @@ export function createObserver({ bots, humanMaps, names }) {
           if (!spoiled) notes.questDoneAt = now
         }
         for (const [id, entry] of log) {
+          // The cheap test first: most quests in a log are still being hunted, and his `giverOf` searches his table.
+          if (!questDone(entry)) continue
           const giver = giverOf(id)
-          if (giver?.fail === id || !questDone(entry)) continue
-          notes.done.set(id, Boolean(giver && questFailed(giver, log)))
+          if (giver?.fail !== id) notes.done.set(id, Boolean(giver && questFailed(giver, log)))
         }
       }
     },
