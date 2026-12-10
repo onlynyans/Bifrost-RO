@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.json",
+  "include": [
+    "./node.d.ts",
+    "../bots/types.d.ts",
+    "./**/*.mjs",
+    "../../scripts/fork/*.mjs",
+    "../test/fork-*.test.mjs"
+  ]
+}
