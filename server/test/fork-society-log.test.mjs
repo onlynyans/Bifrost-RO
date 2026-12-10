@@ -131,3 +131,25 @@ test("old days are removed past the host's limit, then the oldest while the reco
   assert.deepEqual(log.tally(), { lines: 1, recorded: 0, capped: 1 })
   await store.release()
 })
+
+test("a write that fails loses nothing: its records, and those of the files after it, wait for the next try", async () => {
+  const store = await lockedStore()
+  const log = createTalkLog()
+  log.note(lineOf({ text: "one" }))
+  log.note(lineOf({ map: "louyang", text: "two" }))
+  let failed = false
+  const flaky = { ...store, append: async (/** @type {string} */ name, /** @type {string} */ text) => {
+    if (!failed) {
+      failed = true
+      throw new Error("EBUSY")
+    }
+    return store.append(name, text)
+  } }
+  await assert.rejects(log.flush(flaky), /EBUSY/)
+  log.note(lineOf({ text: "three" }))
+  await log.flush(flaky)
+  assert.deepEqual(parseRecords(readFileSync(store.path(`talk/prontera/${dayOf(noon)}.jsonl`), "utf8")).map(record => record.text), ["one", "three"])
+  assert.deepEqual(parseRecords(readFileSync(store.path(`talk/louyang/${dayOf(noon)}.jsonl`), "utf8")).map(record => record.text), ["two"])
+  assert.deepEqual(log.tally(), { lines: 3, recorded: 3, capped: 0 })
+  await store.release()
+})
