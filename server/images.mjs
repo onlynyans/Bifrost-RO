@@ -8,7 +8,11 @@ import path from "node:path"
 
 export const registry = "ghcr.io/lemonmantis5571"
 // Compose names a built image <project>-<service>; compose.yml fixes the project name to bifrost.
-export const localImages = Object.freeze({ db: "bifrost-db", game: "bifrost-game" })
+// Bifrost fork: unless COMPOSE_PROJECT_NAME names another, as a second world beside the first does (Compose ranks
+// that variable above `name:`). Its images must never be retagged over the first world's; the registry has none
+// under its names, so it builds its own, from Docker's cache when its rathena/ matches.
+const project = (process.env.COMPOSE_PROJECT_NAME || "bifrost").toLowerCase()
+export const localImages = Object.freeze({ db: `${project}-db`, game: `${project}-game` })
 export const sourceLabel = "io.bifrost.source"
 
 // A short hash of every file Docker builds from. Line endings are folded, so a Windows checkout (CRLF) names
