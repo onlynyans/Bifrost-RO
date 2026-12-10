@@ -66,8 +66,10 @@ const maleNames = new Set(`
 export const sexedNames = Object.freeze([...femaleNames, ...maleNames])
 // Names made of syllables (below, and battlegroundNames) read by their ending: Selira and Valia as a woman's,
 // Kalric and Doros as a man's; Ashwyn, Torel or Melyn as either.
-const femaleEndings = ["ia", "ira"]
-const maleEndings = ["ion", "os", "us", "ar", "or", "ric", "eth", "an"]
+// The endings of the later syllables (laterSuffixes, past the first 1,050 names) read the same way: Kestuna and
+// Livette as a woman's, Havard and Drenond as a man's (Bifrost's own).
+const femaleEndings = ["ia", "ira", "una", "ette", "ane"]
+const maleEndings = ["ion", "os", "us", "ar", "or", "ric", "eth", "an", "ard", "ond"]
 
 /**
  * "F" or "M" when a bot's name reads as a woman's or a man's, undefined when it suits either. The number a name
@@ -95,8 +97,18 @@ const suffixes = [
 // Extra syllables used only after all original prefix+suffix pairs so indices 0..1050 never shift for saved rosters.
 const extraPrefixes = ["Bran", "Cael", "Drav", "Fyr", "Gael", "Lorn", "Nyr", "Orv", "Syr", "Tael", "Vael", "Zyr"]
 const extraSuffixes = ["al", "in", "ul", "as"]
+// Bifrost's own: syllables for world bots past the first 1,050 (rosters of up to 2,000). Every name made from them
+// has at least one syllable the lists above lack, so the first 1,050 names stay where they were, and the
+// battleground names (the old syllables' pairs the world never reaches) stay the same and apart from the world's.
+const laterPrefixes = [
+  "Ael", "Bryn", "Cass", "Dren", "Elar", "Finn", "Gwen", "Hav", "Isk", "Jas", "Kest", "Liv", "Mae", "Nim", "Oss",
+  "Pry", "Quel", "Rho", "Sev", "Tam", "Ulf", "Ves", "Wil", "Xer", "Yev", "Zev", "Brae", "Cind", "Dun", "Ell",
+]
+const laterSuffixes = ["ane", "ard", "ell", "ori", "una", "ys", "ond", "ette"]
+// How many names the first two sets of syllables give the world; later ones come from the new syllables.
+const classicNameCount = 1050
 
-function buildBotNames(target = 1050) {
+function buildBotNames(target = classicNameCount) {
   const seen = new Set()
   const list = []
   const add = raw => {
@@ -108,22 +120,33 @@ function buildBotNames(target = 1050) {
   }
   for (const name of originalNames) add(name)
   for (const name of classicNames) add(name)
-  for (let s = 0; s < suffixes.length && list.length < target; s++) {
-    for (let p = 0; p < prefixes.length && list.length < target; p++) {
+  const classic = Math.min(target, classicNameCount)
+  for (let s = 0; s < suffixes.length && list.length < classic; s++) {
+    for (let p = 0; p < prefixes.length && list.length < classic; p++) {
       add(prefixes[p] + suffixes[s])
     }
   }
   const allPrefixes = [...prefixes, ...extraPrefixes]
   const allSuffixes = [...suffixes, ...extraSuffixes]
-  for (let s = 0; s < allSuffixes.length && list.length < target; s++) {
-    for (let p = 0; p < allPrefixes.length && list.length < target; p++) {
+  for (let s = 0; s < allSuffixes.length && list.length < classic; s++) {
+    for (let p = 0; p < allPrefixes.length && list.length < classic; p++) {
       add(allPrefixes[p] + allSuffixes[s])
     }
   }
+  // Past 1,050: a new prefix with any ending, then an old prefix with a new ending. A pair that spells the same
+  // as one of the old syllables' pairs is left to the battlegrounds, and two vowels at the join read badly.
+  const oldPairs = new Set(allPrefixes.flatMap(prefix => allSuffixes.map(suffix => (prefix + suffix).toLowerCase())))
+  const later = (prefix, suffix) => {
+    if (/[aeiouy]$/i.test(prefix) && /^[aeiouy]/i.test(suffix)) return
+    if (prefix.slice(-1).toLowerCase() === suffix[0] && prefix.slice(-2).toLowerCase() === suffix.slice(0, 2)) return
+    if (!oldPairs.has((prefix + suffix).toLowerCase())) add(prefix + suffix)
+  }
+  for (const suffix of [...allSuffixes, ...laterSuffixes]) for (const prefix of laterPrefixes) later(prefix, suffix)
+  for (const suffix of laterSuffixes) for (const prefix of allPrefixes) later(prefix, suffix)
   return list
 }
 
-export const botNames = buildBotNames(1050)
+export const botNames = buildBotNames(2100)
 // The written names, whose sex the lists above decide; only the syllable names are read by their ending.
 const classicNameSet = new Set([...originalNames, ...classicNames].map(name => name.toLowerCase()))
 
@@ -207,9 +230,9 @@ export function battlegroundNames(count) {
 export const townZones = [
   // Prontera, the capital (Bifrost's own layout): about a quarter of all town bots, most of them round the central
   // fountain and on the south avenue below it. `weight` is a hub's share counted in towns (an ordinary town is 1), so
-  // the eight hubs together hold about 7.9 towns' worth. A hub with `jobs` is mostly theirs: Priests at the Sanctuary, the knightly orders on the
+  // the eight hubs together hold about 7.4 towns' worth. A hub with `jobs` is mostly theirs: Priests at the Sanctuary, the knightly orders on the
   // castle avenue. Coordinates are bots/cities.mjs's districts, walkable on the server's map cache.
-  { map: "prontera", x: 156, y: 185, radius: 14, kind: "town", hub: true, weight: 2.3 },
+  { map: "prontera", x: 156, y: 185, radius: 14, kind: "town", hub: true, weight: 1.8 },
   { map: "prontera", x: 119, y: 117, radius: 12, kind: "town", hub: true, weight: 1 },
   { map: "prontera", x: 234, y: 312, radius: 14, kind: "town", hub: true, weight: 1, jobs: ["Priest", "High Priest"] },
   { map: "prontera", x: 86, y: 108, radius: 14, kind: "town", hub: true, weight: 0.9 },

@@ -62,7 +62,7 @@ if (args.includes("--help") || args.includes("-h")) {
   --assets <folder>      your Ragnarok Online folder (asked once, then remembered)
   --port <number>        local port (default: 8099, or the next free one)
   --admin-port <number>  local-only admin dashboard port (default: 8100, or next free)
-  --bots <number>        bot players across Rune-Midgarts (1 to 1000; none by default)
+  --bots <number>        bot players across Rune-Midgarts (1 to 2000; none by default)
   --helpers <on|off>     turn every Bifrost helper NPC in Prontera on or off (off by default; remembered,
                          and the admin page's NPCs tab picks them one by one)
   --bg-bots <tier|off>   bot players fill the KVM (Level 80 and up), Tierra Gorge and Flavius queues, with
@@ -81,8 +81,8 @@ if (args.includes("--help") || args.includes("-h")) {
 // "--bots" alone means six.
 const botArg = flag("--bots")
 const botCount = !args.includes("--bots") ? 0 : botArg && !botArg.startsWith("--") ? Number(botArg) : 6
-if (!Number.isInteger(botCount) || botCount < 0 || botCount > 1000) {
-  console.error("--bots takes a number of bot players from 1 to 1000, for example: npm start -- --bots 1000")
+if (!Number.isInteger(botCount) || botCount < 0 || botCount > 2000) {
+  console.error("--bots takes a number of bot players from 1 to 2000, for example: npm start -- --bots 1500")
   process.exit(1)
 }
 
