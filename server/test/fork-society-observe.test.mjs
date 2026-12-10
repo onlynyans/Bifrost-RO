@@ -35,7 +35,7 @@ test("a bot's place: its position, and part-way along a walk while it walks", ()
   assert.equal(look(bot).at, undefined, "a bot between maps has no place")
 })
 
-test("listeners are the players within hearing: not the bot, not roster bots, not NPCs, and only on maps with a player", () => {
+test("listeners are the players within hearing: not the bot, not roster bots and not NPCs", () => {
   const bot = new FakeBot({ name: "Speaker" }, "prontera", 100, 100)
   const friend = new FakeBot({ name: "Friend" }, "prontera", 101, 100)
   const near = bot.sees("Ann", 109, 91)
@@ -48,8 +48,8 @@ test("listeners are the players within hearing: not the bot, not roster bots, no
   assert.deepEqual(look(bot).listeners, [{ key: `${near}/Ann`, id: near, name: "Ann", at: { x: 109, y: 91 } }], "a square of 9 cells each way, as the game sends chat")
   assert.deepEqual([...(observer.players().get("prontera")?.values() ?? [])].map(player => player.name).sort(), ["Ann", "Far"], "every player any bot on the map sees")
   bot.map = "louyang"
-  assert.deepEqual(look(bot).listeners, [], "his humanMaps has no player on this map")
-  assert.equal(observer.players().has("louyang"), false)
+  assert.equal(look(bot).listeners.length, 1, "a player his humanMaps hasn't caught up with yet (it is 3 seconds behind) is still a listener")
+  assert.equal(observer.players().has("louyang"), false, "the pass over maps with a player follows his humanMaps")
 })
 
 test("busy and free, from his public fields", () => {

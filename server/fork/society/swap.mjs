@@ -82,6 +82,13 @@ export function speechKinds(lines) {
   }
 }
 
+/**
+ * Players this many cells past hearing count as listeners too. A walking bot or player is placed by a straight
+ * line along its walk, which can be a cell or two off; counting someone who didn't quite hear a line only keeps a
+ * card from them for the window, while missing someone who did would let it repeat.
+ */
+export const hearingMargin = 2
+
 /** @param {SwapDeps} deps */
 export function createSwap({ state, kindOf, heard, log, fits, playNow, wallNow, random = Math.random }) {
   const tally = {
@@ -114,7 +121,7 @@ export function createSwap({ state, kindOf, heard, log, fits, playNow, wallNow, 
     const current = state()
     const pool = current.fix.poolOf(text)
     if (!pool && !current.logging) return text
-    const seen = look(current.logging || current.on ? current.hearing : 0)
+    const seen = look(current.logging || current.on ? current.hearing + hearingMargin : 0)
     const { content } = current
     const town = content.places.towns.has(seen.map)
     /** @param {Partial<import("./log.mjs").Line> & { kind: string }} line */

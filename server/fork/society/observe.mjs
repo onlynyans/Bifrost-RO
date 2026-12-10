@@ -100,7 +100,8 @@ export function createObserver({ bots, humanMaps, names }) {
         username: plan.username, job: plan.job, role: plan.role, level: levelOf(plan), sitting: bot.sitting === true, map: bot.map,
         home: plan.home?.map, life: bot.life, questDoneAt: notes.questDoneAt,
       },
-      listeners: reach > 0 && at && humanMaps.has(bot.map) ? playersSeen(bot, at, reach) : [],
+      // Not asked of his `humanMaps`: that set is up to 3 seconds behind a player who has just arrived.
+      listeners: reach > 0 && at ? playersSeen(bot, at, reach) : [],
     }
   }
 

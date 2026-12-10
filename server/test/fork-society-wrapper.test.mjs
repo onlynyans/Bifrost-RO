@@ -279,3 +279,38 @@ test("live.json: the layer's state and running time every time, every map's feed
   assert.deepEqual([Object.keys(live.maps).sort(), live.feed], [["louyang", "prontera"], "every map"])
   await layer.stop()
 })
+
+test("a player a cell or two past hearing still counts as a listener, since a walker's place is an estimate", async () => {
+  const clock = handClock()
+  const bot = new FakeBot({ name: "Edge", role: "sitter" }, "prontera", fountain.x, fountain.y)
+  bot.sees("JustPast", fountain.x + 11, fountain.y)
+  bot.sees("TooFar", fountain.x + 12, fountain.y)
+  const { layer, root } = await layerOver([bot], { settings: playing, wall: clock.now })
+  bot.say("Buying Jellopy, three Zeny each.")
+  assert.equal(layer.live().maps.prontera.at(-1).heard, 1, "hearing is 9 cells; 11 is within the margin, 12 is not")
+  // Heard memory is saved with the record, every 5 seconds, so a kill doesn't let a card just heard play again.
+  await layer.run("record")
+  const saved = JSON.parse(readFileSync(path.join(root, ".bifrost", "world", "society", "heard.json"), "utf8"))
+  assert.equal(saved.listeners.length, 1)
+  assert.ok(saved.listeners[0][0].endsWith("/JustPast"))
+  await layer.stop()
+})
+
+test("until one load is clean, every load's passing files are taken, so the fix gets his tagged lines as soon as they load", async () => {
+  const contentDir = contentCopy()
+  const upstream = path.join(contentDir, "upstream.yaml")
+  const samples = path.join(contentDir, "samples.yaml")
+  const [goodUpstream, goodSamples] = [readFileSync(upstream, "utf8"), readFileSync(samples, "utf8")]
+  writeFileSync(upstream, goodUpstream.replace("upstream:", "upstream: [broken"))
+  const bot = new FakeBot({ name: "Patient" }, "louyang", 217, 100)
+  const { layer } = await layerOver([bot], { contentDir })
+  bot.say("The fountain is busy today.")
+  assert.equal(bot.spoken.length, 1, "with his tagged lines refused, nothing is known to be out of place")
+  writeFileSync(upstream, goodUpstream)
+  writeFileSync(samples, goodSamples.replace("tier: ambient", "tier: legendary"))
+  await layer.run("content")
+  bot.say("The fountain is busy today.")
+  assert.equal(bot.spoken.length, 1, "his lines loaded, though another file is still refused")
+  assert.deepEqual(layer.live().content.refused, ["samples.yaml"])
+  await layer.stop()
+})

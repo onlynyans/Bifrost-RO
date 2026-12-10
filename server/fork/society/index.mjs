@@ -59,7 +59,13 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
   const store = createStore(root, lockAs)
   const observer = createObserver({ bots, humanMaps, names })
   const settings = createSettings()
-  const heard = createHeard()
+  const memory = createHeard()
+  /** Whether heard memory changed since it was saved. */
+  let heardChanged = false
+  const heard = { ...memory, record: (/** @type {string} */ listener, /** @type {string} */ card, /** @type {number} */ now) => {
+    heardChanged = true
+    memory.record(listener, card, now)
+  } }
   const talk = createTalkLog()
   /** Messages already given to the host's log: each is said once. */
   const told = new Set()
@@ -90,7 +96,7 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
     tell(`switched itself off after ${switchedOff.reason}. Bots speak as before, with the out-of-place fix. Change the Town talk switch in its settings to try again.`)
   }
 
-  // The content: what loaded last without an error. A first load with errors still gives the fix what did load.
+  // The content: what loaded last without an error. Until a load is clean, what did load still serves the fix.
   let content = checkContent([])
   let contentGood = false
   let contentAt = 0
@@ -144,7 +150,8 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
     contentSeen = marks.join("|")
     meter.time("content", () => {
       contentProblems = loaded.errors
-      const first = contentAt === 0
+      // Until one load is clean, each load's passing files are taken, so the fix has his tagged lines as soon as they load.
+      const first = !contentGood
       if (loaded.errors.length) {
         const why = loaded.errors.slice(0, 3).map(describe).join("; ")
         tell(first ? `some content failed its checks, so Town talk stays off until it is fixed: ${why}` : `changed content failed its checks and was refused; the content loaded before stays: ${why}`)
@@ -161,8 +168,10 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
 
   /** Reads the settings file and the admin page's, and applies what changed. */
   async function readSettings() {
-    const changed = settings.read(await store.readText(store.path("settings.json")))
-    const size = areaSizeFrom(await store.readText(store.adminRates))
+    // Both files are read before either is taken: a read that fails must leave nothing half applied.
+    const [own, rates] = [await store.readText(store.path("settings.json")), await store.readText(store.adminRates)]
+    const changed = settings.read(own)
+    const size = areaSizeFrom(rates)
     if (!changed && size === areaSize) return
     areaSize = size
     for (const problem of settings.problems()) tell(`settings: ${problem}`)
@@ -201,6 +210,10 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
     })
   }
 
+  const saveHeard = async () => {
+    heardChanged = false
+    await store.writeJson("heard.json", meter.timedJson("heard", /** @type {any} */ (heard.toJSON())))
+  }
   let liveAt = 0
   /** @type {Record<keyof typeof paces, () => unknown>} */
   const jobs = {
@@ -217,7 +230,13 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
       await store.writeJson("live.json", meter.time("live", () => live(watched)))
     },
     settings: readSettings,
-    record: () => (current.logging ? talk.flush(store) : undefined),
+    async record() {
+      if (!current.logging) return
+      // Heard memory goes with the record, so a kill loses 5 seconds of it, not a minute: a card heard just
+      // before a restart must not play to the same listener right after it.
+      if (heardChanged) await saveHeard()
+      await talk.flush(store)
+    },
     content: loadContentIfChanged,
     async clock() {
       if (!store.held()) return
@@ -230,10 +249,11 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
     async heard() {
       if (!store.held()) return
       heard.prune(playNow(), Math.max(current.window, content.longestRepeat))
-      await store.writeJson("heard.json", meter.timedJson("heard", /** @type {any} */ (heard.toJSON())))
+      await saveHeard()
     },
     async prune() {
       if (!store.held()) return
+      await store.sweep()
       const chosen = settings.get()
       await talk.prune(store, { days: chosen.logDays, megabytes: chosen.logMegabytes, today: dayOf(wall()) })
     },
@@ -289,7 +309,7 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
     live: () => JSON.parse(JSON.stringify(live(true))),
     /** Counts an error as the layer's own entry points do; for tests. */
     fault,
-    /** Stops the layer and gives every bot its own `say` back, saving what it keeps. The host has no stop hook: it ends the bot process, and the timers have saved by then. */
+    /** Stops the layer and gives every bot its own `say` back, saving what it keeps. The host has no stop hook: it ends the bot process, which loses at most the last 5 seconds of the record and of heard memory. */
     async stop() {
       clearInterval(timer)
       observer.unwrap()
