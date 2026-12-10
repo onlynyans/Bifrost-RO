@@ -34,6 +34,7 @@ export const ports = Object.freeze({ login: 16900, char: 16121, map: 15121, web:
 export const hostPorts = Object.freeze([6900, 6121, 5121, 8099, 8100])
 export const defaultBots = 20
 export const maxBots = 2000
+const largeCrowd = 1000
 
 const root = path.resolve(import.meta.dirname, "..", "..")
 const files = dir => ({
@@ -337,6 +338,9 @@ async function start(args) {
     if (taken.length) refuse(`The test world's port${taken.length > 1 ? "s" : ""} ${taken.join(", ")} ${taken.length > 1 ? "are" : "is"} taken on 127.0.0.1. Free ${taken.length > 1 ? "them" : "it"}, or stop what runs there, then start again.`)
 
     say(`Starting the test world from ${root}, with ${bots} bots.`)
+    // Measured on 2026-12-10 beside the host's 2,000 bots: about 1,300 test bots into the sign-in wave, Windows ran out
+    // of loopback ports (WSAEADDRINUSE, WSAENOBUFS) for a while, which every new connection on the PC shares.
+    if (bots > largeCrowd) say(`  Caution: beside a busy world, more than ${largeCrowd} bots signing in at once can run this PC out of loopback ports for a minute, and new connections to either world can fail meanwhile.`)
     borrowNodeModules(main)
     await borrowBridge(main)
     nameProjectInEnvFile()
@@ -395,10 +399,10 @@ async function follow({ child, bots, exited }) {
       report = lastBotReport(`${line}\n`) ?? report
     }
     if (exited() !== undefined) {
-      say(`\nThe test world's launcher stopped (status ${exited()}). The end of its log:`)
+      say(`\nThe test world's launcher ended (status ${exited()})${ready ? " while its bots were signing in" : ""}. The end of its log:`)
       say(tail(log, 4000).trimEnd().split(/\r?\n/).slice(-25).map(line => `  | ${line}`).join("\n"))
       rmSync(files(root).state, { force: true })
-      refuse(`It did not start. Read ${log}, then run node scripts/fork/test-world.mjs stop to clear what was left.`)
+      refuse(`${ready ? "It is no longer running" : "It did not start"}. Read ${log}, then run node scripts/fork/test-world.mjs stop to clear what was left.`)
     }
     if (!ready && readJson(hostFile)?.pid === child.pid) {
       ready = Date.now()
