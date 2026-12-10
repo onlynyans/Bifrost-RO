@@ -170,7 +170,7 @@ if [ -f conf/import/bifrost_motd.txt ]; then
     cp conf/import/bifrost_motd.txt conf/motd.txt
 else
     cat > conf/motd.txt <<'EOF'
-Welcome to Bifrost! Report any bugs you find in the Issues tab: github.com/LemonMantis5571/Bifrost-RO/issues
+Welcome to Bifrost (an unofficial fork)! Report any bugs you find in its Issues tab: github.com/onlynyans/Bifrost-RO/issues
 EOF
 fi
 

@@ -26,7 +26,8 @@ env:
 
 jobs:
   release:
-    if: github.event_name == 'push'
+    # Only the original repository publishes releases; a fork's version tags must not.
+    if: github.repository == 'LemonMantis5571/Bifrost-RO' && github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
