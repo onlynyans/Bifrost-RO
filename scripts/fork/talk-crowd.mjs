@@ -67,8 +67,7 @@ export const madeUpNames = {
  * @property {number} nextStroll
  * @property {number} nextSit
  * @property {number} lastHis  play time of its last line of his
- * @property {number} lastFork  play time of its last fork line outside an exchange
- * @property {boolean} inExchange
+ * @property {number} heldUntil  held in place by an exchange until then (the short hold); its errands still start
  * @property {any} life  his life record (server/world/life.mjs)
  * @property {number} [questDoneAt]
  * @property {any} [cache]
@@ -104,7 +103,7 @@ export function crowdOf(count, seed) {
     const member = {
       username: plan.username, name: plan.name, job: plan.job, role: plan.role, level: plan.level, home: plan.home.map,
       map: plan.home.map, anchor, at: pointIn(anchor, random), sitting: plan.role === "sitter", busyUntil: 0, walkUntil: 0,
-      nextStroll: random() * 25000, nextSit: random() * 180000, lastHis: -Infinity, lastFork: -Infinity, inExchange: false,
+      nextStroll: random() * 25000, nextSit: random() * 180000, lastHis: -Infinity, heldUntil: 0,
       life: createLife(plan.name),
     }
     // His first world pulse records a discovery of the map a bot starts on, two days ago here.

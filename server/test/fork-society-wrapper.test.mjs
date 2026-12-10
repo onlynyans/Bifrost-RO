@@ -25,14 +25,15 @@ const everyLine = Object.entries(lines).flatMap(([pool, list]) => (Array.isArray
 /**
  * A layer over `bots` in a fresh folder.
  * @param {FakeBot[]} bots
- * @param {{ settings?: unknown, humanMaps?: string[], contentDir?: string, root?: string, wall?: () => number, locale?: boolean }} [options]
+ * @param {{ settings?: unknown, humanMaps?: string[], contentDir?: string, root?: string, wall?: () => number, locale?: boolean,
+ *   schedule?: (work: () => void, ms: number) => (() => void) }} [options]
  */
-async function layerOver(bots, { settings, humanMaps = [], contentDir, root = tempRoot(), wall, locale = true } = {}) {
+async function layerOver(bots, { settings, humanMaps = [], contentDir, root = tempRoot(), wall, locale = true, schedule } = {}) {
   if (settings !== undefined) writeSettings(root, settings)
   if (locale) writeLocale(root)
   /** @type {string[]} */
   const logged = []
-  const layer = await start({ bots, humanMaps: new Set(humanMaps), names: new Set(bots.map(bot => bot.plan.name)), root, log: message => logged.push(message), contentDir, timers: false, wall })
+  const layer = await start({ bots, humanMaps: new Set(humanMaps), names: new Set(bots.map(bot => bot.plan.name)), root, log: message => logged.push(message), contentDir, timers: false, wall, schedule })
   return { layer, logged, root }
 }
 const playing = { townTalk: true, playUnreviewed: true, fixedGapSeconds: 15 }
@@ -110,13 +111,18 @@ test("Town talk on: his idle line is swapped for a fitting card, and a listener 
   const clock = handClock()
   const bot = new FakeBot({ name: "Swapper", role: "wanderer" }, "prontera", fountain.x, fountain.y)
   bot.sees("Listener", 160, 195)
-  const { layer, root } = await layerOver([bot], { settings: playing, humanMaps: ["prontera"], wall: clock.now })
+  const { layer, root } = await layerOver([bot], { settings: playing, humanMaps: ["prontera"], wall: clock.now, schedule: clock.schedule })
   assert.equal(layer.live().mode, "on")
   /** @type {string[]} */
   const cards = []
+  /** The thoughts of several messages, as the card's line said them. @type {string[][]} */
+  const thoughts = []
   let nothingFit = 0
   for (let turn = 0; turn < 40; turn++) {
+    // The further messages of a thought play while the clock passes.
+    const from = bot.spoken.length
     await pass(layer, clock, 20000)
+    if (bot.spoken.length > from) thoughts[thoughts.length - 1].push(...bot.spoken.slice(from))
     const before = bot.spoken.length
     bot.say("Good luck with your refines, everyone!")
     const feed = layer.live().maps.prontera
@@ -129,6 +135,7 @@ test("Town talk on: his idle line is swapped for a fitting card, and a listener 
     assert.equal(last.kind, "card")
     assert.equal(last.text, bot.spoken[before])
     assert.equal(last.heard, 1)
+    thoughts.push([bot.spoken[before]])
     const card = content.cards.get(last.card)
     assert.ok(card && card.moment === "idle" && !card.retired, `${last.card} is an idle card`)
     assert.ok(!card?.pool || card.pool === "wanderer", "one of his lines only from his own role's pool")
@@ -140,11 +147,18 @@ test("Town talk on: his idle line is swapped for a fitting card, and a listener 
   assert.ok(cards.includes("sample.fountain.coins"), "a written card with an item's name plays where it fits")
   assert.ok(bot.spoken.some(line => /Jellopy in the fountain/.test(line)), "with the install's own name for the item")
   assert.ok(!bot.spoken.includes("Just topped off my pots, ready to head out."), "a retired line of his is never chosen")
+  // A thought of several messages: the first takes his line's place, and the rest follow it in order.
+  const bag = /** @type {import("../fork/society/cards.mjs").Card} */ (content.cards.get("sample.thought.bag"))
+  const written = bag.beats[0].say.map(variant => variant.map(message => message.text.replace("{town}", "Prontera")))
+  const said = thoughts.find(thought => thought.length > 1)
+  assert.ok(said && written.some(variant => JSON.stringify(variant) === JSON.stringify(said)), `the whole thought, in order: ${JSON.stringify(said)}`)
+  assert.ok(thoughts.filter(thought => thought.length > 1).length === 1, "and only that card has several messages")
   // The record keeps what the player heard, and why; heard memory is saved for the next start.
   await layer.stop()
   const day = new Date(clock.now()).toISOString().slice(0, 10)
   const records = parseRecords(readFileSync(path.join(root, ".bifrost", "world", "society", "talk", "prontera", `${day}.jsonl`), "utf8"))
-  assert.equal(records.filter(record => !record.nothingFit).length, cards.length)
+  assert.equal(records.filter(record => !record.nothingFit && !(record.part > 0)).length, cards.length)
+  assert.deepEqual(records.filter(record => record.card === "sample.thought.bag").map(record => [record.part, record.text]), (said ?? []).map((text, part) => [part, text]), "each message of a thought is recorded with its place in it")
   assert.ok(records.every(record => record.v === 1 && record.heard === 1 && record.username === "bot_swapper" && record.x === fountain.x && record.y === fountain.y))
   assert.ok(records.some(record => record.nothingFit && record.text === undefined))
   assert.ok(records.find(record => record.card === "sample.fountain.coins")?.why.matched.includes("place.here all fountain"))

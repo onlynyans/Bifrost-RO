@@ -1,13 +1,24 @@
 // @ts-check
-// Bifrost fork, living world (spec 01, "Overheard in town"): a card's lines and their slots. Splits a line into
-// text and slots, checks it (plain ASCII, known slots, at most 110 characters at the longest fill) and fills it in
-// the install's own words, so items, monsters and maps are named by id (CONVENTIONS, "Content is data"). Used by
-// schema.mjs and cards.mjs, which check whole cards and files. It must not reach into bots, read files or say
-// anything.
+// Bifrost fork, living world (spec 01, "Overheard in town"): a card's lines and their slots. Splits a message into
+// text and slots, checks it (plain ASCII, known slots, no longer than the game's chat allows at the longest fill)
+// and fills it in the install's own words, so items, monsters and maps are named by id (CONVENTIONS, "Content is
+// data"). A variant of a beat's `say` is one thought: one to three messages, said in a row by the same speaker.
+// Used by schema.mjs and cards.mjs, which check whole cards and files. It must not reach into bots, read files or
+// say anything.
 import { cityDistricts } from "../../bots/cities.mjs"
 
-/** The longest a line may be once its slots are filled at their longest; the game allows 200 bytes for "name : text". */
-export const lineLimit = 110
+/** The game's limit for one public chat message, in bytes of "name : text" (`chatMessage` in client/protocol.mjs throws past it). */
+export const chatLimit = 200
+/** The longest a character's name can be: rAthena's NAME_LENGTH is 24 with its terminator. */
+export const nameLongest = 23
+/**
+ * The longest a message may be once its slots are filled at their longest: what the game's limit leaves beside the
+ * longest name and the " : " between them, 174 characters. The host lifted the earlier cap of 110 (spec 01, "The
+ * voice", 2026-12-10).
+ */
+export const lineLimit = chatLimit - nameLongest - " : ".length
+/** One thought may take up to this many messages in a row from the same speaker. */
+export const messagesMost = 3
 
 /**
  * The longest each slot can be filled, for the length check. Character names are at most 23 characters (rAthena's
@@ -16,7 +27,7 @@ export const lineLimit = 110
  * measured.
  */
 export const slotLongest = Object.freeze({
-  cast: 23,
+  cast: nameLongest,
   town: 20,
   map: 40,
   item: 50,
@@ -28,7 +39,8 @@ export const slotLongest = Object.freeze({
 /**
  * @typedef {{ text: string } | { slot: "town" | "district" | "nearbyMonster" } | { slot: "cast", name: string }
  *   | { slot: "item" | "monster", id: number } | { slot: "map", id: string }} Part
- * @typedef {{ text: string, parts: Part[], longest: number }} Variant
+ * @typedef {{ text: string, parts: Part[], longest: number }} Message  one chat message
+ * @typedef {Message[]} Variant  one way to say a beat: one thought, in one to three messages
  * @typedef {{ say: Variant[] }} Spoken  a beat, as far as filling goes
  */
 
@@ -51,13 +63,13 @@ function slotPart(name, parts) {
 }
 
 /**
- * Splits a line into text and slots and checks it (spec 01, "Checks on every file").
+ * Splits a message into text and slots and checks it (spec 01, "Checks on every file").
  * @param {unknown} text
  * @param {string[]} parts  the card's cast names, which are slots too ({a}, {b})
  * @param {string} where
  * @param {(where: string, message: string) => void} report
  * @param {{ literal?: boolean }} [options]  literal: his own text, which has no slots
- * @returns {Variant}
+ * @returns {Message}
  */
 export function checkLine(text, parts, where, report, { literal = false } = {}) {
   if (typeof text !== "string" || !text.trim()) {
@@ -93,8 +105,8 @@ export function checkLine(text, parts, where, report, { literal = false } = {}) 
   return { text, parts: split, longest }
 }
 
-/** A line's own words, with a space for each slot: what the feature-word check reads. @param {Variant} variant */
-export const literalText = variant => variant.parts.map(part => ("text" in part ? part.text : " ")).join("")
+/** A message's own words, with a space for each slot: what the feature-word check reads. @param {Message} message */
+export const literalText = message => message.parts.map(part => ("text" in part ? part.text : " ")).join("")
 
 /**
  * How an install names things, for slots; each returns undefined when it has no name (spec 01: a card whose slot
@@ -139,14 +151,14 @@ function partText(part, fill, random) {
 }
 
 /**
- * A variant with its slots filled, or undefined when one can't be.
- * @param {Variant} variant
+ * A message with its slots filled, or undefined when one can't be.
+ * @param {Message} message
  * @param {Fill} fill
  * @param {() => number} [random]  picks the nearby monster
  */
-export function fillLine(variant, fill, random = () => 0) {
+export function fillLine(message, fill, random = () => 0) {
   let line = ""
-  for (const part of variant.parts) {
+  for (const part of message.parts) {
     const words = partText(part, fill, random)
     if (words === undefined) return undefined
     line += words
@@ -155,21 +167,46 @@ export function fillLine(variant, fill, random = () => 0) {
 }
 
 /**
+ * A variant's messages with their slots filled, in order, or undefined when one can't be.
+ * @param {Variant} variant
+ * @param {Fill} fill
+ * @param {() => number} [random]
+ * @returns {string[] | undefined}
+ */
+export function fillVariant(variant, fill, random = () => 0) {
+  /** @type {string[]} */
+  const filled = []
+  for (const message of variant) {
+    const line = fillLine(message, fill, random)
+    if (line === undefined) return undefined
+    filled.push(line)
+  }
+  return filled
+}
+
+/**
  * Whether every beat that speaks has a variant this place and install can fill.
  * @param {readonly Spoken[]} beats
  * @param {Fill} fill
  */
 export function canFill(beats, fill) {
-  return beats.every(beat => !beat.say.length || beat.say.some(variant => fillLine(variant, fill) !== undefined))
+  return beats.every(beat => !beat.say.length || beat.say.some(variant => fillVariant(variant, fill) !== undefined))
 }
 
 /**
- * One beat's line: a variant picked at random among those that fill, filled.
+ * One beat's messages: a variant picked at random among those that fill, filled. Undefined when none fills, or
+ * when the beat says nothing.
  * @param {Spoken} beat
  * @param {Fill} fill
  * @param {() => number} random
+ * @returns {string[] | undefined}
  */
-export function lineFor(beat, fill, random) {
-  const lines = beat.say.map(variant => fillLine(variant, fill, random)).filter(line => line !== undefined)
-  return lines.length ? lines[Math.floor(random() * lines.length)] : undefined
+export function linesFor(beat, fill, random) {
+  /** @type {string[][]} */
+  const filled = []
+  for (const variant of beat.say) {
+    const messages = fillVariant(variant, fill, random)
+    if (messages) filled.push(messages)
+  }
+  return filled.length ? filled[Math.floor(random() * filled.length)] : undefined
 }

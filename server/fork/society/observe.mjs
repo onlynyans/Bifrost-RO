@@ -7,9 +7,12 @@
 //
 // It reads only public fields of his Bot (server/bots.mjs), and the seam tests fail when a rebase renames one. It
 // must not make a bot do anything but say the line it was about to say, or a card's line in its place; it must not
-// decide what is said (swap.mjs does), keep a bot's values past the moment, or let an error out into his code.
+// decide what is said (swap.mjs and director.mjs do), keep a bot's values past the moment, or let an error out
+// into his code. For the director it gives plain views of the maps with a player on them, and for the performer
+// the bot behind a username.
 import { levelOf } from "../../bots/builds.mjs"
 import { giverOf, questDone, questFailed } from "../../bots/quests.mjs"
+import { routineRole } from "../../bots/world.mjs"
 import { listenerKey } from "./pace.mjs"
 
 /**
@@ -17,6 +20,24 @@ import { listenerKey } from "./pace.mjs"
  * @typedef {{ key: string, id: number, name: string, at: Cell }} Player  a player character a bot sees
  * @typedef {(text: string, look: (reach: number) => import("./swap.mjs").Look) => string | undefined} Decide
  * @typedef {{ original: (text: string) => unknown, wrapper: (text: string) => unknown, questDoneAt?: number, done: Map<number, boolean> }} Notes
+ *
+ * A wrapped bot on a map with a player on it, as the director sees it: plain data, never a bot.
+ * @typedef {object} Stand
+ * @property {string} username
+ * @property {string} name  its character name
+ * @property {Cell} at
+ * @property {boolean} free  may be cast: not busy, and sitting or standing still (spec 01, "The director")
+ * @property {boolean} sitting
+ * @property {boolean} settled  in its town routine on its home map, the one place the short hold reaches
+ * @typedef {{ speakers: Stand[], players: Map<string, Player> }} Scene  one map: its bots and the players they see
+ *
+ * One bot now, for the checks before each beat of an exchange.
+ * @typedef {object} Standing
+ * @property {string} map
+ * @property {Cell | undefined} at
+ * @property {boolean} busy
+ * @property {boolean} free
+ * @property {Player[]} listeners  the players within the reach asked for
  */
 
 /**
@@ -29,6 +50,8 @@ import { listenerKey } from "./pace.mjs"
 export function createObserver({ bots, humanMaps, names }) {
   /** What the layer keeps about each wrapped bot. @type {Map<any, Notes>} */
   const wrapped = new Map()
+  /** The wrapped bots by account name, for the director's and the performer's questions about one bot. @type {Map<string, any>} */
+  const byUsername = new Map()
   /** How many of `bots` were looked at; the list only grows. */
   let next = 0
 
@@ -60,6 +83,20 @@ export function createObserver({ bots, humanMaps, names }) {
    * @param {number} now
    */
   const free = (bot, now) => !busy(bot) && !bot.companion && !bot.worldExplore && now >= (bot.walkEnd ?? 0) && bot.plan?.role !== "battleground"
+
+  /**
+   * Whether a bot is in the town routine of its home map, the one place the short hold reaches (the marked line in
+   * his `#soloTick`, server/bots.mjs): his `routineRole` sends a hunter, and anyone out in a field, to the hunting
+   * loop instead, and a bot away from home is on its way back.
+   * @param {any} bot
+   */
+  const settled = bot => routineRole(bot.plan.role, bot.map) !== "hunter" && (!bot.plan.home?.map || bot.plan.home.map === bot.map)
+
+  /** A bot's plain view for its speaker facts. @param {any} bot @param {Notes} notes @returns {import("./facts.mjs").SpeakerView} */
+  const viewOf = (bot, notes) => ({
+    username: bot.plan.username, job: bot.plan.job, role: bot.plan.role, level: levelOf(bot.plan), sitting: bot.sitting === true, map: bot.map,
+    home: bot.plan.home?.map, life: bot.life, questDoneAt: notes.questDoneAt,
+  })
 
   /**
    * The players a bot sees, as his `refreshHumanMaps` finds them: units of kind 0 that are neither the bot itself
@@ -95,11 +132,7 @@ export function createObserver({ bots, humanMaps, names }) {
     const at = cellOf(bot, now)
     const plan = bot.plan
     return {
-      username: plan.username, name: plan.name, map: bot.map, at, busy: busy(bot),
-      view: {
-        username: plan.username, job: plan.job, role: plan.role, level: levelOf(plan), sitting: bot.sitting === true, map: bot.map,
-        home: plan.home?.map, life: bot.life, questDoneAt: notes.questDoneAt,
-      },
+      username: plan.username, name: plan.name, map: bot.map, at, busy: busy(bot), view: viewOf(bot, notes),
       // Not asked of his `humanMaps`: that set is up to 3 seconds behind a player who has just arrived.
       listeners: reach > 0 && at ? playersSeen(bot, at, reach) : [],
     }
@@ -132,6 +165,7 @@ export function createObserver({ bots, humanMaps, names }) {
     }
     bot.say = notes.wrapper
     wrapped.set(bot, notes)
+    byUsername.set(bot.plan.username, bot)
     return true
   }
 
@@ -152,6 +186,7 @@ export function createObserver({ bots, humanMaps, names }) {
     unwrap() {
       for (const [bot, notes] of wrapped) if (bot.say === notes.wrapper) delete bot.say
       wrapped.clear()
+      byUsername.clear()
       next = 0
     },
     /** How many bots are wrapped. */
@@ -195,7 +230,56 @@ export function createObserver({ bots, humanMaps, names }) {
       }
       return found
     },
-    /** For the director (phase 1d): a bot's place and whether it may be cast. @param {any} bot @param {number} now */
-    standing: (bot, now) => ({ at: cellOf(bot, now), busy: busy(bot), free: free(bot, now) }),
+    /**
+     * The director's view (spec 01, "The director"): every map with a player on it, with its wrapped bots and the
+     * players they see, from one pass over his list. His `humanMaps` also holds maps where a party has a player in
+     * it, so a map nobody is seen on is left out. A signed-out bot is skipped, and a bot between maps has no place.
+     * @param {number} now  wall clock, ms: his walk times use it
+     * @returns {Map<string, Scene>}
+     */
+    scenes(now) {
+      /** @type {Map<string, Scene>} */
+      const found = new Map()
+      for (const bot of bots) {
+        if (!bot.map || !humanMaps.has(bot.map) || bot.session?.idle) continue
+        let scene = found.get(bot.map)
+        if (!scene) found.set(bot.map, (scene = { speakers: [], players: new Map() }))
+        for (const player of playersSeen(bot)) scene.players.set(player.key, player)
+        const at = wrapped.has(bot) ? cellOf(bot, now) : undefined
+        if (at) scene.speakers.push({ username: bot.plan.username, name: bot.plan.name, at, free: free(bot, now), sitting: bot.sitting === true, settled: settled(bot) })
+      }
+      for (const [map, scene] of found) if (!scene.players.size) found.delete(map)
+      return found
+    },
+    /**
+     * One wrapped bot now, with the players within `reach` cells of it, or undefined when it is gone.
+     * @param {string} username
+     * @param {number} now  wall clock, ms
+     * @param {number} [reach]
+     * @returns {Standing | undefined}
+     */
+    stand(username, now, reach = 0) {
+      const bot = byUsername.get(username)
+      if (!bot) return undefined
+      const at = cellOf(bot, now)
+      return { map: bot.map, at, busy: busy(bot), free: free(bot, now), listeners: reach > 0 && at ? playersSeen(bot, at, reach) : [] }
+    },
+    /** One wrapped bot's plain view for its speaker facts, or undefined when it is gone. @param {string} username */
+    view(username) {
+      const bot = byUsername.get(username)
+      const notes = bot && wrapped.get(bot)
+      return notes ? viewOf(bot, notes) : undefined
+    },
+    /**
+     * For the performer alone, the other module allowed to hold a bot: the bot behind a username and the `say` the
+     * wrapper captured, so what the fork says never comes back through the wrapper.
+     * @param {string} username
+     * @returns {{ bot: any, say: (text: string) => unknown } | undefined}
+     */
+    actor(username) {
+      const bot = byUsername.get(username)
+      const notes = bot && wrapped.get(bot)
+      return notes ? { bot, say: notes.original } : undefined
+    },
   }
 }
