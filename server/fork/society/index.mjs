@@ -1,0 +1,286 @@
+// @ts-check
+// Bifrost fork, living world (spec 01, "Overheard in town"): starts the Town talk layer in the bot process and
+// connects its modules. The upstream's `runBots` (server/bots.mjs) loads it through one marked line, right after
+// its world worker is created, so only where that worker exists and the roster isn't a script's own.
+//
+// What it runs: the wrapper round every bot's `say` (observe.mjs installs it, swap.mjs decides), play time, the
+// settings and the content, reread when they change, heard memory and the talk log. Town talk is off by default;
+// with it off the wrapper only applies the always-on out-of-place fix. Everything the upstream's code or a timer
+// reaches is caught here: an error falls back to his behaviour, and after 20 errors in 10 minutes the layer
+// switches itself off, back to his behaviour plus the fix, and says why once. Only the process holding the lock
+// writes files; without it, only the fix runs. It must not reach into bots (the observer does) or hold logic of its
+// own beyond wiring, timing and failing safely.
+import { readdir, stat } from "node:fs/promises"
+import path from "node:path"
+import { performance } from "node:perf_hooks"
+import { chatMessage } from "../../../client/protocol.mjs"
+import { roles } from "../../bots/builds.mjs"
+import { lines } from "../../bots/social.mjs"
+import { checkContent, contentDir as liveContent, describe, loadContent } from "./cards.mjs"
+import { createClock } from "./clock.mjs"
+import { createFix, hisLines, untaggedLines } from "./fix.mjs"
+import { itemsNamed, loadNames } from "./install.mjs"
+import { createTalkLog, dayOf } from "./log.mjs"
+import { createMeter } from "./meter.mjs"
+import { createObserver } from "./observe.mjs"
+import { createHeard } from "./pace.mjs"
+import { areaSizeFrom, createSettings, hearingOf } from "./settings.mjs"
+import { createStore } from "./store.mjs"
+import { createSwap, speechKinds } from "./swap.mjs"
+
+/** The layer switches itself off after this many errors within this long (spec 01, "Failing safely"). */
+export const faultLimit = 20
+export const faultWindow = 10 * 60000
+/** How often each job runs, ms (spec 01: "Start-up, settings and content", "The talk log", "Heard memory"). */
+export const paces = Object.freeze({ bots: 2000, live: 3000, settings: 5000, record: 5000, content: 10000, clock: 30000, heard: 60000, prune: 10 * 60000 })
+
+/**
+ * Starts the layer. Never throws: whatever goes wrong at start leaves the bots as the upstream's.
+ * @param {object} world
+ * @param {any[]} world.bots  his list of signed-in bots
+ * @param {Set<string>} world.humanMaps  the maps with a player on them
+ * @param {Set<string>} world.names  the roster's character names
+ * @param {string} world.root  the checkout, which holds .bifrost
+ * @param {(message: string) => void} [world.log]  the host's log
+ * @param {string} [world.contentDir]  for tests
+ * @param {boolean} [world.timers]  false in tests, which run the jobs themselves
+ * @param {() => number} [world.wall]  the wall clock, ms; tests pass their own
+ * @param {{ pid?: number, alive?: (pid: number) => boolean }} [world.lockAs]  for tests: a second process in one
+ */
+export async function start({ bots, humanMaps, names, root, log = () => {}, contentDir = liveContent, timers = true, wall = Date.now, lockAs }) {
+  const meter = createMeter()
+  const store = createStore(root, lockAs)
+  const observer = createObserver({ bots, humanMaps, names })
+  const settings = createSettings()
+  const heard = createHeard()
+  const talk = createTalkLog()
+  /** Messages already given to the host's log: each is said once. */
+  const told = new Set()
+  const tell = (/** @type {string} */ message) => {
+    if (told.has(message)) return
+    told.add(message)
+    try {
+      log(`Town talk: ${message}`)
+    } catch {}
+  }
+
+  // Failing safely: every error is counted, and enough of them within ten minutes switch the layer off.
+  /** @type {number[]} */
+  let recent = []
+  const errors = { total: 0, last: /** @type {{ at: number, where: string, message: string } | undefined} */ (undefined) }
+  /** @type {{ at: number, reason: string, townTalk: boolean } | undefined} */
+  let switchedOff
+  const fault = (/** @type {string} */ where, /** @type {unknown} */ error) => {
+    const now = performance.now()
+    const message = error instanceof Error ? error.message : String(error)
+    errors.total++
+    errors.last = { at: wall(), where, message }
+    recent.push(now)
+    recent = recent.filter(at => now - at <= faultWindow)
+    if (switchedOff || recent.length < faultLimit) return
+    switchedOff = { at: wall(), reason: `${faultLimit} errors in ${faultWindow / 60000} minutes, the last in ${where}: ${message}`, townTalk: settings.get().townTalk }
+    refresh()
+    tell(`switched itself off after ${switchedOff.reason}. Bots speak as before, with the out-of-place fix. Change the Town talk switch in its settings to try again.`)
+  }
+
+  // The content: what loaded last without an error. A first load with errors still gives the fix what did load.
+  let content = checkContent([])
+  let contentGood = false
+  let contentAt = 0
+  let contentSeen = ""
+  /** @type {import("./cards.mjs").Problem[]} */
+  let contentProblems = []
+  /** @type {import("./lines.mjs").Names} */
+  let install = {}
+  let fix = createFix({ lines, roles, content })
+  let areaSize = areaSizeFrom(undefined)
+  const kindOf = speechKinds(lines)
+  const fits = (/** @type {string} */ name, /** @type {string} */ text) => {
+    // His own packet builder holds the limit (200 bytes of "name : text", client/protocol.mjs) and throws past it.
+    try {
+      chatMessage(name, text)
+      return true
+    } catch {
+      return false
+    }
+  }
+
+  /** What the wrapper works from right now. @returns {import("./swap.mjs").State} */
+  function stateNow() {
+    const chosen = settings.get()
+    const writing = store.held() && !switchedOff
+    return {
+      content, fix, on: writing && chosen.townTalk && contentGood, logging: writing, hearing: hearingOf(areaSize),
+      window: chosen.noRepeatMinutes * 60000, fixedGap: chosen.fixedGapSeconds ? chosen.fixedGapSeconds * 1000 : undefined,
+      playUnreviewed: chosen.playUnreviewed, names: install,
+    }
+  }
+  let current = stateNow()
+  /** Rebuilds it; called whenever the settings, the content or the layer's own state change. */
+  const refresh = () => void (current = stateNow())
+
+  let clock = createClock(undefined, wall())
+  const playNow = () => clock.step(wall())
+  const swap = createSwap({ state: () => current, kindOf, heard, log: talk, fits, playNow, wallNow: wall })
+  /** @type {import("./observe.mjs").Decide} */
+  const decide = (text, look) => meter.time("wrapper", () => swap.decide(text, look))
+
+  /** Loads the content when its files changed; content with an error is refused and the last good content stays. */
+  async function loadContentIfChanged() {
+    const files = (await readdir(contentDir)).filter(name => name.endsWith(".yaml")).sort()
+    const marks = await Promise.all(files.map(async name => {
+      const info = await stat(path.join(contentDir, name))
+      return `${name}:${info.mtimeMs}:${info.size}`
+    }))
+    if (marks.join("|") === contentSeen) return
+    const loaded = await loadContent(contentDir)
+    contentSeen = marks.join("|")
+    meter.time("content", () => {
+      contentProblems = loaded.errors
+      const first = contentAt === 0
+      if (loaded.errors.length) {
+        const why = loaded.errors.slice(0, 3).map(describe).join("; ")
+        tell(first ? `some content failed its checks, so Town talk stays off until it is fixed: ${why}` : `changed content failed its checks and was refused; the content loaded before stays: ${why}`)
+        if (!first) return
+      }
+      content = loaded
+      contentGood = loaded.errors.length === 0
+      contentAt = wall()
+      fix = createFix({ lines, roles, content })
+    })
+    install = await loadNames(root, { itemIds: itemsNamed(content.cards.values()), towns: content.places.towns.keys() })
+    refresh()
+  }
+
+  /** Reads the settings file and the admin page's, and applies what changed. */
+  async function readSettings() {
+    const changed = settings.read(await store.readText(store.path("settings.json")))
+    const size = areaSizeFrom(await store.readText(store.adminRates))
+    if (!changed && size === areaSize) return
+    areaSize = size
+    for (const problem of settings.problems()) tell(`settings: ${problem}`)
+    // The host changing the switch after the layer switched itself off is the sign to try again.
+    if (switchedOff && settings.get().townTalk !== switchedOff.townTalk) {
+      for (const message of told) if (message.startsWith("switched itself off")) told.delete(message)
+      switchedOff = undefined
+      recent = []
+    }
+    refresh()
+  }
+
+  /** What the Town talk page (phase 1c) reads: the layer's state, its own running time and the live feed. */
+  function live() {
+    const his = hisLines(lines, roles)
+    const reviewed = [...content.cards.values()].filter(card => card.reviewed && !card.retired).length
+    return meter.timedJson("live", {
+      version: 1, at: wall(), play: Math.round(clock.now()),
+      mode: switchedOff ? "switchedOff" : !store.held() ? "noLock" : current.on ? "on" : "off",
+      switchedOff: switchedOff ? { at: switchedOff.at, reason: switchedOff.reason } : null,
+      settings: settings.get(), settingsProblems: settings.problems(), areaSize, hearing: current.hearing,
+      content: {
+        good: contentGood, loadedAt: contentAt, cards: content.cards.size, reviewed, refused: [...new Set(contentProblems.map(problem => problem.file))],
+        errors: contentProblems.slice(0, 50).map(describe), warnings: content.warnings.slice(0, 50).map(describe), untagged: untaggedLines(his, content.upstreamByText),
+      },
+      bots: { signedIn: bots.length, wrapped: observer.count() },
+      players: Object.fromEntries([...observer.players()].map(([map, here]) => [map, here.size])),
+      heard: heard.size(), errors: { ...errors, recent: recent.length }, tally: swap.tally(), log: talk.tally(), cpu: meter.report(),
+      maps: talk.feed(),
+    })
+  }
+
+  let liveAt = 0
+  /** @type {Record<keyof typeof paces, () => unknown>} */
+  const jobs = {
+    bots() {
+      playNow()
+      observer.wrapNew(decide, fault)
+      observer.noteQuests(wall())
+    },
+    async live() {
+      const now = performance.now()
+      if (!store.held() || (!talk.takeChanged() && now - liveAt < 15000)) return
+      liveAt = now
+      await store.writeJson("live.json", live())
+    },
+    settings: readSettings,
+    record: () => (current.logging ? talk.flush(store) : undefined),
+    content: loadContentIfChanged,
+    async clock() {
+      if (!store.held()) return
+      if (!(await store.renew())) {
+        tell("another bot process took over its files; here only the out-of-place fix runs from now on")
+        return refresh()
+      }
+      await store.writeJson("clock.json", clock.toJSON())
+    },
+    async heard() {
+      if (!store.held()) return
+      heard.prune(playNow(), Math.max(current.window, content.longestRepeat))
+      await store.writeJson("heard.json", meter.timedJson("heard", /** @type {any} */ (heard.toJSON())))
+    },
+    async prune() {
+      if (!store.held()) return
+      const chosen = settings.get()
+      await talk.prune(store, { days: chosen.logDays, megabytes: chosen.logMegabytes, today: dayOf(wall()) })
+    },
+  }
+  /** Runs one job, timed, with every error caught: a throw in a timer would end the bot process. @param {keyof typeof paces} name */
+  async function run(name) {
+    try {
+      await meter.time(name, jobs[name])
+    } catch (error) {
+      fault(`the ${name} job`, error)
+    }
+  }
+
+  // Start-up, in order: the lock, what was saved, the settings, the content, then the bots.
+  try {
+    if (!(await store.takeLock())) tell("another bot process holds its files; here only the out-of-place fix runs")
+  } catch (error) {
+    tell(`could not take its lock, so it writes nothing and only the out-of-place fix runs: ${error instanceof Error ? error.message : error}`)
+  }
+  if (store.held()) {
+    clock = createClock(await store.readJson("clock.json"), wall())
+    heard.load(await store.readJson("heard.json"))
+  }
+  refresh()
+  await run("settings")
+  await run("content")
+  await run("prune")
+  await run("bots")
+  if (store.held()) tell(`ready: ${current.on ? "on" : "off"}, ${content.cards.size} cards, hearing ${current.hearing} cells${contentGood ? "" : ", content refused"}`)
+
+  // One timer runs every job when it is due; a job still running is not started again.
+  const every = /** @type {(keyof typeof paces)[]} */ (Object.keys(paces))
+  const began = performance.now()
+  /** When each job is next due; start-up has just run the ones it needs. @type {Map<string, number>} */
+  const due = new Map(every.map(name => [name, began + paces[name]]))
+  const running = new Set()
+  const timer = timers ? setInterval(() => {
+    const now = performance.now()
+    for (const name of every) {
+      if (running.has(name) || now < (due.get(name) ?? 0)) continue
+      due.set(name, now + paces[name])
+      running.add(name)
+      run(name).finally(() => running.delete(name))
+    }
+  }, 1000) : undefined
+  // The layer's timer never keeps the bot process alive by itself.
+  if (timer) /** @type {any} */ (timer).unref?.()
+
+  return {
+    /** Runs one job now, as its timer would; for tests. */
+    run,
+    /** The layer's state as live.json holds it; for tests. */
+    live: () => JSON.parse(JSON.stringify(live())),
+    /** Counts an error as the layer's own entry points do; for tests. */
+    fault,
+    /** Stops the layer and gives every bot its own `say` back, saving what it keeps. The host has no stop hook: it ends the bot process, and the timers have saved by then. */
+    async stop() {
+      clearInterval(timer)
+      observer.unwrap()
+      for (const name of /** @type {const} */ (["record", "clock", "heard"])) await run(name)
+      await store.release().catch(() => {})
+    },
+  }
+}
