@@ -10,7 +10,7 @@ import path from "node:path"
 import { test } from "node:test"
 import { parse } from "yaml"
 import {
-  botCount, checkoutOf, configProblems, hostPorts, isLauncherOf, ports, project, samePath, worldEnv,
+  botCount, checkoutOf, configProblems, crowdRefusal, hostPorts, hostWebPort, isLauncherOf, ports, project, samePath, worldEnv,
 } from "../../scripts/fork/test-world.mjs"
 
 const root = path.resolve(import.meta.dirname, "..", "..")
@@ -246,11 +246,16 @@ test("the test world never starts in the repository's main checkout, where the h
   assert.ok(checkoutOf(mkdtempSync(path.join(os.tmpdir(), "bifrost-nogit-"))).refusal)
 })
 
-test("--bots is a whole number from 0 to 1,000, 20 when not given", () => {
+test("--bots is a whole number from 0 to 2,000, 20 when not given, and over 1,000 only while the host's world is stopped", () => {
   assert.equal(botCount([]), 20)
   assert.equal(botCount(["--bots", "0"]), 0)
   assert.equal(botCount(["--bots", "1000"]), 1000)
-  for (const bad of [["--bots"], ["--bots", "1001"], ["--bots", "2000"], ["--bots", "-1"], ["--bots", "1.5"], ["--bots", "many"], ["--bots", "--assets"]]) {
+  assert.equal(botCount(["--bots", "2000"]), 2000)
+  assert.equal(crowdRefusal(1000, true), undefined)
+  assert.equal(crowdRefusal(2000, false), undefined)
+  assert.match(crowdRefusal(1001, true) ?? "", /host's world is running/)
+  assert.ok(hostPorts.includes(hostWebPort), "the port asked is one of the host's own")
+  for (const bad of [["--bots"], ["--bots", "2001"], ["--bots", "-1"], ["--bots", "1.5"], ["--bots", "many"], ["--bots", "--assets"]]) {
     assert.equal(botCount(bad), undefined, bad.join(" "))
   }
 })
