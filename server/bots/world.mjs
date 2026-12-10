@@ -228,27 +228,112 @@ export function battlegroundNames(count) {
 
 // Verified walkable town districts across Rune-Midgarts (every coordinate verified in map_cache.dat).
 export const townZones = [
-  // Prontera, the capital (Bifrost's own layout): about a quarter of all town bots, most of them round the central
-  // fountain and on the south avenue below it. `weight` is a hub's share counted in towns (an ordinary town is 1), so
-  // the eight hubs together hold about 7.4 towns' worth. A hub with `jobs` is mostly theirs: Priests at the Sanctuary, the knightly orders on the
-  // castle avenue. Coordinates are bots/cities.mjs's districts, walkable on the server's map cache.
-  { map: "prontera", x: 156, y: 185, radius: 14, kind: "town", hub: true, weight: 1.8 },
-  { map: "prontera", x: 119, y: 117, radius: 12, kind: "town", hub: true, weight: 1 },
-  { map: "prontera", x: 234, y: 312, radius: 14, kind: "town", hub: true, weight: 1, jobs: ["Priest", "High Priest"] },
-  { map: "prontera", x: 86, y: 108, radius: 14, kind: "town", hub: true, weight: 0.9 },
-  { map: "prontera", x: 156, y: 78, radius: 14, kind: "town", hub: true, weight: 0.9 },
-  { map: "prontera", x: 156, y: 280, radius: 14, kind: "town", hub: true, weight: 0.8, jobs: ["Knight", "Lord Knight", "Crusader", "Paladin"] },
+  // Prontera, the capital (Bifrost's own layout): about a quarter of all town bots. `weight` is a hub's share counted
+  // in towns (an ordinary town is 1); the hubs together hold about 7.3 towns' worth. The fountain itself fills
+  // 146-166 x 194-214 on the map cache, so its crowd has four small hubs round it, one on each side (about 40 bots at
+  // 1,500, then fewer as some moved down the avenue), instead of one south of it that piled them below the fountain. A hub with `jobs` is mostly theirs:
+  // Priests at the Sanctuary, the knightly orders on the castle avenue. Every spot is walkable on the server's map
+  // cache and joined to the fountain.
+  { map: "prontera", x: 156, y: 219, radius: 7, kind: "town", hub: true, weight: 0.24 },
+  { map: "prontera", x: 156, y: 189, radius: 7, kind: "town", hub: true, weight: 0.24 },
+  { map: "prontera", x: 139, y: 204, radius: 7, kind: "town", hub: true, weight: 0.24 },
+  { map: "prontera", x: 173, y: 204, radius: 7, kind: "town", hub: true, weight: 0.24 },
+  // A few more up and down the avenue south of the fountain, round 156,146 (Bifrost's own).
+  { map: "prontera", x: 156, y: 154, radius: 5, kind: "town", hub: true, weight: 0.17 },
+  { map: "prontera", x: 156, y: 138, radius: 5, kind: "town", hub: true, weight: 0.17 },
+  // The south-west streets: a little of the avenue below the fountain, and the corners round it (Bifrost's own).
+  { map: "prontera", x: 119, y: 117, radius: 8, kind: "town", hub: true, weight: 0.35 },
+  { map: "prontera", x: 116, y: 96, radius: 8, kind: "town", hub: true, weight: 0.4 },
+  { map: "prontera", x: 111, y: 60, radius: 7, kind: "town", hub: true, weight: 0.3 },
+  { map: "prontera", x: 57, y: 58, radius: 8, kind: "town", hub: true, weight: 0.2 },
+  // The market street at the south gate's west side, by the Gift Merchant.
+  { map: "prontera", x: 117, y: 71, radius: 10, kind: "town", hub: true, weight: 0.7 },
+  // A handful of Priests (four or five) stand in a loose triangle before the church, not in one knot by its door.
+  { map: "prontera", x: 226, y: 311, radius: 6, kind: "town", hub: true, weight: 0.05, jobs: ["Priest", "High Priest"] },
+  { map: "prontera", x: 205, y: 309, radius: 6, kind: "town", hub: true, weight: 0.04, jobs: ["Priest", "High Priest"] },
+  { map: "prontera", x: 217, y: 295, radius: 6, kind: "town", hub: true, weight: 0.03, jobs: ["Priest", "High Priest"] },
+  { map: "prontera", x: 86, y: 108, radius: 14, kind: "town", hub: true, weight: 0.5 },
+  // The south gate's crowd stands up and down the avenue from 157,106 to 157,52, not in one knot at the gate.
+  { map: "prontera", x: 156, y: 78, radius: 7, kind: "town", hub: true, weight: 0.35 },
+  { map: "prontera", x: 157, y: 106, radius: 6, kind: "town", hub: true, weight: 0.2 },
+  { map: "prontera", x: 157, y: 94, radius: 6, kind: "town", hub: true, weight: 0.2 },
+  { map: "prontera", x: 157, y: 64, radius: 6, kind: "town", hub: true, weight: 0.2 },
+  { map: "prontera", x: 157, y: 52, radius: 6, kind: "town", hub: true, weight: 0.2 },
+  // The avenue from the fountain up toward the castle, 156,234 to 155,258.
+  { map: "prontera", x: 156, y: 234, radius: 6, kind: "town", hub: true, weight: 0.28 },
+  { map: "prontera", x: 155, y: 246, radius: 6, kind: "town", hub: true, weight: 0.28 },
+  { map: "prontera", x: 155, y: 258, radius: 6, kind: "town", hub: true, weight: 0.28 },
+  { map: "prontera", x: 156, y: 280, radius: 14, kind: "town", hub: true, weight: 0.68, jobs: ["Knight", "Lord Knight", "Crusader", "Paladin"] },
   { map: "prontera", x: 75, y: 205, radius: 14, kind: "town", hub: true, weight: 0.5 },
   { map: "prontera", x: 238, y: 205, radius: 14, kind: "town", hub: true, weight: 0.5 },
+  // Small groups scattered over the open parts of the map no other spot reaches, most in the bottom right
+  // (Bifrost's own). Each is the most open cell joined to the fountain within a few cells of the spot chosen.
+  { map: "prontera", x: 230, y: 58, radius: 6, kind: "town", hub: true, weight: 0.18 },
+  { map: "prontera", x: 252, y: 61, radius: 6, kind: "town", hub: true, weight: 0.18 },
+  { map: "prontera", x: 230, y: 84, radius: 6, kind: "town", hub: true, weight: 0.18 },
+  { map: "prontera", x: 245, y: 80, radius: 6, kind: "town", hub: true, weight: 0.18 },
+  { map: "prontera", x: 225, y: 106, radius: 6, kind: "town", hub: true, weight: 0.18 },
+  { map: "prontera", x: 204, y: 108, radius: 6, kind: "town", hub: true, weight: 0.18 },
+  { map: "prontera", x: 238, y: 129, radius: 6, kind: "town", hub: true, weight: 0.18 },
+  { map: "prontera", x: 60, y: 324, radius: 6, kind: "town", hub: true, weight: 0.1 },
+  { map: "prontera", x: 95, y: 299, radius: 6, kind: "town", hub: true, weight: 0.1 },
+  { map: "prontera", x: 276, y: 323, radius: 6, kind: "town", hub: true, weight: 0.1 },
+  { map: "prontera", x: 254, y: 253, radius: 6, kind: "town", hub: true, weight: 0.1 },
+  { map: "prontera", x: 53, y: 255, radius: 6, kind: "town", hub: true, weight: 0.1 },
+  { map: "prontera", x: 108, y: 156, radius: 6, kind: "town", hub: true, weight: 0.1 },
+  { map: "prontera", x: 204, y: 180, radius: 6, kind: "town", hub: true, weight: 0.1 },
   // Major Pre-Renewal cities.
-  { map: "izlude", x: 128, y: 114, radius: 16, kind: "town" },
+  // Izlude's central square, closer in than its old 16 cells (Bifrost's own).
+  { map: "izlude", x: 128, y: 114, radius: 12, kind: "town", weight: 1.1 },
   { map: "payon", x: 152, y: 230, radius: 18, kind: "town" },
+  // The open square just south of Payon's crowd (Bifrost's own).
+  { map: "payon", x: 152, y: 208, radius: 12, kind: "town", weight: 0.7 },
   { map: "geffen", x: 119, y: 59, radius: 16, kind: "town" },
   { map: "morocc", x: 156, y: 93, radius: 18, kind: "town" },
   { map: "alberta", x: 117, y: 56, radius: 16, kind: "town" },
-  { map: "aldebaran", x: 140, y: 131, radius: 16, kind: "town" },
+  // The canals north of the square: a few at the bridge, the rest along the east and west canal sides. One spot of
+  // 16 cells at the bridge reached the Kafra's square, and its sitters crowded round the Kafra.
+  { map: "aldebaran", x: 140, y: 134, radius: 5, kind: "town", weight: 0.25 },
+  { map: "aldebaran", x: 118, y: 140, radius: 5, kind: "town", weight: 0.2 },
+  { map: "aldebaran", x: 162, y: 140, radius: 5, kind: "town", weight: 0.2 },
+  // Aldebaran (Bifrost's own): a few in the central square below the clock tower, where the Kafra, the Warper and
+  // the Healer already draw a crowd, and the rest along its streets.
+  { map: "aldebaran", x: 140, y: 118, radius: 8, kind: "town", weight: 0.08 },
+  // The south-east café: chairs at 158,99, 165,98 and 177,112, a bench at 171,104.
+  { map: "aldebaran", x: 161, y: 100, radius: 4, kind: "town", weight: 0.15 },
+  { map: "aldebaran", x: 172, y: 113, radius: 4, kind: "town", weight: 0.15 },
+  // The south-west street, 107,123 to 123,100, and its benches and café seats round 109,103 and 116,97.
+  { map: "aldebaran", x: 107, y: 123, radius: 5, kind: "town", weight: 0.18 },
+  { map: "aldebaran", x: 113, y: 114, radius: 5, kind: "town", weight: 0.18 },
+  { map: "aldebaran", x: 120, y: 105, radius: 5, kind: "town", weight: 0.08 },
+  { map: "aldebaran", x: 112, y: 100, radius: 4, kind: "town", weight: 0.2 },
+  // The east street from 160,190 down to 172,118 (its north end, 158,199, is wall on the map cache).
+  { map: "aldebaran", x: 160, y: 190, radius: 4, kind: "town", weight: 0.14 },
+  { map: "aldebaran", x: 165, y: 175, radius: 5, kind: "town", weight: 0.14 },
+  { map: "aldebaran", x: 169, y: 164, radius: 5, kind: "town", weight: 0.14 },
+  { map: "aldebaran", x: 174, y: 147, radius: 5, kind: "town", weight: 0.14 },
+  { map: "aldebaran", x: 173, y: 136, radius: 4, kind: "town", weight: 0.14 },
+  { map: "aldebaran", x: 172, y: 118, radius: 5, kind: "town", weight: 0.14 },
+  // The west street inside the walls.
+  { map: "aldebaran", x: 104, y: 118, radius: 4, kind: "town", weight: 0.12 },
+  { map: "aldebaran", x: 97, y: 140, radius: 4, kind: "town", weight: 0.12 },
+  { map: "aldebaran", x: 94, y: 166, radius: 4, kind: "town", weight: 0.12 },
+  // The north side, beyond the canals.
+  { map: "aldebaran", x: 118, y: 172, radius: 5, kind: "town", weight: 0.14 },
+  { map: "aldebaran", x: 140, y: 170, radius: 5, kind: "town", weight: 0.14 },
+  { map: "aldebaran", x: 162, y: 172, radius: 5, kind: "town", weight: 0.14 },
   { map: "yuno", x: 157, y: 182, radius: 18, kind: "town" },
   { map: "lighthalzen", x: 158, y: 92, radius: 18, kind: "town" },
+  // Lighthalzen's streets (Bifrost's own): the long boulevard across the town, the plaza's two sides and uptown,
+  // all joined to the plaza on the map cache.
+  { map: "lighthalzen", x: 60, y: 156, radius: 6, kind: "town", weight: 0.15 },
+  { map: "lighthalzen", x: 100, y: 156, radius: 6, kind: "town", weight: 0.15 },
+  { map: "lighthalzen", x: 150, y: 156, radius: 6, kind: "town", weight: 0.15 },
+  { map: "lighthalzen", x: 200, y: 156, radius: 6, kind: "town", weight: 0.15 },
+  { map: "lighthalzen", x: 100, y: 80, radius: 6, kind: "town", weight: 0.15 },
+  { map: "lighthalzen", x: 210, y: 80, radius: 6, kind: "town", weight: 0.15 },
+  { map: "lighthalzen", x: 190, y: 200, radius: 6, kind: "town", weight: 0.12 },
+  { map: "lighthalzen", x: 210, y: 230, radius: 6, kind: "town", weight: 0.12 },
   { map: "rachel", x: 130, y: 110, radius: 16, kind: "town" },
   { map: "comodo", x: 209, y: 143, radius: 16, kind: "town" },
   { map: "xmas", x: 147, y: 134, radius: 16, kind: "town" },
@@ -331,7 +416,9 @@ export const huntZones = [
   { map: "ra_san01", x: 140, y: 135, radius: 24, kind: "dungeon", level: 62 },
 ]
 
-const nonPronteraTowns = townZones.filter(z => !z.hub)
+// One zone per town (a town's first), as before some towns had a second (Payon's south square): `worldZoneFor`
+// cycles through towns.
+const nonPronteraTowns = townZones.filter((z, index) => !z.hub && townZones.findIndex(other => other.map === z.map) === index)
 const pronteraHubs = townZones.filter(z => z.hub)
 
 /**
@@ -340,9 +427,19 @@ const pronteraHubs = townZones.filter(z => z.hub)
  * while jobs came round every 21, so every town got one job only (all Bards in Payon, all Assassin Crosses in
  * Geffen); layout 2 deals homes by job (`placeHome`). Layout 4 (Bifrost's own) also deals roles again, seven in ten
  * bots living in a town (builds.mjs `roleFor`), with Prontera's weighted hubs. Layout 5 moves part of the
- * fountain's crowd to the south avenue (roles stay as layout 4 dealt them).
+ * fountain's crowd to the south avenue (roles stay as layout 4 dealt them). Layout 6 rings the fountain with four
+ * small hubs and adds the south gate's market street, a fuller Izlude square and Payon's south square. Layout 7
+ * fills Aldebaran's central square. Layout 8 spreads the south-west avenue's crowd over four streets and the
+ * Sanctuary's Priests over a triangle before the church. Layout 9 moves part of the fountain ring onto the avenue
+ * south of it, round 156,146. Layout 10 lines the avenues north and south of the fountain, thins the south gate,
+ * the bottom left and the Sanctuary's Priests. Layout 11 fills the avenues further and keeps about a dozen
+ * Priests before the church. Layout 12 spreads part of Aldebaran's crowd along two of its streets; layout 13 thins
+ * its central square into its streets on every side and seats some by the south-west benches. Layout 14 moves
+ * part of Izlude's share to Lighthalzen's streets. Layout 15 thins Prontera's south avenue, castle clusters and
+ * church, and scatters small groups over the empty parts of the map, most in the bottom right. Layout 16 clears
+ * Aldebaran's Kafra square, splits its canals east and west, and seats some at its south-east café.
  */
-export const homeLayout = 5
+export const homeLayout = 16
 
 const zoneKey = zone => `${zone.map}:${zone.x}:${zone.y}`
 
