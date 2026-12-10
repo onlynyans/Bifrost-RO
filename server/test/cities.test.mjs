@@ -92,8 +92,8 @@ test("anti-clumping cell dispersion and district selection steer away from crowd
   }
 })
 
-// Bifrost's own layout (world.mjs): Prontera's seven hubs, the fountain the biggest, Priests at the Sanctuary.
-test("Prontera bots in 500-bot and 1,000-bot rosters spread across all 7 Prontera hubs, most at the fountain", () => {
+// Bifrost's own layout (world.mjs): Prontera's eight hubs, the fountain the biggest, Priests at the Sanctuary.
+test("Prontera bots in 500-bot and 1,000-bot rosters spread across all 8 Prontera hubs, most at the fountain", () => {
   for (const count of [500, 1000]) {
     const roster = planRoster(count)
     const prt = roster.filter(b => b.home.map === "prontera")
@@ -102,7 +102,7 @@ test("Prontera bots in 500-bot and 1,000-bot rosters spread across all 7 Pronter
       const key = `${b.home.x},${b.home.y}`
       districts.set(key, (districts.get(key) ?? 0) + 1)
     }
-    assert.equal(districts.size, 7, `at ${count} bots, Prontera homes span all 7 hubs`)
+    assert.equal(districts.size, 8, `at ${count} bots, Prontera homes span all 8 hubs`)
     const fountain = districts.get("156,185")
     assert.equal(Math.max(...districts.values()), fountain, "the central fountain is the biggest hub")
     assert.ok(fountain <= Math.ceil(prt.length / 2), `the fountain holds no more than half the capital (${fountain}/${prt.length})`)

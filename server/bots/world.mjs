@@ -206,10 +206,11 @@ export function battlegroundNames(count) {
 // Verified walkable town districts across Rune-Midgarts (every coordinate verified in map_cache.dat).
 export const townZones = [
   // Prontera, the capital (Bifrost's own layout): about a quarter of all town bots, most of them round the central
-  // fountain. `weight` is a hub's share counted in towns (an ordinary town is 1), so the seven hubs together hold
-  // about 7.8 towns' worth. A hub with `jobs` is mostly theirs: Priests at the Sanctuary, the knightly orders on the
+  // fountain and on the south avenue below it. `weight` is a hub's share counted in towns (an ordinary town is 1), so
+  // the eight hubs together hold about 7.9 towns' worth. A hub with `jobs` is mostly theirs: Priests at the Sanctuary, the knightly orders on the
   // castle avenue. Coordinates are bots/cities.mjs's districts, walkable on the server's map cache.
-  { map: "prontera", x: 156, y: 185, radius: 14, kind: "town", hub: true, weight: 3.2 },
+  { map: "prontera", x: 156, y: 185, radius: 14, kind: "town", hub: true, weight: 2.3 },
+  { map: "prontera", x: 119, y: 117, radius: 12, kind: "town", hub: true, weight: 1 },
   { map: "prontera", x: 234, y: 312, radius: 14, kind: "town", hub: true, weight: 1, jobs: ["Priest", "High Priest"] },
   { map: "prontera", x: 86, y: 108, radius: 14, kind: "town", hub: true, weight: 0.9 },
   { map: "prontera", x: 156, y: 78, radius: 14, kind: "town", hub: true, weight: 0.9 },
@@ -315,9 +316,10 @@ const pronteraHubs = townZones.filter(z => z.hub)
  * the roster is planned (its account, character and job stay). Layout 1 handed out towns in a cycle of 42 bots
  * while jobs came round every 21, so every town got one job only (all Bards in Payon, all Assassin Crosses in
  * Geffen); layout 2 deals homes by job (`placeHome`). Layout 4 (Bifrost's own) also deals roles again, seven in ten
- * bots living in a town (builds.mjs `roleFor`), with Prontera's weighted hubs.
+ * bots living in a town (builds.mjs `roleFor`), with Prontera's weighted hubs. Layout 5 moves part of the
+ * fountain's crowd to the south avenue (roles stay as layout 4 dealt them).
  */
-export const homeLayout = 4
+export const homeLayout = 5
 
 const zoneKey = zone => `${zone.map}:${zone.x}:${zone.y}`
 
