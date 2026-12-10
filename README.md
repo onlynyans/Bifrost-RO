@@ -4,6 +4,15 @@
 [![Status: beta](https://img.shields.io/badge/status-beta-orange)](https://github.com/LemonMantis5571/Bifrost-RO/issues)
 [![Release](https://img.shields.io/github/v/release/LemonMantis5571/Bifrost-RO)](https://github.com/LemonMantis5571/Bifrost-RO/releases)
 
+> **This is an unofficial fork** of [Bifrost](https://github.com/LemonMantis5571/Bifrost-RO) by LemonMantis5571, kept in step with its updates. Bifrost is entirely its author's work; this fork only adds the changes below, on the `mine` branch. Please report problems you find here in [this fork's issues](https://github.com/onlynyans/Bifrost-RO/issues), not upstream. The badges above are upstream's.
+>
+> What this fork changes:
+> - **Busier towns.** About seven in ten bots live in a town, in hand-placed crowds round Prontera, Aldebaran, Izlude, Payon and Lighthalzen, and town bots sit, stroll and stay home between outings, so players find them there.
+> - **Up to 2,000 bots** (upstream: 1,000), with rAthena built for 4,096 connections and the game container allowed that many open files.
+> - **Smaller fixes:** bot names that match their sex, the iRO client's own item table, Priests who Heal the Undead in a party, Myu's Favor shared out a dozen bots at a time, and the real reason shown when the host fails to start.
+>
+> To run it, clone `https://github.com/onlynyans/Bifrost-RO.git`, check out `mine`, and follow the steps below. Like Bifrost, it is under the [GPL-3.0](LICENSE).
+
 Play **Pre-Renewal Ragnarok Online in your browser**. One person runs Bifrost and sends the invite link. Everyone else just needs a browser.
 
 <p align="center">

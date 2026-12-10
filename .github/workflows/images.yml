@@ -18,6 +18,8 @@ permissions:
 
 jobs:
   publish:
+    # Only the original repository publishes images (a fork would publish its own under ghcr.io/<owner>).
+    if: github.repository == 'LemonMantis5571/Bifrost-RO'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

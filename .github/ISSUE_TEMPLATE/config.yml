@@ -1,5 +1,5 @@
 blank_issues_enabled: true
 contact_links:
-  - name: Questions and help hosting
+  - name: Questions about Bifrost itself
     url: https://github.com/LemonMantis5571/Bifrost-RO/discussions
-    about: Setting up a host, finding a client, or how something works. Ask in Discussions.
+    about: Setting up a host, finding a client, or how Bifrost works. Ask in upstream's Discussions.
