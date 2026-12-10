@@ -1,0 +1,136 @@
+// @ts-check
+// Bifrost fork, living world (spec 01, "Settings"): the host's Town talk settings, read from
+// .bifrost/world/society/settings.json, which the Town talk page will write (phase 1c) and a host can edit by hand
+// until then. Every value is checked: a missing file gives the defaults, a value out of range gives that setting's
+// default, and a file that can't be read as JSON (cut off mid-save) keeps the settings read last, so a half-written
+// file never flips Town talk. It also finds the game server's area_size, which sets how far chat is heard. It must
+// not read files or a clock: index.mjs passes the file's text every 5 seconds.
+
+/**
+ * @typedef {{ townTalk: boolean, fixedGapSeconds: number, noRepeatMinutes: number, exchangeShare: number, playUnreviewed: boolean,
+ *   logDays: number, logMegabytes: number }} Settings
+ */
+
+/**
+ * The defaults (spec 01, "Settings"): Town talk is off, and with it off bots behave as the upstream's do, apart
+ * from the always-on out-of-place fix.
+ * @type {Readonly<Settings>}
+ */
+export const settingsDefaults = Object.freeze({
+  /** The Town talk switch. */
+  townTalk: false,
+  /** A fixed gap between the lines a listener hears, in seconds; 0 matches the pace to the writing. */
+  fixedGapSeconds: 0,
+  /** No card is played to a listener twice within this many minutes. */
+  noRepeatMinutes: 60,
+  /** The share of the director's moments that are two-bot exchanges (phase 1d). */
+  exchangeShare: 0.25,
+  /** Whether cards nobody has read yet may play; on only in the test world. */
+  playUnreviewed: false,
+  /** How long the record of what players heard is kept, and how large it may grow. */
+  logDays: 7,
+  logMegabytes: 200,
+})
+
+/** What each number may be: lowest, highest, and whether it is whole. A fixed gap may also be 0, for "match". */
+const ranges = /** @type {const} */ ({
+  fixedGapSeconds: [15, 3600, true],
+  noRepeatMinutes: [1, 1440, true],
+  exchangeShare: [0, 1, false],
+  logDays: [1, 365, true],
+  logMegabytes: [1, 10000, true],
+})
+
+/**
+ * Checks what the settings file holds. Unknown keys are named and left out, so a misspelt switch is noticed.
+ * @param {unknown} raw  the parsed file
+ * @returns {{ settings: Settings, problems: string[] }}
+ */
+export function checkSettings(raw) {
+  /** @type {Settings} */
+  const settings = { ...settingsDefaults }
+  /** @type {string[]} */
+  const problems = []
+  if (raw === undefined) return { settings, problems }
+  if (raw === null || typeof raw !== "object" || Array.isArray(raw)) return { settings, problems: ["the settings file holds a map of settings"] }
+  for (const [key, value] of Object.entries(raw)) {
+    if (key === "version") continue
+    if (key === "townTalk" || key === "playUnreviewed") {
+      if (typeof value === "boolean") settings[key] = value
+      else problems.push(`${key} is true or false; using ${settingsDefaults[key]}`)
+    } else if (Object.hasOwn(ranges, key)) {
+      const name = /** @type {keyof typeof ranges} */ (key)
+      const [low, high, whole] = ranges[name]
+      const fits = typeof value === "number" && value >= low && value <= high && (!whole || Number.isInteger(value))
+      if (fits || (name === "fixedGapSeconds" && value === 0)) settings[name] = /** @type {number} */ (value)
+      else problems.push(`${key} is ${whole ? "a whole number" : "a number"} from ${low} to ${high}${name === "fixedGapSeconds" ? ", or 0 to match the writing" : ""}; using ${settingsDefaults[name]}`)
+    } else problems.push(`unknown setting ${key}`)
+  }
+  return { settings, problems }
+}
+
+/**
+ * The settings in use, kept across reads.
+ * @returns {{ get(): Settings, problems(): string[], read(text: string | undefined): boolean }}
+ */
+export function createSettings() {
+  /** @type {Settings} */
+  let current = { ...settingsDefaults }
+  /** @type {string[]} */
+  let found = []
+  let lastText = /** @type {string | undefined | null} */ (null)
+  return {
+    get: () => current,
+    /** What was wrong with the file read last, for the host's log and the Town talk page. */
+    problems: () => found,
+    /**
+     * Takes the file's text, or undefined when there is no file. Returns whether anything changed.
+     * @param {string | undefined} text
+     */
+    read(text) {
+      if (text === lastText) return false
+      lastText = text
+      let raw
+      try {
+        raw = text === undefined ? undefined : JSON.parse(text)
+      } catch {
+        found = ["the settings file is not complete JSON; keeping the settings read before it"]
+        return true
+      }
+      const checked = checkSettings(raw)
+      current = checked.settings
+      found = checked.problems
+      return true
+    },
+  }
+}
+
+/** rAthena's default area_size (conf/battle/client.conf at the commit pinned in rathena/Dockerfile). */
+export const defaultAreaSize = 14
+
+/**
+ * The game server's area_size, from the admin page's settings file (.bifrost/admin-rates.json): the host sets it as
+ * a line of its custom battle_conf, "area_size: 24". The last such line wins, as rAthena reads them; without one
+ * the server keeps its default of 14.
+ * @param {string | undefined} text  the admin settings file
+ */
+export function areaSizeFrom(text) {
+  try {
+    const custom = text === undefined ? "" : JSON.parse(text)?.customBattleConf
+    let size = defaultAreaSize
+    for (const line of typeof custom === "string" ? custom.split("\n") : []) {
+      const found = /^\s*area_size\s*:\s*(\d{1,3})\b/i.exec(line)
+      if (found && Number(found[1]) >= 6) size = Number(found[1])
+    }
+    return size
+  } catch {
+    return defaultAreaSize
+  }
+}
+
+/**
+ * How far public chat is heard, in cells each way: rAthena sends it to the square of area_size - 5 cells round the
+ * speaker (clif_send, case AREA_CHAT_WOC, src/map/clif.cpp).
+ * @param {number} areaSize
+ */
+export const hearingOf = areaSize => Math.max(1, areaSize - 5)
