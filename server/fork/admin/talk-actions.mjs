@@ -10,6 +10,9 @@
 // the ids of the cards the host struck. While the page is open it keeps the file `watching` fresh, so the bot
 // process writes every map's feed. The content is read from the content files here too, so the page lists the
 // cards while no bot process runs. Bad input is refused with a reason, and nothing here reaches into bots.
+//
+// Being understood (spec 02) has two actions of its own on the same page, `understood.status` and `understood.save`:
+// its state from live.json and its section of the same settings file, which this module still writes alone.
 import { mkdir, readdir, stat, writeFile } from "node:fs/promises"
 import path from "node:path"
 import { roles } from "../../bots/builds.mjs"
@@ -20,10 +23,13 @@ import { hisLines, untaggedLines } from "../society/fix.mjs"
 import { loadNames } from "../society/install.mjs"
 import { parseRecords } from "../society/log.mjs"
 import { checkSettings, settingsDefaults } from "../society/settings.mjs"
+import { checkUnderstood } from "../society/understand/settings.mjs"
 import { createStore, lockStale } from "../society/store.mjs"
 
 /** Every action of the page begins with this, so none can be taken for one of the upstream's. */
 export const prefix = "townTalk."
+/** Being understood's actions (spec 02) begin with this: its block on the same page, answered here too. */
+export const understoodPrefix = "understood."
 /** The file `watching` is written again once it is this old, ms; the bot process asks for under 60 seconds. */
 export const watchEvery = 15000
 /** The bot process writes live.json at least every 15 seconds; past this it has stopped, ms. */
@@ -312,13 +318,39 @@ export function createTalkActions(root, { now = Date.now, alive = isAlive, conte
     },
   }
 
+  /** Being understood's two actions (spec 02). */
+  const understoodActions = {
+    /** Its state as the bot process last wrote it, and its saved settings. */
+    async status() {
+      const [live, file] = [await readLive(), await saved()]
+      return { state: live?.understood ?? null, at: live?.at ?? null, saved: file.settings.understood }
+    },
+    /**
+     * Changes the settings it names in Being understood's section; one bad value refuses the whole save.
+     * @param {{ settings?: unknown }} input
+     */
+    async save({ settings }) {
+      if (!isMap(settings)) throw refuse("settings: Being understood's settings to change, by name")
+      const { problems } = checkUnderstood(settings)
+      if (problems.length) throw refuse(problems.map(problem => problem.replace(/; using .*$/, "")).join("; "))
+      const file = await update(raw => ({ ...raw, understood: { ...(isMap(raw.understood) ? raw.understood : {}), ...(/** @type {Record<string, unknown>} */ (settings)) } }))
+      return { saved: file.settings.understood }
+    },
+  }
+
   return {
     /**
      * Answers one POST of the page.
-     * @param {Record<string, any>} input  the request's JSON; its `action` begins with `prefix`
+     * @param {Record<string, any>} input  the request's JSON; its `action` begins with `prefix` or `understoodPrefix`
      */
     async run(input) {
-      const name = String(input.action).slice(prefix.length)
+      const action = String(input.action)
+      if (action.startsWith(understoodPrefix)) {
+        const name = action.slice(understoodPrefix.length)
+        if (!Object.hasOwn(understoodActions, name)) throw refuse(`unknown Being understood action ${name}`)
+        return /** @type {Record<string, (input: any) => Promise<unknown>>} */ (understoodActions)[name](input)
+      }
+      const name = action.slice(prefix.length)
       if (!Object.hasOwn(actions, name)) throw refuse(`unknown Town talk action ${name}`)
       try {
         return await /** @type {Record<string, (input: any) => Promise<unknown>>} */ (actions)[name](input)
@@ -343,7 +375,7 @@ export function withTownTalk(world, { root, log, ...options }) {
   if (typeof his !== "function") throw new Error("world.admin is no longer the admin's way in")
   const actions = createTalkActions(root, options)
   world.admin = (method, input) => {
-    const ours = method === "POST" && isMap(input) && typeof input.action === "string" && input.action.startsWith(prefix)
+    const ours = method === "POST" && isMap(input) && typeof input.action === "string" && (input.action.startsWith(prefix) || input.action.startsWith(understoodPrefix))
     return ours ? actions.run(input) : his.call(world, method, input)
   }
   import("./road-actions.mjs").then(road => road.withRoadTalk(world, { root, now: options.now })).catch(error => log?.(`  The record of events' actions are off: ${error?.message ?? error}`)) // spec 07, phase A1: roadTalk.events and roadTalk.forget wrap the same function; a broken module leaves the Town talk page as it is

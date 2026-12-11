@@ -142,7 +142,7 @@ test("the data script: one POST for each action, plain data back, and the layer'
   reply = { status: 500, body: {} }
   await assert.rejects(data.content(), (/** @type {any} */ error) => error.status === 500 && /500/.test(error.message))
 
-  assert.deepEqual(settingNames, Object.keys(settingsDefaults).filter(name => name !== "struck"), "the settings the page knows are the ones the layer has, apart from the struck list, which has its own action")
+  assert.deepEqual(settingNames, Object.keys(settingsDefaults).filter(name => name !== "struck" && name !== "understood"), "the settings the page knows are the ones the layer has, apart from the struck list and Being understood's section, which have their own actions")
   const settings = { ...settingsDefaults, townTalk: true }
   const live = (/** @type {object} */ process, /** @type {object} */ state = {}) => ({ process: { running: true, everRan: true, ...process }, saved: { settings }, state: { mode: "on", settings, content: { good: true }, ...state } })
   assert.equal(layerState(live({ running: false, everRan: false })), "neverRan")
@@ -215,7 +215,7 @@ test("the draft says it is a draft, takes nothing from the admin page's styles, 
   assert.deepEqual([...page.matchAll(/<script\b[^>]*>/g)].map(match => match[0]), ['<script type="module" src="/talk-draft.js">'], "one script, loaded from the admin server")
   assert.ok(!/\son[a-z]+\s*=/i.test(page), "no inline handlers")
   assert.deepEqual([...page.matchAll(/(?:href|src)="([^"]+)"/g)].map(match => match[1]), ["/talk-draft.js"], "nothing is loaded from outside the admin server")
-  assert.deepEqual([...page.matchAll(/<h2>([^<]+)<\/h2>/g)].map(match => match[1]), ["1. State", "2. Switch and settings", "3. Live feed, by town", "4. What players heard", "5. Lines"], "one plainly labelled block for each thing")
+  assert.deepEqual([...page.matchAll(/<h2>([^<]+)<\/h2>/g)].map(match => match[1]), ["1. State", "2. Switch and settings", "3. Live feed, by town", "4. What players heard", "5. Lines", "6. Being understood"], "one plainly labelled block for each thing")
   const ids = new Set([...page.matchAll(/\sid="([^"]+)"/g)].map(match => match[1]))
   const asked = new Set([...script.matchAll(/(?:\$|list|numberIn)\("([a-z][\w-]*)"/g)].map(match => match[1]))
   for (const [, group] of script.matchAll(/for \(const id of \[([^\]]+)\]\)/g)) for (const [, id] of group.matchAll(/"([^"]+)"/g)) asked.add(id)

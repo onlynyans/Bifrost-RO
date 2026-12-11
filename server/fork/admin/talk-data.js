@@ -8,7 +8,10 @@
 /** Where the admin page keeps the token for this tab (server/admin-ui/admin.js). */
 export const tokenKey = "bifrost-admin-token"
 
-/** The nine settings, by the names the settings file uses (server/fork/society/settings.mjs). */
+/**
+ * The nine Town talk settings, by the names the settings file uses (server/fork/society/settings.mjs). Being
+ * understood's section of the same file (`understood`) has a block and an action of its own.
+ */
 export const settingNames = Object.freeze(["townTalk", "fixedGapSeconds", "noRepeatMinutes", "exchangeShare", "playUnreviewed", "logDays", "logMegabytes", "siegeSchedule", "siegeTimeZone"])
 
 /**
@@ -29,13 +32,14 @@ export function pageToken({ location = globalThis.location, storage = globalThis
  * @param {{ token: string, fetch?: typeof fetch, address?: string }} options
  */
 export function createTalkData({ token, fetch = globalThis.fetch.bind(globalThis), address = "/api/world" }) {
-  async function ask(action, input = {}) {
+  const ask = (action, input = {}) => send(`townTalk.${action}`, input)
+  async function send(action, input = {}) {
     let response
     try {
       response = await fetch(address, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ ...input, action: `townTalk.${action}` }),
+        body: JSON.stringify({ ...input, action }),
       })
     } catch {
       throw Object.assign(new Error("The admin server is not answering."), { status: 0 })
@@ -55,6 +59,8 @@ export function createTalkData({ token, fetch = globalThis.fetch.bind(globalThis
     save: settings => ask("save", { settings }).then(reply => reply.saved),
     /** Strikes a card (`struck` true) or takes the strike back; gives back what the file holds now. */
     strike: (card, struck) => ask("strike", { card, struck }).then(reply => reply.saved),
+    /** Saves the Being understood settings named (spec 02); gives back its section of the file as it is now. */
+    saveUnderstood: settings => send("understood.save", { settings }).then(reply => reply.saved),
   }
 }
 
