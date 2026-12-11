@@ -4,7 +4,7 @@
 import { clientLine, listOf, plainText, readDatabase, titleCase } from "./util.mjs"
 import { decoders, loadLua } from "../lua/index.mjs"
 import { itemTranslations } from "./item-translations.mjs"
-const fork = await import(new URL("../fork/upstream.mjs", import.meta.url).href).then(module => module.hooks, error => { if (error?.code !== "ERR_MODULE_NOT_FOUND") console.warn(`Bifrost fork: off (${error?.message ?? error})`) }) // Bifrost fork: a translation only fills a line the installed table left untranslated (server/fork/upstream.mjs); without it, his rule.
+const fork = await import(new URL("../fork/upstream.mjs", import.meta.url).href).then(module => module.hooks, error => { if (error?.code !== "ERR_MODULE_NOT_FOUND" || error.url !== new URL("../fork/upstream.mjs", import.meta.url).href) console.warn(`Bifrost fork: off (${error?.message ?? error})`) }) // Bifrost fork: a translation only fills a line the installed table left untranslated (server/fork/upstream.mjs); without it, his rule.
 
 const typeNames = {
   healing: "Healing Item", usable: "Usable Item", delayconsume: "Delayed Usable Item", etc: "Miscellaneous",
