@@ -326,6 +326,44 @@ function notice(message) {
 }
 
 let asking = false
+/** Block 6, Being understood (spec 02): its state from the bots, and its switch and settings. */
+let understoodEdited = false
+function drawUnderstood() {
+  const state = live?.state?.understood
+  const saved = live?.saved?.settings?.understood
+  const words = { on: "On", off: "Off", switchedOff: "Switched itself off" }
+  $("understood-word").textContent = !live?.process?.running ? "Bots are not running" : state ? words[state.mode] ?? state.mode : "Not running here"
+  const facts = []
+  if (state) {
+    facts.push(`${count(state.content.cards, "answer card")}, ${state.content.reviewed} checked by the host`)
+    facts.push(`${count(state.tally.taken, "message")} answered, ${state.tally.said} lines said, ${state.tally.lost} lost, ${state.tally.fallbacks} fallbacks, ${state.tally.hints} hints`)
+    const left = Object.entries(state.tally.declined).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([why, number]) => `${why} ${number}`)
+    if (left.length) facts.push(`Left to the bots' own replies: ${left.join(", ")}`)
+    if (state.errors.total) facts.push(`${count(state.errors.total, "error")}, the last: ${state.errors.last?.where}: ${state.errors.last?.message}`)
+    if (state.switchedOff) facts.push(`Switched itself off at ${clock(state.switchedOff.at)}: ${state.switchedOff.reason}`)
+    for (const problem of [...state.content.errors, ...state.content.coverage, ...state.content.names].slice(0, 10)) facts.push(problem)
+  }
+  list("understood-facts", facts)
+  if (saved && !understoodEdited) {
+    $("understood-on").checked = saved.on
+    $("understood-unchecked").checked = saved.playUnreviewed
+    $("understood-crowd").checked = saved.crowd
+    $("understood-hint").checked = saved.hint
+  }
+}
+
+async function saveUnderstood(event) {
+  event.preventDefault()
+  $("understood-status").textContent = "Saving"
+  try {
+    await data.saveUnderstood({ on: $("understood-on").checked, playUnreviewed: $("understood-unchecked").checked, crowd: $("understood-crowd").checked, hint: $("understood-hint").checked })
+    understoodEdited = false
+    $("understood-status").textContent = `Saved at ${clock(Date.now())}. The bots read it within about 5 seconds.`
+  } catch (error) {
+    $("understood-status").textContent = error.message
+  }
+}
+
 async function ask() {
   // A page left open in a hidden tab stops asking, so the bots stop writing every map's feed for nobody.
   if (asking || document.hidden) return
@@ -338,6 +376,7 @@ async function ask() {
     notice("")
     drawState()
     drawSettings()
+    drawUnderstood()
     drawMaps()
     if (!paused) drawFeed()
     // What block 5 says of the running bots comes from this answer; its list of cards is drawn again only when it changed.
@@ -350,6 +389,8 @@ async function ask() {
 }
 
 $("settings").addEventListener("submit", saveSettings)
+$("understood-form").addEventListener("submit", saveUnderstood)
+$("understood-form").addEventListener("input", () => { understoodEdited = true })
 $("settings").addEventListener("input", () => live && drawSettings())
 $("settings-undo").addEventListener("click", () => {
   filledFrom = ""

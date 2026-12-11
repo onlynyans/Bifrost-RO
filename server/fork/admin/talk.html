@@ -98,6 +98,20 @@
     <div id="content-cards"></div>
   </section>
 
+  <section>
+    <h2>6. Being understood</h2>
+    <p class="small">Bots answer a few things a player asks them, by whisper, aloud or in party chat: what they are using, their level, where a place is, where they are going, whether they will party, whether they are a bot, and whether they have a buff. A buff request is answered without a cast for now. Off by default; off, bots answer as before.</p>
+    <p><strong id="understood-word">Checking</strong></p>
+    <ul id="understood-facts"></ul>
+    <form id="understood-form">
+      <p><label><input id="understood-on" type="checkbox"> <strong>Being understood on</strong></label></p>
+      <p><label><input id="understood-unchecked" type="checkbox"> Play answers that nobody has checked yet</label> <span class="small">For a test world. On a world with players, leave it off.</span></p>
+      <p><label><input id="understood-crowd" type="checkbox"> Answer a question put to everyone near (where a place is, a buff)</label></p>
+      <p><label><input id="understood-hint" type="checkbox"> Whisper a short hint when a bot didn't understand a whisper and would otherwise say nothing</label></p>
+      <p><button type="submit">Save</button> <span id="understood-status" class="small"></span></p>
+    </form>
+  </section>
+
   <script type="module" src="/talk-draft.js"></script>
 </body>
 </html>
