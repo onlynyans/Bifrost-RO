@@ -17,6 +17,7 @@
 // do), read a clock, or set a timer of its own.
 import { chooseCard, countSayable } from "./choose.mjs"
 import { districtAt, placeFacts, speakerFacts } from "./facts.mjs"
+import { voicesOf } from "./lines.mjs"
 import { gapFor, isDue } from "./pace.mjs"
 import { partnerReach } from "./schema.mjs"
 import { scriptOf } from "./script.mjs"
@@ -104,7 +105,7 @@ export function createDirector({ observer, stage, state, heard, log, fits, playN
       counted = countSayable(current.content, near.map(who => {
         const view = observer.view(who.username)
         return {
-          place: placeFacts(current.content.places, map, who.at), facts: view ? speakerFacts(view, wall) : {},
+          place: placeFacts(current.content.places, map, who.at, 0, current.world), facts: view ? speakerFacts(view, wall) : {},
           paired: who.settled && near.some(other => other !== who && other.settled && cells(other.at, who.at) <= partnerReach),
         }
       }), current)
@@ -165,7 +166,7 @@ export function createDirector({ observer, stage, state, heard, log, fits, playN
     // 4. The card.
     const view = observer.view(a.username)
     if (!view) return void tally.noSpeaker++
-    const place = placeFacts(content.places, map, a.at)
+    const place = placeFacts(content.places, map, a.at, 0, current.world)
     const first = { facts: speakerFacts(view, wall), at: a.at }
     const district = districtAt(content.places, map, a.at)?.name
     // Written cards only: the upstream's own lines are his pacer's to say.
@@ -173,8 +174,9 @@ export function createDirector({ observer, stage, state, heard, log, fits, playN
     const cast = { a: { username: a.username, name: a.name } }
     if (b) {
       const other = observer.view(b.username)
-      const fill = { town: map, district, cast: { a: a.name, b: b.name }, names: current.names }
-      const choice = other && chooseCard(content, "exchange", { ...basis, cast: { a: first, b: { facts: speakerFacts(other, wall), at: b.at } }, listeners: present.map(one => one.key), fill })
+      const second = other && { facts: speakerFacts(other, wall), at: b.at }
+      const fill = { town: map, district, cast: { a: a.name, b: b.name }, names: current.names, siege: current.siege, features: current.content.places.towns.get(map)?.featureIds, voices: { a: voicesOf(first.facts), b: voicesOf(second?.facts ?? {}) } }
+      const choice = second && chooseCard(content, "exchange", { ...basis, cast: { a: first, b: second }, listeners: present.map(one => one.key), fill })
       const script = choice ? scriptOf(choice.card, { fill, random, fits }) : undefined
       if (script && "problem" in script) tally.tooLong++
       else if (choice && script && stage.start({ kind: "exchange", card: choice.card, moment: "exchange", map, cast: { ...cast, b: { username: b.username, name: b.name } }, script, why: choice.why, added: true })) {
@@ -182,7 +184,7 @@ export function createDirector({ observer, stage, state, heard, log, fits, playN
         return void tally.exchangesCast++
       }
     }
-    const fill = { town: map, district, cast: { a: a.name }, names: current.names }
+    const fill = { town: map, district, cast: { a: a.name }, names: current.names, siege: current.siege, features: current.content.places.towns.get(map)?.featureIds, voices: { a: voicesOf(first.facts) } }
     const choice = chooseCard(content, "idle", { ...basis, cast: { a: first }, listeners: aloneWith.map(one => one.key), fill })
     const script = choice ? scriptOf(choice.card, { fill, random, fits }) : undefined
     if (!choice || !script || "problem" in script) {

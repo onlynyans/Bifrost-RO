@@ -29,7 +29,8 @@ const idPattern = /^[a-z0-9-]+(?:\.[a-z0-9-]+)*$/
 /**
  * @typedef {import("./facts.mjs").Condition} Condition
  * @typedef {import("./lines.mjs").Variant} Variant
- * @typedef {{ who: string, say: Variant[], emote?: string, wait?: number }} Beat  `say`: the variants, one picked each time
+ * @typedef {{ who: string, say: Variant[], emote?: string, wait?: number, gate?: import("./lines.mjs").Gate }} Beat  `say`: the
+ *   variants, one picked each time; `gate`, worked out once here, lets choosing decide a beat without slots by its voices
  * @typedef {object} Card
  * @property {string} id
  * @property {string} file
@@ -37,7 +38,8 @@ const idPattern = /^[a-z0-9-]+(?:\.[a-z0-9-]+)*$/
  * @property {string} tier
  * @property {number} rank  the tier's place in `tiers`
  * @property {string} moment
- * @property {boolean} reviewed  whether the host has read it; unread cards play only where the setting allows
+ * @property {boolean} reviewed  whether the checker agent has passed it and the host has approved its batch's sample;
+ *   cards not yet reviewed play only where the setting allows
  * @property {string} [retired]  why it is never chosen
  * @property {string} [elsewhere]  the other town its lines talk about
  * @property {number} repeat  its own no-repeat window in ms, 0 for the host's; the longer of the two applies
@@ -49,6 +51,9 @@ const idPattern = /^[a-z0-9-]+(?:\.[a-z0-9-]+)*$/
  * @property {number} specificity  how many needs it has, leaving out exclusions (`none`)
  * @property {Beat[]} beats
  * @property {boolean} slotted  whether a line has a slot only the place or the install can fill
+ * @property {boolean} voiced  whether a variant is written for some voices only, or marked neutral
+ * @property {Record<string, ReadonlySet<string>>} named  by part, the voices and leanings the card has a variant for:
+ *   choosing prefers a card in the speaker's own voice
  */
 
 const isMap = (/** @type {unknown} */ value) => value !== null && typeof value === "object" && !Array.isArray(value)
@@ -58,7 +63,7 @@ const isMap = (/** @type {unknown} */ value) => value !== null && typeof value =
  * @param {string} fact
  * @param {any} raw
  * @param {string} where
- * @param {{ vocab: Map<string, Set<string> | undefined> }} context
+ * @param {{ vocab: Map<string, Set<string> | RegExp | undefined> }} context
  * @param {(where: string, message: string) => void} error
  * @returns {Condition[]}
  */
@@ -74,34 +79,54 @@ function checkCondition(fact, raw, where, context, error) {
     return []
   }
   const allowed = context.vocab.get(fact) ?? new Set()
+  // Item ids may be written as numbers, as YAML reads 909; facts hold them as text.
+  const ids = allowed instanceof RegExp
   /** @type {Condition[]} */
   const conditions = []
-  for (const [op, list] of Object.entries(raw)) {
+  for (const [op, given] of Object.entries(raw)) {
     if (op !== "all" && op !== "any" && op !== "none") {
       error(where, `unknown operator ${op}: all, any or none`)
       continue
     }
+    const list = Array.isArray(given) && ids ? given.map(value => (Number.isInteger(value) ? String(value) : value)) : given
     if (!Array.isArray(list) || !list.length || list.some(value => typeof value !== "string")) {
       error(where, `${op} takes a list of values`)
       continue
     }
-    const unknown = list.filter(value => !allowed.has(value))
-    if (unknown.length) error(where, `unknown value for ${fact}: ${unknown.join(", ")}`)
+    const unknown = list.filter(value => (ids ? !allowed.test(value) : !allowed.has(value)))
+    if (unknown.length) error(where, ids ? `${fact} takes item ids: ${unknown.join(", ")} is not one` : `unknown value for ${fact}: ${unknown.join(", ")}`)
     if (op === "all" && spec.kind === "one" && new Set(list).size > 1) error(where, `${fact} holds one value, so all of ${list.join(", ")} is never met`)
-    if (op === "none" && (fact === "place.here" || fact === "place.features")) {
-      error(where, "the sheets list only the features someone checked, so a line can't rest on one being absent")
-    }
+    if (op === "none" && fact === "speaker.carries") error(where, "a line can say what a bot carries, not what it lacks: its bag isn't known before its first look")
     conditions.push({ fact, op, values: [...new Set(list)] })
   }
   return conditions
 }
 
 /**
- * `needs` or `prefer`: place facts as they are, speaker facts named with their part (`a.speaker.temperament`).
+ * Spec 01 (as changed after phase 1a): a card may rest on a feature being absent (`none` on place.here or
+ * place.features) only in towns whose fact sheet is marked complete, since the sheets list only what someone
+ * checked. So such a card must also need place.town, naming complete towns only.
+ * @param {Condition[]} place  the card's place needs
+ * @param {import("./facts.mjs").Places} places
+ * @param {string} where
+ * @param {(where: string, message: string) => void} error
+ */
+function checkAbsence(place, places, where, error) {
+  if (!place.some(condition => (condition.fact === "place.here" || condition.fact === "place.features") && condition.op === "none")) return
+  const towns = place.find(condition => condition.fact === "place.town" && condition.op !== "none" && "values" in condition)
+  const values = towns && "values" in towns ? towns.values : []
+  const open = values.filter(town => !places.towns.get(town)?.complete)
+  if (!values.length) error(where, "rests on a feature being absent, which only a complete fact sheet can say: also need place.town, naming towns whose sheet is complete")
+  else if (open.length) error(where, `rests on a feature being absent, but the fact sheet of ${open.join(", ")} isn't marked complete`)
+}
+
+/**
+ * `needs` or `prefer`: place and world facts as they are, speaker facts named with their part
+ * (`a.speaker.temperament`). World facts are kept with the place's, which carry them (facts.mjs `placeFacts`).
  * @param {any} raw
  * @param {string[]} parts
  * @param {string} where
- * @param {{ vocab: Map<string, Set<string> | undefined> }} context
+ * @param {{ vocab: Map<string, Set<string> | RegExp | undefined> }} context
  * @param {(where: string, message: string) => void} error
  */
 export function checkNeeds(raw, parts, where, context, error) {
@@ -129,7 +154,7 @@ export function checkNeeds(raw, parts, where, context, error) {
  * @param {any} raw
  * @param {string} moment
  * @param {string} where
- * @param {{ vocab: Map<string, Set<string> | undefined> }} context
+ * @param {{ vocab: Map<string, Set<string> | RegExp | undefined> }} context
  * @param {(where: string, message: string) => void} error
  */
 function checkCast(raw, moment, where, context, error) {
@@ -153,7 +178,7 @@ function checkCast(raw, moment, where, context, error) {
       if (key === "near" || key === "within") {
         if (part !== "b") error(`${where}.${part}.${key}`, "only b stands near another part")
       } else if (factList[key]?.scope !== "speaker") {
-        error(`${where}.${part}.${key}`, factList[key] ? "a part needs speaker facts; place facts go in needs" : `unknown fact ${key}`)
+        error(`${where}.${part}.${key}`, factList[key] ? `a part needs speaker facts; ${factList[key].scope} facts go in needs` : `unknown fact ${key}`)
       } else cast[part].push(...checkCondition(key, value, `${where}.${part}.${key}`, context, error))
     }
     if (part !== "b") continue
@@ -166,14 +191,35 @@ function checkCast(raw, moment, where, context, error) {
 
 /**
  * One variant of a beat's `say`: one message, or a list of one to three messages the speaker says in a row (spec 01,
- * "The voice": one thought may take up to three messages, the way people type in chat).
+ * "The voice": one thought may take up to three messages, the way people type in chat). Written as a map, it names
+ * the voices or leanings that say it, `{ voices: [gloomy, direct.bare-reason], say: ... }`: a speaker of one of those
+ * says such a variant instead of the ones that name no voice (lines.mjs `variantsFor`), so one card can carry a
+ * subject in several voices (the fe-dialogue skill's casting page).
  * @param {unknown} raw
  * @param {string[]} parts
  * @param {string} where
  * @param {(where: string, message: string) => void} error
+ * @param {{ vocab: Map<string, Set<string> | RegExp | undefined> }} context
  * @returns {Variant}
  */
-function checkVariant(raw, parts, where, error) {
+function checkVariant(raw, parts, where, error, context) {
+  if (isMap(raw)) {
+    const given = /** @type {Record<string, unknown>} */ (raw)
+    for (const key of Object.keys(given)) if (key !== "voices" && key !== "say" && key !== "neutral") error(where, `unknown key ${key}: a variant written as a map has voices or neutral, and say`)
+    const known = new Set([...(/** @type {Set<string>} */ (context.vocab.get("speaker.voice")) ?? []), ...(/** @type {Set<string>} */ (context.vocab.get("speaker.leaning")) ?? [])])
+    const voices = given.voices
+    // neutral: true marks an ordinary variant flat enough that the ten newer voices may say it too (lines.mjs).
+    if (given.neutral !== undefined && given.neutral !== true) error(`${where}.neutral`, "neutral: true, or leave it out")
+    if (given.neutral === true && voices !== undefined) error(where, "a variant is written for some voices or neutral, not both")
+    if (voices === undefined && given.neutral !== true) error(where, "a variant written as a map names its voices, or says neutral: true")
+    else if (voices !== undefined && (!Array.isArray(voices) || !voices.length || voices.some(id => typeof id !== "string"))) error(`${where}.voices`, "voices: a list of voice or leaning ids")
+    else if (Array.isArray(voices)) for (const id of voices) if (!known.has(id)) error(`${where}.voices`, `unknown voice or leaning ${id}`)
+    if (isMap(given.say) || given.say === undefined) error(`${where}.say`, "say: one message, or a list of one to three")
+    const variant = /** @type {Variant} */ (checkVariant(given.say, parts, `${where}.say`, error, context))
+    if (Array.isArray(voices)) variant.voices = [...new Set(voices.filter(id => typeof id === "string"))]
+    if (given.neutral === true) variant.neutral = true
+    return variant
+  }
   if (!Array.isArray(raw)) return [checkLine(raw, parts, where, error)]
   if (!raw.length || raw.length > messagesMost) error(where, `a variant is one message, or a list of one to ${messagesMost} messages said in a row`)
   return raw.slice(0, messagesMost).map((text, index) => checkLine(text, parts, `${where}[${index}]`, error))
@@ -186,9 +232,25 @@ function checkVariant(raw, parts, where, error) {
  * @param {string[]} parts
  * @param {string} where
  * @param {(where: string, message: string) => void} error
+ * @param {{ vocab: Map<string, Set<string> | RegExp | undefined> }} context
  * @returns {Beat[]}
  */
-function checkBeats(raw, moment, parts, where, error) {
+/**
+ * What choosing needs to know about a beat's variants without reading them: the voices they name, whether one is
+ * neutral or ordinary, and whether any has a slot (then the slots must be tried, and canFill reads the variants).
+ * @param {Variant[]} say
+ * @returns {import("./lines.mjs").Gate}
+ */
+function gateOf(say) {
+  return {
+    named: new Set(say.flatMap(variant => variant.voices ?? [])),
+    neutral: say.some(variant => !variant.voices && variant.neutral === true),
+    ordinary: say.some(variant => !variant.voices),
+    slotted: say.some(variant => variant.some(message => message.parts.some(part => "slot" in part && part.slot !== "cast"))),
+  }
+}
+
+function checkBeats(raw, moment, parts, where, error, context) {
   if (!Array.isArray(raw) || !raw.length) {
     error(where, "beats: a list of beats")
     return []
@@ -214,13 +276,13 @@ function checkBeats(raw, moment, parts, where, error) {
       error(`${at}.wait`, "wait: 1 to 10 seconds before a beat after the first")
     }
     if (beat.say !== undefined && (!Array.isArray(beat.say) || !beat.say.length)) error(`${at}.say`, "say: a list of variants, one picked each time")
-    const say = Array.isArray(beat.say) ? beat.say.map((variant, index) => checkVariant(variant, parts, `${at}.say[${index}]`, error)) : []
+    const say = Array.isArray(beat.say) ? beat.say.map((variant, index) => checkVariant(variant, parts, `${at}.say[${index}]`, error, context)) : []
     if (!say.length && beat.emote === undefined) error(at, "a beat says something, emotes, or both")
     // What a listener heard is noted when a line is said: an exchange that opened with an emote alone would leave
     // them due, and a second moment would start over the first.
     if (!solo && index === 0 && !say.length) error(at, "an exchange opens with a line: its first beat says something")
     if (solo && !say.length) error(at, "a solo line says something")
-    beats.push({ who: beat.who, say, emote: beat.emote, wait: beat.wait })
+    beats.push({ who: beat.who, say, emote: beat.emote, wait: beat.wait, gate: gateOf(say) })
   }
   for (const part of solo ? [] : parts) if (!beats.some(beat => beat.who === part && beat.say.length)) error(where, `${part} never speaks`)
   return beats
@@ -230,11 +292,12 @@ function checkBeats(raw, moment, parts, where, error) {
  * Written cards (spec 01, "Cards").
  * @param {any} list
  * @param {string} file
- * @param {{ places: import("./facts.mjs").Places, vocab: Map<string, Set<string> | undefined> }} context
+ * @param {{ places: import("./facts.mjs").Places, vocab: Map<string, Set<string> | RegExp | undefined> }} context
  * @param {(where: string, message: string) => void} error
+ * @param {(where: string, message: string) => void} [warn]  where a retired card's problems go
  * @returns {Card[]}
  */
-export function checkCards(list, file, context, error) {
+export function checkCards(list, file, context, error, warn = error) {
   if (!Array.isArray(list)) {
     error("cards", "a list of cards")
     return []
@@ -254,27 +317,38 @@ export function checkCards(list, file, context, error) {
     }
     if (typeof raw.id !== "string" || !idPattern.test(raw.id)) error(where, "id: lowercase words joined by dots, such as plaza.fountain.coins")
     else if (seen.has(raw.id)) error(where, "id used twice in this file")
+    // A retired card never plays: anything else wrong with it is a warning, so a later rename of a district, voice,
+    // slot or fact can't refuse held.yaml and switch Town talk off. Its id stays an error, since two cards can't share one.
+    const retiredCard = typeof raw.retired === "string" && raw.retired.trim() !== ""
+    const cardError = retiredCard ? (/** @type {string} */ at, /** @type {string} */ message) => warn(at, `in a retired card: ${message}`) : error
     seen.add(raw.id)
-    if (!tiers.includes(raw.tier)) error(`${where}.tier`, `tier: ${tiers.join(" or ")}`)
-    if (!moments.includes(raw.moment)) error(`${where}.moment`, `moment: ${moments.join(", ")}`)
-    if (typeof raw.reviewed !== "boolean") error(`${where}.reviewed`, "reviewed: true once the host has read it, false until then")
-    if (raw.retired !== undefined && (typeof raw.retired !== "string" || !raw.retired.trim())) error(`${where}.retired`, "retired: why it is never chosen")
-    if (raw.repeat !== undefined && (!Number.isInteger(raw.repeat) || raw.repeat < 1)) error(`${where}.repeat`, "repeat: its own no-repeat window, in whole minutes")
-    if (raw.elsewhere !== undefined && !context.places.towns.has(raw.elsewhere)) error(`${where}.elsewhere`, `elsewhere names a town with a fact sheet; ${raw.elsewhere} has none`)
-    const { parts, cast, within } = checkCast(raw.cast, raw.moment, `${where}.cast`, context, error)
-    const needs = checkNeeds(raw.needs, parts, `${where}.needs`, context, error)
-    const prefer = checkNeeds(raw.prefer, parts, `${where}.prefer`, context, error)
-    const beats = checkBeats(raw.beats, raw.moment, parts, `${where}.beats`, error)
+    if (!tiers.includes(raw.tier)) cardError(`${where}.tier`, `tier: ${tiers.join(" or ")}`)
+    if (!moments.includes(raw.moment)) cardError(`${where}.moment`, `moment: ${moments.join(", ")}`)
+    if (typeof raw.reviewed !== "boolean") cardError(`${where}.reviewed`, "reviewed: true once the checker agent has passed it and the host has approved its batch's sample, false until then")
+    if (raw.retired !== undefined && (typeof raw.retired !== "string" || !raw.retired.trim())) cardError(`${where}.retired`, "retired: why it is never chosen")
+    if (raw.repeat !== undefined && (!Number.isInteger(raw.repeat) || raw.repeat < 1)) cardError(`${where}.repeat`, "repeat: its own no-repeat window, in whole minutes")
+    if (raw.elsewhere !== undefined && !context.places.towns.has(raw.elsewhere)) cardError(`${where}.elsewhere`, `elsewhere names a town with a fact sheet; ${raw.elsewhere} has none`)
+    const { parts, cast, within } = checkCast(raw.cast, raw.moment, `${where}.cast`, context, cardError)
+    const needs = checkNeeds(raw.needs, parts, `${where}.needs`, context, cardError)
+    const prefer = checkNeeds(raw.prefer, parts, `${where}.prefer`, context, cardError)
+    // A retired card never plays, so its length at the longest fill doesn't matter: its words are kept as written.
+    const beatError = raw.retired === undefined ? error : (/** @type {string} */ at, /** @type {string} */ message) => { if (!/at its longest fill; the limit is/.test(message)) cardError(at, message) }
+    const beats = checkBeats(raw.beats, raw.moment, parts, `${where}.beats`, beatError, context)
     for (const part of parts) cast[part].push(...needs.cast[part])
     const place = [...needs.place]
     if (typeof raw.elsewhere === "string") place.push({ fact: "place.town", op: "none", values: [raw.elsewhere] })
-    checkFeatureWords(beats, needs.place, raw.elsewhere, context.places, where, error)
+    // A retired card keeps its original words, so a feature word added after it was written doesn't refuse it.
+    if (raw.retired === undefined) checkFeatureWords(beats, needs.place, raw.elsewhere, context.places, where, cardError)
+    checkAbsence(needs.place, context.places, `${where}.needs`, cardError)
+    checkSiegeWords(beats, where, cardError)
     const positive = [...needs.place, ...Object.values(cast).flat()].filter(condition => condition.op !== "none").length
     found.push({
       id: raw.id, file, tier: raw.tier, rank: tiers.indexOf(raw.tier), moment: raw.moment, reviewed: raw.reviewed === true,
       retired: raw.retired, elsewhere: raw.elsewhere, repeat: (raw.repeat ?? 0) * 60000, place, cast, within,
       preferPlace: prefer.place, preferCast: prefer.cast, specificity: positive, beats,
       slotted: beats.some(beat => beat.say.some(variant => variant.some(message => message.parts.some(part => "slot" in part && part.slot !== "cast")))),
+      voiced: beats.some(beat => beat.say.some(variant => variant.voices !== undefined || variant.neutral === true)),
+      named: Object.fromEntries(parts.map(part => [part, new Set(beats.filter(beat => beat.who === part).flatMap(beat => beat.say.flatMap(variant => variant.voices ?? [])))])),
     })
   }
   return found
@@ -300,5 +374,35 @@ function checkFeatureWords(beats, needs, elsewhere, places, where, error) {
         ? `"${message.text}" names a ${feature}, which ${elsewhere}'s fact sheet doesn't list`
         : `"${message.text}" names a ${feature} but doesn't need one (place.here or place.features), nor talk about another town (elsewhere)`)
     }
+  }
+}
+
+/**
+ * Words that mark a line as about the War of Emperium, a weekday, and a clock time, as the fe-dialogue skill's
+ * checker has them (scripts/check-lines.mjs), so the two agree on what fails: a weekday or a clock time beside a
+ * siege is written outright where it must be a slot (spec 01, "The siege day is a slot"). "gate" and "stairs" are
+ * left out here: every town has gates, so "meet me at the south gate at nine" is no siege time (the lead's review of
+ * phase 1e); the skill's checker is to drop them too.
+ */
+export const siegeWords = /\b(siege|sieges|woe|war of emperium|emperium|castle|castles|defen[cs]e|defend|attack(ing)?|guild war)\b/i
+export const weekdayWords = /\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday)s?\b/i
+export const clockWords = /\b(o'clock|(at|before|by|until|after|from) (one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d{1,2}(:\d\d)?))\b/i
+
+/**
+ * A line never names a siege day or hour outright; it says {siege.day}, {siege.last} or {siege.hour}, which the
+ * layer fills from the world's schedule. Each variant is read whole, its messages together, as the skill's checker
+ * reads a line and its " | " parts, slots and all.
+ * @param {Beat[]} beats
+ * @param {string} where
+ * @param {(where: string, message: string) => void} error
+ */
+function checkSiegeWords(beats, where, error) {
+  for (const variant of beats.flatMap(beat => beat.say)) {
+    const text = variant.map(message => message.text).join(" | ")
+    if (!siegeWords.test(text)) continue
+    const day = weekdayWords.exec(text)
+    if (day) error(where, `"${text}" names a siege day ("${day[0]}"): say {siege.day}, or {siege.last} for one that is over`)
+    const hour = clockWords.exec(text)
+    if (hour) error(where, `"${text}" names a clock time ("${hour[0]}") beside a siege: say {siege.hour}`)
   }
 }

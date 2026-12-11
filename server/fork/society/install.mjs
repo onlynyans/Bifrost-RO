@@ -55,6 +55,14 @@ export async function loadNames(root, { itemIds = [], towns = [] } = {}) {
   const maps = (await read("maps.json")) ?? {}
   const leveling = (await read("leveling.json")) ?? {}
   const monsters = leveling.monsters ?? {}
+  // The leveling table names only monsters of its hunting spots; the entities table names every monster, so a card
+  // may name a boss or a dungeon's own monster (Pharaoh, the Incarnation of Morocc). Leveling's name comes first.
+  const entities = (await read("entities.json")) ?? {}
+  /** @type {Map<number, string>} */
+  const monsterNames = new Map()
+  for (const [id, entity] of Object.entries(entities)) {
+    if (entity?.kind === "monster" && typeof entity.name === "string" && entity.name) monsterNames.set(Number(id), entity.name)
+  }
   // Items are kept in chunks by id; the index says how large a chunk is. Only the chunks the cards need are read.
   const chunkSize = (await read("items/index.json"))?.chunkSize
   /** @type {Map<number, string>} */
@@ -71,7 +79,7 @@ export async function loadNames(root, { itemIds = [], towns = [] } = {}) {
   return {
     map: id => text(maps[id]),
     item: id => items.get(id),
-    monster: id => text(monsters[id]?.name),
+    monster: id => text(monsters[id]?.name) ?? monsterNames.get(id),
     nearbyMonsters: town => nearby.get(town),
   }
 }
