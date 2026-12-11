@@ -97,6 +97,12 @@ export function createClaims() {
       const found = last.get(key)
       last.set(key, toldYou && found ? { ...found, toldYou: true, at: now } : { at: now, question, toldYou: false })
     },
+    /**
+     * Takes back the note of an answer that never arrived (his send threw and the fallback asked "what was that?"),
+     * so the player's repeat is answered, not met with "I just told you" (the checker's review of 2b).
+     * @param {string} player @param {string} bot
+     */
+    unanswered: (player, bot) => void last.delete(pair(player, bot)),
     /** Whether a public answer may go on this map now. @param {string} map @param {number} now */
     mapFree: (map, now) => now - (mapAt.get(map) ?? -Infinity) >= mapGap,
     /** Notes a public answer on a map. @param {string} map @param {number} now */
