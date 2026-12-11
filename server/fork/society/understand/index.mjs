@@ -6,12 +6,15 @@
 // everything that could stop the answer (the per-player budget, the flood rule, the public map cap, a fight, the
 // bot being signed in), builds the line then, and says it after a typing delay through a performer of its own.
 // When it takes a message every bot that heard it skips his reply, and the line is always said; when it doesn't, his
-// code runs as before. A buff request is answered with `answer.buff.notNow` until phase 2c casts, never handed back
-// to his code, whose reply would promise a cast. Off by default; switched off, every call answers false at once.
+// code runs as before. A recognised buff request is never handed back to his code while the slice is on, since his
+// reply would promise a cast: until phase 2c it gets `answer.buff.notNow`, or nothing at all when the bot said so to
+// the same player in the last 30 seconds or the player's budget is spent (the lead's decision on 2b, spec 02 rule 3).
+// Off by default; switched off, the observer asks `listening` first and his code runs at once.
 //
-// It keeps a fault counter of its own (20 in 10 minutes switch Being understood off, never Town talk), loads its own
-// content unit (content.mjs) and reads the install's tables the layer read once. It must not reach into bots: the
-// observer and the performer do.
+// It keeps a fault counter of its own (20 in 10 minutes switch Being understood off, never Town talk): its chat path,
+// its timers and its own jobs (loading, pruning, the install's tables, the settings, the status) all count there.
+// It loads its own content unit (content.mjs) and reads the install's tables the layer read once. It must not reach
+// into bots: the observer and the performer do.
 import { districtAt } from "../facts.mjs"
 import { chooseAnswer, composeAnswer } from "./answer.mjs"
 import { createClaims } from "./claims.mjs"
@@ -119,6 +122,8 @@ export function createUnderstanding(deps) {
     understood: 0, taken: 0, said: 0, lost: 0, fallbacks: 0, hints: 0, busy: 0, toldYou: 0,
     /** Why messages were left to his code. @type {Record<string, number>} */
     declined: {},
+    /** Buff requests held back from his code with no line of ours, and why (the lead's decision on 2b). @type {Record<string, number>} */
+    hushed: {},
     /** What was understood, by intent. @type {Record<string, number>} */
     intents: {},
   }
@@ -127,6 +132,15 @@ export function createUnderstanding(deps) {
     tally.declined[why] = (tally.declined[why] ?? 0) + 1
     return false
   }
+  /** A buff request held back from his code with no line of ours. @param {string} why */
+  const hush = why => {
+    tally.hushed[why] = (tally.hushed[why] ?? 0) + 1
+    return true
+  }
+  /** What the flood rule compares: the question, never the reply it got. @param {Understood} reading */
+  const questionOf = reading => `${reading.intent}|${reading.ask}|${reading.place}|${reading.from}|${reading.buffs.join(",")}`
+  /** Whether a bot is answering someone now. @param {string} username */
+  const answeringNow = username => (answering.get(username) ?? 0) > wall()
 
   /** Builds the matcher, when the unit's tables and the install's tables are both there. */
   function rebuild() {
@@ -195,7 +209,7 @@ export function createUnderstanding(deps) {
    * @param {{ answer: NonNullable<ReturnType<typeof chooseAnswer>>, self: any, moment: string }} built
    * @param {Heard} heardAs
    * @param {string} username
-   * @param {{ intent: string, crowd: boolean, next?: () => ReturnType<typeof build> & { username: string } | undefined }} how
+   * @param {{ intent: string, crowd: boolean, next?: () => Handed | undefined }} how
    */
   function say(built, heardAs, username, how) {
     const fallback = build(username, heardAs, undefined, "answer.fallback", built.self)?.answer.messages[0]
@@ -215,11 +229,18 @@ export function createUnderstanding(deps) {
           tally.lost++
           return
         }
-        // A crowd answer whose asker walked out of hearing passes to the next bot near them (spec 02).
+        // A crowd answer whose asker walked out of hearing passes to the next bot near them, built from where the
+        // asker stands now (spec 02; the review of 2b), with that bot's own script ended first.
         if (index === 0 && how.crowd && heardAs.channel === "public" && heardAs.from.id !== undefined && !observer.within(who, heardAs.from.id, hearingReach)) {
           const next = how.next?.()
-          if (next) step(0, next.username, next)
-          else tally.lost++
+          if (!next) {
+            tally.lost++
+            return
+          }
+          heardAs = next.heardAs
+          if (stage.speaking(next.username)) stage.endFor(next.username, "answering")
+          answering.set(next.username, wall() + messageGap + answeringFor)
+          step(0, next.username, next)
           return
         }
         const text = line.answer.messages[index]
@@ -268,17 +289,22 @@ export function createUnderstanding(deps) {
    * @param {Heard} heardAs
    * @param {Understood | undefined} reading
    * @param {string} username  the bot that answers
-   * @param {{ moment?: string, crowd: boolean, next?: () => ReturnType<typeof build> & { username: string } | undefined }} how
+   * @param {{ moment?: string, question?: string, crowd: boolean, next?: () => Handed | undefined }} how
+   *   `question`: what the flood rule compares when `moment` names a short line given in place of an answer
    */
   function take(heardAs, reading, username, how) {
     const s = settings()
     const now = wall()
     const player = heardAs.from.name
-    const question = reading ? `${reading.intent}|${reading.ask}|${reading.place}|${reading.from}|${reading.buffs.join(",")}` : how.moment ?? ""
+    // The busy line is not an answer: it is keyed apart from the question, so neither it nor the answer after the
+    // fight is ever met with "I answered that" (the review of 2b). Asked again during the fight, it is said again.
+    const busy = how.moment === "answer.busy"
+    const asked = reading ? questionOf(reading) : how.question ?? how.moment ?? ""
+    const question = busy ? `busy|${asked}` : asked
     const flood = claims.flood(player, username, question, now)
     if (flood === "wait") return decline("flood")
     if (flood === "quiet") return decline("repeated")
-    const built = flood === "toldYou" ? build(username, heardAs, undefined, "answer.toldYou") : build(username, heardAs, reading, how.moment)
+    const built = flood === "toldYou" && !busy ? build(username, heardAs, undefined, "answer.toldYou") : build(username, heardAs, reading, how.moment)
     if (!built) return decline("noLine")
     if (claims.room(player, now, s) < 1) return decline("budget")
     if (heardAs.channel === "public" && !claims.mapFree(heardAs.map, now)) return decline("mapCap")
@@ -286,7 +312,7 @@ export function createUnderstanding(deps) {
     claims.spend(player, now)
     claims.answered(player, username, question, now, flood === "toldYou")
     if (heardAs.channel === "public") claims.mapUsed(heardAs.map, now)
-    if (flood === "toldYou") tally.toldYou++
+    if (flood === "toldYou" && !busy) tally.toldYou++
     // A bot in the middle of a thought or an exchange ends it first (spec 02, "Every path that takes a message").
     if (stage.speaking(username)) stage.endFor(username, "answering")
     tally.taken++
@@ -297,13 +323,40 @@ export function createUnderstanding(deps) {
   }
 
   /**
+   * A recognised buff request while the slice is on, on any channel: never handed to his code, whose reply would
+   * promise a cast (the lead's decision on 2b, spec 02 rule 3). The bot says `answer.buff.notNow`; it says nothing,
+   * and his reply is still held back, when it said so to this player in the last 30 seconds or the player's budget
+   * is spent. The flood rule and the public map cap don't apply, nor a fight, since "not now" is true in one.
+   * @param {Heard} heardAs
+   * @param {Understood} reading
+   * @param {string | undefined} username  the bot that answers
+   */
+  function buffRequest(heardAs, reading, username) {
+    const now = wall()
+    const player = heardAs.from.name
+    tally.intents.buff = (tally.intents.buff ?? 0) + 1
+    if (!username) return hush("noAnswerer")
+    if (!claims.notNowFree(player, username, now)) return hush("toldNotNow")
+    if (claims.room(player, now, settings()) < 1) return hush("budget")
+    const built = build(username, heardAs, reading)
+    if (!built) return hush("noLine")
+    claims.spend(player, now)
+    claims.notNowUsed(player, username, now)
+    claims.answered(player, username, questionOf(reading), now)
+    if (heardAs.channel === "public") claims.mapUsed(heardAs.map, now)
+    if (stage.speaking(username)) stage.endFor(username, "answering")
+    tally.taken++
+    say(built, heardAs, username, { intent: "buff", crowd: false })
+    return true
+  }
+
+  /**
    * A whisper: the bot whispered answers, and takes no shared claim (spec 02, "In memory only").
    * @param {Heard} heardAs
    */
   function whispered(heardAs) {
-    const self = observer.answerView(heardAs.username)
     const reading = /** @type {ReturnType<typeof createMatcher>} */ (matcher).understand(heardAs.text, {
-      channel: "whisper", self: heardAs.name, hearing: [heardAs.name], smith: smithJobs.has(self?.jobId),
+      channel: "whisper", self: heardAs.name, hearing: [heardAs.name], smith: smithJobs.has(observer.jobIdOf(heardAs.username)),
     })
     if (!reading.understood) {
       // The whisper hint, when his code would say nothing: his AI off, no memory greeting and no social reply.
@@ -318,9 +371,10 @@ export function createUnderstanding(deps) {
       return taken
     }
     tally.understood++
+    if (reading.intent === "buff") return buffRequest(heardAs, reading, heardAs.username)
     // Whispered in a fight: a short busy line at once, in its voice (spec 02).
     if (heardAs.fighting) {
-      const taken = take(heardAs, undefined, heardAs.username, { moment: "answer.busy", crowd: false })
+      const taken = take(heardAs, undefined, heardAs.username, { moment: "answer.busy", question: questionOf(reading), crowd: false })
       if (taken) tally.busy++
       return taken
     }
@@ -336,9 +390,18 @@ export function createUnderstanding(deps) {
     if (heardAs.channel === "public") {
       const at = heardAs.from.at
       if (!at) return decline("noSpeakerCell")
-      const near = observer.around(heardAs.map, at, hearingReach)
-      const reading = /** @type {ReturnType<typeof createMatcher>} */ (matcher).understand(heardAs.text, { channel: "public", hearing: near.bots.map((/** @type {any} */ one) => one.name) })
+      // Who hears it is found only when the line names a bot or is understood: most public lines are neither (the
+      // review of 2b), and the matcher asks for the hearing list only when a bot's name is in the line.
+      /** @type {{ bots: any[], players: any[] } | undefined} */
+      let found
+      const hearers = () => (found ??= observer.around(heardAs.map, at, hearingReach))
+      const reading = /** @type {ReturnType<typeof createMatcher>} */ (matcher).understand(heardAs.text, { channel: "public", hearing: () => hearers().bots.map((/** @type {any} */ one) => one.name) })
       if (!reading.understood) return decline(reading.reason)
+      const near = hearers()
+      const buff = reading.intent === "buff"
+      const away = (/** @type {any} */ one) => Math.hypot(one.at.x - at.x, one.at.y - at.y)
+      // The crowd: one bot answers, the nearest that is free and not in the middle of a script.
+      const crowdOf = () => near.bots.filter((/** @type {any} */ one) => !stage.speaking(one.username)).sort((a, b) => Number(b.free) - Number(a.free) || away(a) - away(b))
       /** @type {any[]} */
       let candidates
       if (reading.addressedTo) candidates = near.bots.filter((/** @type {any} */ one) => one.name === reading.addressedTo)
@@ -347,26 +410,38 @@ export function createUnderstanding(deps) {
         const others = close.players.filter((/** @type {any} */ player) => player.name !== heardAs.from.name).length
         const who = youIs(reading, { channel: "public", near: { bots: close.bots.map((/** @type {any} */ one) => one.name), players: others } })
         candidates = close.bots.filter((/** @type {any} */ one) => one.name === who)
+        // A buff request with no one bot meant goes to the crowd, so it is never left to his code.
+        if (buff && !candidates.length) candidates = crowdOf()
       } else {
-        if (!s.crowd) return decline("crowdOff")
-        // The crowd: one bot answers, the nearest that is free and not in the middle of a script.
-        const away = (/** @type {any} */ one) => Math.hypot(one.at.x - at.x, one.at.y - at.y)
-        candidates = near.bots.filter((/** @type {any} */ one) => !stage.speaking(one.username)).sort((a, b) => Number(b.free) - Number(a.free) || away(a) - away(b))
+        // The crowd switch doesn't apply to a buff request (the lead's decision on 2b).
+        if (!s.crowd && !buff) return decline("crowdOff")
+        candidates = crowdOf()
       }
+      tally.understood++
+      // A buff request is answered "not now" even by a bot in a fight, which is true there.
+      if (buff) return buffRequest(heardAs, reading, candidates[0]?.username)
       // In a fight, a public question is left to his code (spec 02).
       candidates = candidates.filter(one => !one.fighting)
-      if (!candidates.length) return decline("noAnswerer")
+      if (!candidates.length) {
+        tally.understood--
+        return decline("noAnswerer")
+      }
       const crowd = !reading.addressedTo && !reading.you
       const rest = candidates.slice(1)
+      /** The next bot for a crowd answer whose first bot lost the asker: free now, and measured from where the asker stands now. */
       const next = () => {
+        if (heardAs.from.id === undefined) return undefined
         for (let candidate = rest.shift(); candidate; candidate = rest.shift()) {
-          if (heardAs.from.id === undefined || !observer.within(candidate.username, heardAs.from.id, hearingReach)) continue
-          const built = build(candidate.username, heardAs, reading)
-          if (built) return { ...built, username: candidate.username }
+          if (stage.speaking(candidate.username) || observer.fightingNow(candidate.username) || answeringNow(candidate.username)) continue
+          if (!observer.within(candidate.username, heardAs.from.id, hearingReach)) continue
+          const cell = observer.cellOfUnit(candidate.username, heardAs.from.id)
+          if (!cell) continue
+          const fresh = { ...heardAs, from: { ...heardAs.from, at: cell } }
+          const built = build(candidate.username, fresh, reading)
+          if (built) return { ...built, username: candidate.username, heardAs: fresh }
         }
         return undefined
       }
-      tally.understood++
       return take(heardAs, reading, candidates[0].username, { crowd, next })
     }
     // Party chat: an addressed bot in the party, the one bot when one player is with it, or for a place or a buff,
@@ -376,6 +451,11 @@ export function createUnderstanding(deps) {
     const reading = /** @type {ReturnType<typeof createMatcher>} */ (matcher).understand(heardAs.text, { channel: "party", hearing: party.bots })
     if (!reading.understood) return decline(reading.reason)
     const who = reading.addressedTo ?? (reading.you ? youIs(reading, { channel: "party", party: { bots: party.bots, players: party.players } }) : heardAs.name)
+    // A buff request with no one bot meant is the bot that heard it first: never left to his code.
+    if (reading.intent === "buff") {
+      tally.understood++
+      return buffRequest(heardAs, reading, observer.usernameOf(who ?? heardAs.name))
+    }
     const username = who ? observer.usernameOf(who) : undefined
     if (!username) return decline("noAnswerer")
     const self = observer.answerView(username)

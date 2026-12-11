@@ -2,8 +2,9 @@
 // Bifrost fork, living world (spec 02, "Limits on answers", "In memory only" and "Faults"): who answers which
 // message, and how much one player is answered. Every bot that hears a public or party message reaches the hook;
 // the first takes a pending claim keyed by the raw text before matching, decides once, and the others read what it
-// decided. A whisper reaches one bot and takes no shared claim. The per-player budget counts every line the slice
-// sends that player, keyed by character name, from every bot; the flood rule answers a player once in 4 seconds per
+// decided. A whisper reaches one bot and takes no shared claim. The per-player budget counts every answer the slice
+// gives that player once, keyed by character name, from every bot; a bot that said "not now" to a buff request is
+// silent to the same player's next request for 30 seconds; the flood rule answers a player once in 4 seconds per
 // bot and the same question in 30 seconds once more with "I just told you"; public answers come at most one per map
 // in 2 seconds; the whisper hint comes at most once per player and bot in 10 minutes. All of it is kept in memory on
 // the wall clock, capped, and starts empty when the bot process restarts. It must not reach into bots, read files or
@@ -40,6 +41,8 @@ export function createClaims() {
   const mapAt = new Map()
   /** The last whisper hint to each player from each bot. @type {Map<string, number>} */
   const hinted = new Map()
+  /** The last "not now" to a buff request, to each player from each bot. @type {Map<string, number>} */
+  const notNow = new Map()
 
   /** @param {string} player @param {string} bot */
   const pair = (player, bot) => `${player}\n${bot}`
@@ -113,6 +116,10 @@ export function createClaims() {
     hintFree: (player, bot, now) => now - (hinted.get(pair(player, bot)) ?? -Infinity) >= hintGap,
     /** @param {string} player @param {string} bot @param {number} now */
     hintUsed: (player, bot, now) => void hinted.set(pair(player, bot), now),
+    /** Whether this bot may say "not now" to this player's buff request: not within 30 seconds of the last. @param {string} player @param {string} bot @param {number} now */
+    notNowFree: (player, bot, now) => now - (notNow.get(pair(player, bot)) ?? -Infinity) >= repeatWindow,
+    /** @param {string} player @param {string} bot @param {number} now */
+    notNowUsed: (player, bot, now) => void notNow.set(pair(player, bot), now),
     /**
      * Forgets what is past its time, and the least recent players past the cap: every 10 seconds.
      * @param {number} now
@@ -122,6 +129,7 @@ export function createClaims() {
       for (const [key, at] of mapAt) if (now - at >= mapGap) mapAt.delete(key)
       for (const [key, found] of last) if (now - found.at >= repeatWindow) last.delete(key)
       for (const [key, at] of hinted) if (now - at >= hintGap) hinted.delete(key)
+      for (const [key, at] of notNow) if (now - at >= repeatWindow) notNow.delete(key)
       for (const [player, spend] of spent) {
         spend.minute = spend.minute.filter(at => now - at < 60000)
         spend.hour = spend.hour.filter(at => now - at < 3600000)
@@ -133,6 +141,6 @@ export function createClaims() {
       }
     },
     /** Sizes, for the page and the tests. */
-    sizes: () => ({ claims: claims.size, players: spent.size, pairs: last.size, maps: mapAt.size, hints: hinted.size }),
+    sizes: () => ({ claims: claims.size, players: spent.size, pairs: last.size, maps: mapAt.size, hints: hinted.size, notNow: notNow.size }),
   }
 }

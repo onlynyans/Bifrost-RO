@@ -137,7 +137,9 @@ export function createObserver({ bots, humanMaps, names, castOf }) {
     else if (channel === "public") {
       const unit = speaker ?? bot.units?.get(event.id)
       const cell = unit?.position ?? unit?.to
-      from = { name: String(unit?.name ?? ""), id: event.id, at: cell ? { x: cell.x, y: cell.y } : undefined }
+      // A player's unit id is their account id, as his code assumes (`server/bots.mjs` sets a leader's position
+      // from the unit with the leader's account id), so a hirer asking in public is known by account.
+      from = { name: String(unit?.name ?? ""), id: event.id, accountId: typeof event.id === "number" ? event.id : undefined, at: cell ? { x: cell.x, y: cell.y } : undefined }
     } else {
       const members = bot.party?.members
       const sender = members?.get(event.accountId)
@@ -376,7 +378,8 @@ export function createObserver({ bots, humanMaps, names, castOf }) {
       // A hirer is kept as an account and a character id (server/world/service.mjs); while the hirer leads the
       // companion's party, the party says the name too, so a whispering hirer is known by name.
       const owner = bot.companion?.owner
-      const ownerName = owner && members?.find(member => member.accountId === owner.accountId)?.name
+      // Outside a party, the hirer standing in sight is known by name from the unit with the hirer's account id.
+      const ownerName = owner && (members?.find(member => member.accountId === owner.accountId)?.name ?? bot.units?.get(owner.accountId)?.name)
       const errand = bot.errand
       const target = errand?.kind === "mvp" ? errand.campaign?.[Math.max(0, errand.index ?? 0)] : undefined
       const cast = viewOf(bot, notes).cast
