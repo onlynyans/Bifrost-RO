@@ -23,6 +23,7 @@ import {
   askForGameFolder, checkGameFolder, describeProblems, dockerAccessDenied, dockerAccessProblem, dockerIsRunning,
   findFreePort, findGameFolders, gameFolderFrom, pickFolderInWindow, readConfig,
 } from "../server/launcher.mjs"
+import { MAX_BOT_COUNT } from "../server/bots/scale.mjs" // Bifrost fork: the most bots a host may run, 2,000 with the fork (server/fork/roster.mjs maxBots), his 1,000 without.
 import { shareFrom } from "../server/sharing.mjs"
 
 const root = path.resolve(import.meta.dirname, "..")
@@ -47,7 +48,7 @@ if (args.includes("--help") || args.includes("-h")) {
   --assets <folder>      your Ragnarok Online folder (asked once, then remembered)
   --port <number>        local port (default: 8099, or the next free one)
   --admin-port <number>  local-only admin dashboard port (default: 8100, or next free)
-  --bots <number>        bot players across Rune-Midgarts (1 to 2000; none by default)
+  --bots <number>        bot players across Rune-Midgarts (1 to ${MAX_BOT_COUNT}; none by default)
   --helpers <on|off>     turn every Bifrost helper NPC in Prontera on or off (off by default; remembered,
                          and the admin page's NPCs tab picks them one by one)
   --bg-bots <tier|off>   bot players fill the KVM (Level 80 and up), Tierra Gorge and Flavius queues, with
@@ -68,8 +69,8 @@ While Bifrost runs, npm run invite prints its links again.`)
 // "--bots" alone means six.
 const botArg = flag("--bots")
 const botCount = !args.includes("--bots") ? 0 : botArg && !botArg.startsWith("--") ? Number(botArg) : 6
-if (!Number.isInteger(botCount) || botCount < 0 || botCount > 2000) {
-  console.error("--bots takes a number of bot players from 1 to 2000, for example: npm start -- --bots 1500")
+if (!Number.isInteger(botCount) || botCount < 0 || botCount > MAX_BOT_COUNT) {
+  console.error(`--bots takes a number of bot players from 1 to ${MAX_BOT_COUNT}, for example: npm start -- --bots 1000`)
   process.exit(1)
 }
 

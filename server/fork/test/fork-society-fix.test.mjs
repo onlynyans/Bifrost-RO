@@ -3,10 +3,10 @@
 // lines and other pools included. It reads his lines from his live pools and fails open.
 import assert from "node:assert/strict"
 import test from "node:test"
-import { roles } from "../bots/builds.mjs"
-import { lines } from "../bots/social.mjs"
-import { loadContent } from "../fork/society/cards.mjs"
-import { createFix } from "../fork/society/fix.mjs"
+import { roles } from "../../bots/builds.mjs"
+import { lines } from "../../bots/social.mjs"
+import { loadContent } from "../society/cards.mjs"
+import { createFix } from "../society/fix.mjs"
 
 const content = await loadContent()
 const fix = createFix({ lines, roles, content })

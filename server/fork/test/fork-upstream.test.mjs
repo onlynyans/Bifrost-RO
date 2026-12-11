@@ -1,0 +1,104 @@
+// @ts-check
+// Seams of the fork's entry (server/fork/upstream.mjs), the one module the owner's files load the fork through:
+// - it never reaches his modules, so his modules, which wait on it with a top-level await, can never wait on
+//   themselves (a cycle would hang the process);
+// - his files reach the fork only by a dynamic import on a line marked "Bifrost fork:", never an import line, so
+//   deleting the fork's folders cannot stop one of his modules from loading;
+// - every hook his files call is one the entry has;
+// - a hook that throws while his modules load gives his value, says so in one line, and turns its part off.
+import assert from "node:assert/strict"
+import { spawnSync } from "node:child_process"
+import { existsSync, readdirSync, readFileSync } from "node:fs"
+import path from "node:path"
+import test from "node:test"
+import { pathToFileURL } from "node:url"
+import { hooks } from "../upstream.mjs"
+
+const root = path.resolve(import.meta.dirname, "../../..")
+const forkFolders = [path.join(root, "server", "fork"), path.join(root, "scripts", "fork")]
+const insideFork = (/** @type {string} */ file) => forkFolders.some(folder => file.startsWith(folder + path.sep))
+
+/** Every relative module a file names: import and export lines, and import() of a literal. @param {string} file */
+function relativeImports(file) {
+  const text = readFileSync(file, "utf8")
+  const found = [...text.matchAll(/^\s*(?:import|export)\b[^;]*?\bfrom\s*["'](\.[^"']+)["']|^\s*import\s*["'](\.[^"']+)["']|\bimport\(\s*["'](\.[^"']+)["']\s*\)/gm)]
+  return found.map(match => path.resolve(path.dirname(file), match[1] ?? match[2] ?? match[3]))
+}
+
+/** Every .mjs and .js file under `directory`, leaving out node_modules and the fork's folders. @param {string} directory @returns {string[]} */
+function hisFiles(directory) {
+  return readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
+    const location = path.join(directory, entry.name)
+    if (entry.isDirectory()) return entry.name === "node_modules" || insideFork(location + path.sep + "x") ? [] : hisFiles(location)
+    return /\.(mjs|js)$/.test(entry.name) && !insideFork(location) ? [location] : []
+  })
+}
+
+test("the entry's imports, all the way down, stay inside server/fork", () => {
+  const seen = new Set()
+  const walk = (/** @type {string} */ file) => {
+    if (seen.has(file)) return
+    seen.add(file)
+    for (const target of relativeImports(file)) {
+      assert.ok(target.startsWith(path.join(root, "server", "fork") + path.sep), `${path.relative(root, file)} imports ${path.relative(root, target)}, outside server/fork`)
+      assert.ok(existsSync(target), `${path.relative(root, target)} exists`)
+      walk(target)
+    }
+  }
+  walk(path.join(root, "server", "fork", "upstream.mjs"))
+  assert.ok(seen.size >= 5, "the entry and the four modules it gathers")
+})
+
+test("the owner's files reach the fork only by a dynamic import on a line marked Bifrost fork:", () => {
+  const files = ["server", "scripts", "client"].flatMap(folder => hisFiles(path.join(root, folder)))
+  assert.ok(files.length > 100)
+  let hooked = 0
+  for (const file of files) {
+    readFileSync(file, "utf8").split(/\r?\n/).forEach((line, index) => {
+      const where = `${path.relative(root, file)}:${index + 1}`
+      if (/^\s*(?:import|export)\b[^(]*\bfrom\s*["'][^"']*\/fork\//.test(line)) assert.fail(`${where} imports the fork with an import line: ${line.trim()}`)
+      if (!/import\([^)]*\/fork\//.test(line)) return
+      assert.match(line, /\/\/ Bifrost fork: /, `${where} reaches the fork without the marker`)
+      hooked++
+    })
+  }
+  assert.ok(hooked >= 12, `found ${hooked} hooks`)
+})
+
+test("every hook the owner's files call is one the entry has", () => {
+  const files = ["server", "scripts"].flatMap(folder => hisFiles(path.join(root, folder)))
+  const called = new Set()
+  for (const file of files) {
+    const text = readFileSync(file, "utf8")
+    if (!text.includes("fork/upstream.mjs")) continue
+    for (const match of text.matchAll(/\bfork\??\.(?:hooks\??\.)?([A-Za-z]+)\b/g)) called.add(match[1])
+    for (const match of text.matchAll(/\bmodule\.hooks\??\.([A-Za-z]+)\b/g)) called.add(match[1])
+  }
+  called.delete("hooks")
+  assert.ok(called.size >= 15, `found ${[...called].join(", ")}`)
+  for (const name of called) assert.ok(name in hooks, `the entry has no hook named ${name}`)
+})
+
+test("a hook that throws while his modules load gives his value, says so once, and turns that part of the fork off", () => {
+  const script = `
+    const { hooks } = await import(${JSON.stringify(pathToFileURL(path.join(root, "server", "fork", "upstream.mjs")).href)})
+    const zones = [{ map: "prontera", hub: true }]
+    const out = {
+      layoutBefore: hooks.forkHomeLayout(3),
+      broken: hooks.withForkTowns(null),
+      zones: hooks.withForkTowns(zones) === zones,
+      layout: hooks.forkHomeLayout(3) ?? "his",
+      name: hooks.newBotName(0, undefined, new Set()) ?? "his",
+      role: hooks.roleFor(0, {}) ?? "his",
+      maxBots: hooks.maxBots ?? "his",
+      districts: hooks.withForkDistricts({ prontera: [] }).prontera.length,
+      items: hooks.items,
+    }
+    process.stdout.write(JSON.stringify(out))`
+  const run = spawnSync(process.execPath, ["--input-type=module", "-e", script], { cwd: root, encoding: "utf8", windowsHide: true })
+  assert.equal(run.status, 0, run.stderr)
+  assert.deepEqual(JSON.parse(run.stdout), { layoutBefore: 317, broken: null, zones: true, layout: "his", name: "his", role: "his", maxBots: "his", districts: 1, items: true })
+  const warnings = run.stderr.split(/\r?\n/).filter(line => line.startsWith("Bifrost fork:"))
+  assert.equal(warnings.length, 1, run.stderr)
+  assert.match(warnings[0], /withForkTowns failed .*the fork's roster is off/)
+})

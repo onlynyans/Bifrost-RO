@@ -7,10 +7,10 @@ import { readFileSync } from "node:fs"
 import path from "node:path"
 import test from "node:test"
 import { parse, stringify } from "yaml"
-import { roles } from "../bots/builds.mjs"
-import { lines } from "../bots/social.mjs"
-import { checkContent, contentDir, describe, errandPools, loadContent } from "../fork/society/cards.mjs"
-import { hisLines, untaggedLines } from "../fork/society/fix.mjs"
+import { roles } from "../../bots/builds.mjs"
+import { lines } from "../../bots/social.mjs"
+import { checkContent, contentDir, describe, errandPools, loadContent } from "../society/cards.mjs"
+import { hisLines, untaggedLines } from "../society/fix.mjs"
 
 /** @type {Record<string, { say: string, needs?: object, retired?: string }[]>} */
 const copy = parse(readFileSync(path.join(contentDir, "upstream.yaml"), "utf8")).upstream

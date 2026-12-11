@@ -30,8 +30,6 @@ import {
   homunculusStatements, homunculusTemplates, huntZones, isTranscendent, jobOf, jobs, levelOf, places, planBattlegroundRoster,
   planRoster, quote, roles, seeded, setupStatements, skills, townSpots, townZones, wear, worldZoneFor,
 } from "./bots/builds.mjs"
-// Bifrost fork: saved bots whose names and sexes it brings in line are written to the database (fork/names.mjs).
-import { fitIdentities } from "./fork/names.mjs"
 import {
   battleSpot, battleView, battlegroundQueues, chooseForQueue, dangerAt, defenderReach, dutyFor, dutyPoint, enemyBaseFor,
   castWindowMs, escapeCell, flankCell, freshFieldState, freshTeamPlan, hasObjectives, isBattlegroundMap, nearestEnemy,
@@ -383,7 +381,7 @@ export async function runBots({
     return teamPlans.get(key)
   }
 
-  if (await fitIdentities(roster, { root, log, names, database, quote })) await save()
+  if (await import("./fork/upstream.mjs").then(fork => fork.hooks.fitIdentities(roster, { root, log, names, database, quote }), () => false)) await save() // Bifrost fork: saved bots whose names and sexes it brought in line are written to the database (fork/names.mjs); without it, nothing.
   await provisionRoster({ roster, companions, names, combatData, customRoster, battleground, root, cells, log, save, zenyRefill })
 
   const founders = battleground || customRoster ? new Map() : guildFounders(roster, companions, sql => database(sql, root))

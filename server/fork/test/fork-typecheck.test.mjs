@@ -4,9 +4,9 @@ import assert from "node:assert/strict"
 import { readdirSync, readFileSync } from "node:fs"
 import path from "node:path"
 import test from "node:test"
-import { typecheck } from "../../scripts/fork/typecheck.mjs"
+import { typecheck } from "../../../scripts/fork/typecheck.mjs"
 
-const root = path.resolve(import.meta.dirname, "../..")
+const root = path.resolve(import.meta.dirname, "../../..")
 
 test("the fork's files pass the type check", () => {
   const result = typecheck()
@@ -17,7 +17,8 @@ test("the fork's type check takes the upstream's options and adds only its own l
   const config = JSON.parse(readFileSync(path.join(root, "server", "fork", "tsconfig.json"), "utf8"))
   assert.equal(config.extends, "../../tsconfig.json")
   assert.equal(config.compilerOptions, undefined, "the options stay his")
-  for (const folder of ["./**/*.mjs", "../../scripts/fork/*.mjs", "../test/fork-*.test.mjs"]) assert.ok(config.include.includes(folder), folder)
+  // The fork's tests live in server/fork/test, so "./**/*.mjs" covers them.
+  for (const folder of ["./**/*.mjs", "../../scripts/fork/*.mjs"]) assert.ok(config.include.includes(folder), folder)
   // Only files that open with // @ts-check are checked, so every module of the living world must.
   const society = path.join(root, "server", "fork", "society")
   for (const name of readdirSync(society).filter(file => file.endsWith(".mjs"))) {

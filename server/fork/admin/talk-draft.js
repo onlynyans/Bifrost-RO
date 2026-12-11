@@ -4,7 +4,7 @@
 // the page is in front.
 //
 // Every value is put on the page as text, with textContent and text nodes, and never as HTML: a bot's line can
-// carry a player's words, and this page holds the admin token. A test (server/test/fork-talk-page.test.mjs) fails
+// carry a player's words, and this page holds the admin token. A test (server/fork/test/fork-talk-page.test.mjs) fails
 // if a script of the page uses a way to turn text into HTML.
 import { createTalkData, layerState, pageToken, settingNames, settingsApplied, struckUnread } from "/talk-data.js"
 
