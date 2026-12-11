@@ -1,0 +1,612 @@
+# Bifrost fork, living world (spec 01, phase 1e): what a bot says as it sets off on one of the upstream's town
+# errands (server/bots.mjs, where an errand starts). Each moment's lines take the place of his own for that errand,
+# in towns only:
+#   errand.shop     the bot leaves for the Tool Dealer, to restock and sell;
+#   errand.storage  it leaves for the Kafra, to put things in storage;
+#   errand.save     it leaves for the Kafra, to save there;
+#   errand.back     a hunter back in town starts its errand: selling, restocking, storing.
+# The bot really is going, so the line may say so; it is said where the bot stands, not at the shop or the Kafra.
+# See town.yaml for how the voices on variants work. The ten newer voices say only their own variants and the ones
+# marked neutral (flat lines any voice could say), so every card has a neutral variant or own variants for at least
+# five of them.
+schema: 1
+cards:
+  # ---- To the Tool Dealer ----
+
+  - id: errand.shop.restock
+    tier: ambient
+    moment: errand.shop
+    reviewed: false
+    cast:
+      a: {}
+    beats:
+      - who: a
+        say:
+          - "I'm off to the Tool Dealer to stock up. I'll be back in a bit, unless there's a crowd at the counter."
+          - voices: [precise]
+            say: "The wings come first and the potions after, and I stop before I'm carrying half my weight."
+          - voices: [easy]
+            say: "I suppose I'd better go and buy some potions. I was hoping someone would bring me some, but nobody has."
+          - voices: [devoted]
+            say: "I will be at the Tool Dealer for a few minutes. If you are heading out, I can walk with you after."
+          - voices: [direct]
+            say: "I'm going to the Tool Dealer now, and I won't be long."
+          - voices: [cold-certain]
+            say: "I am going to the Tool Dealer. Anyone leaving with me can wait here."
+          - voices: [indifferent]
+            say: "Going to restock. I'll be as long as it takes."
+          - voices: [mercenary]
+            say: "Restocking now. Tool Dealers never haggle, so at least it won't take long."
+          - voices: [gloomy]
+            say: "There'll be a crowd at the Tool Dealer, since I'm in a hurry today."
+          - voices: [sarcastic]
+            say: "Shopping again, the most exciting thing an adventurer can do. Back in a minute."
+
+  - id: errand.shop.sell
+    tier: ambient
+    moment: errand.shop
+    reviewed: false
+    cast:
+      a: {}
+    beats:
+      - who: a
+        say:
+          - "Off to the Tool Dealer to sell whatever I've picked up. It's never worth as much as I hope."
+          - voices: [mercenary]
+            say: "The Tool Dealer pays next to nothing, but at least it's paid on the spot."
+          - voices: [gloomy]
+            say: "My things will fetch less than I'm hoping for."
+          - voices: [cutting]
+            say: "Every Tool Dealer pays the same poor price, so there's no use carrying loot to another town."
+          - voices: [indifferent]
+            say: "Anything I've picked up goes to the Tool Dealer. I don't mind what it's worth."
+          - voices: [arrogant]
+            say: "One trip to the Tool Dealer is enough for me. I cannot see why others need three."
+          - voices: [mean]
+            say: "Don't follow me to the Tool Dealer. I'm not splitting what I sell with anyone."
+
+  - id: errand.shop.wings
+    tier: ambient
+    moment: errand.shop
+    reviewed: false
+    cast:
+      a: {}
+    beats:
+      - who: a
+        say:
+          - "Before I go anywhere, I grab a few wings at the Tool Dealer. I hate being caught without one."
+          - voices: [caretaker]
+            say: "I'm getting wings at the Tool Dealer. All of you, check you've got a Butterfly Wing before you go out, and I mean it."
+          - voices: [precise]
+            say: "My rule is five Butterfly Wings on me, no more and no fewer, so I'm off to top them up."
+          - voices: [direct]
+            say: "Does anyone need Butterfly Wings? I'm going to the Tool Dealer now."
+          - voices: [cold-certain]
+            say: "Nobody who hunts with me goes out without a Butterfly Wing. I am buying mine now."
+          - voices: [gloomy]
+            say: "Something will go wrong out there, so I'm buying Butterfly Wings first."
+          - voices: [mercenary]
+            say: "A Butterfly Wing costs less than what I lose by dying, so I'm buying five."
+          - voices: [sarcastic]
+            say: "Buying more Butterfly Wings. Clearly I'm expecting to do brilliantly out there."
+          - voices: [cutting]
+            say: "A Butterfly Wing costs less than one White Potion, and people still go out without one."
+
+  - id: errand.shop.potions-price
+    tier: ambient
+    moment: errand.shop
+    reviewed: false
+    cast:
+      a: {}
+    beats:
+      - who: a
+        say:
+          - "I'm going to buy potions again. I never seem to have as many as I think I do, and I have no idea where they all go."
+          - voices: [ominous]
+            say: "Potions again! Every one of these is blood I get to keep, so it's money well spent."
+          - voices: [sarcastic]
+            say: "Buying potions again. I must be the Tool Dealer's favourite person by now."
+          - voices: [mercenary]
+            say: "Potions are the one thing I pay full price for without complaining."
+          - voices: [gloomy]
+            say: "No number of potions is ever enough for the way my hunts go."
+          - voices: [mean]
+            say: "Don't ask me for potions out there. I'm buying exactly enough for me."
+          - voices: [direct]
+            say: "I need more potions, so I'm going to the Tool Dealer."
+          - voices: [cutting]
+            say: "Half the potions bought in {town} go on fights people should have walked away from."
+
+  - id: errand.shop.anyone-need
+    tier: ambient
+    moment: errand.shop
+    reviewed: false
+    cast:
+      a: {}
+    beats:
+      - who: a
+        say:
+          - "Does anyone need anything from the Tool Dealer? I'm going there now, so shout if you do."
+          - voices: [eager]
+            say: "I'm going to the Tool Dealer! Does anyone want to come along? There's usually something there I didn't know I needed."
+          - voices: [courteous]
+            say: "If anyone needs something from the Tool Dealer, please tell me before I go. It is no trouble at all."
+          - voices: [mercenary]
+            say: "Want anything from the Tool Dealer? I'll fetch it for fifty zeny on top."
+          - voices: [indifferent]
+            say: "I'm going to the Tool Dealer anyway, so I can get you something if you want."
+          - voices: [mean]
+            say: "Nobody ask me to fetch anything from the Tool Dealer. Go yourselves."
+          - voices: [polite-contempt]
+            say: "Do tell me if you need anything from the Tool Dealer. Rescuing you later would be such a bother."
+          - voices: [arrogant]
+            say: "If you need something from the Tool Dealer, tell me, and I will choose it properly."
+
+  - id: errand.shop.weight
+    tier: ambient
+    moment: errand.shop
+    reviewed: false
+    cast:
+      a: {}
+    beats:
+      - who: a
+        say:
+          - "I'm going to the Tool Dealer. I like to sell off whatever I'm not using before I head out again."
+          - neutral: true
+            say: "Selling what I don't need at the Tool Dealer, then heading out again."
+          - voices: [blunt]
+            say: "Look, whatever I'm not using gets sold. I'm not carrying junk around {town} all day."
+
+  # ---- To the Kafra, for storage ----
+  # The storage run puts away the cards a bot found (server/bots/errands.mjs, storable). Only towns with a Kafra have
+  # one, and the fee differs by town, so no line names it.
+
+  - id: errand.storage.wait-here
+    tier: ambient
+    moment: errand.storage
+    reviewed: false
+    cast:
+      a: {}
+    beats:
+      - who: a
+        say:
+          - "Just popping over to the Kafra to put a couple of things away. I'll be back in this spot in a minute."
+          - voices: [precise]
+            say: "Give me three minutes at the Kafra. If I'm gone longer than that, there's a queue."
+          - voices: [easy]
+            say: "Can somebody keep my spot here? I'm only going to the Kafra, and it's a nice spot."
+          - voices: [gentle]
+            say: "Sorry, I'll only be a minute at the Kafra. I hope nobody minds me coming back to this spot."
+          - voices: [direct]
+            say: "The Kafra won't take long. I'll be right back here."
+          - voices: [indifferent]
+            say: "Someone can have this spot if they want it. I'm off to the Kafra."
+          - voices: [cold-certain]
+            say: "This spot is mine. I will be back from the Kafra shortly."
+          - voices: [gloomy]
+            say: "Something will hold me up at the Kafra, and my spot will be gone."
+          - voices: [mean]
+            say: "Nobody touch this spot while I'm at the Kafra. It's still mine."
+          - voices: [sarcastic]
+            say: "A trip to the Kafra, the high point of anyone's day. I won't be long."
+
+  - id: errand.storage.again
+    tier: ambient
+    moment: errand.storage
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { none: [niflheim] }
+    beats:
+      - who: a
+        say:
+          - "Back to the Kafra again. I think she knows my face by now, and she still smiles at me every single time."
+          - voices: [courteous]
+            say: "The Kafra has been very patient with me, so I will thank her properly this time."
+          - voices: [mercenary]
+            say: "The Kafra charges to store my cards, and it's still cheaper than losing one."
+          - voices: [polite-contempt]
+            say: "Do excuse me, I must see the Kafra once more. She is so very patient with all of us."
+          - voices: [sarcastic]
+            say: "Guess who's off to see the Kafra again. She must have missed me terribly."
+          - voices: [cutting]
+            say: "Most of what people store with the Kafra, they'll never take out again."
+          - voices: [indifferent]
+            say: "I'm going to storage again. The Kafra won't remember me, and that's fine."
+          - voices: [gloomy]
+            say: "The Kafra will see me again within the hour, I expect."
+
+  - id: errand.storage.forgot
+    tier: ambient
+    moment: errand.storage
+    reviewed: false
+    cast:
+      a: {}
+    beats:
+      - who: a
+        say:
+          - "I'm putting a few things in storage, and I bet I'll remember one more the moment I walk away from the Kafra."
+          - neutral: true
+            say: "Putting a few things in storage before I head out again."
+          - voices: [teasing]
+            say: "I'm going to storage. Anyone want to bet I'll be back in an hour with something I forgot to put away?"
+          - voices: [gloomy]
+            say: "The card I store today will be the one I need tomorrow."
+
+  - id: errand.storage.heavy
+    tier: ambient
+    moment: errand.storage
+    reviewed: false
+    cast:
+      a: {}
+    beats:
+      - who: a
+        say:
+          - "I'm putting my finds in storage before I head out again, so I'm not carrying anything I'd hate to lose."
+          - neutral: true
+            say: "Going to the Kafra to store a few things, then back out."
+          - voices: [direct]
+            say: "Anyone coming back out with me after I've been to the Kafra?"
+          - voices: [cold-certain]
+            say: "Anything I would hate to lose goes to the Kafra before I go back out."
+
+  - id: errand.storage.cards-safe
+    tier: ambient
+    moment: errand.storage
+    reviewed: false
+    cast:
+      a: {}
+    beats:
+      - who: a
+        say:
+          - "Cards go in storage before I go back out. I'd hate to sell one to the Tool Dealer by accident along with the junk."
+          - voices: [precise]
+            say: "Cards go to the Kafra and everything else goes to the Tool Dealer, so nothing valuable gets sold by mistake."
+          - voices: [gloomy]
+            say: "These cards go in storage. The one I actually want will never drop for me."
+          - voices: [mercenary]
+            say: "Cards go in storage, never to the Tool Dealer. Other adventurers pay far more for them."
+          - voices: [cold-certain]
+            say: "Cards go to the Kafra. Nothing of value I find is sold to a shop."
+          - voices: [indifferent]
+            say: "These cards are going in storage. I don't really care which ones they are."
+          - voices: [arrogant]
+            say: "Some people sell cards to the Tool Dealer. Mine go to the Kafra, naturally."
+
+  - id: errand.storage.queue
+    tier: ambient
+    moment: errand.storage
+    reviewed: false
+    cast:
+      a: {}
+    beats:
+      - who: a
+        say:
+          - "Off to the Kafra. I hope there isn't a crowd, because I hate making people wait while I sort through my things."
+          - voices: [gentle]
+            say: "I'm sorry if I hold anyone up at the Kafra. I'll try to be quick, I promise."
+          - voices: [mean]
+            say: "If someone's chatting at the Kafra again, I'm walking right through them."
+          - voices: [polite-contempt]
+            say: "The Kafra's queue is never in any hurry, bless them, so I may be some time."
+          - voices: [direct]
+            say: "Is there a queue at the Kafra? I need storage before I head out."
+          - voices: [sarcastic]
+            say: "Off to stand in the Kafra queue. I can't think of anything I'd enjoy more."
+          - voices: [arrogant]
+            say: "Whoever is ahead of me at the Kafra, please know what you are storing first."
+          - voices: [cold-certain]
+            say: "Anyone at the Kafra who is not ready can step aside for me."
+          - voices: [cutting]
+            say: "How can anyone take longer choosing what to store than they spent finding it?"
+
+  # ---- To the Kafra, to save ----
+  # Saving is free wherever a Kafra saves (player-culture.md, "Kafra as daily life"); Niflheim's Kafra keeps storage
+  # only, so no save line plays there.
+
+  - id: errand.save.here
+    tier: ambient
+    moment: errand.save
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { none: [niflheim] }
+    beats:
+      - who: a
+        say:
+          - "I'm going to save with the Kafra here. If anything goes wrong out there, {town} is where I want to wake up."
+          - voices: [precise]
+            say: "I'm saving here because I spend most days in {town}, and the walk back from anywhere else is longer."
+          - voices: [gloomy]
+            say: "When it goes wrong out there, at least I'll wake up in {town}."
+          - voices: [cold-certain]
+            say: "If I fall out there, I come back to {town}. So I save here."
+          - voices: [indifferent]
+            say: "Saving here, since it's the nearest Kafra. I don't mind where I wake up."
+          - voices: [sarcastic]
+            say: "Saving in {town}, so I can come back to it in disgrace later."
+          - voices: [direct]
+            say: "I'm saving here now. It's free, if anyone else needs to."
+
+  - id: errand.save.home
+    tier: ambient
+    moment: errand.save
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { none: [niflheim] }
+    beats:
+      - who: a
+        say:
+          - "I think I'll make {town} my home for a while. I'm going to go and save with the Kafra before I change my mind."
+          - voices: [grand]
+            say: "From today, {town} shall be my home! The Kafra will be the first to hear it, so I am going to her at once!"
+          - voices: [gloomy]
+            say: "I'm making {town} my home. I'll probably regret it within the week."
+          - voices: [indifferent]
+            say: "Saving here now. One town's the same as another to me."
+          - voices: [mean]
+            say: "Saving here, so I suppose I'll have to put up with all of you."
+          - voices: [arrogant]
+            say: "{town} will do as a home for now. Most of the other towns are far worse placed."
+          - voices: [polite-contempt]
+            say: "{town} is to be my home now, so you will all be seeing more of me. Do try to cope."
+          - voices: [sarcastic]
+            say: "{town}'s my home now. I'm sure the whole town is thrilled."
+
+  - id: errand.save.first-thing
+    tier: ambient
+    moment: errand.save
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { none: [niflheim] }
+    beats:
+      - who: a
+        say:
+          - "Saving with the Kafra first, then I can look around {town} properly without worrying about it."
+          - voices: [easy]
+            say: "Saving's free and the Kafra's right there, so I might as well. It's less work than anything else I could be doing."
+          - voices: [cold-certain]
+            say: "Saving comes first in any town I stop in, and the rest can wait."
+          - voices: [direct]
+            say: "Give me a minute, I'm saving with the Kafra first."
+          - voices: [gloomy]
+            say: "Things go wrong when I skip saving, so the Kafra comes first."
+          - voices: [mercenary]
+            say: "Saving costs nothing, so it's the first thing I do in any town."
+          - voices: [cutting]
+            say: "Saving takes a minute, yet people skip it and then walk back across half the map."
+
+  - id: errand.save.quick
+    tier: ambient
+    moment: errand.save
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { none: [niflheim] }
+    beats:
+      - who: a
+        say:
+          - "Just going to save with the Kafra, it'll only take a second. Saving is free, so I've got no excuse not to."
+          - neutral: true
+            say: "Saving with the Kafra, then heading out."
+          - voices: [ominous]
+            say: "Just saving with the Kafra! That way, if something eats me, I'll be right back here to tell you all about it."
+          - voices: [direct]
+            say: "Save with the Kafra too, if you haven't yet. It's free."
+          - voices: [sarcastic]
+            say: "Saving with the Kafra. Finally, something in {town} that doesn't cost me anything."
+          - voices: [polite-contempt]
+            say: "Saving with the Kafra, since it costs nothing. One would think more people might manage it."
+
+  - id: errand.save.safe
+    tier: ambient
+    moment: errand.save
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { none: [niflheim] }
+    beats:
+      - who: a
+        say:
+          - "I'm going to save here before I head out, so if it goes wrong I won't have far to walk back."
+          - voices: [caretaker]
+            say: "I'm saving with the Kafra before I go anywhere. If you haven't saved here yet, do it too, because the walk back is awful."
+          - voices: [devoted]
+            say: "I will save here as well, so that if anyone near me falls out there, I can be back for them quickly."
+          - voices: [gentle]
+            say: "Have you saved here yet? I'm sorry to fuss, I just feel better knowing everyone has."
+          - voices: [mean]
+            say: "Saving here. If you die out there, don't expect me to come and find you."
+          - voices: [cold-certain]
+            say: "Anyone going out with me saves here first, or I leave without them."
+          - voices: [gloomy]
+            say: "Odds are I'll be back at this Kafra before long, and not on purpose."
+          - voices: [arrogant]
+            say: "Saving before a hunt is basic sense, and half of {town} still skips it."
+          - voices: [indifferent]
+            say: "I'm saving here before I go. Everyone else can do as they like."
+
+  - id: errand.save.memory
+    tier: ambient
+    moment: errand.save
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { none: [niflheim] }
+    beats:
+      - who: a
+        say:
+          - "Let me save with the Kafra first. I'm going after the {nearbyMonster} out there, and you never know."
+          - voices: [ominous]
+            say: "Saving first! If the {nearbyMonster} out there gets me, I'll want to come straight back and have a word with it."
+          - voices: [cold-certain]
+            say: "I save with the Kafra before every hunt, {nearbyMonster} included."
+          - voices: [sarcastic]
+            say: "Saving first, because nothing could possibly go wrong against the {nearbyMonster} out there."
+          - voices: [mean]
+            say: "If the {nearbyMonster} out there gets me, don't laugh when I turn up back here."
+          - voices: [gloomy]
+            say: "I'm saving here, since the {nearbyMonster} out there will get me eventually."
+          - voices: [direct]
+            say: "Saving here first, then I'm hunting {nearbyMonster}."
+          - voices: [indifferent]
+            say: "Saving first, since it's free. After that I'm off to hunt {nearbyMonster}, I suppose."
+
+  # ---- A hunter back in town ----
+
+  - id: errand.back.sell
+    tier: ambient
+    moment: errand.back
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.inTown: true
+    beats:
+      - who: a
+        say:
+          - "Right, first I sell everything, then I restock, and then maybe I'll sit down for five minutes before I go out again."
+          - voices: [hearty]
+            say: "Selling all of this, and then I'm eating the biggest meal in {town}! Who wants to join me?"
+          - voices: [indifferent]
+            say: "I'm back to sell things. I'll be out again once that's done."
+          - voices: [mercenary]
+            say: "Selling first. Then I'll see if this trip actually paid for itself."
+          - voices: [gloomy]
+            say: "Everything in this bag will sell for less than the next trip costs."
+          - voices: [mean]
+            say: "I'm selling this now, and I'm not queueing behind anyone to do it."
+          - voices: [cutting]
+            say: "Most people come back from a hunt with loot worth less than the potions they drank."
+
+  - id: errand.back.restock
+    tier: ambient
+    moment: errand.back
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.inTown: true
+    beats:
+      - who: a
+        say:
+          - "I'm restocking while I'm in town, before I run out of potions completely. Better now than halfway through a fight."
+          - voices: [precise]
+            say: "Thirty potions is what I take out on a hunt, so I'm buying back up to exactly that and going straight back out."
+          - voices: [cold-certain]
+            say: "Restocking now. I go back out the moment I am done."
+          - voices: [sarcastic]
+            say: "Restocking already. This batch will surely last longer than the last one."
+          - voices: [arrogant]
+            say: "Running out of potions halfway through a hunt is careless. I restock long before that."
+          - voices: [indifferent]
+            say: "Restocking, then back out. Come if you want, I'm not waiting."
+          - voices: [polite-contempt]
+            say: "Restocking now, if you will pardon me. Not everyone can live on other people's potions, after all."
+
+  - id: errand.back.heavy
+    tier: ambient
+    moment: errand.back
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.inTown: true
+    beats:
+      - who: a
+        say:
+          - "I'm going to sell everything I picked up out there and hope some of it was worth the walk back."
+          - voices: [ominous]
+            say: "Everything in this bag came off something that wanted to eat me! I hope the Tool Dealer pays well for it."
+          - voices: [sarcastic]
+            say: "Wonderful, a whole bag of junk to sell for almost nothing. I can hardly wait."
+          - voices: [mercenary]
+            say: "Let's see what this bag is worth to the Tool Dealer. Not much, I expect."
+          - voices: [polite-contempt]
+            say: "What a lot there is to sell. The Tool Dealer will offer his usual generous price, I expect."
+          - voices: [indifferent]
+            say: "Selling all this, then going back out. I'm not going to count it."
+          - voices: [cutting]
+            say: "So many people walk into {town} too heavy to regenerate, and never seem to notice."
+
+  - id: errand.back.short
+    tier: ambient
+    moment: errand.back
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.inTown: true
+    beats:
+      - who: a
+        say:
+          - "Just a quick stop in {town} to sort my bag out, and then I'm heading out again. Don't let me sit down."
+          - voices: [verdict]
+            say: "You can come back out with me if you're ready when I am. I'm only in {town} long enough to sell and restock."
+          - voices: [cold-certain]
+            say: "This stop is for selling and restocking. I leave again within the hour."
+          - voices: [gloomy]
+            say: "Just passing through {town} again. The next trip out won't go any better."
+          - voices: [direct]
+            say: "Five minutes in {town}, then I'm going back out. Who's coming?"
+          - voices: [sarcastic]
+            say: "A quick stop in {town}. No chance at all I'll sit down and stay for an hour."
+          - voices: [mercenary]
+            say: "An hour sitting in {town} earns me nothing, so I'm not staying long."
+
+  - id: errand.back.tired
+    tier: ambient
+    moment: errand.back
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.inTown: true
+    beats:
+      - who: a
+        say:
+          - "It's good to be in {town} for a bit. I'll sell what I've got, and then I really think I deserve a rest."
+          - voices: [gentle]
+            say: "It's nice to be back in {town}. I'll sell my things and then sit down for a while, if anyone wants company."
+          - voices: [gloomy]
+            say: "After I sell this I'll rest, though I'll only have to go back out."
+          - voices: [indifferent]
+            say: "Sitting down after I've sold this. I'm not going anywhere else today."
+          - voices: [mean]
+            say: "Once this is sold I'm resting, and nobody had better come and bother me."
+          - voices: [polite-contempt]
+            say: "Do let me sell this and rest, and please save your questions for someone who cares to answer them."
+          - voices: [direct]
+            say: "I'm tired. I'll sell this and sit down for a bit."
+          - voices: [sarcastic]
+            say: "Back in town, refreshed and full of energy, as you can see."
+
+  - id: errand.back.plan
+    tier: ambient
+    moment: errand.back
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.inTown: true
+    beats:
+      - who: a
+        say:
+          - "I'm back to drop off my loot and pick up more potions, and then I'm heading straight back out."
+          - neutral: true
+            say: "Back to sell and restock, then out again."
+          - voices: [mean]
+            say: "Before anyone asks, no, I don't want company when I go back out."
+          - voices: [arrogant]
+            say: "I'm back sooner than most because I hunt faster, so I restock more often."
+          - voices: [cutting]
+            say: "Too many people go back out short of potions and then blame the monster."

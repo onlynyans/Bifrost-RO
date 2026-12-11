@@ -1,0 +1,717 @@
+# Bifrost fork, living world (spec 01, phase 1e): lines for each class family the bots have (swordman, mage,
+# archer, acolyte, merchant, thief), six each, true in any town. They talk about the class's own skills, tools and
+# job changes, from docs/living-world/world/classes.md, combat.md and player-culture.md. A line naming one job asks
+# for that job; the rest suit the whole family. A bot talks about having a skill only if its build has it
+# (`jobs` in server/bots/builds.mjs): no falcons, traps, Warp Portal, Weapon Repair, Vending, Overcharge, Plagiarism,
+# Strip or Peco Pecos, which no bot learns. It may still talk about those as things other people do. Offers name
+# class services the bot has (a Blessing, Devotion), never an item it isn't known to carry. See town.yaml for how
+# the voices on variants work.
+#
+# The fork's own classes (server/fork/classes/builds.mjs) start from their parent's build, so a Whitesmith says the
+# Blacksmith's lines, a Stalker the Rogue's, a Clown the Bard's and a Gypsy the Dancer's; each was that class before
+# rebirth and took its job test. The family-wide cards (swordman.front, mage.geffen-tower, merchant.mammonite,
+# thief.test) and one card each for Hunters, Bards and Dancers, Priests and Monks carry a variant for every one of
+# the ten newer voices, so a cold, mean or gloomy bot of any class has a line of its own about its class.
+schema: 1
+cards:
+  # ---- Swordman: Knight, Lord Knight, Crusader, Paladin ----
+
+  - id: family.swordman.bowling-bash
+    tier: ambient
+    moment: idle
+    reviewed: true
+    cast:
+      a:
+        speaker.job: { any: [Knight, Lord Knight] }
+        speaker.voice: { none: [cold-certain, indifferent, gloomy, mean, cutting] }
+    beats:
+      - who: a
+        say:
+          - "Bowling Bash is my favourite skill. Knocking one monster into the others and watching them all go over never gets old."
+          - voices: [courteous]
+            say: "If you're in a party with me and you hear me call for room, please give me some. Bowling Bash sends monsters flying, and I'd rather they didn't land on the Priest."
+          - voices: [blunt]
+            say: "Don't stand behind the monster I'm about to Bowling Bash, because it'll land right on top of you and the others will follow it."
+
+  - id: family.swordman.knight-test
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Knight, Lord Knight] } }
+    beats:
+      - who: a
+        say:
+          - "Sir Edmond's part of the Knight test was the worst of it for me. Standing among monsters without hitting a single one was so much harder than any fight."
+          - voices: [hearty]
+            say: "Sir Edmond's part of the Knight test was the hardest training I've ever done! Monsters right there and I couldn't swing once, and my arms itched the whole time."
+          - voices: [verdict]
+            say: "If you're going for Knight, the fighting won't be the problem. Sir Edmond's part will be, because standing still is harder than it sounds."
+
+  - id: family.swordman.devotion
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Crusader, Paladin] } }
+    beats:
+      - who: a
+        say:
+          - "People think Devotion is just me taking hits for them. It is, but it also means I have to watch every one of them coming, and that's tiring."
+          - voices: [devoted]
+            say: "If we go out together, I will put Devotion on you. Whatever hits you will hit me instead, so stay close and don't worry about it."
+          - voices: [mercenary]
+            say: "You can have Devotion from me for a thousand zeny an hour, paid first."
+          - voices: [gentle]
+            say: "Would you like Devotion before you go? I'm sorry, I know it feels strange to have someone take your hits, but I really don't mind."
+
+  - id: family.swordman.front
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.family: { any: [swordman] } }
+    beats:
+      - who: a
+        say:
+          - "Put me at the front of the party and I'm happy. It's simple, and I know what my job is even when nobody else knows theirs."
+          - voices: [cold-certain]
+            say: "I walk in front. Anyone who wants to go first can find another party."
+          - voices: [caretaker]
+            say: "In any party I'm in, I go in first and everyone else stays behind me. Better I take the first hit than watch you take it, so don't argue."
+          - voices: [gloomy]
+            say: "I'll go in first and probably die first. Keep well back from me."
+          - voices: [devoted]
+            say: "I will go in first when we hunt together. Whatever wants you will have to get past me."
+          - voices: [polite-contempt]
+            say: "Do let me take the front, my dear. I have seen how most parties arrange it otherwise."
+          - voices: [indifferent]
+            say: "I'll be at the front either way. Follow me if you want."
+          - voices: [sarcastic]
+            say: ["Front of the party for me again, what a fresh and exciting idea.", "I don't mind, really. Taking the hits is what I'm here for."]
+          - voices: [cutting]
+            say: ["Parties think I go in front for their sake.", "Mostly I just can't stand waiting behind a slower tank."]
+          - voices: [arrogant]
+            say: "Stand behind me in any party I am in. I do not explain that twice."
+          - voices: [mean]
+            say: "Most tanks I party with fold in ten seconds, so I go in front myself."
+          - voices: [direct]
+            say: "I go in first, and the Priest stays at the back."
+          - voices: [mercenary]
+            say: "I'll take the front for a share of the loot, and I pick first."
+
+  - id: family.swordman.two-hand
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Knight, Lord Knight] } }
+    beats:
+      - who: a
+        say:
+          - "Two-Hand Quicken makes me swing a lot faster, and somehow it runs out right when the monster's nearly dead. Does that happen to anyone else?"
+          - voices: [proud]
+            say: "I fight with a two-handed sword and Two-Hand Quicken. I have heard every argument for a shield, and I remain unconvinced."
+          - voices: [courteous]
+            say: "Two-Hand Quicken is mine, of course, but I'd be far slower without a Priest's Increase Agility on top. Half the speed is really theirs."
+
+  - id: family.swordman.grand-cross
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Crusader, Paladin] } }
+    beats:
+      - who: a
+        say:
+          - "Grand Cross hurts me too, whenever I cast it. People look so surprised when I tell them, and then they ask why I'd ever cast it at all."
+          - voices: [grand]
+            say: ["Grand Cross is the finest skill a Crusader can learn, and I'll say so to anyone who asks!", "Yes, it eats into my own HP every cast, but the undead lose far more than I do."]
+          - voices: [courteous]
+            say: "Grand Cross costs me some of my own HP, I'm afraid, so I only cast it with a Priest nearby. Whatever it kills is as much their doing as mine."
+
+  # ---- Mage: Wizard, High Wizard, Sage, Professor ----
+
+  - id: family.mage.blue-gems
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a:
+        speaker.job: { any: [Wizard, High Wizard] }
+        speaker.carries: { all: [717] }
+    beats:
+      - who: a
+        say:
+          - ["Every Safety Wall costs me a {item:717}, so I go through them faster than anything else I buy.", "I've stopped counting how much I spend on them."]
+          - voices: [precise]
+            say: "A {item:717} is six hundred zeny, and I use one every time I cast Safety Wall, so ten walls in a dungeon cost me six thousand."
+          - voices: [arrogant]
+            say: "My bag holds enough {item:717}s for the whole dungeon. Most Wizards learn to do that rather late."
+          - voices: [mercenary]
+            say: "Need a Safety Wall? It's one {item:717} and three hundred zeny on top."
+
+  - id: family.mage.storm-gust
+    tier: ambient
+    moment: idle
+    reviewed: true
+    cast:
+      a: { speaker.job: { any: [Wizard, High Wizard] } }
+    beats:
+      - who: a
+        say:
+          - "I love Storm Gust, but only when the tank brings the monsters to me in a neat group. When they don't, I've used up my SP on three monsters and a lot of empty floor."
+          - voices: [teasing]
+            say: "Whoever's tanking for me today, please bring the monsters in one tidy group. I've seen how you walk, so I'm not getting my hopes up."
+          - voices: [vain]
+            say: "My Storm Gust is the best you'll see in any party, and I'm not just saying that. Well, I am saying it, but it's also true."
+
+  - id: family.mage.geffen-tower
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.family: { any: [mage] } }
+    beats:
+      - who: a
+        say:
+          - "Mixing that solution from the book on the shelf for the Mage test was harder than anything I've cast since. Did anyone else find it that hard?"
+          - voices: [shy]
+            say: "The Mage test... um, I read the book on the shelf about ten times before I dared touch the machine. I was so nervous."
+          - voices: [easy]
+            say: "The Mage test was just following a recipe from a book on the shelf. I let the book do the work, which is how I like it."
+          - voices: [cold-certain]
+            say: "Follow the book exactly and you will pass the Mage test the first time."
+          - voices: [polite-contempt]
+            say: "The Mage test troubles some people, I'm told, my dear. The recipes are in a book beside them."
+          - voices: [indifferent]
+            say: "The Mage test was a recipe in a book. I don't remember much else."
+          - voices: [sarcastic]
+            say: "The Mage test was terribly hard. You had to read a book and follow it."
+          - voices: [cutting]
+            say: "Novices fail the Mage test with the recipe sitting in a book right beside them."
+          - voices: [arrogant]
+            say: "The Mage test is a recipe on a shelf. I fail to see the difficulty."
+          - voices: [gloomy]
+            say: "I expected to ruin the mix at the Mage test. I didn't, somehow."
+          - voices: [mean]
+            say: "Want help with the Mage test? Read the book, like everyone else did."
+          - voices: [direct]
+            say: "Anyone taking the Mage test can ask me. I still remember all four recipes."
+          - voices: [mercenary]
+            say: "Whatever Mage test recipe you get, I'll walk you through it. Three hundred zeny, paid first."
+
+  - id: family.mage.sage-free-cast
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Sage, Professor] } }
+    beats:
+      - who: a
+        say:
+          - "Being able to cast while I walk is the best thing about my class. I don't think I could go back to standing still for every spell."
+          - voices: [precise]
+            say: "I can cast while I walk, though slower than my normal pace. People assume it's free, and it isn't quite."
+          - voices: [cutting]
+            say: "Sages drop Land Protector without a word and then wonder where the Priest's Sanctuary went."
+
+  - id: family.mage.yellow-gems
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a:
+        speaker.job: { any: [Sage, Professor] }
+        speaker.carries: { all: [715] }
+    beats:
+      - who: a
+        say:
+          - ["Hocus-pocus goes through {item:715}s faster than anything else I cast.", "I've promised myself to stop gambling with it, and then somebody asks me to try it once more."]
+          - voices: [indifferent]
+            say: "Hocus-pocus casts something random, so I don't use it much. Ask someone else."
+          - voices: [mercenary]
+            say: "You want Hocus-pocus? I'll cast it, but you're paying for the {item:715}s."
+
+  - id: family.mage.glass
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Wizard, High Wizard] } }
+    beats:
+      - who: a
+        say:
+          - "Give me a few seconds and I can clear a room, but one monster past the tank and I'm on the floor. So I stand well behind them."
+          - voices: [proud]
+            say: "I do not need protecting. I need the tank to stand where I asked them to stand, which is a different thing entirely."
+          - voices: [direct]
+            say: "Keep the monsters off me and I'll keep the room clear."
+          - voices: [ominous]
+            say: "Do keep the monsters off me, won't you? If one gets through, I'll remember exactly who let it."
+          - voices: [gentle]
+            say: "I'm sorry to ask, but would you mind staying between me and the monsters? I go down so quickly, and I hate making the party wait for me."
+
+  # ---- Archer: Hunter, Sniper, Bard, Clown, Dancer, Gypsy ----
+
+  - id: family.archer.double-strafe
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Hunter, Sniper] } }
+    beats:
+      - who: a
+        say:
+          - "People keep asking whether I use Double Strafe or Arrow Shower. Truthfully, it's whichever one I reach for first when something runs at me."
+          - voices: [gentle]
+            say: "If you'd like me to keep monsters off you with Arrow Shower, just stay where I can see you. I'm sorry, I can't aim around corners."
+          - voices: [verdict]
+            say: "Use Double Strafe when there's one monster and Arrow Shower when there's a crowd. You'll waste a lot less SP that way."
+          - voices: [cold-certain]
+            say: "Hunt with me and anything that reaches you meets Double Strafe first."
+          - voices: [indifferent]
+            say: "I use Double Strafe or Arrow Shower, whichever I reach first. It doesn't much matter."
+          - voices: [cutting]
+            say: "Arrow Shower on a single monster is wasted SP, when Double Strafe hits it far harder."
+          - voices: [gloomy]
+            say: "Arrow Shower will miss one of them, and that's the one that reaches the Priest."
+          - voices: [direct]
+            say: "Need a monster kept off you? Ask me, I'm good with Double Strafe."
+
+  - id: family.archer.sniper
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Sniper] } }
+    beats:
+      - who: a
+        say:
+          - "Wind Walk is the most useful thing I learned after being reborn. Is anyone heading out who wants it? You'd have to join my party, but the whole party walks faster."
+          - voices: [teasing]
+            say: "If you want Wind Walk, you have to join my party and say something nice. It doesn't have to be true, just nice."
+          - voices: [devoted]
+            say: "If you are going somewhere far, I will walk with you and keep Wind Walk on you. I do not mind."
+
+  - id: family.archer.arrows
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Hunter, Sniper] } }
+    beats:
+      - who: a
+        say:
+          - "How many arrows do you all carry on a hunt? I take far too many, and then I complain about the weight for the whole walk out."
+          - voices: [precise]
+            say: "If you're going after undead, bring Fire Arrows. Plain ones take noticeably more shots, and every shot is more weight to carry."
+          - voices: [mercenary]
+            say: "Arrows cost money. If I'm shooting your monster, I'm sending you the bill."
+          - voices: [polite-contempt]
+            say: "Do bring your own arrows if you hunt with me, my dear. Mine are all spoken for."
+          - voices: [sarcastic]
+            say: "Four thousand arrows in my bag again, very sensible. Weight limits are only a suggestion, after all."
+          - voices: [arrogant]
+            say: "Most Hunters bring plain arrows everywhere. I check the monster's element first, as anyone should."
+          - voices: [mean]
+            say: "Don't ask me for arrows. Buy your own, I'm not your shop."
+
+  - id: family.archer.ensemble
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Bard, Dancer, Clown, Gypsy] } }
+    beats:
+      - who: a
+        say:
+          - "Whenever I see a Bard and a Dancer doing an ensemble, I wonder how they stand each other that long. Most of us can barely share a street."
+          - voices: [teasing]
+            say: "Everyone wants a Bard and a Dancer for an ensemble, and nobody asks whether the two of them can stand each other. Would you want to share a stage with me that long?"
+          - voices: [sarcastic]
+            say: "Nothing says teamwork like a Bard and a Dancer arguing in the middle of an ensemble."
+          - voices: [polite-contempt]
+            say: "Everyone wants an ensemble sooner or later, my dear. I never learned one, and I am rather glad."
+          - voices: [arrogant]
+            say: "I do not do ensembles. I have never needed anyone else on the stage."
+          - voices: [mean]
+            say: "Nobody's getting an ensemble out of me, so don't bother asking."
+
+  - id: family.archer.songs
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Bard, Dancer, Clown, Gypsy] } }
+    beats:
+      - who: a
+        say:
+          - "My performances only help people standing inside them, so if you want the bonus you have to come and stand near me. I'm not chasing anyone."
+          - voices: [vain]
+            say: "When I perform, come and stand in it, everyone! It's the best bonus around, and you get to watch me while you're at it."
+          - voices: [verdict]
+            say: "If you want the bonus, stand inside the performance. I won't move around to follow you."
+          - voices: [cold-certain]
+            say: "My performance only covers the ground around me. Stand inside it or do without."
+          - voices: [indifferent]
+            say: "When I perform, you can stand inside it or not. It's the same to me."
+          - voices: [cutting]
+            say: "A party asks for a performance and then spreads out across the whole room."
+          - voices: [gloomy]
+            say: "Everyone will wander out of my performance the moment I start."
+          - voices: [direct]
+            say: "Stand close to me while I perform if you want the bonus."
+          - voices: [mercenary]
+            say: "For two hundred zeny a fight, I'll keep a performance going for your party."
+
+  - id: family.archer.dancer-test
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Dancer, Gypsy] } }
+    beats:
+      - who: a
+        say:
+          - "The Dancer test made me dance the steps they called out on the stage tiles, in front of the examiners. I still think about it when I can't sleep."
+          - voices: [hearty]
+            say: "The Dancer test was harder on my legs than any hunt, ha ha! If you're taking it, eat a proper meal first."
+
+  # ---- Acolyte: Priest, High Priest, Monk, Champion ----
+
+  - id: family.acolyte.blessing-offer
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a:
+        speaker.job: { any: [Priest, High Priest] }
+        speaker.voice: { none: [mean, cutting, indifferent, cold-certain] }
+    beats:
+      - who: a
+        say:
+          - "If anyone's heading out, come and stand next to me for a second and I'll give you Blessing and Increase Agility before you go."
+          - voices: [mercenary]
+            say: "I'll bless anyone heading out. A tip gets you Increase Agility too."
+          - voices: [polite-contempt]
+            say: "Do let me bless you before you go out, dear. I would hate to be asked to raise you later."
+          - voices: [caretaker]
+            say: "Come here before you go out, and don't argue. Blessing and Increase Agility take a moment, and I don't want to see you back at the save point."
+          - voices: [courteous]
+            say: "If you're heading out, may I give you Blessing first? It's the least I can do for whoever is doing the real fighting."
+
+  - id: family.acolyte.sanctuary
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Priest, High Priest] } }
+    beats:
+      - who: a
+        say:
+          - "Sanctuary heals everyone standing in it, so when I put one down, please actually stand in it. Half the party seems to walk straight out the moment it's down."
+          - voices: [precise]
+            say: "Every Sanctuary costs me a {item:717}, so if I put one down, I'd like the party to stand inside it rather than next to it."
+          - voices: [mercenary]
+            say: "Want a Sanctuary? Bring the {item:717} yourself, and a tip on top."
+          - voices: [sarcastic]
+            say: "Nothing makes my day like a party standing right next to my Sanctuary instead of in it."
+          - voices: [mean]
+            say: "The party walks out of every Sanctuary I put down. Why do I bother?"
+
+  - id: family.acolyte.resurrection
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Priest, High Priest] } }
+    beats:
+      - who: a
+        say:
+          - "If you fall anywhere near me, don't go back to your save point straight away. Wait a moment, and I'll come and raise you with Resurrection."
+          - voices: [ominous]
+            say: "If I ever raise you with Resurrection, the first thing you'll see is me, smiling. Try not to look so worried about it."
+          - voices: [gentle]
+            say: "If you fall out there, please don't be embarrassed about it. I'm truly glad to raise you, and I'd never think less of you for it."
+          - voices: [cold-certain]
+            say: "If you fall, stay where you are. I will raise you."
+          - voices: [cutting]
+            say: "Why does every party run ahead of the Priest, then complain that Resurrection takes too long?"
+          - voices: [direct]
+            say: "Don't run ahead. I can't raise you from across the room."
+          - voices: [devoted]
+            say: "If you fall, I will come for you, however far ahead you are, so wait there instead of going back to your save point."
+
+  - id: family.acolyte.spheres
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Monk, Champion] } }
+    beats:
+      - who: a
+        say:
+          - "Before any fight I call up all five spirit spheres, even when one would do. Starting with fewer just feels wrong to me."
+          - voices: [hearty]
+            say: "All five spirit spheres up before every fight, that's how I like it! Half the time I don't need them, but they make me feel ready for anything."
+          - voices: [blunt]
+            say: "I call all five spheres before every fight, and it isn't for show. It's so I'm ready when somebody in the party does something stupid."
+          - voices: [cold-certain]
+            say: "I fight with five spheres up. I do not start with fewer."
+          - voices: [polite-contempt]
+            say: "Calling all five spheres before a fight spares me depending on anyone else's timing, dear."
+          - voices: [sarcastic]
+            say: "All five spheres up for a Poring, which I'm sure looks very sensible."
+          - voices: [arrogant]
+            say: "One sphere up at the start of a fight is lazy. I call all five first."
+
+  - id: family.acolyte.asura
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Monk, Champion] } }
+    beats:
+      - who: a
+        say:
+          - "Asura Strike empties my SP in one hit, so if the monster's still up afterward, I'm in real trouble. I try to be very sure before I use it."
+          - voices: [direct]
+            say: "I only use Asura Strike when it'll finish the fight."
+          - voices: [mean]
+            say: "Don't expect help after my Asura Strike. I'll have no SP left."
+          - voices: [cutting]
+            say: "Asura Strike leaves a Monk with no SP at all if the monster survives it."
+          - voices: [gloomy]
+            say: "Asura Strike won't be enough, and then I'll be standing there empty."
+          - voices: [indifferent]
+            say: "Asura Strike takes all my SP. If the monster lives, I sit down."
+          - voices: [mercenary]
+            say: "If I spend Asura Strike on your monster, the drop is mine."
+
+  - id: family.acolyte.healing-tired
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Priest, High Priest] } }
+    beats:
+      - who: a
+        say:
+          - "People think all a Priest does is heal, and then they're surprised when I want to sit down. Healing a whole party for an hour is tiring."
+          - voices: [arrogant]
+            say: "A party wants a Priest, and then nobody stands where I can reach them."
+          - voices: [gloomy]
+            say: "Someone will run ahead, and I'll be out of SP right when it matters."
+          - voices: [indifferent]
+            say: "I'll heal whoever's in the party. Who that is doesn't matter to me."
+
+  # ---- Merchant: Blacksmith, Whitesmith, Alchemist, Creator ----
+
+  - id: family.merchant.adrenaline
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Blacksmith, Whitesmith] } }
+    beats:
+      - who: a
+        say:
+          - "Adrenaline Rush makes the whole party swing faster with axes and maces. If you're bringing one, stay near me and I'll make it worth your while."
+          - voices: [mercenary]
+            say: "I'll keep Adrenaline Rush up all hunt if you cover my costs."
+          - voices: [blunt]
+            say: "If you want Adrenaline Rush, bring an axe or a mace. It does nothing for swords, so don't bring one and expect it to help."
+
+  - id: family.merchant.mammonite
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Blacksmith, Whitesmith, Alchemist, Creator] } }
+    beats:
+      - who: a
+        say:
+          - "Mammonite costs zeny on every swing, so I know to the zeny what each fight costs me, and some days that's not a number I want to see."
+          - voices: [precise]
+            say: "Mammonite spends zeny on every hit, and the cost goes up with the level. I keep a rough count, and it's usually more than the loot is worth."
+          - voices: [mercenary]
+            say: "Every Mammonite costs me zeny. Hit your monster with it, and you're paying."
+          - voices: [cold-certain]
+            say: "I do not spend Mammonite on anything that drops less than it costs."
+          - voices: [polite-contempt]
+            say: "Do ask before you expect a Mammonite on your monster, dear. Every swing of it costs me zeny."
+          - voices: [indifferent]
+            say: "Mammonite or not depends on the monster. I don't think about it much."
+          - voices: [sarcastic]
+            say: "Paying zeny for every Mammonite swing is my favourite part of hunting, truly."
+          - voices: [cutting]
+            say: "Mammonite on a monster that drops Jellopy costs more than the Jellopy will ever sell for."
+          - voices: [arrogant]
+            say: "Opening every fight with Mammonite is a beginner's habit. I count the zeny before I swing."
+          - voices: [gloomy]
+            say: "Every fight takes one more Mammonite than I planned for."
+          - voices: [mean]
+            say: "Don't ask me to Mammonite your monster. Pay for your own fights."
+          - voices: [direct]
+            say: "Mammonite costs zeny, so I save it for tough monsters."
+
+  - id: family.merchant.chemical-protection
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Alchemist, Creator] } }
+    beats:
+      - who: a
+        say:
+          - "Does anyone want Chemical Protection before they head out? It stops your weapon or armor breaking or being stripped, and it's much more use before than after."
+          - voices: [easy]
+            say: "I can coat your armor so it won't break, as long as you stand still while I do it. It's the most relaxing part of my day."
+          - voices: [ominous]
+            say: "Would anyone like Chemical Protection on their weapon? It would be such a shame if anything happened to it."
+
+  - id: family.merchant.hammer-fall
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Blacksmith, Whitesmith] } }
+    beats:
+      - who: a
+        say:
+          - "Hammer Fall stuns most things around me, which is great until something big walks in. Bosses don't care about it at all, and that's when I need it most."
+          - voices: [gloomy]
+            say: "Hammer Fall will stun everything except the one monster that matters."
+
+  - id: family.merchant.homunculus
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Alchemist, Creator] } }
+    beats:
+      - who: a
+        say:
+          - "People keep asking me if my homunculus bites. It doesn't, but I let them wonder for a moment, because the look on their faces is worth it."
+          - voices: [shy]
+            say: "S-sorry if my homunculus ever gets in your way, it just likes being near people. I promise it's harmless."
+          - voices: [ominous]
+            say: "My homunculus is very friendly. It only does what I ask it to, so you're perfectly safe, for as long as you're nice to me."
+
+  - id: family.merchant.potions
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Alchemist, Creator] } }
+    beats:
+      - who: a
+        say:
+          - "I brew my own potions now, and I can't work out whether it's actually any cheaper than buying them. Has anyone ever done the sums?"
+          - voices: [precise]
+            say: "I write down every batch I brew and how many come out. It's the only way I'll know if brewing beats the shop."
+          - voices: [eager]
+            say: "Has anyone tried brewing their own potions? I want to know if I'm doing it right, because half of mine keep failing!"
+
+  # ---- Thief: Assassin, Assassin Cross, Rogue, Stalker ----
+
+  - id: family.thief.katar
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Assassin, Assassin Cross] } }
+    beats:
+      - who: a
+        say:
+          - "People look at the katar first and then at me. I don't think it's half as scary as everyone seems to think."
+          - voices: [verdict]
+            say: "...People always look at the katar. You don't need to worry about it in town."
+          - voices: [cold-certain]
+            say: "The katar stays on in town. I am going back out within the hour."
+
+  - id: family.thief.cloaking
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Assassin, Assassin Cross] } }
+    beats:
+      - who: a
+        say:
+          - "I use Cloaking even when I don't need it. Walking through a dungeon without anyone seeing me is just more comfortable."
+          - voices: [teasing]
+            say: "If I go quiet in the party, don't worry. I'm probably cloaked and standing right next to you, listening to what you say about me."
+
+  - id: family.thief.edp
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Assassin Cross] } }
+    beats:
+      - who: a
+        say:
+          - "Everyone asks about Enchant Deadly Poison as if it's some secret. It isn't, it's just poison, and a lot of practice getting the timing right."
+          - voices: [indifferent]
+            say: "Enchant Deadly Poison is a Poison Bottle and a buff. That's all."
+
+  - id: family.thief.back-stab
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Rogue, Stalker] } }
+    beats:
+      - who: a
+        say:
+          - "Back Stab only works from behind, so I like a tank who keeps the monster busy and facing away from me. It makes my whole day easier."
+          - voices: [teasing]
+            say: "If you're tanking for me, keep the monster looking at you, because Back Stab needs its back. Do that well and I might even buy you dinner."
+          - voices: [mean]
+            say: "Keep the monster facing you. I'm not chasing its back all day."
+
+  - id: family.thief.intimidate
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Rogue, Stalker] } }
+    beats:
+      - who: a
+        say:
+          - "Intimidate takes me and the monster somewhere else on the map together, which is either very useful or very embarrassing, depending on where we land."
+          - voices: [mercenary]
+            say: "Two hundred zeny and I'll Intimidate a monster off you, more if we land somewhere awful."
+
+  - id: family.thief.test
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.family: { any: [thief] } }
+    beats:
+      - who: a
+        say:
+          - "My Thief test was picking mushrooms on a farm out past the Pyramids. People expect something more dramatic when I tell them, and I don't blame them."
+          - voices: [sarcastic]
+            say: "The Thief test was picking mushrooms, and I'm still shaken. Those orange ones were terrifying."
+          - voices: [gloomy]
+            say: "My Thief test was a mushroom farm, and I still thought I'd fail it."
+          - voices: [cold-certain]
+            say: "If you take the Thief test, do not leave before you have twenty-five points."
+          - voices: [polite-contempt]
+            say: "If anyone found the Thief test difficult, do tell me how, dear. It was mushrooms."
+          - voices: [indifferent]
+            say: "My Thief test was picking mushrooms on a farm. It's not something I think about."
+          - voices: [cutting]
+            say: "The Thief test is twenty-five points of mushrooms, and I've never understood why anyone calls it hard."
+          - voices: [arrogant]
+            say: "Mushroom picking on a farm is not an achievement, so I never mention my Thief test."
+          - voices: [mean]
+            say: "Want tips for the Thief test? Try not to get lost on the farm."
+          - voices: [direct]
+            say: "For the Thief test, pick Orange Net Mushrooms. They're worth three points."
+          - voices: [mercenary]
+            say: "I'll tell you which mushrooms score best for the Thief test. A hundred zeny."
