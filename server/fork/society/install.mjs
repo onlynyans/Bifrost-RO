@@ -2,10 +2,10 @@
 // Bifrost fork, living world (spec 01, "Cards", slots): how this install names maps, items and monsters, read from
 // the host's own English text tables in .bifrost/locale/en (built by server/locale/build.mjs from the player's
 // game files), so a card names an item, a monster or a town by id and each install shows its own words
-// (CONVENTIONS, "Content is data"). A name a table lacks is undefined, and the card that needs it is skipped. It
-// only reads those tables; it must not write anything or reach into bots.
-import { readFile } from "node:fs/promises"
-import path from "node:path"
+// (CONVENTIONS, "Content is data"). A name a table lacks is undefined, and the card that needs it is skipped. The
+// tables are read once, by understand/install.mjs, for Town talk and Being understood alike. It only reads them; it
+// must not write anything or reach into bots.
+import { loadInstallTables } from "./understand/install.mjs"
 export { gameWords, installNames, loadInstallTables, readInstallTables } from "./understand/install.mjs" // Being understood (spec 02) reads skill, job and full item names beside these
 
 /** How many steps past a town a hunting ground may lie and still count as near it. */
@@ -39,50 +39,32 @@ export function nearbyMonsters(spots, towns) {
 }
 
 /**
- * The install's names, for lines.mjs `fillLine`.
- * @param {string} root  the checkout, which holds .bifrost
- * @param {{ itemIds?: Iterable<number>, towns?: Iterable<string> }} [wanted]  the items the cards name, and the towns
- * @returns {Promise<import("./lines.mjs").Names>}
+ * The install's names, for lines.mjs `fillLine`, from tables already read (understand/install.mjs): the layer reads
+ * the install once and gives the same tables to Town talk and to Being understood.
+ * @param {import("./understand/install.mjs").Tables} tables
+ * @param {{ towns?: Iterable<string> }} [wanted]  the towns with a fact sheet, for the monsters near each
+ * @returns {import("./lines.mjs").Names}
  */
-export async function loadNames(root, { itemIds = [], towns = [] } = {}) {
-  const folder = path.join(root, ".bifrost", "locale", "en")
-  const read = async (/** @type {string} */ name) => {
-    try {
-      return JSON.parse(await readFile(path.join(folder, name), "utf8"))
-    } catch {
-      return undefined
-    }
-  }
-  const maps = (await read("maps.json")) ?? {}
-  const leveling = (await read("leveling.json")) ?? {}
-  const monsters = leveling.monsters ?? {}
-  // The leveling table names only monsters of its hunting spots; the entities table names every monster, so a card
-  // may name a boss or a dungeon's own monster (Pharaoh, the Incarnation of Morocc). Leveling's name comes first.
-  const entities = (await read("entities.json")) ?? {}
-  /** @type {Map<number, string>} */
-  const monsterNames = new Map()
-  for (const [id, entity] of Object.entries(entities)) {
-    if (entity?.kind === "monster" && typeof entity.name === "string" && entity.name) monsterNames.set(Number(id), entity.name)
-  }
-  // Items are kept in chunks by id; the index says how large a chunk is. Only the chunks the cards need are read.
-  const chunkSize = (await read("items/index.json"))?.chunkSize
-  /** @type {Map<number, string>} */
-  const items = new Map()
-  const ids = [...new Set(itemIds)]
-  if (Number.isInteger(chunkSize) && chunkSize > 0) {
-    for (const chunk of new Set(ids.map(id => Math.floor(id / chunkSize)))) {
-      const table = await read(`items/${chunk}.json`)
-      for (const id of ids) if (typeof table?.[id]?.name === "string" && table[id].name) items.set(id, table[id].name)
-    }
-  }
-  const nearby = nearbyMonsters(leveling.spots, towns)
-  const text = (/** @type {unknown} */ value) => (typeof value === "string" && value ? value : undefined)
+export function namesFrom(tables, { towns = [] } = {}) {
+  const nearby = nearbyMonsters(tables.spots, towns)
   return {
-    map: id => text(maps[id]),
-    item: id => items.get(id),
-    monster: id => text(monsters[id]?.name) ?? monsterNames.get(id),
+    map: id => tables.maps.get(id),
+    item: id => tables.items.get(id)?.name,
+    monster: id => tables.monsters.get(id),
     nearbyMonsters: town => nearby.get(town),
   }
+}
+
+/**
+ * The install's names, read from its tables: for a caller that reads them on its own (the Town talk page). The
+ * monster's name comes from the leveling table, then the entities table, which names every monster (a boss or a
+ * dungeon's own, such as Pharaoh); a player's view id there is no monster.
+ * @param {string} root  the checkout, which holds .bifrost
+ * @param {{ itemIds?: Iterable<number>, towns?: Iterable<string> }} [wanted]  the towns with a fact sheet; every item is read
+ * @returns {Promise<import("./lines.mjs").Names>}
+ */
+export async function loadNames(root, { towns = [] } = {}) {
+  return namesFrom(await loadInstallTables(root), { towns })
 }
 
 /**

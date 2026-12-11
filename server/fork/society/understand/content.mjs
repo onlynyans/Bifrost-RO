@@ -6,7 +6,7 @@
 // talk's content. A broken table refuses the tables, since the matcher can't run on half of them; the caller keeps
 // the last good set. It also builds the matcher's lexicon from the tables and the install's town names. Only
 // loadUnderstandContent reads files; nothing here reaches into bots.
-import { readdir, readFile } from "node:fs/promises"
+import { readdir, readFile, stat } from "node:fs/promises"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { parseDocument } from "yaml"
@@ -62,6 +62,21 @@ const isWord = (/** @type {unknown} */ value) => typeof value === "string" && /^
 const isPhrase = (/** @type {unknown} */ value) => typeof value === "string" && /^[a-z0-9 +&'.-]+$/.test(value) && value === value.trim()
 const stringList = (/** @type {unknown} */ value) => Array.isArray(value) && value.every(item => typeof item === "string")
 const cell = (/** @type {unknown} */ value) => Array.isArray(value) && value.length === 2 && value.every(n => Number.isInteger(n) && n >= 0 && n < 1000)
+
+/**
+ * What the unit's files are now, by name, time and size: the bot process reloads the unit when this changes.
+ * @param {string} [dir]
+ */
+export async function unitStamp(dir = understandDir) {
+  const marks = []
+  for (const folder of [dir, path.join(dir, "answers")]) {
+    for (const name of (await readdir(folder).catch(() => [])).filter(file => file.endsWith(".yaml")).sort()) {
+      const info = await stat(path.join(folder, name)).catch(() => undefined)
+      if (info) marks.push(`${folder === dir ? "" : "answers/"}${name}:${info.mtimeMs}:${info.size}`)
+    }
+  }
+  return marks.join("|")
+}
 
 /**
  * Reads the unit's files and checks them.
@@ -124,10 +139,15 @@ export function checkUnderstandContent(files, context = {}) {
   /** @type {Map<string, import("./schema.mjs").AnswerCard[]>} */
   const byMoment = new Map(moments.map(moment => [moment, []]))
   for (const card of cards.values()) if (!card.retired) byMoment.get(card.moment)?.push(card)
+  // Every moment phase 2b plays needs a way for every bot to say it: an ordinary variant for the first seventeen
+  // voices and a neutral one for the ten newer voices, which say no ordinary variant otherwise (../lines.mjs).
   /** @type {Problem[]} */
-  const coverage = requiredMoments
-    .filter(moment => !(byMoment.get(moment) ?? []).some(card => card.voice === "any"))
-    .map(moment => ({ file: "answers", where: moment, message: "no any-voice card: a bot whose voice has none could not answer" }))
+  const coverage = []
+  for (const moment of requiredMoments) {
+    const variants = (byMoment.get(moment) ?? []).flatMap(card => card.beats.flatMap(beat => beat.say))
+    if (!variants.some(variant => !variant.voices)) coverage.push({ file: "answers", where: moment, message: "no ordinary variant: a bot of the first voices could not answer" })
+    if (!variants.some(variant => variant.neutral)) coverage.push({ file: "answers", where: moment, message: "no neutral variant: a bot of the newer voices could not answer" })
+  }
   return { tables: tablesFailed ? undefined : tables, byMoment, cards, errors, refused: [...new Set(errors.map(problem => problem.file))], coverage }
 }
 

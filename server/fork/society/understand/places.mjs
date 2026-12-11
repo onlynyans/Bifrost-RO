@@ -54,6 +54,37 @@ export function partOfTown(cell, size) {
   return `the ${up && across ? `${up}-${across}` : up || across} of town`
 }
 
+/**
+ * How a district is said after a place, with its preposition and article (the lead's decision for 2b): "on West
+ * Street", "in Central Square", "in the Southwest Quarter", "at the North Caravan Gate", "by the Central Fountain".
+ * The name's last word decides first, since names of one kind end differently ("South Gate Road" is a gate); else
+ * the kind his districts and the fork's areas give.
+ * @param {{ name: string, kind?: string }} district
+ */
+export function wherePhrase(district) {
+  const last = district.name.split(" ").at(-1)?.toLowerCase() ?? ""
+  if (["road", "street", "avenue", "walk", "path", "lane", "bridge", "boulevard", "beachfront", "row"].includes(last)) return `on ${district.name}`
+  if (["square", "plaza", "courtyard", "market"].includes(last)) return `in ${district.name}`
+  if (["quarter", "meadow", "ruins", "gardens", "garden", "park", "district", "village"].includes(last)) return `in the ${district.name}`
+  if (["gate", "pier", "dock", "docks", "station", "harbor", "harbour"].includes(last)) return `at the ${district.name}`
+  if (["fountain", "sanctuary", "tower", "church", "castle", "well", "tree", "statue", "shrine", "temple"].includes(last)) return `by the ${district.name}`
+  switch (district.kind) {
+    case "avenue":
+    case "scenic": return `on ${district.name}`
+    case "quarter": return `in the ${district.name}`
+    case "gate":
+    case "docks":
+    case "landmark": return `at the ${district.name}`
+    default: return `in ${district.name}`
+  }
+}
+
+/** Where in town a cell is, as a whole phrase: its district, or the part of town by compass. @param {{ name: string, kind?: string } | undefined} district @param {Cell} cell @param {{ width: number, height: number } | undefined} size */
+export function whereInTown(district, cell, size) {
+  if (district) return wherePhrase(district)
+  return size ? `in ${partOfTown(cell, size)}` : undefined
+}
+
 /** "one more", "four more". @param {number} count */
 export const moreWords = count => `${countWords[count] ?? count} more`
 
@@ -138,7 +169,7 @@ function stepFacts(step, goal, options, names) {
  * @property {Cell} [origin]  the player's cell if the bot sees them, else the bot's own; none for a route asked from another town
  * @property {boolean} fromPlayer  whether `origin` is the player's
  * @property {{ width: number, height: number }} [size]  the bot's map grid, for the part of town
- * @property {(map: string, cell: Cell) => string | undefined} [districtAt]  a checked district name (spec 01's phase 1e)
+ * @property {(map: string, cell: Cell) => { name: string, kind?: string } | undefined} [districtAt]  the district at a cell (Town talk's `districtAt`, facts.mjs)
  * @property {(helper: string, map: string) => readonly Cell[]} [seen]  helper NPCs a wrapped bot saw on the map
  * @property {{ warper?: { position: Cell, mode: "all" | "towns_only" } }} [routing]
  * @typedef {object} PlaceFacts
@@ -177,7 +208,7 @@ export function placeFacts(id, view, context) {
     kind, name, town: townName,
     direction: distance(view.origin, cell) < 1 ? undefined : compass(view.origin, cell),
     distance: distanceWords(distance(view.origin, cell)),
-    where: view.districtAt?.(view.map, cell) ?? (view.size ? partOfTown(cell, view.size) : undefined),
+    where: whereInTown(view.districtAt?.(view.map, cell), cell, view.size),
   })
   /** Facts for a place on another map. @param {string} map @param {string} name @param {string} town */
   const away = (map, name, town) => {

@@ -8,6 +8,7 @@
 import { wear } from "../../../bots/builds.mjs"
 import { isBattlegroundMap } from "../../../bots/battle.mjs"
 import { isCastleMap } from "../../../bots/siege.mjs"
+import { isReborn } from "../facts.mjs"
 
 /**
  * One item the bot wears, as his `worldView` reads it, with its card slots.
@@ -118,13 +119,6 @@ export function gearFacts(equipped, names) {
   return facts
 }
 
-/**
- * Transcendent classes by rAthena's job ids (src/common/mmo.hpp, enum e_job: JOB_NOVICE_HIGH 4001 to JOB_PALADIN2
- * 4022, the Lord Knight and Paladin on a Peco Peco included). Babies (4023 on) and the expanded classes (4046 on)
- * are not reborn.
- * @param {number} jobId
- */
-export const isRebornJob = jobId => jobId >= 4001 && jobId <= 4022
 
 /**
  * Level and class: base level, the class in the install's words, the job level (the build's, which every bot is set
@@ -138,7 +132,7 @@ export function levelFacts(view, names) {
     level: String(view.level),
     job: names.job(view.jobId),
     jobLevel: Number.isInteger(view.jobLevel) ? String(view.jobLevel) : undefined,
-    trans: isRebornJob(view.jobId),
+    trans: isReborn(view.jobId),
   }
 }
 
