@@ -215,6 +215,18 @@ test("a route asked from another town says from there, never from here", () => {
   assert.match(said, /From there/)
 })
 
+test("a job change place in town is measured from the player asking in public, and from the bot otherwise", () => {
+  const inPublic = composeAnswer(reading({ intent: "where", place: "job:knight" }), scene())
+  if (!inPublic) throw new assert.AssertionError({ message: "no answer composed" })
+  assert.equal(inPublic.facts["place.fromPlayer"], true)
+  assert.match(chooseAnswer(unit.byMoment, ask({ ...inPublic }))?.messages.join(" ") ?? "", /of you,/)
+  const whispered = scene()
+  whispered.asker = { name: "Tester", cell: undefined }
+  const fromBot = composeAnswer(reading({ intent: "where", place: "job:knight" }), whispered)
+  if (!fromBot) throw new assert.AssertionError({ message: "no answer composed" })
+  assert.match(chooseAnswer(unit.byMoment, ask({ ...fromBot }))?.messages.join(" ") ?? "", /of here,/)
+})
+
 test("asked for buffs it lacks, it names those, and never says it has none when it has others", () => {
   const asked = composeAnswer(reading({ intent: "hasBuff", buffs: ["assumptio", "gloria"] }), scene())
   assert.ok(asked)

@@ -138,21 +138,43 @@ cards:
     moment: answer.where
     reviewed: false
     cast: { a: {} }
-    needs: { place.type: { any: [job] }, place.kind: { any: [door] }, place.direction: true, place.where: true, place.needs: true }
+    needs: { place.type: { any: [job] }, place.kind: { any: [door] }, place.fromPlayer: false, place.direction: true, place.where: true, place.needs: true }
     beats:
       - who: a
         say:
           - { neutral: true, say: ["You want {place.name}. The door is to the {place.direction} of here, {place.where}, and it's {place.distance}.", "They'll want {place.needs} before they change you, though."] }
+  # Asked in public, measured from where the player stands: "of you", as the service cards say.
+  - id: answer.where.job.door.you.1
+    tier: answer
+    moment: answer.where
+    reviewed: false
+    cast: { a: {} }
+    needs: { place.type: { any: [job] }, place.kind: { any: [door] }, place.fromPlayer: true, place.direction: true, place.where: true, place.needs: true }
+    beats:
+      - who: a
+        say:
+          - { neutral: true, say: ["You want {place.name}. The door is to the {place.direction} of you, {place.where}, and it's {place.distance}.", "They'll want {place.needs} before they change you, though."] }
   - id: answer.where.job.here.1
     tier: answer
     moment: answer.where
     reviewed: false
     cast: { a: {} }
-    needs: { place.type: { any: [job] }, place.kind: { any: [here] }, place.direction: true, place.where: true, place.needs: true }
+    needs: { place.type: { any: [job] }, place.kind: { any: [here] }, place.fromPlayer: false, place.direction: true, place.where: true, place.needs: true }
     beats:
       - who: a
         say:
           - { neutral: true, say: ["You want {place.name}, to the {place.direction} of here, {place.where}. It's {place.distance}.", "You'll need {place.needs} first, though."] }
+  # Asked in public, measured from where the player stands: "of you", as the service cards say.
+  - id: answer.where.job.here.you.1
+    tier: answer
+    moment: answer.where
+    reviewed: false
+    cast: { a: {} }
+    needs: { place.type: { any: [job] }, place.kind: { any: [here] }, place.fromPlayer: true, place.direction: true, place.where: true, place.needs: true }
+    beats:
+      - who: a
+        say:
+          - { neutral: true, say: ["You want {place.name}, to the {place.direction} of you, {place.where}. It's {place.distance}.", "You'll need {place.needs} first, though."] }
   # A job change place, a dungeon or a town on another map: the first step, when the fork vouches for it.
   - id: answer.where.job.route.1
     tier: answer
@@ -450,21 +472,43 @@ cards:
     moment: answer.where
     reviewed: false
     cast: { a: {} }
-    needs: { place.type: { any: [job] }, place.kind: { any: [door] }, place.needs: false, place.direction: true, place.where: true }
+    needs: { place.type: { any: [job] }, place.kind: { any: [door] }, place.needs: false, place.fromPlayer: false, place.direction: true, place.where: true }
     beats:
       - who: a
         say:
           - { neutral: true, say: "You want {place.name}. The door is to the {place.direction} of here, {place.where}, and it's {place.distance}." }
+  # Asked in public, measured from where the player stands: "of you", as the service cards say.
+  - id: answer.where.job.door.short.you.1
+    tier: answer
+    moment: answer.where
+    reviewed: false
+    cast: { a: {} }
+    needs: { place.type: { any: [job] }, place.kind: { any: [door] }, place.needs: false, place.fromPlayer: true, place.direction: true, place.where: true }
+    beats:
+      - who: a
+        say:
+          - { neutral: true, say: "You want {place.name}. The door is to the {place.direction} of you, {place.where}, and it's {place.distance}." }
   - id: answer.where.job.here.short.1
     tier: answer
     moment: answer.where
     reviewed: false
     cast: { a: {} }
-    needs: { place.type: { any: [job] }, place.kind: { any: [here] }, place.needs: false, place.direction: true, place.where: true }
+    needs: { place.type: { any: [job] }, place.kind: { any: [here] }, place.needs: false, place.fromPlayer: false, place.direction: true, place.where: true }
     beats:
       - who: a
         say:
           - { neutral: true, say: "You want {place.name}, to the {place.direction} of here, {place.where}. It's {place.distance}." }
+  # Asked in public, measured from where the player stands: "of you", as the service cards say.
+  - id: answer.where.job.here.short.you.1
+    tier: answer
+    moment: answer.where
+    reviewed: false
+    cast: { a: {} }
+    needs: { place.type: { any: [job] }, place.kind: { any: [here] }, place.needs: false, place.fromPlayer: true, place.direction: true, place.where: true }
+    beats:
+      - who: a
+        say:
+          - { neutral: true, say: "You want {place.name}, to the {place.direction} of you, {place.where}. It's {place.distance}." }
 
   # A route asked from another town ("how do i get to geffen from prontera"): planned from that town, so it says
   # "from there", never "from here" (the lead's review of 2a).

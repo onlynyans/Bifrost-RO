@@ -24,8 +24,10 @@ helpers:
     name: Warper
     shows: [Warper, Town Warper]
     names: [warper, warp girl, warp guy, warpers, warp npc, the warp]
+  # Bifrost's own NPC, named "Healer & Buffer" in rathena/npc/bifrost_services.txt and standing beside the Warper in
+  # every town; an answer says the name as it is read aloud.
   - id: healer
-    name: Healer & Buffer
+    name: Healer and Buffer
     shows: [Healer & Buffer]
     names: [healer, buffer npc, free buffs, free heal, free heals]
   - id: jobmaster
