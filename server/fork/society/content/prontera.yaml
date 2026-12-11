@@ -1,0 +1,1439 @@
+# Bifrost fork, living world (spec 01, phase 1e, batch 1): Prontera's own lines, where the host plays. Facts from
+# docs/living-world/world/towns.md (Prontera), each sure there unless a comment says otherwise: the central fountain
+# and the Valkyrie Realm's five guild flags round it; Prontera Sanctuary, where Acolytes, Priests and Crusaders change
+# job and couples marry; the castle at the north end, and the Valkyrie Realm through its back; the Chivalry for
+# Knights; the inns west and east of the fountain; the pub south-east of it; the empty Swordman Association, since
+# Swordmen change job in Izlude; the five Kafras; the three gates. The king is "the king": his name is only likely.
+#
+# Places are needed through the fact sheet (place.here: fountain, church, inn) or the districts, his and the fork's
+# (server/fork/towns.mjs). The Priests stand before the church, not at the fountain, so their lines are church lines.
+# See town.yaml for how the voices on variants work.
+schema: 1
+cards:
+  # ---- Anywhere in Prontera ----
+
+  - id: prontera.town.capital
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [prontera] }
+    beats:
+      - who: a
+        say:
+          - "Everyone ends up in Prontera sooner or later. I've stopped being surprised when I run into someone I haven't seen in months."
+          - voices: [grand]
+            say: "Prontera, the capital! Every adventurer in the kingdom passes through here sooner or later, so it's the right place to start a reputation!"
+          - voices: [indifferent]
+            say: "Prontera has the Kafras and the shops. That's all I come here for."
+          - voices: [mean]
+            say: "Somebody's always standing in front of the Kafra I want. Today I'm not asking nicely."
+          - voices: [gloomy]
+            say: "Give it an hour and I'll be back in Prontera, I expect."
+
+  - id: prontera.town.crowds
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [prontera] }
+    beats:
+      - who: a
+        say:
+          - "Prontera is so busy. I come in meaning to do one thing, and then I spend half an hour just getting from one end of town to the other."
+          - voices: [easy]
+            say: "Prontera is far too big to walk across more than once a day. I pick one end and I stay there."
+          - voices: [mean]
+            say: "Why does everyone in Prontera stop in the middle of the street to talk?"
+          - voices: [polite-contempt]
+            say: "What a lively town Prontera is. Nobody here seems to know which way they are walking."
+          - voices: [direct]
+            say: "It's crowded today. Take the side streets if you're in a hurry."
+
+  - id: prontera.town.swordman-association
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [prontera] }
+    beats:
+      - who: a
+        say:
+          - "If you see a Novice heading for the old Swordman Association down in the south-east, could you send them to Izlude? That building's been empty for ages."
+          - voices: [precise]
+            say: "If you're giving a Novice directions, the Swordman job change is in Izlude, on the west island. The empty building in the south-east here only wastes their walk."
+          - voices: [cold-certain]
+            say: "If a Novice asks for the Swordman Association, send them to Izlude. Prontera's is empty."
+          - voices: [arrogant]
+            say: "Half of Prontera still sends Novices to the empty Swordman building instead of Izlude."
+
+  - id: prontera.town.kafras
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [prontera] }
+    beats:
+      - who: a
+        say:
+          - "Does anyone else try to put everything in storage in one trip? At forty zeny a time in Prontera, I've started making lists."
+          - voices: [teasing]
+            say: "Be honest, has anyone here ever paid the Kafra forty zeny just to put away one Jellopy? I promise I won't laugh."
+          - voices: [mercenary]
+            say: "Storage is forty zeny here. I'll mind your loot for thirty, and I won't look."
+          - voices: [sarcastic]
+            say: "Forty zeny to open storage. Wonderful, I love paying to look at my own Jellopy."
+          - voices: [indifferent]
+            say: "The storage fee here doesn't bother me. It's forty zeny, I just pay it."
+          - voices: [cutting]
+            say: "Paying forty zeny a trip to keep Jellopy in storage is the worst deal in Prontera."
+          - voices: [cold-certain]
+            say: "Put everything into storage at once. Each time you open it here costs forty zeny."
+
+  - id: prontera.town.gates
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [prontera] }
+    beats:
+      - who: a
+        say:
+          - "I can never remember which gate I came in through. South, I think? It's usually the south gate, isn't it?"
+          - voices: [direct]
+            say: "If you're walking to Geffen, leave by the west gate, not the south one."
+          - voices: [gloomy]
+            say: "Whichever gate I leave by, it'll turn out to be the wrong one."
+          - voices: [cold-certain]
+            say: "I leave Prontera by the west gate, never the south. The south gate is too crowded."
+
+  - id: prontera.town.pub
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [prontera] }
+      place.features: { all: [fountain] }
+    beats:
+      - who: a
+        say:
+          - "Has anyone been to the pub south-east of the fountain lately? I keep meaning to go and sit down somewhere that isn't a street corner."
+          - voices: [hearty]
+            say: "Who's coming to the pub? Ha! Come on, one drink, and then we'll all go and hit something."
+          - voices: [polite-contempt]
+            say: "I do hope the pub is doing well. Somebody here keeps it in business, and it is not me."
+          - voices: [mean]
+            say: "Buy your own drinks at the pub. I'm not paying for anyone in this town."
+          - voices: [mercenary]
+            say: "I'll come to the pub if someone else is paying. Otherwise I'm hunting."
+
+  - id: prontera.town.library
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.voice: { any: [precise, eager, proud, grand, shy, gentle, plain, courteous, arrogant, cutting, indifferent] } }
+    needs:
+      place.town: { any: [prontera] }
+      place.features: { all: [fountain] }
+    beats:
+      - who: a
+        say:
+          - "Prontera has two libraries up north of the fountain. Does anyone know if the second one actually has anything different in it?"
+          - voices: [eager]
+            say: "Did you know there are two libraries in Prontera? Two! Has anyone read anything good in either of them?"
+          - voices: [precise]
+            say: "There are two library buildings north of the fountain, one on each side of the castle avenue. If someone sends you to the library, ask them which."
+          - voices: [arrogant]
+            say: "Before you spend an afternoon in either library, ask me. I can usually save you the walk."
+          - voices: [cutting]
+            say: "There are two libraries north of the fountain, and hardly anyone in Prontera reads in either."
+          - voices: [indifferent]
+            say: "One of the two libraries is enough for me. I've never tried the other."
+
+  - id: prontera.town.city-hall
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [prontera] }
+    beats:
+      - who: a
+        say:
+          - "I keep forgetting Prontera has a City Hall, all the way down in the south-west corner. I don't think I've ever needed anything from it."
+          - voices: [sarcastic]
+            say: "Prontera has a City Hall, apparently. What a thrilling place that must be inside."
+          - voices: [direct]
+            say: "City Hall's in the south-west corner, if you need it. I never have."
+
+  - id: prontera.town.knights-everywhere
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.family: { none: [swordman] } }
+    needs:
+      place.town: { any: [prontera] }
+    beats:
+      - who: a
+        say:
+          - "You can't walk anywhere near the castle in Prontera without tripping over a Knight. I think the whole Chivalry stands there on purpose."
+          - voices: [teasing]
+            say: "Have you noticed every Knight in Prontera stands up by the castle, looking important? I think they take turns."
+          - voices: [mean]
+            say: "Why do the Knights all stand by the castle? So everyone can watch them do nothing?"
+          - voices: [sarcastic]
+            say: "Wow, another Knight standing by the castle. I feel so safe I could cry."
+          - voices: [polite-contempt]
+            say: "The Knights by the castle look splendid, don't they? One almost forgets they are standing still."
+
+  - id: prontera.town.king
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.voice: { none: [cold-certain, mean, cutting, indifferent, arrogant] } }
+    needs:
+      place.town: { any: [prontera] }
+      place.features: { all: [fountain] }
+    beats:
+      - who: a
+        say:
+          - "I wonder if the king ever comes down from the castle to see the fountain. I'd like to think he walks around Prontera sometimes without anyone knowing."
+          - voices: [gloomy]
+            say: "The king won't come to the fountain. If he did, I'd be in his way."
+          - voices: [courteous]
+            say: "They say the king made the fountain a free market for everyone. If that is true, I think it was a kind thing to do."
+          - voices: [polite-contempt]
+            say: "I am sure the king would adore the fountain, my dear, if only everyone stopped standing in front of it."
+
+  - id: prontera.town.izlude-near
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [prontera] }
+    beats:
+      - who: a
+        say:
+          - "Izlude's only just down the road from Prontera. Does anyone want to walk down there with me? I'd go on my own, but it's nicer with company."
+          - voices: [easy]
+            say: "Izlude's just down the road, everyone says. It's still a whole field to walk, so I pay the Kafra her six hundred zeny and save my legs."
+          - voices: [direct]
+            say: "Izlude's close. Walk it if you've got time, take the Kafra if you don't."
+          - voices: [mercenary]
+            say: "I'll walk anyone down to Izlude for two hundred zeny, paid when we get there."
+          - voices: [cold-certain]
+            say: "Izlude is one field from the south gate. You do not need a Kafra for that."
+          - voices: [arrogant]
+            say: "Only someone who cannot find the south gate pays the Kafra six hundred zeny for Izlude."
+
+  - id: prontera.town.fields
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.voice: { none: [cold-certain, cutting] } }
+    needs:
+      place.town: { any: [prontera] }
+    beats:
+      - who: a
+        say:
+          - "Nothing in the fields round Prontera can hurt me anymore, and I like that. I can walk out to the south and think about something else for once."
+          - voices: [mean]
+            say: "If a {monster:1002} outside the gate gives you trouble, don't come crying to me."
+          - voices: [arrogant]
+            say: "Nobody needs a party for the fields round Prontera. I walk them alone, without a Priest."
+          - voices: [indifferent]
+            say: "The fields here are easy. I walk through them on the way to somewhere else."
+
+  - id: prontera.town.abbey
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Monk, Champion] } }
+    needs:
+      place.town: { any: [prontera] }
+    beats:
+      - who: a
+        say:
+          - "The abbey isn't far from Prontera, out in the fields. I go back sometimes, just to sit somewhere quieter than this town."
+          - voices: [hearty]
+            say: "Prontera's fine, but the abbey's where I trained! I still miss the food there, and all the shouting."
+
+  - id: prontera.town.valkyrie-realm
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [prontera] }
+    beats:
+      - who: a
+        say:
+          - "The Valkyrie Realm's castles are out through the back of Prontera Castle. I'd like to walk out there one quiet day, just to look at them."
+          - voices: [mercenary]
+            say: "Any guild going to the Valkyrie Realm on {siege.day} can hire me. Payment first, though."
+          - voices: [cold-certain]
+            say: "The Valkyrie Realm is behind the castle. Without a guild, there is no reason to go."
+          - voices: [gloomy]
+            say: "Walking out to the castles sounds nice, until I pick a siege day by mistake."
+
+  - id: prontera.town.wedding-money
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [prontera] }
+    beats:
+      - who: a
+        say:
+          - "Someone told me a wedding in Prontera costs over a million zeny each, plus the rings and the clothes. I'd have to save for a very long time."
+          - voices: [precise]
+            say: "If you're saving for a wedding here, it's two and a half million zeny for the two of you, and a Diamond Ring each on top of that."
+          - voices: [sarcastic]
+            say: "Over a million zeny each to marry here, how romantic. I'd rather buy Oridecon."
+          - voices: [gloomy]
+            say: "A wedding here costs over a million. I'll never save that much, with my luck."
+
+  - id: prontera.town.home-first
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a:
+        speaker.recent: { none: [firstVisit] }
+        speaker.voice: { none: [cold-certain, indifferent, mean, cutting] }
+    needs:
+      place.town: { any: [prontera] }
+    beats:
+      - who: a
+        say:
+          - "I still remember how lost I felt the first time I came to Prontera. I think everyone does, it's so much bigger than the towns most of us grew up in."
+          - voices: [shy]
+            say: "I-I was so scared the first time I came to Prontera. There were so many people, and I didn't want to ask any of them for directions."
+          - voices: [polite-contempt]
+            say: "Prontera must seem terribly large to anyone from a small village. How brave of them to come."
+          - voices: [sarcastic]
+            say: "Such a small town, I thought on my first day. Then finding a Kafra took an hour."
+          - voices: [gentle]
+            say: "Is this your first time in Prontera? I hope someone's shown you where the Kafras are. It took me a while to find them."
+
+  - id: prontera.town.new-player
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.voice: { none: [mean, cutting, indifferent, cold-certain, arrogant] } }
+    needs:
+      place.town: { any: [prontera] }
+      place.features: { all: [fountain] }
+    beats:
+      - who: a
+        say:
+          - "If you're new to Prontera and get turned around, find the fountain. The big streets all start from there, so you can't stay lost for long."
+          - voices: [caretaker]
+            say: "If this is your first time in Prontera, save with a Kafra before you go out, so a bad fight doesn't leave you waking up somewhere strange."
+          - voices: [direct]
+            say: "If you're new and get lost, ask me. I know the way round."
+          - voices: [gloomy]
+            say: "If you're new, follow someone luckier than me out of the gate."
+          - voices: [polite-contempt]
+            say: "If you are new to Prontera, how exciting for you. Do try to find a Kafra before you need one."
+          - voices: [sarcastic]
+            say: "Welcome to Prontera, if you're new. You'll love the part where everyone talks at once."
+          - voices: [mercenary]
+            say: "Anyone new here? I'll show you the Kafras and the shops for a hundred zeny."
+          - voices: [courteous]
+            say: "If you are new here and lost, please do ask me. I would be glad to walk you to the Kafra."
+
+  - id: prontera.town.weapon-shop
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [prontera] }
+      place.features: { all: [fountain] }
+    beats:
+      - who: a
+        say:
+          - "Does anyone else go to the weapon shop just to look at things? Half the time I'm not even saving for anything."
+          - voices: [vain]
+            say: "I don't need the weapon shop. Everything I carry is already the best of its kind, obviously."
+          - voices: [mercenary]
+            say: "Fifty zeny a question, and I'll tell you what's worth buying at the weapon shop."
+          - voices: [arrogant]
+            say: "Nothing at Prontera's weapon shop is worth buying past level fifty, and I have looked."
+          - voices: [cutting]
+            say: "Most people buying swords at the weapon shop would do better learning monster elements first."
+          - voices: [gloomy]
+            say: "Whatever I buy at the weapon shop will end up broken at the refiner."
+
+  - id: prontera.town.job-agency
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [prontera] }
+      place.features: { all: [fountain] }
+    beats:
+      - who: a
+        say:
+          - "Has anyone ever been inside the Job Agency south-west of the fountain? I walk past it every day and I've never once gone in."
+          - voices: [indifferent]
+            say: "I've never been inside the Job Agency. I don't know what it's for."
+          - voices: [sarcastic]
+            say: "There's a Job Agency just south-west of the fountain. I'm sure they're dying to hire me."
+          - voices: [mean]
+            say: "Most of this crowd could use the Job Agency. None of them will ever go in."
+
+  - id: prontera.town.second-pub
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.voice: { any: [teasing, easy, hearty, sarcastic, plain, mercenary, gloomy, indifferent] } }
+    needs:
+      place.town: { any: [prontera] }
+      place.features: { all: [fountain] }
+    beats:
+      - who: a
+        say:
+          - "If the pub south-east of the fountain's too full, there's a second one right down in the south-west. Hardly anyone seems to know about it."
+          - voices: [gloomy]
+            say: "Someone will have my seat at the south-west pub when I get there."
+          - voices: [mercenary]
+            say: "I drink at the south-west pub. Fewer people there asking me to work for free."
+          - voices: [indifferent]
+            say: "There's a second pub in the south-west. It's quiet, which suits me."
+          - voices: [sarcastic]
+            say: "Hardly anyone knows about the south-west pub. How awful, I'll have to drink there in peace."
+
+  # ---- By the fountain ----
+
+  - id: prontera.fountain.flags
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [prontera] }
+      place.here: { all: [fountain] }
+    beats:
+      - who: a
+        say:
+          - "Have you ever looked properly at the guild flags round the fountain? There's one for each castle in the Valkyrie Realm, and I can never remember which is which."
+          - voices: [precise]
+            say: "If you're learning the flags, start with the one on the south side, which is Kriemhild. The other four go round the fountain, and each has its castle's name on it."
+          - voices: [teasing]
+            say: "I bet you can't name all five castles from the flags round this fountain. Go on, I'll even let you look at them."
+          - voices: [indifferent]
+            say: "I don't know which castle each flag is for. It's never mattered to me."
+          - voices: [arrogant]
+            say: "Each of the five flags is named for its castle. I would have thought that was obvious."
+          - voices: [cold-certain]
+            say: "Each flag here stands for a Valkyrie Realm castle. Learn them before your first siege."
+          - voices: [polite-contempt]
+            say: "The flags round this fountain are lovely, my dear. Hardly anyone here could tell you which is which."
+
+  - id: prontera.fountain.market
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [prontera] }
+      place.here: { all: [fountain] }
+    beats:
+      - who: a
+        say:
+          - "Whenever there are shops round the fountain, I end up looking at every single one, even when I've got no zeny to spend."
+          - voices: [mercenary]
+            say: "If anyone round this fountain has priced something too low, I'll find them."
+          - voices: [easy]
+            say: "I like being by the fountain and letting everyone walk past me. If anyone's selling something good, I'll hear about it without moving."
+          - voices: [polite-contempt]
+            say: "When there are shops round the fountain, I do so enjoy reading the prices. Some are almost honest."
+          - voices: [cutting]
+            say: "When shops open round this fountain, most ask more for potions than the Tool Dealer."
+
+  - id: prontera.fountain.meeting
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [prontera] }
+      place.here: { all: [fountain] }
+    beats:
+      - who: a
+        say:
+          - "Whenever anyone says to meet in Prontera, they mean the fountain. It's the one place you can be sure everyone can find."
+          - voices: [verdict]
+            say: "If you lose your party in Prontera, come back to the fountain and wait. They'll look here first."
+          - voices: [direct]
+            say: "Say which side of the fountain when you arrange to meet here."
+          - voices: [cold-certain]
+            say: "I meet parties at the fountain, on the south side, and nowhere else."
+          - voices: [devoted]
+            say: "If you have lost your party, I will wait here at the fountain with you until they come."
+          - voices: [courteous]
+            say: "I am afraid everyone looks for a lost party at the fountain first. I would wait there, if I were you."
+
+  - id: prontera.fountain.sitting
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.sitting: true }
+    needs:
+      place.town: { any: [prontera] }
+      place.here: { all: [fountain] }
+    beats:
+      - who: a
+        say:
+          - "This is the best spot in Prontera, sitting by the fountain. I can see the whole square, and everyone I know walks past eventually."
+          - voices: [gloomy]
+            say: "Before going out, I sit here, because I won't get another rest until I'm back."
+          - voices: [shy]
+            say: "Um, I like sitting by the fountain. It's busy, but nobody really looks at you here, because there's so much else to look at."
+          - voices: [gentle]
+            say: "I hope I'm not in anyone's way, sitting here. The fountain's just a nice place to rest for a minute."
+
+  - id: prontera.fountain.noise
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [prontera] }
+      place.here: { all: [fountain] }
+    beats:
+      - who: a
+        say:
+          - "It's so loud by the fountain that I can barely hear myself think. Is it like this every day?"
+          - voices: [mean]
+            say: "Can everyone round this fountain shut up for one minute? None of it is worth hearing."
+          - voices: [gloomy]
+            say: "Someone could be calling me right now, and over this noise I'd never know."
+          - voices: [arrogant]
+            say: "Half the people round this fountain shout as if their party were in Geffen."
+          - voices: [direct]
+            say: "It's hard to hear by this fountain. Speak up if you're talking to me."
+
+  - id: prontera.fountain.party-call
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [prontera] }
+      place.here: { all: [fountain] }
+    beats:
+      - who: a
+        say:
+          - "Does anyone by the fountain need one more for a party? I'm free for the next few hours, and I'll go almost anywhere but {map:glast_01}."
+          - voices: [direct]
+            say: "Party by the fountain, anyone? I'm going in ten minutes, with or without company."
+          - voices: [cold-certain]
+            say: "I leave for {map:glast_01} shortly. Come if you can keep up; I will not wait."
+          - voices: [mercenary]
+            say: "I'll join anyone's party for a fair share of the zeny. Who's leaving soon?"
+          - voices: [arrogant]
+            say: "I need a party, and I will not take anyone under level seventy."
+          - voices: [gloomy]
+            say: "Does anyone want a party? I'll probably die out there, so bring a Priest."
+          - voices: [mean]
+            say: "I need a party, and I mean someone who can actually tank, not just stand there."
+          - voices: [cutting]
+            say: "Half the people calling for a party here never say where they want to go."
+          - voices: [courteous]
+            say: "If anyone by the fountain is short a member, I would be glad to join you. I do not mind where we go."
+
+  - id: prontera.fountain.coin
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.voice: { none: [cold-certain, indifferent, cutting] } }
+    needs:
+      place.town: { any: [prontera] }
+      place.here: { all: [fountain] }
+    beats:
+      - who: a
+        say:
+          - "Does anyone ever throw zeny into the fountain for luck? I've thought about it, but then I think about how much potions cost."
+          - voices: [hearty]
+            say: "I'd throw a coin in the fountain for luck, but knowing me, I'd be climbing in after it the next time I'm short at the Kafra!"
+          - voices: [mercenary]
+            say: "Don't throw zeny in the fountain for luck. Hire me for a hunt instead."
+          - voices: [sarcastic]
+            say: "Throwing zeny in the fountain for luck sounds lovely. I'll keep mine for the refiner, though."
+          - voices: [mean]
+            say: "Who throws zeny in a fountain? No wonder half this town is broke."
+          - voices: [polite-contempt]
+            say: "What a charming custom, throwing zeny in the fountain for luck. Some people must need it."
+          - voices: [ominous]
+            say: "Some people throw zeny in this fountain for luck! I'd rather throw in whoever last stole my kill, but someone would ask questions."
+
+  - id: prontera.fountain.first
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.recent: { none: [firstVisit] } }
+    needs:
+      place.town: { any: [prontera] }
+      place.here: { all: [fountain] }
+    beats:
+      - who: a
+        say:
+          - "I think everyone stands here for ages the first time they see the fountain. There's just too much going on to know where to start."
+          - voices: [grand]
+            say: "The first time I saw this fountain, I could only stare at it! Now I know three of the flags round it, so somebody quiz me on the other two!"
+          - voices: [indifferent]
+            say: "Everyone stares at this fountain the first time. I don't see what for."
+
+  - id: prontera.fountain.recent-firstvisit
+    tier: contextual
+    moment: idle
+    reviewed: true
+    cast:
+      a:
+        speaker.recent: { any: [firstVisit] }
+        speaker.family: { none: [acolyte, swordman] }
+    needs:
+      place.town: { any: [prontera] }
+      place.here: { all: [fountain] }
+    beats:
+      - who: a
+        say:
+          - "So this is the fountain everyone talks about. It's bigger than I expected, and there are so many people round it."
+          - voices: [eager]
+            say: "This is the famous fountain? Wow! What are all these flags round it? Does each one mean something?"
+
+  - id: prontera.fountain.priest-wanted
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.family: { none: [acolyte] } }
+    needs:
+      place.town: { any: [prontera] }
+      place.features: { all: [church] }
+      place.here: { all: [fountain] }
+    beats:
+      - who: a
+        say:
+          - "If you're looking for a Priest, don't wait by the fountain. Most of them stand up by the church, and they're much easier to find there."
+          - voices: [teasing]
+            say: "Anyone waiting for a Priest by the fountain? Bad news, most of them are up by the church."
+          - voices: [direct]
+            say: "Looking for a Priest? Go up to the church, not here."
+          - voices: [mean]
+            say: "If you're waiting here for a Priest, genius, they're all up at the church."
+          - voices: [cold-certain]
+            say: "No Priest will come to the fountain for you. Go up to the church."
+          - voices: [indifferent]
+            say: "The Priests are up by the church. I don't need one today."
+
+  # ---- Before the church ----
+
+  - id: prontera.church.agility
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a:
+        speaker.job: { any: [Priest, High Priest] }
+        speaker.voice: { none: [mean, cutting, indifferent, cold-certain, arrogant] }
+    needs:
+      place.town: { any: [prontera] }
+      place.here: { all: [church] }
+    beats:
+      - who: a
+        say:
+          - "If you're walking all the way out to the fields, come over and get Increase Agility first. You'll get there a lot quicker."
+          - voices: [polite-contempt]
+            say: "Do let me cast Increase Agility before you set off. The fields are so very far on foot."
+          - voices: [mercenary]
+            say: "Increase Agility for the walk out costs a hundred zeny. Pay first, please."
+          - voices: [caretaker]
+            say: "Come here before you walk out to the fields, because Increase Agility will get you there much faster, and it's a long way on tired legs."
+
+  - id: prontera.church.weddings
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [prontera] }
+      place.here: { all: [church] }
+    beats:
+      - who: a
+        say:
+          - "Couples get married inside this church, you know. I like to stand out here and guess which of the people walking past will be next."
+          - voices: [gloomy]
+            say: "Something would go wrong at the altar if I married in there."
+          - voices: [teasing]
+            say: "Has anyone here got a wedding coming up? Go on, tell me, I won't tell a soul."
+          - voices: [gentle]
+            say: "I hope everyone who marries in this church is happy. I think about that whenever I walk past."
+
+  - id: prontera.church.acolytes
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.family: { any: [acolyte] } }
+    needs:
+      place.town: { any: [prontera] }
+      place.here: { all: [church] }
+    beats:
+      - who: a
+        say:
+          - "If you started as an Acolyte too, which hermit did Father Mareusis send you to? I'd like to compare walks."
+          - voices: [hearty]
+            say: "I started right here in this church! I still remember Father Mareusis sending me out to one of the hermits, and it felt like such a long walk back then."
+          - voices: [precise]
+            say: "If you're asking about the Acolyte test, Father Mareusis sends you to one of three hermits, and one of them is out in the Morroc fields, so ask which before you set off."
+
+  - id: prontera.church.crusader-quiz
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Crusader, Paladin] } }
+    needs:
+      place.town: { any: [prontera] }
+      place.here: { all: [church] }
+    beats:
+      - who: a
+        say:
+          - "Part of the Crusader test happens inside this church. You answer Gabriel Valentine's questions, and I remember being more nervous about that than the fighting."
+          - voices: [devoted]
+            say: "If you are going in for the Crusader test, I will wait out here until you come back. Gabriel Valentine's questions are not as hard as they look."
+
+  - id: prontera.church.sanctuary-skill
+    tier: ambient
+    moment: idle
+    reviewed: true
+    cast:
+      a: { speaker.job: { any: [Priest, High Priest] } }
+    needs:
+      place.town: { any: [prontera] }
+      place.here: { all: [church] }
+    beats:
+      - who: a
+        say:
+          - "Someone always asks if I'll cast Sanctuary outside the Sanctuary. I've heard it so often that I've started laughing at it too."
+          - voices: [easy]
+            say: "Standing outside the church is the easiest part of being a Priest. People come to you, you bless them, and they leave happy."
+
+  - id: prontera.church.priests-standing
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Priest, High Priest] } }
+    needs:
+      place.town: { any: [prontera] }
+      place.here: { all: [church] }
+    beats:
+      - who: a
+        say:
+          - "We Priests seem to end up standing outside the church. I think it's because it's where people expect to find us."
+          - voices: [gentle]
+            say: "If you need anything at all, I'll be here by the church most of the day. Even if it's only someone to talk to, please come over."
+          - voices: [arrogant]
+            say: "You may ask me for a Heal here. I do not come looking for anyone."
+          - voices: [devoted]
+            say: "I will stay by the church until the last party is back, in case anyone needs a heal."
+
+  - id: prontera.church.heal-line
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a:
+        speaker.job: { any: [Priest, High Priest] }
+        speaker.voice: { none: [mean, indifferent, cold-certain, polite-contempt, arrogant] }
+    needs:
+      place.town: { any: [prontera] }
+      place.here: { all: [church] }
+    beats:
+      - who: a
+        say:
+          - "Need a heal? Come over here by the church, I'm not busy. You don't need to be badly hurt to ask, either."
+          - voices: [cutting]
+            say: "People still pay the Tool Dealer for Red Potions when the Heal here is free."
+          - voices: [mercenary]
+            say: "I'll heal anyone for fifty zeny, or a {item:717}. I don't heal for free."
+          - voices: [gentle]
+            say: "Forgive me for asking, but is anyone hurt? Please don't walk past just because you think it isn't bad enough."
+
+  - id: prontera.church.resurrection-gems
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Priest, High Priest] }, speaker.carries: { all: [717] } }
+    needs:
+      place.town: { any: [prontera] }
+      place.here: { all: [church] }
+    beats:
+      - who: a
+        say:
+          - "I keep a few {item:717}s just for Resurrection. Running out in Glast Heim isn't something I want to try."
+          - voices: [precise]
+            say: "If you're partying with me, I keep {item:717}s back for Resurrection. Safety Wall eats them too, so I count before every trip."
+          - voices: [ominous]
+            say: "Do feel free to die near me! I've a {item:717} set aside for Resurrection, and I'd hate to waste it."
+
+  - id: prontera.church.peco-breeder
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [prontera] }
+      place.here: { all: [church] }
+    beats:
+      - who: a
+        say:
+          - "There's a Peco Peco breeder for Crusaders right beside the church. It seems a funny place to hire a bird, next door to the weddings."
+          - voices: [teasing]
+            say: "Has anyone here ever hired a Peco Peco from the breeder by the church? I bet you couldn't make it stand still for a minute."
+
+  - id: prontera.church.quiet
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [prontera] }
+      place.features: { all: [fountain] }
+      place.here: { all: [church] }
+    beats:
+      - who: a
+        say:
+          - "It's much quieter up here by the church than down at the fountain. I come here when I want to think, or when I just want to sit for a while."
+          - voices: [verdict]
+            say: "Talk to me up here by the church. Down at the fountain, I can't hear a word anyone says."
+
+  - id: prontera.church.priest-test
+    tier: ambient
+    moment: idle
+    reviewed: true
+    cast:
+      a: { speaker.job: { any: [Priest, High Priest] } }
+    needs:
+      place.town: { any: [prontera] }
+      place.here: { all: [church] }
+    beats:
+      - who: a
+        say:
+          - "The hardest part of the Priest test was walking past every tempter in that corridor without saying yes. Some of them made very good offers."
+          - voices: [ominous]
+            say: "The Priest test has a corridor full of tempters, and you must refuse every one. I refused them all, of course. I did take notes, though."
+
+  - id: prontera.church.gloria
+    tier: ambient
+    moment: idle
+    reviewed: true
+    cast:
+      a: { speaker.job: { any: [Priest, High Priest] } }
+    needs:
+      place.town: { any: [prontera] }
+      place.here: { all: [church] }
+    beats:
+      - who: a
+        say:
+          - "Everyone asks for Blessing and Increase Agility, and nobody ever asks for Gloria. It's a perfectly good skill, I'd just like someone to want it."
+          - voices: [vain]
+            say: "My Magnificat is the best outside this church, and possibly inside it as well. People just don't know to ask."
+
+  - id: prontera.church.priest-tired
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Priest, High Priest] } }
+    needs:
+      place.town: { any: [prontera] }
+      place.here: { all: [church] }
+    beats:
+      - who: a
+        say:
+          - "You'd think a Priest by the church has an easy day, but you'd be surprised how many people want something."
+          - voices: [gloomy]
+            say: "If I sit down, someone will need healing straight away, so I'll stay standing."
+
+  # ---- The main avenue and the south gate ----
+
+  - id: prontera.avenue.south-gate
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [prontera] }
+      place.district: { any: [South Gate Road, Main Avenue] }
+    beats:
+      - who: a
+        say:
+          - "Most people heading for the fields come down this road, so if you're looking for someone to go out with, this is the place to stand."
+          - voices: [direct]
+            say: "Anyone heading out the south gate? I'm leaving soon and can wait a minute."
+          - voices: [devoted]
+            say: "I will walk out the south gate with you, if you like, and keep watch behind us."
+
+  - id: prontera.avenue.fields-outside
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [prontera] }
+      place.district: { any: [South Gate Road] }
+    beats:
+      - who: a
+        say:
+          - "The first field past the south gate is mostly {monster:1002}s. It makes a nice easy walk when you're heading somewhere further."
+          - voices: [caretaker]
+            say: "If any of you are going out the south gate, take potions, even for the {monster:1002}s. I don't care how easy everyone says it is."
+
+  - id: prontera.avenue.south-kafra
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [prontera] }
+      place.district: { any: [South Gate Road] }
+    beats:
+      - who: a
+        say:
+          - "The Kafra by the south gate is my favourite. It's the last thing you pass going out and the first thing you see coming back."
+          - voices: [precise]
+            say: "If you save at the south gate Kafra, you wake up by the south gate. It's the quickest way back out to the fields after a bad fight."
+
+  - id: prontera.avenue.halfway
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [prontera] }
+      place.features: { all: [fountain] }
+      place.district: { any: [Main Avenue] }
+    beats:
+      - who: a
+        say:
+          - "Halfway down the avenue is where I check my bag, while it's still a short walk back to the Tool Dealer."
+          - voices: [sarcastic]
+            say: "Prontera's main avenue is wonderfully short, isn't it? It only takes forever to reach the gate."
+
+  - id: prontera.avenue.passing
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [prontera] }
+      place.district: { any: [South Gate Road, Main Avenue] }
+    beats:
+      - who: a
+        say:
+          - "You see everyone on this avenue eventually. Parties head out with full bags, and you can tell from how they walk back who had a bad time."
+          - voices: [ominous]
+            say: "I like watching people come back up from the south gate. You can tell who died out there, and I do love asking them how it happened."
+
+  - id: prontera.avenue.novices
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.voice: { none: [cold-certain, indifferent] } }
+    needs:
+      place.town: { any: [prontera] }
+      place.district: { any: [South Gate Road, Main Avenue] }
+    beats:
+      - who: a
+        say:
+          - "If you're new and heading out the south gate, don't go too far on your first day. The fields further out get a lot harder very quickly."
+          - voices: [mean]
+            say: "If it's your first day, stay near the south gate. I'm not coming to fetch you."
+
+  # ---- Up by the castle ----
+
+  - id: prontera.castle.knights
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.family: { any: [swordman] } }
+    needs:
+      place.town: { any: [prontera] }
+      place.district: { any: [North Castle Avenue, Castle Courtyard] }
+    beats:
+      - who: a
+        say:
+          - "I like standing up here by the castle. It's where Prontera's Knights and Crusaders seem to gather, and it feels right to be among them."
+          - voices: [proud]
+            say: "We stand near the castle because that is where Prontera's knights belong. If you need one of us, you need only ask."
+          - voices: [easy]
+            say: "Everyone thinks Knights stand by the castle out of duty. It's just a nice wide street with room to sit down, really."
+          - voices: [courteous]
+            say: "I am afraid there is no grand reason we stand up here. The Knights before us did, and it seemed rude to stop."
+          - voices: [devoted]
+            say: "I stand here so that anyone who needs someone at the front can find one quickly. I do not mind waiting."
+
+  - id: prontera.castle.king
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [prontera] }
+      place.district: { any: [North Castle Avenue, Castle Courtyard] }
+    beats:
+      - who: a
+        say:
+          - "The king lives just up there in the castle. I stand up a little straighter whenever I walk up this avenue, just in case."
+          - voices: [grand]
+            say: "I stand up here by the castle every day, in case the king ever needs a capable adventurer in a hurry! Nobody has asked yet, but I'm ready."
+
+  - id: prontera.castle.chivalry
+    tier: ambient
+    moment: idle
+    reviewed: true
+    cast:
+      a: { speaker.job: { any: [Knight, Lord Knight] } }
+    needs:
+      place.town: { any: [prontera] }
+      place.district: { any: [North Castle Avenue, Castle Courtyard] }
+    beats:
+      - who: a
+        say:
+          - "The Chivalry's off in the north-west corner of town, where I took my Knight test. I still walk past it sometimes, just to remember."
+          - voices: [verdict]
+            say: "...The Chivalry made me a Knight. I don't go back much, but I know where it is."
+
+  - id: prontera.castle.siege-road
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [prontera] }
+      place.district: { any: [North Castle Avenue, Castle Courtyard] }
+    beats:
+      - who: a
+        say:
+          - "On {siege.day}, most of the guilds going for a Valkyrie Realm castle come up this avenue and out through the back of the castle. I like watching them go."
+          - voices: [cold-certain]
+            say: "On {siege.day} the guilds go through the castle to the Valkyrie Realm. Stand aside for them."
+
+  - id: prontera.castle.guards
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [prontera] }
+      place.district: { any: [North Castle Avenue, Castle Courtyard] }
+    beats:
+      - who: a
+        say:
+          - "The castle guards never seem to move. I've walked past them a hundred times and I'm still not sure they've ever blinked."
+          - voices: [hearty]
+            say: "I wave at the castle guards whenever I walk past! They've never once waved back, but one day they will, I'm telling you."
+          - voices: [ominous]
+            say: "Have you noticed the castle guards never move? I do wonder what it would take, just out of interest."
+
+  - id: prontera.castle.peco
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Knight, Lord Knight] } }
+    needs:
+      place.town: { any: [prontera] }
+      place.district: { any: [North Castle Avenue, Castle Courtyard] }
+    beats:
+      - who: a
+        say:
+          - "The Knights' Peco Peco breeder is up in the north-west, by the Chivalry. I've never hired a bird from him, because I never learned to ride one."
+
+  # ---- The streets east and west ----
+
+  - id: prontera.streets.east-west
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [prontera] }
+      place.features: { all: [fountain] }
+      place.district: { any: [West Street, East Street] }
+    beats:
+      - who: a
+        say:
+          - "There's a Kafra out by each side gate, so I hardly ever need to walk back to the middle of town."
+          - voices: [gloomy]
+            say: "I keep my save at the gate Kafra. I'll be waking up there before long."
+
+  - id: prontera.streets.west-geffen
+    tier: ambient
+    moment: idle
+    reviewed: true
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [prontera] }
+      place.district: { any: [West Street, West Gate Plaza] }
+    beats:
+      - who: a
+        say:
+          - "This street runs out to the west gate, and from there it's the road to Geffen. I'm thinking about going, if I can find someone to walk with."
+
+  - id: prontera.streets.east-gate
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [prontera] }
+      place.district: { any: [East Street, East Gate Plaza] }
+    beats:
+      - who: a
+        say:
+          - "I like leaving Prontera by the east gate. It's a longer way round to most places, but I don't have to push through everyone at the south gate."
+
+  - id: prontera.streets.southwest
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [prontera] }
+      place.features: { all: [fountain] }
+      place.district: { any: [Southwest Quarter, South Avenue] }
+    beats:
+      - who: a
+        say:
+          - "This end of Prontera suits me. The second pub's down here, and it's the one I drink at."
+          - voices: [teasing]
+            say: "I bet half the people down here in the south-west are hiding from their parties. Am I right?"
+
+  - id: prontera.streets.southeast
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [prontera] }
+      place.district: { any: [Southeast Quarter] }
+    beats:
+      - who: a
+        say:
+          - "The old Swordman building down here has stood empty since the job change moved to Izlude. I still walk past it sometimes and wonder what it was like."
+          - voices: [sarcastic]
+            say: "What a choice down here: the empty Swordman building, or the walk up to the pub."
+
+  # ---- By the inns ----
+
+  - id: prontera.inn.rest
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [prontera] }
+      place.here: { all: [inn] }
+    beats:
+      - who: a
+        say:
+          - "Walking past this inn makes me want a proper bed. Does anyone actually stay here, or do we all just sit by the Kafra?"
+          - voices: [easy]
+            say: "I'm right outside an inn. That has to be a sign that I should stop for the day."
+          - voices: [gentle]
+            say: "Are you tired? There's an inn right here, if you'd like to rest properly before you go back out."
+
+  - id: prontera.inn.two
+    tier: ambient
+    moment: idle
+    reviewed: true
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [prontera] }
+      place.features: { all: [fountain] }
+      place.here: { all: [inn] }
+    beats:
+      - who: a
+        say:
+          - "There's an inn on each side of the fountain, and I've never been able to decide which one I like more. Probably whichever's closer."
+
+  # ---- Exchanges in Prontera ----
+
+  - id: prontera.exchange.fountain-meet
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [prontera] }
+      place.here: { all: [fountain] }
+    beats:
+      - who: a
+        say:
+          - "Are you waiting for a party by the fountain too?"
+      - who: b
+        wait: 3
+        say:
+          - "Sort of. I'm here in case anyone wants a party, and nobody's asked yet."
+          - voices: [indifferent]
+            say: "No, I just like it here. I'm not waiting for anyone."
+      - who: a
+        wait: 3
+        say:
+          - "I'll give it ten more minutes, and then I'm going out on my own."
+
+  - id: prontera.exchange.flags
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [prontera] }
+      place.here: { all: [fountain] }
+    beats:
+      - who: a
+        say:
+          - "Do you know if anyone holds the castle on the flag nearest us?"
+      - who: b
+        wait: 3
+        say:
+          - "No idea. If a guild holds it, its emblem will be on the flag, so it's worth a look."
+          - voices: [precise]
+            say: "Each flag has its castle's name on it. If a guild holds that castle right now, its emblem is on the flag as well."
+      - who: a
+        wait: 3
+        say:
+          - "Good to know. I'll look for the emblem next time I walk past it."
+
+  - id: prontera.exchange.church-blessing
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a:
+        speaker.job: { any: [Priest, High Priest] }
+        speaker.voice: { none: [mean, cutting, indifferent, cold-certain] }
+      b:
+        near: a
+        within: 7
+        speaker.voice: { none: [mean, cutting, cold-certain, arrogant, indifferent, polite-contempt] }
+    needs:
+      place.town: { any: [prontera] }
+      place.here: { all: [church] }
+    beats:
+      - who: a
+        say:
+          - "Are you heading out today? I can bless you before you go, if you'd like."
+      - who: b
+        wait: 3
+        say:
+          - "That would be lovely, thank you. I was hoping someone up here would offer."
+          - voices: [proud]
+            say: "Thank you, I accept. I am going a long way today, and I would rather not go unprepared."
+          - voices: [sarcastic]
+            say: "A Priest offering Blessing outside a church, what a surprise. Yes, please, I'll take it."
+      - who: a
+        wait: 3
+        say:
+          - "Come and stand by me, then, and I'll bless you before you go. It should see you through the first field at least."
+
+  - id: prontera.exchange.church-priests
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Priest, High Priest] } }
+      b:
+        near: a
+        within: 7
+        speaker.job: { any: [Priest, High Priest] }
+    needs:
+      place.town: { any: [prontera] }
+      place.here: { all: [church] }
+    beats:
+      - who: a
+        say:
+          - "Has it been busy on your side? Nobody's asked me for anything in a while, and I'm starting to wonder if everyone's gone to Geffen."
+      - who: b
+        wait: 3
+        say:
+          - "Quiet. Give it an hour, though, and the parties will start coming back hurt."
+          - voices: [gloomy]
+            say: "It's quiet now. It won't be, once the first party comes back half dead."
+          - voices: [easy]
+            say: "Quiet, thankfully. I've been enjoying it, so please don't say anything that'll jinx it."
+      - who: a
+        wait: 3
+        say:
+          - "I'll enjoy it while it lasts, then."
+
+  - id: prontera.exchange.south-gate-party
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [prontera] }
+      place.district: { any: [South Gate Road, Main Avenue] }
+    beats:
+      - who: a
+        say:
+          - "Are you heading out the south gate?"
+      - who: b
+        wait: 3
+        say:
+          - "In a bit, yes. I'm waiting to see if anyone else wants to come."
+          - voices: [direct]
+            say: "Yes, I'm leaving now. You can come if you want."
+      - who: a
+        wait: 3
+        say:
+          - "I'll come with you, then, if you don't mind. I don't like going out alone."
+
+  - id: prontera.exchange.castle-knights
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: { speaker.family: { any: [swordman] } }
+      b:
+        near: a
+        within: 7
+        speaker.family: { any: [swordman] }
+    needs:
+      place.town: { any: [prontera] }
+      place.district: { any: [North Castle Avenue, Castle Courtyard] }
+    beats:
+      - who: a
+        say:
+          - "I'm going to go and hunt something instead of standing up here. Do you want to come?"
+      - who: b
+        wait: 3
+        say:
+          - "Yes, please, I've had enough of standing around. Where are we going?"
+          - voices: [cold-certain]
+            say: "No. I stay here until someone asks for me by name."
+          - voices: [hearty]
+            say: "Yes! Let's go and find something to hit before I fall asleep standing up."
+      - who: a
+        wait: 3
+        say:
+          - "I'll be just past the west gate, then, nothing far. I'll wait there a few minutes for anyone who wants to come."
+
+  - id: prontera.exchange.izlude
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [prontera] }
+    beats:
+      - who: a
+        say:
+          - "Have you ever been in the arena in Izlude? I keep meaning to go and see what it's like."
+      - who: b
+        wait: 3
+        say:
+          - "Not yet. It's so close that it never feels urgent, so I just never get round to it."
+          - voices: [easy]
+            say: "The arena? You'd have to walk all the way to Izlude and then fight. I'll hear about it from you instead."
+      - who: a
+        wait: 3
+        say:
+          - "Come with me, then. It's only one field away."
+
+  - id: prontera.exchange.kafra-choice
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [prontera] }
+    beats:
+      - who: a
+        say:
+          - "Which Kafra do you use in Prontera? I keep ending up at the busiest one, and I'm sure there's a trick to it that everyone knows except me."
+      - who: b
+        wait: 3
+        say:
+          - "The one up by the castle. Hardly anyone bothers walking that far, so I never have to queue."
+          - voices: [precise]
+            say: "Whichever is nearest the gate I'm leaving by. There are five, so it's never more than a short walk."
+      - who: a
+        wait: 3
+        say:
+          - "I'll try that next time. Thanks."

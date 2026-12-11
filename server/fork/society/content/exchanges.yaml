@@ -1,0 +1,899 @@
+# Bifrost fork, living world (spec 01, phase 1e): short two-bot exchanges, true in any town. The director plays one
+# when two settled bots stand within 7 cells of each other near a player: 2 to 4 beats, a few seconds apart, under
+# the 12-second hold. Every beat works as an ending, since an exchange can be cut off before its next beat. A part is
+# restricted by family, job or voice on one side at most, so a pair is easy to find. Neither speaker claims a deed
+# nothing records, or anything about the other they couldn't know. See town.yaml for how voices work.
+#
+# A closing line answers every variant that can come before it. Each speaker picks its variant by its own voice, so
+# whatever b says, a's last line must still fit it; a variant the closer can't answer sits on the last beat instead,
+# or the exchange stops after b. Part b is a bot too: a b of the ten newer voices says only its own variants and the
+# neutral ones, so a card that wants one gives it a variant on every beat it speaks. The two speakers of a pair
+# sound different: one says more and one less, or one is careful and the other easy-going.
+schema: 1
+cards:
+  - id: exchange.plans.glast-heim
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    beats:
+      - who: a
+        say:
+          - "Do you want to come to {map:glast_01} with me later, or is it not really your kind of place?"
+      - who: b
+        wait: 3
+        say:
+          - "I could come, as long as we take it slowly. I don't like rushing in there."
+          - voices: [gloomy]
+            say: "All right, I'll come. We'll probably lose each other on the first floor."
+          - voices: [direct]
+            say: "Yes. Tell me when, and don't be late."
+          - voices: [indifferent]
+            say: "If you like. I'm going anyway, so it makes no difference to me."
+          - voices: [cold-certain]
+            say: "I will come. Stay behind me, and we leave when I say."
+          - voices: [courteous]
+            say: "I would be glad to, and thank you for asking me. Just say when."
+      - who: a
+        wait: 3
+        say:
+          - "Good. I'll find you when I'm ready, then."
+
+  - id: exchange.refine.talk-me-out
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: { speaker.voice: { none: [cold-certain, arrogant, polite-contempt, indifferent] } }
+      b: { near: a, within: 7 }
+    beats:
+      - who: a
+        say:
+          - "I'm thinking about taking my weapon past the safe limit. Please talk me out of it."
+      - who: b
+        wait: 3
+        say:
+          - "If it fails, you lose the weapon and every card in it. Is that enough, or do you want me to keep going?"
+          - voices: [cutting]
+            say: "If you're asking me to stop you, you already know it's a bad idea."
+          - voices: [sarcastic]
+            say: "Sure, go ahead. What's the worst that could happen, apart from losing everything in it?"
+          - voices: [gloomy]
+            say: "It'll break, and I don't want to watch. Leave it where it is."
+          - voices: [arrogant]
+            say: "Past the safe limit? You know how that ends, so do not pretend otherwise."
+          - voices: [polite-contempt]
+            say: "Do go ahead, my dear. I would so enjoy watching you walk out empty-handed."
+      - who: a
+        wait: 3
+        say:
+          - "Okay, okay. I'll leave it alone, for this week at least."
+
+  - id: exchange.kafra.queue
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7, speaker.sitting: false }
+    needs:
+      place.here: { all: [kafra] }
+    beats:
+      - who: a
+        say:
+          - "Are you waiting for the Kafra, or just standing here?"
+      - who: b
+        wait: 3
+        say:
+          - "Just standing here. Go ahead, I haven't even decided what I'm putting in storage yet."
+          - voices: [mean]
+            say: "Does it matter? Go on, then, if you're in such a hurry."
+          - voices: [direct]
+            say: "No, go ahead. I'm still deciding what to put in."
+          - voices: [sarcastic]
+            say: "Me? No, I just like standing next to Kafras. Go ahead."
+          - voices: [polite-contempt]
+            say: "Please, go first. I would hate to come between you and your storage."
+          - voices: [courteous]
+            say: "Please, go ahead. I'm afraid I'm still deciding what to put away."
+      - who: a
+        wait: 3
+        say:
+          - "Thanks. I only need to put one thing away, so I won't keep her long."
+
+  - id: exchange.rebirth.ask
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: { speaker.reborn: false, speaker.level: { any: [81-99] } }
+      b: { near: a, within: 7, speaker.reborn: true }
+    beats:
+      - who: a
+        say:
+          - "Can I ask what it was like being reborn? I'm thinking about doing it soon, and I don't love the idea of starting over."
+      - who: b
+        wait: 3
+        say:
+          - "It's slow for the first few days, and then the levels come back faster than you'd expect. I'd do it again."
+          - voices: [arrogant]
+            say: "Tedious, as you would expect. You should do it anyway, and soon."
+          - voices: [hearty]
+            say: "It's great! The first week's slow, so eat well and train hard, and you'll be back before you know it!"
+          - voices: [gloomy]
+            say: "You'll hate the first week. I know I did."
+          - voices: [cold-certain]
+            say: "The first week is slow. After that, you will be stronger than you were."
+          - voices: [direct]
+            say: "It's slow at first, and then it's fine. Do it."
+      - who: a
+        wait: 3
+        say:
+          - "That actually helps. I think I've been dreading the start more than anything."
+
+  - id: exchange.siege.who-holds
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    beats:
+      - who: a
+        say:
+          - "Who do you think will hold the castles after {siege.day}?"
+      - who: b
+        wait: 3
+        say:
+          - "No idea. I've never really kept track of which guild holds which castle, so I'd only be guessing."
+          - voices: [mercenary]
+            say: "Whoever pays their people best, probably. I'd join that guild, if anyone asked."
+          - voices: [eager]
+            say: "I don't know, but I'd love to find out! Will you tell me if you hear?"
+          - voices: [sarcastic]
+            say: "Fascinating question. I'm counting the days until someone tells me."
+          - voices: [cold-certain]
+            say: "The guild that brings the most people will hold them."
+          - voices: [arrogant]
+            say: "Whoever has the better Wizards. That should be obvious by now."
+      - who: a
+        wait: 3
+        say:
+          - "Well, I'll ask around once it's over, and tell you what I hear."
+
+  - id: exchange.siege.stay-or-go
+    tier: contextual
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      siege.today: true
+    beats:
+      - who: a
+        say:
+          - "The siege starts at {siege.hour}. Are you staying in town for it, or going out hunting?"
+      - who: b
+        wait: 3
+        say:
+          - "Going out, I think. The fields are much quieter while everyone's at the castles."
+          - voices: [gloomy]
+            say: "Staying here. If I go out, something will find me."
+          - voices: [indifferent]
+            say: "Going out. The siege has nothing to do with me."
+          - voices: [direct]
+            say: "Going out, because the fields will be quiet."
+          - voices: [hearty]
+            say: "Going out! Everyone's at the castles, so the fields are all mine!"
+      - who: a
+        wait: 3
+        say:
+          - "Maybe I'll do the same, then. I hadn't really decided."
+
+  - id: exchange.recent.died
+    tier: contextual
+    moment: exchange
+    reviewed: false
+    cast:
+      a: { speaker.recent: { any: [died] } }
+      b:
+        near: a
+        within: 7
+        speaker.voice: { none: [cold-certain, arrogant, polite-contempt, indifferent] }
+    beats:
+      - who: a
+        say:
+          - "Would you come out with me for a while? I just died out there, and I'm not going back on my own."
+      - who: b
+        wait: 3
+        say:
+          - "Of course. Give me a minute to get ready, and we'll go together."
+          - voices: [gloomy]
+            say: "Yes. Whatever got you will probably get me too, so let's go slowly."
+          - voices: [caretaker]
+            say: "Yes, but sit down and get your HP back first. Then we'll go together."
+          - voices: [sarcastic]
+            say: "Sure, let's go and visit whatever killed you. Come on, then."
+          - voices: [mean]
+            say: "Fine, I'll come. Try not to die in front of me."
+          - voices: [cutting]
+            say: "Yes. You died out there once already, so this time you walk behind me."
+          - voices: [direct]
+            say: "Yes. Let me get my things first."
+          - voices: [devoted]
+            say: "I will come, and I will walk in front of you."
+          - voices: [ominous]
+            say: "Of course! And if it's still out there, I'd like a word with it."
+      - who: a
+        wait: 3
+        say:
+          - "Thank you. I'll feel a lot better with someone else there."
+
+  - id: exchange.recent.quest-done
+    tier: contextual
+    moment: exchange
+    reviewed: false
+    cast:
+      a:
+        speaker.recent: { any: [questDone] }
+        speaker.voice: { none: [cold-certain, indifferent, arrogant] }
+      b:
+        near: a
+        within: 7
+        speaker.voice: { none: [mean, cutting, cold-certain, arrogant] }
+    beats:
+      - who: a
+        say:
+          - "That quest's finally handed in. If you're stuck on one of yours, I don't mind helping now."
+      - who: b
+        wait: 3
+        say:
+          - "That's kind of you. There's one I keep putting off, so I might take you up on it."
+          - voices: [indifferent]
+            say: "I'm not doing any quests right now. Thanks, though."
+          - voices: [mercenary]
+            say: "For free? Then yes, I have one you can do for me."
+          - voices: [direct]
+            say: "Thanks. I'll ask if I get stuck."
+          - voices: [gloomy]
+            say: "Thanks. I get stuck on every quest sooner or later, so I might."
+      - who: a
+        wait: 3
+        say:
+          - "Just come and find me whenever you want to."
+
+  - id: exchange.recent.first-visit
+    tier: contextual
+    moment: exchange
+    reviewed: false
+    cast:
+      a: { speaker.recent: { any: [firstVisit] } }
+      b:
+        near: a
+        within: 7
+        speaker.recent: { none: [firstVisit] }
+    beats:
+      - who: a
+        say:
+          - "So this is {town}. I'm just walking around looking at everything for now. Have you been here long?"
+      - who: b
+        wait: 3
+        say:
+          - "Long enough to know my way around. If you can't find something, just ask me."
+          - voices: [direct]
+            say: "Yes. Ask me if you need anything."
+          - voices: [shy]
+            say: "Oh, um, a little while. I still get lost sometimes, if that helps."
+          - voices: [indifferent]
+            say: "A while. Ask if you need directions, I suppose."
+      - who: a
+        wait: 3
+        say:
+          - "Thanks. I think I'll keep wandering for a bit, then."
+
+  - id: exchange.sitting.long
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: { speaker.sitting: true }
+      b: { near: a, within: 7, speaker.sitting: true }
+    beats:
+      - who: a
+        say:
+          - "Have you been sitting here long? I keep meaning to get up, and I haven't yet."
+      - who: b
+        wait: 3
+        say:
+          - "Long enough that I've stopped pretending I'm about to get up. You're welcome to keep me company."
+          - voices: [indifferent]
+            say: "No idea, I wasn't counting. I'm not getting up soon, though."
+          - voices: [easy]
+            say: "Ages, and I'm not sorry about it. There's nowhere I need to be."
+          - voices: [gloomy]
+            say: "A while. I'll get up when I have to."
+      - who: a
+        wait: 3
+        say:
+          - "Then I think I'll stay a little longer as well."
+
+  - id: exchange.hunting.alone-or-party
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    beats:
+      - who: a
+        say:
+          - "Do you like hunting on your own, or would you rather have a party?"
+      - who: b
+        wait: 3
+        say:
+          - "A party, if I can find a good one. On my own I spend half the time sitting down to rest."
+          - voices: [mean]
+            say: "Alone, so I don't have to put up with people like you."
+          - voices: [direct]
+            say: "Alone. I go at my own pace that way."
+          - voices: [indifferent]
+            say: "Mostly on my own. Parties want to go where I don't."
+          - voices: [teasing]
+            say: "A party, so there's someone else to blame. You'd do the same, right?"
+          - voices: [cold-certain]
+            say: "By myself. Nobody slows me down, and nobody asks me to wait."
+          - voices: [arrogant]
+            say: "I hunt alone. I have yet to meet a party that keeps up with me."
+      - who: a
+        wait: 3
+        say:
+          - "Fair enough. I keep changing my mind about it myself."
+
+  - id: exchange.mvp.tombstones
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    beats:
+      - who: a
+        say:
+          - "Have you ever stopped to read one of the tombstones an MVP leaves behind?"
+      - who: b
+        wait: 3
+        say:
+          - "Sometimes, if I'm walking past one. It's strange to see who got it written down like that."
+          - voices: [precise]
+            say: "They show when it died and who got the MVP. Useful, if you're waiting for it to come back."
+          - voices: [gloomy]
+            say: "Sometimes. I don't expect to see my own name on one."
+          - voices: [sarcastic]
+            say: "All the time. Reading other people's names on them is my favourite hobby."
+          - voices: [indifferent]
+            say: "Only to see when it died. I don't care who got it."
+          - voices: [ominous]
+            say: "A few. I like knowing exactly when they died."
+      - who: a
+        wait: 3
+        say:
+          - "Next time I pass one, I think I'll stop and read it properly."
+
+  - id: exchange.party.loot
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    beats:
+      - who: a
+        say:
+          - "Do you want to party up for a while? I'd like us each to keep what we pick up, if that's all right with you."
+      - who: b
+        wait: 3
+        say:
+          - "That's fine. You can have most of it anyway, I'm only out there for the experience."
+          - voices: [mercenary]
+            say: "Suits me. Whatever drops near me is mine, then."
+          - voices: [direct]
+            say: "That's fine. Each of us keeps what we pick up."
+          - voices: [courteous]
+            say: "Of course. It's your party, so it should be your rules."
+          - voices: [precise]
+            say: "Each keeps their own, then. Cards drop once in ten thousand kills, so I don't want to argue over one."
+      - who: a
+        wait: 3
+        say:
+          - "Good, I'll make the party, then. Come on."
+
+  - id: exchange.pets.which
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    beats:
+      - who: a
+        say:
+          - "If you got a pet, which one would you pick?"
+      - who: b
+        wait: 3
+        say:
+          - "A Poring, I think. I'd like something small bouncing along behind me while I walk around town."
+          - voices: [cold-certain]
+            say: "A Baphomet Jr. I decided that long ago, and I will not change it."
+          - voices: [gentle]
+            say: "Oh, a Lunatic, I think. Is that silly? They look so soft."
+          - voices: [vain]
+            say: "Something rare, obviously, so people stop me in the street to ask about it."
+      - who: a
+        wait: 3
+        say:
+          - "Good choice. I'd never be able to pick just one."
+
+  - id: exchange.travel.far-towns
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    elsewhere: alberta
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { none: [alberta, amatsu, louyang, ayothaya, gonryun, moscovia] }
+    beats:
+      - who: a
+        say:
+          - "Do you think the ship from Alberta out to Amatsu is worth it? I keep thinking about going."
+      - who: b
+        wait: 3
+        say:
+          - "From what people say, yes. Amatsu's the far town I hear about most, anyway."
+          - voices: [eager]
+            say: "I think so, from what I've heard! Will you tell me all about it if you go?"
+          - voices: [indifferent]
+            say: "If you have a reason to go, sure. I haven't got one myself."
+          - voices: [direct]
+            say: "People say so. Go, and tell me if they're right."
+          - voices: [gloomy]
+            say: "Probably, for someone else. I'd get on the wrong ship."
+          - voices: [cutting]
+            say: "If you'd really decided, you'd be in Alberta paying the captain, not asking me."
+      - who: a
+        wait: 3
+        say:
+          - "Maybe I'll just go and see for myself, then."
+
+  - id: exchange.zeny.lend
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    beats:
+      - who: a
+        say:
+          - "Could you lend me a few thousand zeny until I'm back from hunting? I'm a bit short this week."
+      - who: b
+        wait: 3
+        say:
+          - "I can spare a little. Pay me back whenever you can, there's no hurry."
+          - voices: [mercenary]
+            say: "I'll lend it, but you pay me back a tenth more, and by tomorrow."
+          - voices: [mean]
+            say: "You want my zeny? Go and hunt for your own, like everyone else."
+          - voices: [gloomy]
+            say: "I can spare it. I'm not counting on getting it back."
+          - voices: [direct]
+            say: "Yes. Pay me back when you're back in town."
+          - voices: [sarcastic]
+            say: "Of course, I'd love to be your bank. How much?"
+          - voices: [polite-contempt]
+            say: "Of course, my dear. Do tell me when you need the second loan."
+
+  - id: exchange.priest.lex-aeterna
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a:
+        speaker.job: { any: [Priest, High Priest] }
+        speaker.voice: { none: [mean, cutting, indifferent, cold-certain] }
+      b:
+        near: a
+        within: 7
+        speaker.family: { none: [acolyte] }
+    beats:
+      - who: a
+        say:
+          - "Want to hunt together? I can put Lex Aeterna on whatever you're about to hit, and it doubles the damage of the next hit it takes."
+          - voices: [mercenary]
+            say: "I'll cast Lex Aeterna before your big hits, for five hundred zeny a hunt."
+      - who: b
+        wait: 3
+        say:
+          - "That would help a lot. Tell me when it's on, so I don't waste it on something small."
+          - voices: [mean]
+            say: "Fine, but don't waste it on anything small."
+          - voices: [proud]
+            say: "I would be glad of it. Save it for the big ones, please."
+          - voices: [mercenary]
+            say: "Good. Twice the damage for the same effort suits me."
+      - who: a
+        wait: 3
+        say:
+          - "Then I'll save it for the big ones, and say so before I cast it."
+          - voices: [mercenary]
+            say: "Then I'll save it for the big ones. You can pay me after."
+
+  - id: exchange.crusader.defender
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Knight, Lord Knight] } }
+      b:
+        near: a
+        within: 7
+        speaker.job: { any: [Crusader, Paladin] }
+    beats:
+      - who: a
+        say:
+          - "Doesn't Defender slow you right down? I'd hate walking around that slowly."
+      - who: b
+        wait: 3
+        say:
+          - "It does, so I only put it up when the arrows start, and take it down again after."
+          - voices: [devoted]
+            say: "It does. I will walk slowly, and you can keep behind me until the arrows stop."
+          - voices: [mercenary]
+            say: "It does. That's why I charge extra when there are archers."
+          - voices: [cold-certain]
+            say: "It does. When the arrows come, I put it up anyway."
+      - who: a
+        wait: 3
+        say:
+          - "Well, better you than me. I'll stay out of the way of the arrows, then."
+
+  - id: exchange.wizard.jupitel
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Wizard, High Wizard] } }
+      b:
+        near: a
+        within: 7
+        speaker.family: { any: [swordman] }
+    beats:
+      - who: a
+        say:
+          - "Tell me if my Jupitel Thunder ever knocks a monster off you. I know it pushes them back, and I forget."
+      - who: b
+        wait: 3
+        say:
+          - "It does, and then I have to walk after it. Use something else on the one I'm holding."
+          - voices: [blunt]
+            say: "It does, and I'm tired of chasing them. Use a bolt on mine instead."
+          - voices: [direct]
+            say: "It does. Use a bolt on the one I'm holding."
+          - voices: [arrogant]
+            say: "It does, Wizard. Cast it on mine and you can fetch the monster back yourself."
+      - who: a
+        wait: 3
+        say:
+          - "Fair. I'll save it for the ones that get past you."
+
+  - id: exchange.sage.land-protector
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Sage, Professor] } }
+      b:
+        near: a
+        within: 7
+        speaker.job: { any: [Wizard, High Wizard] }
+    beats:
+      - who: a
+        say:
+          - "If I put Land Protector down and it wipes out a Wizard's Storm Gust, please don't take it personally. I'll try to warn you first."
+      - who: b
+        wait: 3
+        say:
+          - "You'd do that to my Storm Gust? I didn't know it could cancel it."
+          - voices: [teasing]
+            say: "Warning me in advance so I can't complain later, eh? Just keep it off mine, sound fair?"
+          - voices: [arrogant]
+            say: "Then put it somewhere else, Sage. My Storm Gust does more good than your Land Protector."
+      - who: a
+        wait: 3
+        say:
+          - "I'll keep it away from yours as best I can, I promise."
+
+  - id: exchange.alchemist.homunculus
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Alchemist, Creator] } }
+      b: { near: a, within: 7 }
+    beats:
+      - who: a
+        say:
+          - "If you ever see my homunculus, don't worry, it's friendly. It just follows me around when it's out."
+      - who: b
+        wait: 3
+        say:
+          - "Does it get stronger the more you hunt with it, the way we do?"
+          - voices: [shy]
+            say: "O-oh, it's friendly? Um, does it level up too, like we do?"
+          - voices: [direct]
+            say: "Does it level up the way we do?"
+      - who: a
+        wait: 3
+        say:
+          - "It does. It levels up as it fights, and some days it's doing better than I am."
+
+  - id: exchange.monk.test
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: { speaker.family: { none: [acolyte] } }
+      b:
+        near: a
+        within: 7
+        speaker.job: { any: [Monk, Champion] }
+    beats:
+      - who: a
+        say:
+          - "Is it true the Monk test has you running laps round a track?"
+      - who: b
+        wait: 3
+        say:
+          - "It does if you pick it, and the track has holes in it. You can clear mushrooms instead, though, and plenty of people do."
+          - voices: [hearty]
+            say: "It does! You run laps round a track full of holes, and it's great training for the legs!"
+          - voices: [verdict]
+            say: "If you choose it. Most take the mushrooms, because they're easier."
+          - voices: [direct]
+            say: "Yes, or you can clear mushrooms instead. Either one gets you through."
+          - voices: [mean]
+            say: "It does. You wouldn't last one lap."
+      - who: a
+        wait: 3
+        say:
+          - "Then I'd have picked the mushrooms, I think."
+
+  - id: exchange.rogue.why-rogue
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: { speaker.job: { none: [Rogue, Stalker] } }
+      b:
+        near: a
+        within: 7
+        speaker.job: { any: [Rogue, Stalker] }
+    beats:
+      - who: a
+        say:
+          - "How did you end up choosing Rogue over Assassin? I don't think I could have picked."
+      - who: b
+        wait: 3
+        say:
+          - "I liked having a bow as well as a dagger. A katar never appealed to me."
+          - voices: [teasing]
+            say: "Assassins have to look serious all the time. Can you picture me managing that?"
+          - voices: [mercenary]
+            say: "Rogues get paid for more kinds of work. That was enough for me."
+          - voices: [sarcastic]
+            say: "Rogues are so well loved, how could I resist? Really, it was the bow."
+      - who: a
+        wait: 3
+        say:
+          - "That makes more sense than I expected."
+
+  - id: exchange.assassin.sonic-blow
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: { speaker.family: { none: [thief] } }
+      b:
+        near: a
+        within: 7
+        speaker.job: { any: [Assassin, Assassin Cross] }
+    beats:
+      - who: a
+        say:
+          - "Is Sonic Blow really eight hits? It only ever looks like one to me."
+      - who: b
+        wait: 3
+        say:
+          - "Eight, yes. It's just very fast, so from where you're standing it looks like one big hit."
+          - voices: [cold-certain]
+            say: "Eight hits. You see one because you are not fast enough to count them."
+          - voices: [indifferent]
+            say: "Eight, yes. I've never thought about how it looks."
+          - voices: [mercenary]
+            say: "Eight. I'll show you on a monster, if you pay for it."
+          - voices: [ominous]
+            say: "Eight, yes! I can show you on the next monster we pass, if you don't mind the mess."
+      - who: a
+        wait: 3
+        say:
+          - "Next time I'll try to count them, then."
+
+  - id: exchange.bard.dancer
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Bard, Clown] } }
+      b:
+        near: a
+        within: 7
+        speaker.job: { any: [Dancer, Gypsy] }
+    beats:
+      - who: a
+        say:
+          - "We should hunt together one day, you with your dances and me with Bragi, and see which of us the party thanks."
+      - who: b
+        wait: 3
+        say:
+          - "Only if you don't sulk when the party thanks me."
+          - voices: [polite-contempt]
+            say: "What a lovely idea. I'll make sure to stand where everyone can see which of us is working."
+          - voices: [sarcastic]
+            say: "A contest? Wonderful. I can't wait to watch you lose it in public."
+      - who: a
+        wait: 3
+        say:
+          - "Deal. And whoever loses buys dinner."
+
+  - id: exchange.mean.waiting
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: { speaker.voice: { any: [mean] } }
+      b: { near: a, within: 7, speaker.sitting: false }
+    beats:
+      - who: a
+        say:
+          - voices: [mean]
+            say: "Are you going to stand there all day, or are you actually going somewhere?"
+      - who: b
+        wait: 3
+        say:
+          - "I'm deciding where to go. Is that a problem?"
+          - voices: [mean]
+            say: "I'm deciding. Go and bother someone else while I do."
+          - voices: [indifferent]
+            say: "Deciding. I'll go when I've made up my mind."
+          - voices: [sarcastic]
+            say: "Somewhere, eventually. Thanks so much for checking on me."
+      - who: a
+        wait: 3
+        say:
+          - voices: [mean]
+            say: "Suit yourself. Just make up your mind before I come back this way."
+
+  - id: exchange.sarcastic.excitement
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: { speaker.voice: { any: [sarcastic] } }
+      b: { near: a, within: 7 }
+    beats:
+      - who: a
+        say:
+          - voices: [sarcastic]
+            say: "Another quiet day in {town}. I was so worried something exciting might happen."
+      - who: b
+        wait: 3
+        say:
+          - "Something exciting could still happen. The day isn't over yet."
+          - voices: [gloomy]
+            say: "It will. It just won't be anything good."
+      - who: a
+        wait: 3
+        say:
+          - voices: [sarcastic]
+            say: "I can hardly wait. Tell me if it does, I'll be right here."
+
+  - id: exchange.gloomy.saving
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: { speaker.voice: { any: [gloomy] } }
+      b:
+        near: a
+        within: 7
+        speaker.voice: { any: [plain, gentle, caretaker, hearty, eager, teasing, easy, courteous] }
+    beats:
+      - who: a
+        say:
+          - voices: [gloomy]
+            say: "Everything I want in the shops costs more than I've got."
+      - who: b
+        wait: 3
+        say:
+          - "Come on, it's not that bad. What are you saving up for?"
+          - voices: [hearty]
+            say: "Cheer up! Tell me what you're saving for, because I bet it's something good."
+          - voices: [gentle]
+            say: "Oh, that's hard. What is it you're saving for, if you don't mind me asking?"
+      - who: a
+        wait: 3
+        say:
+          - voices: [gloomy]
+            say: "A better weapon. I'll get it, and then I'll break it at the refiner."
+
+  - id: exchange.plans.rest-first
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    beats:
+      - who: a
+        say:
+          - "Are you heading out again soon, or taking a proper rest first?"
+      - who: b
+        wait: 3
+        say:
+          - "A proper rest. I'm terrible company when I'm tired, and the monsters aren't going anywhere."
+          - voices: [easy]
+            say: "A rest, if I can help it. Something to eat first, and then we'll see."
+          - voices: [direct]
+            say: "A rest first. I'll go back out after that."
+          - voices: [indifferent]
+            say: "Resting. I'll go back out when I feel like it."
+          - voices: [gloomy]
+            say: "A rest. Going out tired is how I end up at the save point."
+      - who: a
+        wait: 3
+        say:
+          - "Fair enough. I'll look for you around here, then."
+
+  - id: exchange.card.first-kill
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    beats:
+      - who: a
+        say:
+          - "Have you ever had a card drop on the very first kill? I keep hearing stories about it."
+      - who: b
+        wait: 3
+        say:
+          - "Never. I think everyone who says it happened to them is making it up."
+          - voices: [vain]
+            say: "Not yet, but when it happens to me, I'll make sure everyone in town hears about it."
+          - voices: [gloomy]
+            say: "No, and it won't. Cards don't drop for me."
+          - voices: [sarcastic]
+            say: "All the time. Every monster I touch just hands me one."
+          - voices: [indifferent]
+            say: "No. I've never paid attention to which kill it was."
+          - voices: [cutting]
+            say: "No, and asking me about it won't make one drop for you."
+      - who: a
+        wait: 3
+        say:
+          - "Well, if it ever happens to either of us, I want to be there to see it."

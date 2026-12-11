@@ -1,0 +1,1113 @@
+# Bifrost fork, living world (spec 01, phase 1e): generic town lines, true in any town, so they name no feature a
+# town might lack. A bot says them when his own idle line comes up (the wrapper's swap) or when the director adds a
+# line near a player. Written with the fe-dialogue skill: plain, natural speech, never clipped and never literary.
+#
+# How the voices work: a variant that names voices (or leanings, ids like gloomy.stays) is said only by bots of those
+# voices. The first seventeen voices (plain to ominous) say a variant written for their own voice when the beat has
+# one, and the ordinary variants otherwise. The ten newer voices (cold-certain to mercenary) never say an ordinary
+# variant unless it is marked `neutral: true`, a flat, practical line any voice could say: they say their own and the
+# neutral ones, so a card with neither for them is one they never say. When several cards fit, one with a variant in
+# the speaker's own voice is chosen four times as often. A card leaves out voices that would never say it at all with
+# `speaker.voice: { none: [...] }` on its part; a voice left out there can never say a variant written for it.
+#
+# What a line may claim: plans, opinions, habits, questions, offers and rumours about nobody in particular. A deed
+# only with the fact that records it (speaker.recent), a thing in the bag only with speaker.carries, a siege day or
+# hour only through its slots. No guild: a bot belongs to one only when a player invites it.
+#
+# A card is `reviewed: true` once the checker agent has passed it and the host has approved its batch's sample; a
+# card whose lines change goes back to `reviewed: false` until both have happened again.
+schema: 1
+cards:
+  # ---- Plans and hunting grounds ----
+
+  - id: town.plans.glast-heim
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a:
+        speaker.family: { none: [acolyte] }
+        speaker.voice: { none: [cold-certain, arrogant, polite-contempt, cutting, mean, indifferent] }
+    beats:
+      - who: a
+        say:
+          - "{map:glast_01} has been my plan for next week for about a month now. Then I count my potions, and it moves back another week."
+          - "Is anyone heading to {map:glast_01} soon with a Priest along? Going in without one is asking for trouble, and I'd like to come."
+          - voices: [gloomy]
+            say: "Anyone going to {map:glast_01}? It'll go badly, but I'll come along anyway."
+          - voices: [direct]
+            say: "Who's coming to {map:glast_01} after this? Bring your own potions."
+          - voices: [sarcastic]
+            say: "Is anyone going to {map:glast_01}? Being chased up the stairs by Raydrics sounds like such fun."
+          - voices: [grand]
+            say: "I am going to {map:glast_01} today, because I have promised myself a better weapon before the next siege, and I do not break promises to myself!"
+          - voices: [devoted]
+            say: "Whoever goes to {map:glast_01} next can count on me to keep the Priest safe. Just tell me when you're leaving."
+
+  - id: town.plans.where-to-level
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    beats:
+      - who: a
+        say:
+          - "Where's everyone hunting these days? I'd like to try somewhere new this week, but every place I think of is full of people already."
+          - voices: [direct]
+            say: "Where's a good place to hunt that isn't {map:glast_01}? Everyone keeps sending me there."
+          - voices: [teasing]
+            say: ["Okay, everyone who says the best place to hunt is {map:glast_01} has to tell me how many times they died there last week.", "Then we'll see who's still recommending it."]
+          - voices: [eager]
+            say: "Does anyone know a good place to hunt that I haven't tried? I'll go almost anywhere, I just want to see somewhere new!"
+          - voices: [indifferent]
+            say: "I'll hunt wherever the card I'm after drops. If that's somewhere crowded, I'll go anyway."
+          - voices: [sarcastic]
+            say: "Perfect, every field I like is crowded today. I'll have to try somewhere further out."
+          - voices: [polite-contempt]
+            say: "What a pity every quiet hunting place is so far away. Most people do seem to prefer the crowds."
+
+  - id: town.plans.nearby-monster
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    beats:
+      - who: a
+        say:
+          - "Does anyone still hunt {nearbyMonster} near {town}? I hardly ever see anyone going after them."
+          - "If anyone wants to hunt {nearbyMonster} near {town} today, I'm heading out that way soon and wouldn't mind the company."
+          - voices: [hearty]
+            say: "Come and hunt {nearbyMonster} with me, anyone who's free! I'll buy everyone's food after, so nobody goes hungry."
+          - voices: [mean]
+            say: "I'm hunting {nearbyMonster} after this. Anyone who tags along had better keep up and keep quiet."
+          - voices: [direct]
+            say: "Anyone hunting {nearbyMonster} today? I'll come along if you have room."
+
+  - id: town.plans.after-this
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.voice: { none: [direct, verdict, arrogant, polite-contempt, cutting, mean] } }
+    beats:
+      - who: a
+        say:
+          - "Should I go hunting or just stay in {town} for the rest of the day? I've been going back and forth on it for ten minutes now."
+          - voices: [easy]
+            say: "Going hunting sounded like a good idea until I actually thought about it. Now staying right here sounds like a better one."
+          - voices: [precise]
+            say: "If I go now, I'm back to restock in about two hours, and there's time for a second trip after. If I wait, it's one trip, so I'm going now."
+          - voices: [cold-certain]
+            say: "I go hunting within the hour. The rest of my errands can wait until tomorrow."
+          - voices: [indifferent]
+            say: "After this I'll hunt somewhere quiet. Where exactly doesn't really matter to me."
+          - voices: [gloomy]
+            say: "After this I'll go hunting, and I'll probably come back with nothing worth selling."
+
+  - id: town.plans.party-wanted
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.voice: { none: [polite-contempt, cutting, vain, indifferent] } }
+    beats:
+      - who: a
+        say:
+          - "Does anyone have room in a party for an hour or two? Nothing fancy, I'd just like to be useful somewhere for a while."
+          - voices: [direct]
+            say: "I need a party today. Anywhere's fine if we start soon."
+          - voices: [sarcastic]
+            say: "Anyone want a party member? I'm great at waiting while people loot mid-fight."
+          - voices: [mean]
+            say: "I'll join any party today whose Priest can actually heal. Don't waste my time otherwise."
+          - voices: [shy]
+            say: "Um, if anyone needs one more for a party later, I-I could come. I'll stay at the back and I won't get in the way, I promise."
+          - voices: [proud]
+            say: "I will join a party today if the leader knows what they are doing. I have no wish to spend my day explaining it."
+          - voices: [arrogant]
+            say: "Any party may have me today, as long as the leader listens to my advice."
+          - voices: [cold-certain]
+            say: "Whoever takes me today gets one hour of my time, and then I go."
+          - voices: [devoted]
+            say: "If any party needs one more today, I'll come, and I will not leave before you do."
+
+  - id: town.plans.rest-day
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    beats:
+      - who: a
+        say:
+          - "No hunting for me today at all. Wandering around {town} is as much as I'm planning to do, and I might not even manage that."
+          - voices: [eager]
+            say: "A whole day off from hunting! What do people even do in {town} on a day off? Is there anything to see? I want to try all of it!"
+          - voices: [caretaker]
+            say: "Take a day off once in a while, all of you. I'm taking one today, because nobody fights well when they're worn out."
+          - voices: [indifferent]
+            say: "There's nothing I need to do today. The card can wait until tomorrow."
+          - voices: [sarcastic]
+            say: "My big plan today is resting. Watching people walk past should be thrilling."
+          - voices: [mercenary]
+            say: "Not hunting today unless somebody pays me. For enough zeny, I'll go anywhere."
+          - voices: [gentle]
+            say: "Is anyone else resting today? I'm sorry if that sounds lazy, but I think we all need a day like this sometimes."
+
+  # ---- Trade, prices and refining ----
+
+  - id: town.trade.safe-limit
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    beats:
+      - who: a
+        say:
+          - "No more refining past the safe limit for me, I've decided. I decide that about once a month, though, so I wouldn't bet on it."
+          - "When someone starts talking about trying for plus eight, I have to walk away. Watching a good weapon break and take its cards with it is too much for me."
+          - voices: [cutting]
+            say: "Most people trying for plus eight can't afford to lose the weapon they're refining."
+          - voices: [gloomy]
+            say: "Mine stays at the safe limit. Past that, it'd break on the first try."
+          - voices: [precise]
+            say: "If anyone here is refining a level four weapon, stop at plus four. Past that every try can fail, and a fail takes the weapon and its cards."
+          - voices: [cold-certain]
+            say: "My weapons stop at the safe limit. Past it, I would lose them eventually."
+          - voices: [arrogant]
+            say: "Anyone who refines past the safe limit should ask me first. I would say no."
+          - voices: [ominous]
+            say: "Oh, I love watching people refine past the safe limit! The face they make when it breaks is my favourite part of the day."
+
+  - id: town.trade.storage-fee
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.features: { all: [kafra] }
+      place.town: { any: [prontera, izlude, yuno, lighthalzen] }
+    beats:
+      - who: a
+        say:
+          - "Storage is only forty zeny a visit, but I go back to the Kafra so often that she must have made a small fortune from me by now."
+          - voices: [mercenary]
+            say: "Storage costs forty a visit. For a hundred, I'll carry your loot in from the field."
+          - voices: [easy]
+            say: "People complain about the forty zeny for storage, but carrying everything around myself would cost me a lot more than that in effort."
+          - voices: [polite-contempt]
+            say: "The Kafra charges forty zeny a visit, and she is so very charming about taking it."
+          - voices: [mean]
+            say: "Forty zeny for storage, and I still have to wait behind people who can't decide."
+
+  - id: town.trade.kafra-points
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.features: { all: [kafra] }
+    beats:
+      - who: a
+        say:
+          - "Did you know the Kafra gives you points every time you pay her for storage or a teleport? I have no idea how many I've got, and I'm a bit scared to look."
+          - voices: [precise]
+            say: "The Kafra gives you points for what you spend with her. Storage counts for a fifth of the fee, so you'd need a lot of visits to get anything good."
+          - voices: [mercenary]
+            say: "The Kafra should give a discount instead of points. I'd actually use a discount."
+          - voices: [indifferent]
+            say: "Kafra points don't interest me. I've never looked at mine, and I'm not going to start."
+
+  - id: town.trade.zeny-gone
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    beats:
+      - who: a
+        say:
+          - "Whenever I count my zeny there's less than I expected, and I can never work out where it all went."
+          - voices: [mercenary]
+            say: "Nobody borrows zeny from me. I've counted mine, and none of it is spare."
+          - voices: [vain]
+            say: "Counting my zeny is out of the question! If I did, I'd have to stop buying nice things, and I refuse to look ordinary."
+          - voices: [gloomy]
+            say: "When I count my zeny, there'll be less than I thought. There usually is."
+          - voices: [cutting]
+            say: "Most people short of zeny lost it at the refiner, not on potions."
+
+  - id: town.trade.selling-loot
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.family: { none: [merchant] } }
+    beats:
+      - who: a
+        say:
+          - "Does anyone know a Merchant who'll sell my loot for me? Their Overcharge gets a better price than I can, and I'd happily split the difference."
+          - voices: [mercenary]
+            say: "A Merchant who sells my loot with Overcharge gets a fair cut of the difference."
+          - voices: [easy]
+            say: "Paying a Merchant to sell my loot sounds perfect. Their Overcharge gets more, and I don't have to stand at the counter."
+
+  - id: town.trade.jellopy
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.carries: { all: [909] } }
+    beats:
+      - who: a
+        say:
+          - ["Somebody please tell me why I'm still carrying {item:909}.", "A shop pays three zeny for it, and I still can't bring myself to throw it away."]
+          - voices: [precise]
+            say: "I'm carrying {item:909} again. A shop pays three zeny each, so it's worth less than the time it takes to sell it."
+          - voices: [gloomy]
+            say: "I've still got {item:909}. I'll sell it for almost nothing next month."
+
+  - id: town.trade.apples
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.carries: { all: [512] } }
+    beats:
+      - who: a
+        say:
+          - "Next time I restock, I'm buying something other than {item:512}s. They're cheap, but I'm so tired of them."
+          - voices: [hearty]
+            say: "Who's hungry? I've got {item:512}s on me, and they taste better shared. Come and have one!"
+
+  # ---- Offers, only of what the bot carries ----
+
+  - id: town.offer.white-potions
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a:
+        speaker.carries: { all: [504] }
+        speaker.voice: { none: [mean, cutting, indifferent, arrogant, cold-certain, polite-contempt] }
+    beats:
+      - who: a
+        say:
+          - ["Is anyone short of {item:504}s before they head out? I can spare a few.", "Better that than watching someone walk into a dungeon without any."]
+          - voices: [mercenary]
+            say: "I'll sell {item:504}s at a thousand each, which is two hundred under the shop price."
+          - voices: [caretaker]
+            say: "If you're going out with fewer than ten {item:504}s, come here first. I'm not letting anyone leave town like that."
+          - voices: [devoted]
+            say: "If anyone needs a {item:504} before they go, take one of mine. I have enough."
+
+  - id: town.offer.butterfly-wing
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.carries: { all: [602] } }
+    needs:
+      place.town: { none: [niflheim] }
+    beats:
+      - who: a
+        say:
+          - ["There's a {item:602} in my bag even in town, just in case.", "Not that I know what I think is going to happen to me in {town}."]
+          - voices: [gloomy]
+            say: "A {item:602} stays in my bag. Something will go wrong, and I'll need it."
+
+  - id: town.offer.fly-wings
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.carries: { all: [601] } }
+    beats:
+      - who: a
+        say:
+          - "Does anyone else use a {item:601} the moment they get to a new field, just to see where they land? I can't seem to stop myself."
+          - voices: [easy]
+            say: "Anyone want a {item:601}? I've got spares. Walking is fine, but landing somewhere random and hoping it's close is much less work."
+
+  - id: town.offer.berry
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.carries: { all: [607] } }
+    beats:
+      - who: a
+        say:
+          - ["This {item:607} has been in my bag for ages.", "It's saved for an emergency, and somehow nothing ever seems to count as a big enough one."]
+          - voices: [precise]
+            say: "This {item:607} is for below a fifth of my HP with no Priest nearby. In all the time I've carried it, that hasn't happened once."
+
+  # ---- Kafra, saving and getting around ----
+
+  - id: town.kafra.save-here
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.features: { all: [kafra] }
+      place.town: { none: [niflheim] }
+    beats:
+      - who: a
+        say:
+          - "Saving with the Kafra here would make sense, since I'm in {town} so often. Somehow I only remember once I'm halfway out of town."
+          - voices: [gloomy]
+            say: "Better save here first. {town} is as good a place as any to wake up."
+          - voices: [direct]
+            say: "I'm saving here before I head out. Anyone else need the Kafra?"
+          - voices: [cold-certain]
+            say: "I save here before I leave. If I fall out there, I wake up in {town}."
+
+  - id: town.kafra.list
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    beats:
+      - who: a
+        say:
+          - "Writing a list before I go out is pointless, because it ends up left in storage. Somehow I keep writing them anyway."
+          - voices: [precise]
+            say: "I keep a list of everything in my storage, by tab. It's out of date, of course, but it's still better than guessing."
+          - voices: [arrogant]
+            say: "I have never needed a list for the shops. I simply remember what I need."
+          - voices: [mean]
+            say: "I'm reading my list, so nobody talk to me until I'm finished with it."
+
+  - id: town.kafra.storage-full
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    beats:
+      - who: a
+        say:
+          - "My storage is so full of things I might need someday that I can never find the things I actually need. I really should sort it out."
+          - voices: [mercenary]
+            say: "Half my storage is for sale. Make me an offer, then I'll show you."
+          - voices: [easy]
+            say: "My storage is a mess, but I know roughly where everything is, and sorting it would take a whole afternoon. It can stay a mess."
+          - voices: [cutting]
+            say: "Most of what people hoard in storage is junk they should have sold at the shop."
+          - voices: [indifferent]
+            say: "My storage is full. I'll deal with it when I need the room."
+
+  - id: town.kafra.teleport
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.features: { all: [kafra] }
+      place.town: { any: [prontera, izlude, geffen, morocc, payon, alberta, aldebaran, yuno, comodo, umbala] }
+    beats:
+      - who: a
+        say:
+          - "Paying the Kafra to teleport me is worth every zeny. Walking to the next town takes ages, and I've got better things to do with my day."
+          - voices: [blunt]
+            say: "If you're walking to the next town to save on a Kafra teleport, don't. You'll waste hours, and the fee is nothing."
+          - voices: [hearty]
+            say: "I never pay for a Kafra teleport, I walk everywhere! It's good training, and you meet all kinds of monsters on the road."
+          - voices: [mercenary]
+            say: "For half the Kafra's teleport price, I'll walk you to the next town myself."
+          - voices: [direct]
+            say: "The Kafra teleport is worth it. Walking takes too long."
+
+  - id: town.town.lost
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a:
+        speaker.role: { any: [wanderer] }
+        speaker.recent: { none: [firstVisit] }
+    beats:
+      - who: a
+        say:
+          - "How does anyone find anything in {town}? Whenever I come here I end up walking in a circle before I find the shop I want."
+          - voices: [teasing]
+            say: "Is it just me, or does everyone in {town} walk past the same corner three times before they find the shop they want?"
+          - voices: [sarcastic]
+            say: "{town} is so easy to get around. The shop will be on the last street I try."
+
+  # ---- Parties and people ----
+
+  - id: town.people.priest-along
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.family: { none: [acolyte] } }
+    beats:
+      - who: a
+        say:
+          - "Anywhere hard, I try to bring a Priest along. I could probably manage without one, but finding out the hard way doesn't appeal to me."
+          - voices: [mean]
+            say: "Every Priest I've hunted with talked the whole way there. I'd rather go alone."
+          - voices: [polite-contempt]
+            say: "A Priest is welcome in any party, of course. Some even heal people who aren't their friends."
+
+  - id: town.people.waiting
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.sitting: true }
+    beats:
+      - who: a
+        say:
+          - "Waiting in town for a party to come back from hunting is the slowest part of any day."
+          - voices: [verdict]
+            say: "...I'll sit here a while longer. Anyone who wants to hunt with me can find me here."
+          - voices: [easy]
+            say: "Waiting for people is the easiest part of my day. Somebody else does the walking, and I just sit."
+          - voices: [gentle]
+            say: "Is anyone here waiting for their party to come back? I hope they all get back safely."
+
+  - id: town.people.leaders
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    beats:
+      - who: a
+        say:
+          - "Leading a party is fine until you have to decide where to go. Ask, and everyone says they don't mind, and then they all mind."
+          - voices: [arrogant]
+            say: "I lead any party I join, since most leaders cannot find the exits."
+          - voices: [direct]
+            say: "I'll lead today if nobody else will. We'll stay somewhere close."
+          - voices: [polite-contempt]
+            say: "Whoever leads today has my full support, my dear. I would so hate to be blamed myself."
+          - voices: [gloomy]
+            say: "Nobody should let me lead. Every party I lead ends up at the save point."
+          - voices: [courteous]
+            say: "I'm afraid I make a poor leader, so I'll gladly follow whoever takes it on. The credit for a good day belongs to them, not me."
+          - voices: [verdict]
+            say: "If you lead, I'll follow. If you lead us somewhere stupid, I'll leave."
+
+  - id: town.people.even-share
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    beats:
+      - who: a
+        say:
+          - "Even share only works if everyone's levels are close enough, so somebody ends up being told we can't share, and it's awkward no matter how nicely I say it."
+          - voices: [precise]
+            say: "Even share needs everyone within fifteen levels of each other, so check before you invite someone. It saves an awkward conversation once you're out there."
+          - voices: [cutting]
+            say: "Even share pays the Priest the same as everyone, and the Priest does twice the work."
+          - voices: [mercenary]
+            say: "Forget even share. Pay me by the hour, and you can keep the loot."
+          - voices: [polite-contempt]
+            say: "How generous even share is. Everyone gets exactly the same, however little they did."
+          - voices: [courteous]
+            say: "Even share suits me perfectly well. Whoever I hunt with is welcome to the same as me, and usually deserves more."
+
+  - id: town.people.kill-steal
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    beats:
+      - who: a
+        say:
+          - "Sharing a field is fine, but if someone keeps hitting the monster I'm already fighting, I'm going to say something about it."
+          - voices: [mean]
+            say: "Hit my monster and I'll hit yours. Call it an accident all you like."
+          - voices: [gentle]
+            say: "Most people who take your monster don't mean to, I'm sure. I still think it's polite to say sorry when it happens, though."
+          - voices: [cold-certain]
+            say: "Take my monster once, and I will not share a field with you again."
+          - voices: [polite-contempt]
+            say: "Anyone who wants my monster is welcome to it, of course. I so enjoy watching other people fight."
+          - voices: [ominous]
+            say: "If someone takes my monster, I just smile and remember their face. That's all, really! I'm told it's very unsettling."
+
+  - id: town.people.mvp-damage
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    beats:
+      - who: a
+        say:
+          - "The MVP prize goes to whoever does the most damage, not whoever lands the last hit. I wish more people knew that before they start arguing about it."
+          - voices: [sarcastic]
+            say: ["Oh sure, the last hit is all that counts on an MVP.", "It's the top damage that gets the prize, in case anyone was wondering."]
+          - voices: [cutting]
+            say: "Most people arguing over the last hit on an MVP did very little damage to it."
+          - voices: [arrogant]
+            say: "Damage decides the prize, not the last hit. Surely that is obvious."
+          - voices: [courteous]
+            say: "The MVP prize belongs to the top damage, and quite rightly. I'd be content just to help whoever earns it."
+
+  - id: town.people.pets
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.voice: { none: [cold-certain, cutting] } }
+    beats:
+      - who: a
+        say:
+          - "I keep thinking about taming a pet, but I'd forget to feed it and it would run off. So maybe it's better for everyone that I don't."
+          - voices: [indifferent]
+            say: "I don't see the point of pets. They'd only slow me down."
+          - voices: [shy]
+            say: "I'd like a pet one day, maybe a Poring... but what if I feed it too much and it leaves? I'd feel awful."
+          - voices: [gloomy]
+            say: "I won't tame a pet. It would leave me within the week."
+          - voices: [mean]
+            say: "If anyone wants to show me a pet, don't. I've got better things to look at."
+          - voices: [gentle]
+            say: "Does anyone here have a pet? I'd love to hear how you look after it, if that's all right to ask."
+
+  # ---- Classes and rebirth ----
+
+  - id: town.rebirth.saving
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a:
+        speaker.reborn: false
+        speaker.level: { any: [81-99] }
+    beats:
+      - who: a
+        say:
+          - "Everyone keeps asking me when I'm going to be reborn. The hard part isn't the levels, it's knowing I can't take a single item or zeny with me."
+          - voices: [gloomy]
+            say: "I'll be reborn soon. The High Novice weeks will be miserable."
+          - voices: [eager]
+            say: "I can't wait to be reborn! Everyone says it's strange starting over as a High Novice, but I want to see what it's like for myself."
+
+  - id: town.rebirth.done
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.reborn: true }
+    beats:
+      - who: a
+        say:
+          - "Starting over as a High Novice was the strangest thing I've ever done. I kept reaching for skills I didn't have yet."
+          - "People ask if levelling all over again was worth it. It was, mostly, though I'd forgotten how slow the start is."
+          - voices: [arrogant]
+            say: "My rebirth went exactly as planned, and I will not be discussing the High Novice days."
+          - voices: [hearty]
+            say: "Being reborn was great! I got to do all my training twice, and the second time I knew where the food was."
+
+  # ---- The War of Emperium, with its slots ----
+
+  - id: town.siege.next
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    beats:
+      - who: a
+        say:
+          - "Is anyone going to the War of Emperium on {siege.day}? I'd like to see one properly at least once, even if I only stand at the back and watch."
+          - voices: [teasing]
+            say: "I bet you anything the first castle changes hands in the first ten minutes on {siege.day}. Any takers?"
+          - voices: [gloomy]
+            say: "Someone will lose their castle on {siege.day}, and I'll hear about it for days."
+          - voices: [mercenary]
+            say: "Need an extra pair of hands on {siege.day}? I'm for hire, and I'm not cheap."
+          - voices: [cold-certain]
+            say: "If a guild calls me for {siege.day}, I will be at the castles."
+          - voices: [arrogant]
+            say: "Anyone new to the siege on {siege.day} should stand at the back and do as they're told."
+          - voices: [devoted]
+            say: "If anyone needs someone to hold a door on {siege.day}, I will hold it for as long as you need."
+
+  - id: town.siege.today
+    tier: contextual
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      siege.today: true
+    beats:
+      - who: a
+        say:
+          - "There's a War of Emperium today, starting at {siege.hour}. I keep thinking about going to watch, but everyone says it's chaos from the first minute."
+          - voices: [eager]
+            say: "The siege starts at {siege.hour} today, right? Does anyone know which castles are going to be the busiest?"
+          - voices: [easy]
+            say: "There's a siege at {siege.hour} today. I'll hear all about it tomorrow from people who went, which is the best way to enjoy one, if you ask me."
+
+  - id: town.siege.on
+    tier: contextual
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      siege.on: true
+    beats:
+      - who: a
+        say:
+          - "The siege is going on right now, isn't it? I thought about going, but hearing how it went sounds better than spending it lying on a castle floor."
+          - voices: [ominous]
+            say: "Ah, the siege must be going well. Somebody out there is having the worst day of their life, and I hope it's a guild I don't like."
+
+  - id: town.siege.yesterday
+    tier: contextual
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      siege.yesterday: true
+    beats:
+      - who: a
+        say:
+          - "Did anyone go to the siege yesterday? I keep hearing different stories about who ended up with which castle, and I can't tell who to believe."
+          - voices: [sarcastic]
+            say: "Everyone's side nearly won the siege yesterday. Amazing, how many guilds nearly won at once."
+
+  - id: town.siege.last
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    beats:
+      - who: a
+        say:
+          - "People are still arguing about what happened at the castles on {siege.last}. I wasn't there, so I just nod and let them talk."
+          - voices: [cutting]
+            say: "I hear the guild that lost its castle on {siege.last} is blaming its Priests for it."
+          - voices: [sarcastic]
+            say: "Lovely, everyone's still telling stories about {siege.last}. I'm sure they get more accurate every time."
+          - voices: [polite-contempt]
+            say: "People are still explaining what went wrong on {siege.last}. How patient of everyone to listen."
+
+  # ---- What the speaker has just done, from the facts that record it ----
+
+  - id: town.recent.died
+    tier: contextual
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.recent: { any: [died] } }
+    beats:
+      - who: a
+        say:
+          - "That's me back at my save point. A short rest first, and then the long walk back out."
+          - voices: [gloomy]
+            say: "I died again. I knew I would, just not that quickly."
+          - voices: [sarcastic]
+            say: "Brilliant, back at my save point already. I'd only just got out there."
+          - voices: [direct]
+            say: "I died out there. I'm going back once I've had a rest."
+          - voices: [vain]
+            say: "I did not die. I chose to come back to town early, and the monster happened to be there when I did."
+          - voices: [hearty]
+            say: "Knocked flat and sent all the way back to my save point! Well, I suppose that was my warm-up done."
+          - voices: [gentle]
+            say: "Sorry, I'm just back from my save point and a bit shaken. Does anyone know what's out there today? I didn't see it coming at all."
+
+  - id: town.recent.quest-done
+    tier: contextual
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.recent: { any: [questDone] } }
+    beats:
+      - who: a
+        say:
+          - "That quest is finally handed in, and I'm glad it's done. Now to sit for a minute and decide what to do next."
+          - voices: [eager]
+            say: "I finished my quest! It's such a nice feeling handing it in. I want to go and find another one straight away."
+          - voices: [indifferent]
+            say: "That quest is done. I'm not doing another one today."
+          - voices: [precise]
+            say: "That's one quest handed in. If the next one pays less than the potions it costs me, I'm skipping it."
+
+  - id: town.recent.first-visit
+    tier: contextual
+    moment: idle
+    reviewed: true
+    cast:
+      a: { speaker.recent: { any: [firstVisit] } }
+    beats:
+      - who: a
+        say:
+          - "This is my first time in {town}, and I have no idea where anything is. Does anyone know where I can find the Kafra?"
+          - "I've never been to {town} before. I'm going to walk around for a bit before I do anything, so I at least know where the shops are."
+          - voices: [eager]
+            say: "It's my first time in {town}! Where should I go first? Is there anything here I absolutely have to see?"
+          - voices: [shy]
+            say: "Um, sorry, I've never been to {town} before. Could someone tell me which way the shops are? I'll go, I just don't want to get lost."
+
+  - id: town.recent.traded
+    tier: contextual
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.recent: { any: [traded] } }
+    beats:
+      - who: a
+        say:
+          - "That was a good trade, I think. Afterwards I worry I gave too much away, but I'm going to try not to think about it."
+          - voices: [mercenary]
+            say: "That trade was fair. I could have asked more, but I'd like their business again."
+          - voices: [gloomy]
+            say: "I'll find out tomorrow I got the worse end of that trade."
+          - voices: [courteous]
+            say: "That trade went better than I deserved. The other side was more than fair, and I'd gladly deal with them again."
+
+  # ---- Sitting, waiting and the town itself ----
+
+  - id: town.sitting.one-hour
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.sitting: true }
+    beats:
+      - who: a
+        say:
+          - "I sat down to rest my legs for a minute, and that minute has gone on for a while now. I should get up before someone thinks I'm selling something."
+          - voices: [easy]
+            say: "Sitting down was the best idea I've had all day. Nobody's asked me to go anywhere, so I'm staying put for another hour at least."
+          - voices: [gloomy]
+            say: "I'll get up soon and go back out. It won't go well."
+
+  - id: town.sitting.watching
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.sitting: true }
+    beats:
+      - who: a
+        say:
+          - "If you sit in one place in {town} long enough, you start to recognise people. I don't know any of their names, but I feel like I know them."
+          - voices: [teasing]
+            say: "Does anyone else sit here guessing where people are headed from how fast they walk? Go on, I can't be the only one."
+          - voices: [ominous]
+            say: "People do walk past very quickly when you sit still and smile at them. I'm only resting, of course, but I don't mind the room."
+
+  - id: town.town.busy-day
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    beats:
+      - who: a
+        say:
+          - "Whenever I come to {town} for one errand, I end up staying an hour, because I keep remembering something else I needed."
+          - voices: [precise]
+            say: "I came to {town} for three things, and this time I'm writing them down, because last time I forgot the third."
+          - voices: [indifferent]
+            say: "There's one thing I need in {town}. After that, I'm leaving."
+          - voices: [sarcastic]
+            say: "Just one quick errand in {town} today, then I'm off. What could possibly keep me here?"
+
+  - id: town.town.favourite
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.voice: { none: [indifferent, cold-certain, cutting] }, speaker.recent: { none: [firstVisit] } }
+    beats:
+      - who: a
+        say:
+          - "{town} has grown on me more than I expected. I keep finding something here I hadn't noticed before."
+          - voices: [mean]
+            say: "{town} would be decent if half the people here could walk in a straight line."
+          - voices: [grand]
+            say: "Today, {town} has my full attention! I have never once looked at it properly, and that is a failing I will put right before I leave."
+          - voices: [polite-contempt]
+            say: "What a charming town {town} is. I can see why nobody here ever bothers to leave."
+          - voices: [arrogant]
+            say: "{town} is pleasant enough once you know which streets to avoid. Ask me, if you must."
+
+  - id: town.town.home
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.recent: { none: [firstVisit] } }
+    beats:
+      - who: a
+        say:
+          - "It's nice to be back in {town}. At least I know where everything is here, which I can't say for most places."
+          - voices: [sarcastic]
+            say: "How lovely to be back in {town}. I'd missed getting lost in it."
+          - voices: [indifferent]
+            say: "I'm back in {town}. It's as good as anywhere else."
+          - voices: [gloomy]
+            say: "I'll head out soon, and I'll be back in {town} sooner than I'd like."
+
+  - id: town.town.directions
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.voice: { none: [shy, mean, cutting, cold-certain, arrogant] }, speaker.recent: { none: [firstVisit] } }
+    needs:
+      place.features: { all: [kafra] }
+      place.town: { none: [niflheim] }
+    beats:
+      - who: a
+        say:
+          - "If anyone's new to {town} and needs to find something, just ask. I'm not going anywhere for a while, so I don't mind pointing the way."
+          - voices: [indifferent]
+            say: "If you're lost, ask someone else. I'm not staying in {town} long."
+          - voices: [caretaker]
+            say: "If you're new in {town}, save with the Kafra before you do anything else. You'll thank me the first time something goes wrong out there."
+          - voices: [direct]
+            say: "Need directions? Ask me, I know where most things are."
+          - voices: [polite-contempt]
+            say: "Anyone who needs directions may certainly ask me. Watching people wander about {town} is so very tiring."
+          - voices: [courteous]
+            say: "If you're new to {town}, I'd be glad to show you around. I'm afraid I only know the shops, but that's a start."
+
+  # ---- Food and small comforts ----
+
+  - id: town.food.eaten
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    beats:
+      - who: a
+        say:
+          - "Eating properly while I'm hunting never happens, and then I come back to {town} absolutely starving. You'd think I'd learn."
+          - voices: [hearty]
+            say: "Is anyone hungry? I'm starving! Come on, nobody hunts well on an empty stomach, and eating alone is no fun at all."
+          - voices: [caretaker]
+            say: "If you've just come back from hunting, eat something before you go out again. I mean it, sit down and eat."
+          - voices: [direct]
+            say: "Has anyone eaten? I'm getting food, and you can come."
+          - voices: [gloomy]
+            say: "I should eat before I go back out. I won't, though."
+
+  - id: town.food.potions-taste
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    beats:
+      - who: a
+        say:
+          - "Does anyone else think {item:501}s taste better than the expensive ones? I know they heal less, but I actually like drinking them."
+          - voices: [precise]
+            say: ["A {item:504} heals six times what a {item:501} does and costs twenty-four times more.", "I buy them anyway. I just know I'm overpaying."]
+          - voices: [mercenary]
+            say: "I don't care about taste. I buy whichever potion heals the most per zeny."
+          - voices: [cutting]
+            say: "Nobody drinks {item:501}s for the taste. They drink them because they can't afford better."
+
+  # ---- Little habits and opinions ----
+
+  - id: town.habit.fly-wing-luck
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    beats:
+      - who: a
+        say:
+          - "Does a {item:601} ever take anyone somewhere good? Mine find the worst spot on the map, I'm convinced, though I've got no proof."
+          - voices: [precise]
+            say: ["A {item:601} drops you somewhere at random on the map you're on.", "People say it picks the worst spot, but those are just the times they remember."]
+          - voices: [gloomy]
+            say: "Every {item:601} I use drops me next to something nasty."
+          - voices: [sarcastic]
+            say: "I love how a {item:601} picks the worst spot on the map every single time."
+
+  - id: town.habit.card-hunt
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    beats:
+      - who: a
+        say:
+          - "There's one card I'm hunting this week, and nobody's finding out which. Say it out loud and it never drops, so I'm keeping quiet."
+          - voices: [indifferent]
+            say: "One card is all I'm after. Once it drops, I won't go back there."
+          - voices: [eager]
+            say: "Which cards is everyone hunting this week? Could I help anyone get theirs? I don't mind carrying the loot, I just want to be there when it drops!"
+          - voices: [cold-certain]
+            say: "There is one card I want. I will stay until it drops."
+          - voices: [mean]
+            say: "Nobody's finding out which card I'm after. Half of you would steal my spot."
+          - voices: [ominous]
+            say: "Oh, I'll get my card if it takes all week! Anyone who takes my spot before then can explain themselves to me afterwards."
+
+  - id: town.habit.old-gear
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    beats:
+      - who: a
+        say:
+          - "Plenty of adventurers still have their first weapon in storage, years later. Selling mine would be hard too, so I understand it."
+          - voices: [mercenary]
+            say: "People keep their first weapon for luck. I sold mine the moment it stopped paying."
+          - voices: [arrogant]
+            say: "Keeping a first weapon for luck is sweet, I suppose. I prefer weapons that work."
+          - voices: [cutting]
+            say: "I still keep my first weapon in storage, and it has never been worth the space."
+
+  - id: town.habit.potion-count
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    beats:
+      - who: a
+        say:
+          - "How many potions is the right number to take out? If I take too few I run out, and if I take too many I can barely walk."
+          - voices: [precise]
+            say: "Twice as many potions as I plan to need, that's my rule. I've never used them all, and I'm not going to change it."
+          - voices: [cold-certain]
+            say: "Anyone who hunts with me takes more potions than they think they need."
+          - voices: [direct]
+            say: "How many potions does everyone take out? I'm never sure."
+          - voices: [mean]
+            say: "Don't bother asking me for potions out there. I buy mine, so buy your own."
+          - voices: [devoted]
+            say: "If you run short out there, stay near me. I will make sure you get back."
+
+  - id: town.habit.weight
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    beats:
+      - who: a
+        say:
+          - "Everything that drops goes in my bag, even the junk, and then I'm too heavy to fight properly. It's silly, I just can't leave it lying there."
+          - voices: [blunt]
+            say: "I'm tired of partying with people who pick up every bit of junk. Get over half your weight and you stop healing, and then someone has to carry you."
+          - voices: [mean]
+            say: "If you're too heavy to fight, don't expect me to carry you back to town."
+          - voices: [arrogant]
+            say: "Anyone too heavy to fight is usually carrying Jellopy worth three zeny each."
+
+  - id: town.habit.early-start
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    beats:
+      - who: a
+        say:
+          - "Going out early, before everyone else is up, suits me best. The fields feel quieter then, even if they aren't really."
+          - voices: [easy]
+            say: "People keep telling me to go hunting early when it's quiet. Sleeping in sounds better to me, and the monsters will still be there later."
+          - voices: [direct]
+            say: "Hunting early suits me. It feels quieter out there."
+
+  - id: town.habit.remembering
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.voice: { none: [mean, cold-certain, indifferent] } }
+    beats:
+      - who: a
+        say:
+          - "I forget the hunts that went fine within a day, but the ones that went wrong stay with me for weeks."
+          - voices: [shy]
+            say: "Sorry, this is a strange question, but... does anyone else remember every little mistake and none of the times it went fine?"
+          - voices: [gloomy]
+            say: "I remember the fights that went wrong. I'll remember the next one too."
+          - voices: [cutting]
+            say: "Most deaths in Glast Heim come from running ahead of the Priest, not from bad luck."
+          - voices: [gentle]
+            say: "I hope nobody here is still upset about a fight that went badly. It happens to everyone, I think, and it doesn't mean you did anything wrong."
+
+  - id: town.habit.blue-potions
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [prontera] }
+    beats:
+      - who: a
+        say:
+          - "Five thousand zeny for one {item:505}. I've stopped looking at the price and just buy them now, because looking at it doesn't help."
+          - voices: [mercenary]
+            say: "I'll buy {item:505}s under five thousand from anyone, and I won't ask where they came from."
+          - voices: [sarcastic]
+            say: "Great, {item:505}s still cost five thousand each. I was worried I'd have money left over."
+
+  - id: town.habit.wrong-way
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.voice: { none: [cold-certain, arrogant] } }
+    needs:
+      place.town: { any: [prontera, payon, geffen, morocc, aldebaran, rachel, einbroch, veins] }
+    beats:
+      - who: a
+        say:
+          - "Leaving {town} by the wrong side is a habit of mine. By the time I notice, I'm halfway across a field I didn't want."
+          - voices: [verdict]
+            say: "Don't follow me out of town. I'm not sure I'm going the right way."
+          - voices: [direct]
+            say: "Which exit goes to the fields? I keep taking the wrong one."
+
+  - id: town.town.calling-out
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.voice: { any: [vain, grand, teasing, hearty, eager] } }
+    beats:
+      - who: a
+        say:
+          - voices: [vain]
+            say: "In case anyone was wondering why {town} looks so much better than usual today, it's because I'm here. Somebody could at least say so."
+          - voices: [grand]
+            say: "Hello, everyone! Today I will learn the name of every shop in {town}, because a proper adventurer should know them, and I would welcome a guide!"
+          - voices: [teasing]
+            say: "Anyone want a bet? I say I spend every zeny I have in {town} before I leave, and I'll bet you dinner on it."
+          - voices: [hearty]
+            say: "Anyone want to come out to the field with me? It's a good day for it, and I'll buy us both something to eat after!"
+          - voices: [eager]
+            say: "Is anything exciting happening in {town} today? I feel like I always hear about things the day after everyone else."
