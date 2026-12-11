@@ -1,14 +1,16 @@
 // @ts-check
 // Bifrost fork, living world (spec 02, "Slots and moments" and "How a card is chosen"): from a reading and the bot's
-// plain views to the moment, facts and slots an answer is built from, then picks an answer card and fills it. Among
-// the cards that fit (the moment, their needs, slots that can be filled), cards for the bot's own voice are
-// preferred over any-voice cards, and then those with the most needs; among those, one is picked at random, skipping a card this player heard within the
-// no-repeat window while another fits. A card is never refused for want of a fresh one: if every fitting card was
-// heard recently, the least recently heard is said, because an answer must come. A filled message longer than the
-// chat allows is split at a sentence end, into at most three messages. Facts, slots, the clock and the random
-// function are passed in; it must not reach into bots, read files or read a clock.
-import { lineLimit, messagesMost } from "../lines.mjs"
-import { partOfTown, placeFacts } from "./places.mjs"
+// plain views to the moment, facts and slots an answer is built from, then picks an answer card and fills it. A
+// card's variants are the ones the bot's voice and leaning may say, as Town talk decides it (../lines.mjs
+// `variantsFor`: its own voice's variants when the card has any, else the ordinary ones, and for the ten newer voices
+// only those marked neutral). Among the cards that fit (the moment, their needs, a variant that fills), cards with
+// variants in the bot's own voice come first; then cards this player hasn't heard within the no-repeat window; then
+// those with the most needs met; one of those is picked at random. A card is never refused for want of a fresh one:
+// if every fitting card was heard recently, the least recently heard is said, because an answer must come. A filled
+// message longer than the chat allows is split at a sentence end, into at most three messages. Facts, slots, the
+// clock and the random function are passed in; it must not reach into bots, read files or read a clock.
+import { lineLimit, messagesMost, variantsFor } from "../lines.mjs"
+import { placeFacts, whereInTown } from "./places.mjs"
 import { gearFacts, goingFacts, joinAnd, keepsWhereaboutsPrivate, levelFacts, partyAnswer } from "./truth.mjs"
 
 /**
@@ -17,7 +19,7 @@ import { gearFacts, goingFacts, joinAnd, keepsWhereaboutsPrivate, levelFacts, pa
  * @property {string} moment
  * @property {Record<string, string | boolean | undefined>} facts  answer facts (schema.mjs `answerFacts`)
  * @property {Record<string, string | null | undefined>} slots  slot fills; undefined or null can't be filled
- * @property {string} [voice]  the bot's voice id, once phase 1e names one
+ * @property {ReadonlySet<string>} [voices]  the bot's voice and leaning (the observer's `cast`)
  * @property {string} listener  the player's character name, as heard memory keys a listener
  * @property {{ heardAt(listener: string, card: string): number | undefined }} [heard]  Town talk's heard memory
  * @property {number} now
@@ -103,18 +105,24 @@ export function fillVariant(variant, slots) {
 }
 
 /**
- * The variants of a card's beat that fill.
+ * The variants of a card's beat this bot may say and that fill, and whether they are its own voice's.
  * @param {AnswerCard} card
- * @param {Record<string, string | null | undefined>} slots
+ * @param {Ask} ask
  */
-function fillable(card, slots) {
+function fillable(card, ask) {
+  const beat = card.beats[0]
   /** @type {string[][]} */
   const found = []
-  for (const variant of card.beats[0]?.say ?? []) {
-    const messages = fillVariant(variant, slots)
+  if (!beat) return { found, own: false }
+  // Town talk's rule reads only a variant's `voices` and `neutral`, so the answer unit's messages pass through as they are.
+  const may = /** @type {import("./schema.mjs").Variant[]} */ (/** @type {unknown} */ (variantsFor({ who: "a", say: /** @type {any} */ (beat.say) }, { voices: ask.voices ? { a: ask.voices } : undefined })))
+  const voices = ask.voices
+  const own = Boolean(voices) && may.some(variant => variant.voices?.some(id => /** @type {ReadonlySet<string>} */ (voices).has(id)))
+  for (const variant of may) {
+    const messages = fillVariant(variant, ask.slots)
     if (messages) found.push(messages)
   }
-  return found
+  return { found, own }
 }
 
 /**
@@ -128,25 +136,26 @@ export function chooseAnswer(byMoment, ask) {
   /** @type {{ card: AnswerCard, variants: string[][], heardAt: number | undefined }[]} */
   const own = []
   /** @type {typeof own} */
-  const any = []
+  const ordinary = []
   for (const card of byMoment.get(ask.moment) ?? []) {
     if (card.retired || (!card.reviewed && !ask.playUnreviewed)) continue
-    if (card.voice !== "any" && card.voice !== ask.voice) continue
     if (!needsHold(card, ask)) continue
-    const variants = fillable(card, ask.slots)
-    if (!variants.length) continue
-    const entry = { card, variants, heardAt: ask.heard?.heardAt(ask.listener, card.id) }
-    ;(card.voice === "any" ? any : own).push(entry)
+    const { found, own: inOwnVoice } = fillable(card, ask)
+    if (!found.length) continue
+    const entry = { card, variants: found, heardAt: ask.heard?.heardAt(ask.listener, card.id) }
+    ;(inOwnVoice ? own : ordinary).push(entry)
   }
-  const preferred = own.length ? own : any
+  const preferred = own.length ? own : ordinary
   if (!preferred.length) return undefined
-  // The cards with the most needs met come first, as Town talk weighs a card by its needs (spec 01): a fuller
+  // Cards heard within the window go first (the lead's review of 2a): a lone fuller card must not repeat while
+  // others fit. Then the cards with the most needs met, as Town talk weighs a card by its needs (spec 01): a fuller
   // answer ("you'll need job level 40 as a Mage") is said when its facts are there, the shorter one only when not.
-  const most = Math.max(...preferred.map(entry => entry.card.needs.length))
-  const fitting = preferred.filter(entry => entry.card.needs.length === most)
-  const fresh = fitting.filter(entry => entry.heardAt === undefined || ask.now - entry.heardAt >= ask.window)
+  const fresh = preferred.filter(entry => entry.heardAt === undefined || ask.now - entry.heardAt >= ask.window)
+  const pool = fresh.length ? fresh : preferred
+  const most = Math.max(...pool.map(entry => entry.card.needs.length))
+  const fitting = pool.filter(entry => entry.card.needs.length === most)
   const chosen = fresh.length
-    ? fresh[Math.floor(ask.random() * fresh.length)]
+    ? fitting[Math.floor(ask.random() * fitting.length)]
     : fitting.reduce((oldest, entry) => ((entry.heardAt ?? 0) < (oldest.heardAt ?? 0) ? entry : oldest))
   return { card: chosen.card, messages: chosen.variants[Math.floor(ask.random() * chosen.variants.length)], emote: chosen.card.beats[0]?.emote }
 }
@@ -166,7 +175,7 @@ export function chooseAnswer(byMoment, ask) {
  * @property {import("./truth.mjs").PartyView} self.party
  * @property {import("./truth.mjs").GoingView} self.going
  * @property {{ width: number, height: number }} [size]  the bot's map grid
- * @property {(map: string, cell: import("./places.mjs").Cell) => string | undefined} [districtAt]
+ * @property {(map: string, cell: import("./places.mjs").Cell) => { name: string, kind?: string } | undefined} [districtAt]
  * @property {(helper: string, map: string) => readonly import("./places.mjs").Cell[]} [seen]
  * @property {{ warper?: { position: import("./places.mjs").Cell, mode: "all" | "towns_only" } }} [routing]
  * @property {{ has(name: string): boolean }} roster  every bot's name
@@ -219,7 +228,7 @@ export function composeAnswer(reading, scene) {
       if (keepsWhereaboutsPrivate(me.party, scene.roster, scene.asker)) return { moment: "answer.withSomeone", facts, slots }
       if (reading.ask === "here") {
         const town = scene.towns?.has(me.map) ? names.map(me.map) : undefined
-        const where = town ? scene.districtAt?.(me.map, me.position) ?? (scene.size ? partOfTown(me.position, scene.size) : undefined) : undefined
+        const where = town ? whereInTown(scene.districtAt?.(me.map, me.position), me.position, scene.size) : undefined
         return { moment: "answer.here", facts, slots: { ...slots, "here.town": town ?? names.map(me.map), "here.where": where } }
       }
       const going = goingFacts(me.going, names)
