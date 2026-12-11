@@ -155,7 +155,9 @@ function stepFacts(step, goal, options, names) {
     if (!spot) return undefined
     const middle = options.size ? { x: options.size.width / 2, y: options.size.height / 2 } : options.origin
     if (!middle) return undefined
-    return { kind: "walk", first: options.size ? `head out the ${compass(middle, spot)} exit` : `head out the exit to the ${compass(middle, spot)}`, to, arrives: step.to === goal }
+    // "head out the west exit to Prontera Field": measured from the map's middle, or from where the asker stands when
+    // the map's size is unknown; "the exit to the west to ..." read badly (the checker's review of 2b).
+    return { kind: "walk", first: `head out the ${compass(middle, spot)} exit`, to, arrives: step.to === goal }
   }
   if (step.kind === "npc" && typeof step.id === "string" && step.id.startsWith("kafra:")) return { kind: "kafra", first: "ask the Kafra to send you", to, arrives: step.to === goal }
   if (step.kind === "npc" && boats.has(step.id)) return { kind: "boat", first: "take the boat", to, arrives: step.to === goal }

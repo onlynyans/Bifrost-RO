@@ -32,11 +32,22 @@ cards:
     moment: answer.party.no
     reviewed: false
     cast: { a: {} }
-    needs: {}
+    needs: { party.answer: { any: [inParty] } }
     beats:
       - who: a
         say:
           - { neutral: true, say: "I'm already in a party with someone right now, sorry." }
+  # A battleground bot need not be in a party: the true reason is the battlegrounds.
+  - id: answer.party.battleground.1
+    tier: answer
+    moment: answer.party.no
+    reviewed: false
+    cast: { a: {} }
+    needs: { party.answer: { any: [battleground] } }
+    beats:
+      - who: a
+        say:
+          - { neutral: true, say: "I'm here for the battlegrounds, so I can't join your party." }
   - id: answer.party.hired.1
     tier: answer
     moment: answer.party.hired
@@ -80,7 +91,8 @@ cards:
     beats:
       - who: a
         say:
-          - { neutral: true, say: "No, I don't have {buff.name}, sorry." }
+          - "No, I don't have {buff.name}, sorry."
+          - { neutral: true, say: "No, I don't have {buff.name}." }
   - id: answer.hasbuff.list.1
     tier: answer
     moment: answer.hasBuff
@@ -110,7 +122,8 @@ cards:
     beats:
       - who: a
         say:
-          - { neutral: true, say: "No, I don't have {buff.missing}, sorry." }
+          - "No, I don't have {buff.missing}, sorry."
+          - { neutral: true, say: "No, I don't have {buff.missing}." }
   # "Do you have any buffs?" with none named: true only when it has none of the buffs that reach a player outside
   # its party. Asked for some by name, it says it lacks those (answer.hasbuff.missing.1), never "any buffs".
   - id: answer.hasbuff.none.1
@@ -123,6 +136,7 @@ cards:
       - who: a
         say:
           - "No, I don't have any buffs I can give you, sorry."
+          - { neutral: true, say: "No, I don't have any buffs I can give you." }
   - id: answer.hasbuff.nobody.1
     tier: answer
     moment: answer.hasBuff
@@ -132,7 +146,8 @@ cards:
     beats:
       - who: a
         say:
-          - "I don't know anyone around here who has {buff.name}, sorry."
+          - "I don't have {buff.name} myself, sorry."
+          - { neutral: true, say: "I don't have {buff.name}." }
 
   # A buff request before phase 2c, or when an errand or a walk is in the way: it never promises a cast.
   - id: answer.buff.notnow.1
@@ -144,9 +159,8 @@ cards:
     beats:
       - who: a
         say:
-          - "I can't stop right now, sorry."
           - "Sorry, I can't do that for you right now."
-          - { neutral: true, say: "I can't stop to do that right now." }
+          - { neutral: true, say: "I can't do that for you right now." }
 
   # The short lines.
   - id: answer.unknown.1
@@ -158,7 +172,8 @@ cards:
     beats:
       - who: a
         say:
-          - { neutral: true, say: "I don't actually know, sorry." }
+          - "I don't actually know, sorry."
+          - { neutral: true, say: "I don't know." }
           - "Honestly, I'm not sure. Maybe someone else around here knows."
   - id: answer.hint.1
     tier: answer
@@ -169,7 +184,8 @@ cards:
     beats:
       - who: a
         say:
-          - { neutral: true, say: "Sorry, I'm not sure what you mean. You can ask me what I'm using, my level, where something is, or where I'm headed." }
+          - "Sorry, I'm not sure what you mean. You can ask me what I'm using, my level, where something is, or where I'm headed."
+          - { neutral: true, say: "I'm not sure what you mean. You can ask me what I'm using, my level, where something is, or where I'm headed." }
   - id: answer.busy.1
     tier: answer
     moment: answer.busy
@@ -189,7 +205,7 @@ cards:
     beats:
       - who: a
         say:
-          - { neutral: true, say: "I just answered that a moment ago, it should be a little way up in your chat." }
+          - { neutral: true, say: "I answered that a moment ago, so it should be a little way up in your chat." }
   - id: answer.fallback.1
     tier: answer
     moment: answer.fallback
@@ -199,4 +215,41 @@ cards:
     beats:
       - who: a
         say:
-          - { neutral: true, say: "Sorry, what was that?" }
+          - "Sorry, what was that?"
+          - { neutral: true, say: "What was that?" }
+
+  # Lines retired by the checker's review of 2b: each card names the reason and where its rewrite is.
+  - id: answer.hasbuff.nobody.retired.1
+    tier: answer
+    moment: answer.hasBuff
+    reviewed: false
+    retired: "The checker's review of 2b (2026-12-11): it claims something about the other bots nearby that no slot supports; rewritten in answer.hasbuff.nobody.1."
+    cast: { a: {} }
+    needs: { ask.crowd: true, hasBuff.has: false, buff.name: true }
+    beats:
+      - who: a
+        say:
+          - "I don't know anyone around here who has {buff.name}, sorry."
+  - id: answer.buff.notnow.retired.1
+    tier: answer
+    moment: answer.buff.notNow
+    reviewed: false
+    retired: "The checker's review of 2b (2026-12-11): before phase 2c every buff request gets this line, also from an idle bot, so 'can't stop' was a false reason; answer.buff.notnow.1 keeps the line that holds."
+    cast: { a: {} }
+    needs: {}
+    beats:
+      - who: a
+        say:
+          - "I can't stop right now, sorry."
+          - { neutral: true, say: "I can't stop to do that right now." }
+  - id: answer.toldyou.retired.1
+    tier: answer
+    moment: answer.toldYou
+    reviewed: false
+    retired: "The checker's review of 2b (2026-12-11): a comma splice; rewritten in answer.toldyou.1."
+    cast: { a: {} }
+    needs: {}
+    beats:
+      - who: a
+        say:
+          - { neutral: true, say: "I just answered that a moment ago, it should be a little way up in your chat." }

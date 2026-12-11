@@ -11,7 +11,7 @@
 // clock and the random function are passed in; it must not reach into bots, read files or read a clock.
 import { lineLimit, messagesMost, variantsFor } from "../lines.mjs"
 import { placeFacts, whereInTown } from "./places.mjs"
-import { gearFacts, goingFacts, joinAnd, keepsWhereaboutsPrivate, levelFacts, partyAnswer } from "./truth.mjs"
+import { gearFacts, goingFacts, joinAnd, joinOr, keepsWhereaboutsPrivate, levelFacts, partyAnswer } from "./truth.mjs"
 
 /**
  * @typedef {import("./schema.mjs").AnswerCard} AnswerCard
@@ -280,7 +280,7 @@ export function composeAnswer(reading, scene) {
         moment: "answer.hasBuff", facts: { ...facts, "hasBuff.has": had.length > 0 },
         slots: {
           ...slots, "buff.list": had.length ? joinAnd(/** @type {string[]} */ (had)) : undefined,
-          "buff.missing": lacked.length ? joinAnd(/** @type {string[]} */ (lacked)) : undefined,
+          "buff.missing": lacked.length ? joinOr(/** @type {string[]} */ (lacked)) : undefined,
         },
       }
     }

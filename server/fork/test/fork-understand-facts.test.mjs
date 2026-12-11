@@ -14,7 +14,7 @@ import { installFixture } from "../../../scripts/fork/understand-harness.mjs"
 import { loadUnderstandContent } from "../society/understand/content.mjs"
 import { installNames, readInstallTables } from "../society/understand/install.mjs"
 import { compass, createRoutes, distanceWords, moreWords, needsWords, partOfTown, placeFacts } from "../society/understand/places.mjs"
-import { buffPlan, cardsPhrase, gearFacts, goingFacts, isNoActMap, keepsWhereaboutsPrivate, levelFacts, partyAnswer, withArticle } from "../society/understand/truth.mjs"
+import { buffPlan, cardsPhrase, gearFacts, goingFacts, isNoActMap, joinAnd, joinOr, keepsWhereaboutsPrivate, levelFacts, partyAnswer, withArticle } from "../society/understand/truth.mjs"
 
 const names = installNames(await readInstallTables(installFixture))
 const unit = await loadUnderstandContent()
@@ -46,7 +46,7 @@ test("the gear formatter: refine, name and counted cards per part; nothing on a 
   assert.ok(gear)
   assert.equal(gear.weapon, "a +10 Zweihander with two Abysmal Knight Cards in it")
   assert.equal(gear.shield, null, "a two-handed weapon is not a shield")
-  assert.equal(gear.armor, "+9 Lord's Clothes with a Marc Card in it")
+  assert.equal(gear.armor, "+9 Lord's Clothes with a Marc Card in them")
   assert.equal(gear.accessories, "a Ring with a Mantis Card in it")
   assert.equal(gear.headgear, "a Tiara and Angled Glasses")
   assert.equal(gear.garment, null)
@@ -55,6 +55,12 @@ test("the gear formatter: refine, name and counted cards per part; nothing on a 
   const unknown = gearFacts([{ id: 9999, location: 2 }], names)
   assert.equal(unknown?.weapon, undefined, "an item the install doesn't name")
   assert.equal(gearFacts([], names)?.cards, null)
+})
+
+test("a list of what a bot has joins with and; what it lacks joins with or", () => {
+  assert.equal(joinAnd(["Blessing", "Increase AGI", "Gloria"]), "Blessing, Increase AGI and Gloria")
+  assert.equal(joinOr(["Increase AGI", "Gloria"]), "Increase AGI or Gloria")
+  assert.equal(joinOr(["Gloria"]), "Gloria")
 })
 
 test("level and class from the server's job id, the build's job level, and rebirth", () => {
@@ -220,8 +226,8 @@ test("the route cache keys by where an exit is measured from, and never keeps a 
   // With no map size the exit's side is measured from the asker: two askers on either side hear different sides.
   const north = routes.first("prontera", "prt_fild08", { origin: { x: 156, y: 300 } })
   const south = routes.first("prontera", "prt_fild08", { origin: { x: 156, y: 5 } })
-  assert.equal(north?.first, "head out the exit to the south")
-  assert.equal(south?.first, "head out the exit to the north")
+  assert.equal(north?.first, "head out the south exit")
+  assert.equal(south?.first, "head out the north exit")
   assert.equal(routes.size(), 2)
   assert.equal(routes.first("prontera", "nowhere"), undefined)
   assert.equal(routes.size(), 2, "the miss is not kept")

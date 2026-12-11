@@ -36,7 +36,7 @@ cards:
     beats:
       - who: a
         say:
-          - { neutral: true, say: ["The nearest {place.name} is to the {place.direction} of you, {place.where}. It's {place.distance}.", "There are {place.others} around {place.town} if that one's busy."] }
+          - { neutral: true, say: ["The nearest {place.name} is to the {place.direction} of you, {place.where}. It's {place.distance}.", "{place.town} has {place.others}, if another one is closer to where you're going."] }
   - id: answer.where.service.here.others.1
     tier: answer
     moment: answer.where
@@ -46,7 +46,7 @@ cards:
     beats:
       - who: a
         say:
-          - { neutral: true, say: ["The nearest {place.name} is to the {place.direction} of here, {place.where}. It's {place.distance}.", "There are {place.others} around {place.town} if that one's busy."] }
+          - { neutral: true, say: ["The nearest {place.name} is to the {place.direction} of here, {place.where}. It's {place.distance}.", "{place.town} has {place.others}, if another one is closer to where you're going."] }
   - id: answer.where.service.you.nowhere.1
     tier: answer
     moment: answer.where
@@ -72,11 +72,22 @@ cards:
     moment: answer.where
     reviewed: false
     cast: { a: {} }
-    needs: { place.type: { any: [service, helper] }, place.kind: { any: [here] }, place.direction: false }
+    needs: { place.type: { any: [service, helper] }, place.kind: { any: [here] }, place.direction: false, place.fromPlayer: true }
     beats:
       - who: a
         say:
-          - "You're standing right by the {place.name}, actually."
+          - { neutral: true, say: "You're standing right by the {place.name}." }
+  # Asked by whisper or in party chat, the bot measures from where it stands itself.
+  - id: answer.where.service.beside.here.1
+    tier: answer
+    moment: answer.where
+    reviewed: false
+    cast: { a: {} }
+    needs: { place.type: { any: [service, helper] }, place.kind: { any: [here] }, place.direction: false, place.fromPlayer: false }
+    beats:
+      - who: a
+        say:
+          - { neutral: true, say: "The {place.name} is right here next to me." }
   # A Tool Dealer inside a shop: the door on the street.
   - id: answer.where.service.door.you.1
     tier: answer
@@ -163,7 +174,7 @@ cards:
     beats:
       - who: a
         say:
-          - { neutral: true, say: ["That's {place.name}, which you get to from {place.town}. I'd go there first and ask again.", "You'll need {place.needs} before they change you."] }
+          - { neutral: true, say: ["That's {place.name}, which you get to from {place.town}, but I don't know the rest of the way from there.", "You'll need {place.needs} before they change you."] }
   - id: answer.where.dungeon.route.walk.1
     tier: answer
     moment: answer.where
@@ -217,17 +228,28 @@ cards:
     beats:
       - who: a
         say:
-          - { neutral: true, say: "You get to {place.name} from {place.town}, so I'd go there first and ask again." }
+          - { neutral: true, say: "You get to {place.name} from {place.town}, but I don't know the rest of the way from there." }
   - id: answer.where.dungeon.already.1
     tier: answer
     moment: answer.where
     reviewed: false
     cast: { a: {} }
-    needs: { place.type: { any: [dungeon] }, place.kind: { any: [already] } }
+    needs: { place.type: { any: [dungeon] }, place.kind: { any: [already] }, place.fromPlayer: true }
     beats:
       - who: a
         say:
-          - "You're already in {place.name}, as far as I can tell."
+          - { neutral: true, say: "You're already in {place.name}." }
+  # Asked by whisper or in party chat: the map is the bot's own, not the player's.
+  - id: answer.where.dungeon.already.me.1
+    tier: answer
+    moment: answer.where
+    reviewed: false
+    cast: { a: {} }
+    needs: { place.type: { any: [dungeon] }, place.kind: { any: [already] }, place.fromPlayer: false, route.fromHere: true }
+    beats:
+      - who: a
+        say:
+          - { neutral: true, say: "I'm in {place.name} myself right now." }
   - id: answer.where.town.route.walk.1
     tier: answer
     moment: answer.where
@@ -288,11 +310,21 @@ cards:
     moment: answer.where
     reviewed: false
     cast: { a: {} }
-    needs: { place.type: { any: [town] }, place.kind: { any: [already] } }
+    needs: { place.type: { any: [town] }, place.kind: { any: [already] }, place.fromPlayer: true }
     beats:
       - who: a
         say:
-          - "You're in {place.name} already, actually."
+          - { neutral: true, say: "You're already in {place.name}." }
+  - id: answer.where.town.already.me.1
+    tier: answer
+    moment: answer.where
+    reviewed: false
+    cast: { a: {} }
+    needs: { place.type: { any: [town] }, place.kind: { any: [already] }, place.fromPlayer: false, route.fromHere: true }
+    beats:
+      - who: a
+        say:
+          - { neutral: true, say: "I'm in {place.name} myself right now." }
 
   # The first step of the way, as a verb phrase from places.mjs; `route.arrives` says whether that step reaches the
   # place itself. Only the step the fork vouches for is named, never the rest of the way (spec 02, "Truth").
@@ -301,11 +333,21 @@ cards:
     moment: answer.where
     reviewed: false
     cast: { a: {} }
-    needs: { place.type: { any: [service] }, place.kind: { any: [route] }, route.fromHere: true }
+    needs: { place.type: { any: [service] }, place.kind: { any: [route] }, route.fromHere: true, route.arrives: true }
     beats:
       - who: a
         say:
           - { neutral: true, say: ["The {place.name} here isn't in town itself.", "From here, {route.first} to {route.to}, and you'll find it there."] }
+  - id: answer.where.service.route.short.2
+    tier: answer
+    moment: answer.where
+    reviewed: false
+    cast: { a: {} }
+    needs: { place.type: { any: [service] }, place.kind: { any: [route] }, route.fromHere: true, route.arrives: false }
+    beats:
+      - who: a
+        say:
+          - { neutral: true, say: ["The {place.name} here isn't in town itself.", "From here, {route.first} to {route.to}, and ask again there."] }
   - id: answer.where.job.route.2
     tier: answer
     moment: answer.where
@@ -336,6 +378,7 @@ cards:
       - who: a
         say:
           - "You can get to {place.name} from right here, actually. Just {route.first} to {route.to}."
+          - { neutral: true, say: "You can get to {place.name} from right here. Just {route.first} to {route.to}." }
   - id: answer.where.town.route.2
     tier: answer
     moment: answer.where
@@ -346,6 +389,7 @@ cards:
       - who: a
         say:
           - ["To get to {place.name} from here, {route.first} to {route.to} first.", "You can ask someone again there if you get turned around."]
+          - { neutral: true, say: "From here, {route.first} to {route.to} first, and ask again there." }
   - id: answer.where.town.route.arrives.2
     tier: answer
     moment: answer.where
@@ -362,11 +406,23 @@ cards:
     moment: answer.where
     reviewed: false
     cast: { a: {} }
-    needs: { place.type: { any: [town] }, place.kind: { any: [town] } }
+    needs: { place.type: { any: [town] }, place.kind: { any: [town] }, route.fromHere: true }
     beats:
       - who: a
         say:
           - "I'm honestly not sure of the best way to {place.name} from here, sorry."
+          - { neutral: true, say: "I don't know a good way to {place.name} from here." }
+  - id: answer.where.elsewhere.town.town.1
+    tier: answer
+    moment: answer.where
+    reviewed: false
+    cast: { a: {} }
+    needs: { place.type: { any: [town] }, place.kind: { any: [town] }, route.fromHere: false }
+    beats:
+      - who: a
+        say:
+          - "I'm honestly not sure of the best way to {place.name} from there, sorry."
+          - { neutral: true, say: "I don't know a good way to {place.name} from there." }
   # A job change place when the install has no name for its town or for the class it needs: the same answer,
   # leaving out what can't be named, rather than no answer.
   - id: answer.where.job.route.short.1
@@ -388,7 +444,7 @@ cards:
     beats:
       - who: a
         say:
-          - { neutral: true, say: "That's {place.name}, which you get to from {place.town}. I'd go there first and ask again." }
+          - { neutral: true, say: "That's {place.name}, which you get to from {place.town}, but I don't know the rest of the way from there." }
   - id: answer.where.job.door.short.1
     tier: answer
     moment: answer.where
@@ -421,7 +477,7 @@ cards:
     beats:
       - who: a
         say:
-          - { neutral: true, say: ["You want {place.name}.", "From there, {route.first} to {route.to} and ask again."] }
+          - { neutral: true, say: ["You want {place.name}.", "If you're starting from there, {route.first} to {route.to} and ask again."] }
   - id: answer.where.elsewhere.dungeon.1
     tier: answer
     moment: answer.where
@@ -431,7 +487,7 @@ cards:
     beats:
       - who: a
         say:
-          - { neutral: true, say: ["You get to {place.name} from {place.town}.", "From there, {route.first} to {route.to} and ask again on the way."] }
+          - { neutral: true, say: ["If you're starting from there, {route.first} to {route.to} and ask again on the way.", "You get to {place.name} from {place.town}."] }
   - id: answer.where.elsewhere.town.1
     tier: answer
     moment: answer.where
@@ -442,6 +498,7 @@ cards:
       - who: a
         say:
           - ["From there, {route.first} to {route.to} first.", "You can ask someone again there if you get turned around."]
+          - { neutral: true, say: "From there, {route.first} to {route.to} first, and ask again there." }
   - id: answer.where.elsewhere.town.arrives.1
     tier: answer
     moment: answer.where
@@ -456,6 +513,79 @@ cards:
     tier: answer
     moment: answer.where
     reviewed: false
+    cast: { a: {} }
+    needs: { place.type: { any: [service, helper] }, place.kind: { any: [town] }, place.town: true }
+    beats:
+      - who: a
+        say:
+          - { neutral: true, say: "You can find the {place.name} in {place.town}, but I can't tell you where in town from here." }
+
+  # Lines retired by the checker's review of 2b: each card names the reason and where its rewrite is.
+  - id: answer.where.service.others.retired.1
+    tier: answer
+    moment: answer.where
+    reviewed: false
+    retired: "The checker's review of 2b (2026-12-11): with two Kafras it read 'There are one more', and a Kafra serves everyone at once, so 'busy' was invented; rewritten in answer.where.service.you.others.1 and answer.where.service.here.others.1."
+    cast: { a: {} }
+    needs: { place.type: { any: [service, helper] }, place.kind: { any: [here] }, place.others: true }
+    beats:
+      - who: a
+        say:
+          - { neutral: true, say: ["The nearest {place.name} is to the {place.direction} of you, {place.where}. It's {place.distance}.", "There are {place.others} around {place.town} if that one's busy."] }
+          - { neutral: true, say: ["The nearest {place.name} is to the {place.direction} of here, {place.where}. It's {place.distance}.", "There are {place.others} around {place.town} if that one's busy."] }
+  - id: answer.where.service.beside.retired.1
+    tier: answer
+    moment: answer.where
+    reviewed: false
+    retired: "The checker's review of 2b (2026-12-11): false when asked by whisper or in party chat, where the bot measures from itself; split into answer.where.service.beside.1 and answer.where.service.beside.here.1."
+    cast: { a: {} }
+    needs: { place.type: { any: [service, helper] }, place.kind: { any: [here] }, place.direction: false }
+    beats:
+      - who: a
+        say:
+          - "You're standing right by the {place.name}, actually."
+  - id: answer.where.already.retired.1
+    tier: answer
+    moment: answer.where
+    reviewed: false
+    retired: "The checker's review of 2b (2026-12-11): both read the bot's map, so a whisper from elsewhere made them false; split by place.fromPlayer into the already and already.me cards."
+    cast: { a: {} }
+    needs: { place.type: { any: [town, dungeon] }, place.kind: { any: [already] } }
+    beats:
+      - who: a
+        say:
+          - "You're in {place.name} already, actually."
+          - "You're already in {place.name}, as far as I can tell."
+  - id: answer.where.town.retired.1
+    tier: answer
+    moment: answer.where
+    reviewed: false
+    retired: "The checker's review of 2b (2026-12-11): these play when no first step is vouched for, which includes a bot standing in that town already, where 'go there first' is wrong; rewritten in answer.where.job.town.1, answer.where.dungeon.town.1 and answer.where.job.town.short.1."
+    cast: { a: {} }
+    needs: { place.type: { any: [job, dungeon] }, place.kind: { any: [town] } }
+    beats:
+      - who: a
+        say:
+          - { neutral: true, say: ["That's {place.name}, which you get to from {place.town}. I'd go there first and ask again.", "You'll need {place.needs} before they change you."] }
+          - { neutral: true, say: "You get to {place.name} from {place.town}, so I'd go there first and ask again." }
+          - { neutral: true, say: "That's {place.name}, which you get to from {place.town}. I'd go there first and ask again." }
+  - id: answer.where.elsewhere.retired.1
+    tier: answer
+    moment: answer.where
+    reviewed: false
+    retired: "The checker's review of 2b (2026-12-11): 'From there' pointed back at the place or its town, not at the town the player named; rewritten in answer.where.elsewhere.job.1 and answer.where.elsewhere.dungeon.1."
+    cast: { a: {} }
+    needs: { place.type: { any: [job, dungeon] }, place.kind: { any: [route] }, route.fromHere: false }
+    beats:
+      - who: a
+        say:
+          - { neutral: true, say: ["You want {place.name}.", "From there, {route.first} to {route.to} and ask again."] }
+          - { neutral: true, say: ["You get to {place.name} from {place.town}.", "From there, {route.first} to {route.to} and ask again on the way."] }
+  - id: answer.where.elsewhere.service.retired.1
+    tier: answer
+    moment: answer.where
+    reviewed: false
+    retired: "The checker's review of 2b (2026-12-11): it read 'There's a Healer & Buffer in Prontera' while the other service lines name the place with 'the'; rewritten in answer.where.elsewhere.service.1."
     cast: { a: {} }
     needs: { place.type: { any: [service, helper] }, place.kind: { any: [town] }, place.town: true }
     beats:

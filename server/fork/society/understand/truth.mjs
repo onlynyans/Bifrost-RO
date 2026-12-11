@@ -76,6 +76,12 @@ export function joinAnd(list) {
   return `${list.slice(0, -1).join(", ")} and ${list.at(-1)}`
 }
 
+/** "a", "a or b", "a, b or c": what a bot lacks ("I don't have Increase AGI or Gloria", never "and"). @param {readonly string[]} list */
+export function joinOr(list) {
+  if (list.length <= 1) return list[0] ?? ""
+  return `${list.slice(0, -1).join(", ")} or ${list.at(-1)}`
+}
+
 /**
  * The gear formatter: each part's phrase (refine, name, counted cards), null for a part with nothing on it, and
  * `cards` for every card in the gear. Undefined when the inventory hasn't arrived yet after sign-in; a part whose
@@ -109,7 +115,8 @@ export function gearFacts(equipped, names) {
         break
       }
       allCards.push(...(item.cards ?? []))
-      phrases.push(cards ? `${withArticle(name, item.refine ?? 0)} with ${cards} in it` : withArticle(name, item.refine ?? 0))
+      // "Variant Shoes with a Verit Card in them": the same plural test withArticle uses.
+      phrases.push(cards ? `${withArticle(name, item.refine ?? 0)} with ${cards} in ${/[^s]s$/.test(name) ? "them" : "it"}` : withArticle(name, item.refine ?? 0))
     }
     facts[part] = phrases.length === items.length ? joinAnd(phrases) : undefined
     if (facts[part] === undefined) cardsKnown = false
