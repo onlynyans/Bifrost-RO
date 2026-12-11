@@ -165,9 +165,15 @@ test("choosing a card takes under 50 microseconds", () => {
   for (let index = 0; index < 600; index++) heard.record(`${index % 3}/L`, `test.perf.${Math.floor(random() * 300)}`, 10 * hour - random() * 2 * hour)
   const at = moment({ heard, listeners: ["0/L", "1/L"], random, fill: { town: "prontera", names: { map: (/** @type {string} */ id) => id } } })
   for (let index = 0; index < 2000; index++) chooseCard(content, "idle", at)
-  const rounds = 20000
-  const started = process.hrtime.bigint()
-  for (let index = 0; index < rounds; index++) chooseCard(content, "idle", at)
-  const micros = Number(process.hrtime.bigint() - started) / 1000 / rounds
-  assert.ok(micros < 50, `${micros.toFixed(1)} us a choice over 300 cards`)
+  // Ten batches, judged by the fastest: other work on the machine (`node --test` runs every file at once, and CI has
+  // few cores) only ever adds time to a batch, so the fastest is the code's own cost.
+  const batches = 10
+  const rounds = 2000
+  let fastest = Infinity
+  for (let batch = 0; batch < batches; batch++) {
+    const started = process.hrtime.bigint()
+    for (let index = 0; index < rounds; index++) chooseCard(content, "idle", at)
+    fastest = Math.min(fastest, Number(process.hrtime.bigint() - started) / 1000 / rounds)
+  }
+  assert.ok(fastest < 50, `${fastest.toFixed(1)} us a choice over 300 cards, in the fastest of ${batches} batches`)
 })
