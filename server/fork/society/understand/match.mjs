@@ -49,7 +49,9 @@ export const entityKinds = Object.freeze(["buff", "place", "part", "refine"])
  * @typedef {object} Context  who heard the message
  * @property {"whisper" | "public" | "party"} channel
  * @property {string} [self]  the bot whispered
- * @property {Iterable<string>} hearing  bots that can hear it: within 7 cells in public, in the party, the bot whispered
+ * @property {Iterable<string> | (() => Iterable<string>)} hearing  bots that can hear it: within 7 cells in public, in
+ *   the party, the bot whispered. A function is called only when a bot's name is in the message, so finding who
+ *   hears a public line waits until the line names one (the review of 2b: most lines name nobody)
  * @property {boolean} [smith]  the bot whispered is a Blacksmith or Whitesmith ("ar" is Adrenaline Rush to it)
  * @typedef {object} Understood
  * @property {true} understood
@@ -161,7 +163,12 @@ export function createMatcher(lexicon, { roster = [], gameWords = new Set() } = 
     if (!body) return { understood: false, reason: "empty" }
     // Text in another script is not understood (spec 02, edge cases); his code gets it as today.
     if (/[^\x00-\x7f]/.test(body)) return { understood: false, reason: "not plain ASCII" }
-    const hearing = new Set([...context.hearing].map(name => name.toLowerCase()))
+    /** @type {Set<string> | undefined} */
+    let heard
+    const hearing = {
+      /** @param {string} name */
+      has: name => (heard ??= new Set([...(typeof context.hearing === "function" ? context.hearing() : context.hearing)].map(one => one.toLowerCase()))).has(name),
+    }
     const self = context.self?.toLowerCase()
     let addressedTo = whisper ? context.self : undefined
     let addressed = false

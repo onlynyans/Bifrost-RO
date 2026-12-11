@@ -39,8 +39,10 @@ export const struckLimit = 5000
 /** How many records of one day and town are sent at most: the record's own cap for a day (log.mjs). */
 export const recordLimit = 5000
 
-/** The settings the save action takes. The struck list sits in the same file and has an action of its own (strike). */
+/** The settings the page is shown. The struck list sits in the same file and has an action of its own (strike). */
 const settingKeys = /** @type {Exclude<keyof typeof settingsDefaults, "struck">[]} */ (Object.keys(settingsDefaults).filter(key => key !== "struck"))
+/** The settings Town talk's save takes: Being understood's section has its own (`understood.save`), and a Town talk save must never replace it. */
+const savedByTownTalk = settingKeys.filter(key => key !== "understood")
 /** A card's id, as schema 1 writes it (schema.mjs) and as the tagged copy of his lines builds it (cards.mjs). */
 const cardId = /^[a-z0-9-]+(?:\.[a-z0-9-]+)*$/
 /** A map's folder in the talk record (log.mjs `folderOf`) and a day's file. */
@@ -291,7 +293,7 @@ export function createTalkActions(root, { now = Date.now, alive = isAlive, conte
     async save({ settings }) {
       if (!isMap(settings)) throw refuse("settings: the settings to change, by name")
       const given = /** @type {Record<string, unknown>} */ (settings)
-      const unknown = Object.keys(given).filter(key => !settingKeys.includes(/** @type {any} */ (key)))
+      const unknown = Object.keys(given).filter(key => !savedByTownTalk.includes(/** @type {any} */ (key)))
       if (unknown.length) throw refuse(`unknown setting ${unknown.join(", ")}`)
       const { problems } = checkSettings(given)
       // checkSettings says what it would use in place of a bad value; here the value is refused, so that part goes.
@@ -345,15 +347,12 @@ export function createTalkActions(root, { now = Date.now, alive = isAlive, conte
      */
     async run(input) {
       const action = String(input.action)
-      if (action.startsWith(understoodPrefix)) {
-        const name = action.slice(understoodPrefix.length)
-        if (!Object.hasOwn(understoodActions, name)) throw refuse(`unknown Being understood action ${name}`)
-        return /** @type {Record<string, (input: any) => Promise<unknown>>} */ (understoodActions)[name](input)
-      }
-      const name = action.slice(prefix.length)
-      if (!Object.hasOwn(actions, name)) throw refuse(`unknown Town talk action ${name}`)
+      const understood = action.startsWith(understoodPrefix)
+      const name = action.slice((understood ? understoodPrefix : prefix).length)
+      const table = /** @type {Record<string, (input: any) => Promise<unknown>>} */ (understood ? understoodActions : actions)
+      if (!Object.hasOwn(table, name)) throw refuse(understood ? `unknown Being understood action ${name}` : `unknown Town talk action ${name}`)
       try {
-        return await /** @type {Record<string, (input: any) => Promise<unknown>>} */ (actions)[name](input)
+        return await table[name](input)
       } catch (error) {
         if (Number.isInteger(/** @type {any} */ (error)?.status)) throw error
         // His server answers 400 for an error without a status; a fault of this module's own is a 500.

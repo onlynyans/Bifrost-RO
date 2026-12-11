@@ -232,7 +232,8 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
     }, ms),
     tell, contentDir: understandDir,
   })
-  observer.listen(heardAs => meter.time("understood", () => understanding.hear(heardAs)), understandFault)
+  // The switch is read before a chat event becomes data, so with Being understood off his chat handlers pay one call.
+  observer.listen(heardAs => meter.time("understood", () => understanding.hear(heardAs)), understandFault, understanding.listening)
   director = createDirector({ observer, stage, state: () => current, heard, log: talk, fits, playNow, wallNow: wall, hearingMargin, random, answering: username => understanding.answering(username) })
   const swap = createSwap({ state: () => current, kindOf, heard, log: talk, fits, playNow, wallNow: wall, random, gapOf: director.gapOf, speaking: stage.speaking, spoke: director.spoke, follow: stage.start })
   /** @type {import("./observe.mjs").Decide} */

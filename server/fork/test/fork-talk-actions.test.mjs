@@ -60,6 +60,8 @@ test("settings: bad input is refused with its reason, and the file stays as it w
   await refused(ask(actions, "save", { settings: { townTak: true } }), 400, /unknown setting townTak/)
   // The struck list has its own action, and the version is the file's own.
   await refused(ask(actions, "save", { settings: { struck: ["a.card"] } }), 400, /unknown setting struck/)
+  // Being understood's section is saved only by its own action, so a Town talk save can't replace it (the review of 2b).
+  await refused(ask(actions, "save", { settings: { understood: { on: true } } }), 400, /unknown setting understood/)
   await refused(ask(actions, "save", { settings: { version: 2 } }), 400, /unknown setting version/)
   assert.equal(readFileSync(society(root, "settings.json"), "utf8"), before, "one bad value refuses the whole save")
   await refused(ask(actions, "nonsense"), 400, /unknown Town talk action nonsense/)
