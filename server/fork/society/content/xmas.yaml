@@ -1,0 +1,665 @@
+# Bifrost fork, living world (spec 01, phase 1e, batch 4): Lutie's own lines. Lutie's map id is xmas. Facts from
+# docs/living-world/world/towns.md (Lutie), each sure there unless a comment says otherwise, and from rAthena at the
+# pinned commit (read in .bifrost/rathena): the Christmas town in snow, belonging to no nation, reached for nothing
+# through a man in Al De Baran who sets people down in Lutie Field (rA npc/pre-re/cities/lutie.txt:11;
+# npc/cities/lutie.txt:17-60); the way home is a warp at the field's south end, near where he sets them down (rA
+# npc/warps/fields/lutie_fild.txt:16-18). No Kafra and no town guide in the Pre-Renewal scripts. Santa's house up the
+# road north of the square, and the Toy Factory at the road's end (143,314); the church in the north-west (104,289);
+# the talking snowman south-west of the square (134,112), by a second Christmas tree and a bench; the tool shop
+# (door 120,131) and the gift shop (door 174,131) either side of the square, and the weapon shop to the north-east
+# (173,160). Monsters and maps from rA npc/pre-re/mobs (fields/lutie.txt, dungeons/xmas_dun.txt); the install names
+# monster 1252 Hatii, so it is always the slot.
+#
+# Where the crowd stands: the Town Square (147,134), just south of the big Christmas tree, heaped with gifts. Square
+# lines need the town and the district (Niflheim has a Town Square too), or the town and the tree (place.here:
+# christmas-tree). A line naming snow or the snowman needs snow (place.features). Nothing is said of falling snow,
+# which is Bifrost's weather, nor of the cold. Bifrost's own Healer, Warper and Battleground Recruiter stand by the
+# tree too; no line names them. See town.yaml for how the voices on variants work.
+schema: 1
+cards:
+  # ---- Anywhere in Lutie ----
+
+  # Mr. Claus in Al De Baran (223,222) sends people to Lutie Field (xmas_fild01 78,68) for nothing (rA
+  # npc/pre-re/cities/lutie.txt:11; npc/cities/lutie.txt:39-52). The field reaches town at its north edge (69 to 90,252
+  # warp to xmas 149,44), about 185 cells up from where he sets people down (rA npc/warps/fields/lutie_fild.txt:16-17).
+  - id: lutie.town.way-up
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [xmas] }
+    beats:
+      - who: a
+        say:
+          - "The man in Al De Baran sends people up here for nothing, but he sets you down at the far end of the field, so the walk into town still takes a good while."
+          - voices: [eager]
+            say: "Does anyone know why the man in Al De Baran doesn't charge for the trip up here? Does he just like sending people to Lutie?"
+          - voices: [courteous]
+            say: "I'm grateful to the man in Al De Baran for the free trip, I must say. The field is long, though, and I'd gladly have paid him to set me down nearer the town."
+          - voices: [cold-certain]
+            say: "I never come up to Lutie for a single hunt. The field is too long."
+          - voices: [sarcastic]
+            say: "I just love how the free trip up drops everyone a whole field away from town."
+          - voices: [gloomy]
+            say: "Later I'll walk that whole field back down, and something will chase me."
+          - voices: [mercenary]
+            say: "I'd charge three hundred zeny a head for the trip up, if I ran it."
+          - voices: [mean]
+            say: "People who moan about the walk up the field should have stayed in Al De Baran."
+
+  # No Kafra employee stands on the town map in rAthena's Pre-Renewal scripts (towns.md, "Not here", sure).
+  - id: lutie.town.no-kafra
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [xmas] }
+    beats:
+      - who: a
+        say:
+          - "There's no Kafra anywhere in Lutie, so nothing goes into storage until I'm in a town that has one. Whatever the Toy Factory drops, I carry."
+          - voices: [caretaker]
+            say: "If anyone's going into the Toy Factory, go easy on what you pick up, please. There's no Kafra in Lutie, so it all stays in your bag until you leave, and that gets heavy."
+          - voices: [hearty]
+            say: "No Kafra up here, so whatever I find, I carry! Good training for the legs, and I'll have earned a big meal after."
+          - voices: [direct]
+            say: "I'm going down to Al De Baran's Kafra once my bag's full."
+          - voices: [indifferent]
+            say: "There's no Kafra here, but I only come up for cards, and those weigh almost nothing."
+          - voices: [gloomy]
+            say: "There's no Kafra up here, so I'll be overweight long before I'm done."
+          - voices: [cold-certain]
+            say: "I leave Lutie when my bag is full. There is no Kafra to empty it."
+          - voices: [arrogant]
+            say: "A town with no Kafra has no business sitting this close to a dungeon."
+          - voices: [polite-contempt]
+            say: "Lutie has no Kafra at all, I see. Has nobody told the town how useful one would be?"
+
+  # The Toy Factory's first floor, xmas_dun01 (the Toy Factory Warehouse): 40 Cookies and 40 Christmas Cookies, levels
+  # 25 and 28, among Marin, Poporing and Drops (rA npc/pre-re/mobs/dungeons/xmas_dun.txt). Every bot is level 50 or more.
+  - id: lutie.town.toy-factory
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [xmas] }
+    beats:
+      - who: a
+        say:
+          - "The Toy Factory's first floor is mostly {monster:1265}s and {monster:1246}s. They're no trouble at my level, so I go there for an easy hour."
+          - voices: [hearty]
+            say: "The {monster:1265}s in the Toy Factory drop {item:538}s you can really eat! I'm going up for a bagful, who's coming?"
+          - voices: [teasing]
+            say: "I'll bet anyone here a dinner that nobody has ever lost a fight to a {monster:1265} in the Toy Factory. Any takers?"
+          - voices: [easy]
+            say: "The Toy Factory's first floor is my favourite kind of hunting. The {monster:1265}s hardly fight back, and nobody expects much of you up there."
+          - voices: [arrogant]
+            say: "The Toy Factory's first floor is for people who cannot manage anything harder."
+          - voices: [indifferent]
+            say: "The Toy Factory is quiet, and that's mostly why I go."
+          - voices: [sarcastic]
+            say: "Off to face the fearsome {monster:1265}s in the Toy Factory, so wish me luck."
+          - voices: [mean]
+            say: "People spend whole hours up there hitting {monster:1265}s for cookies, and it's sad to watch."
+
+  # The second floor, xmas_dun02 (the Toy Monitoring Room): Stormy Knight (1251), an MVP back an hour after it dies,
+  # among 50 Myst Cases (gift boxes) and 35 Cruisers (toy soldiers) (rA npc/pre-re/mobs/dungeons/xmas_dun.txt; towns.md,
+  # People and culture).
+  - id: lutie.town.stormy-knight
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [xmas] }
+    beats:
+      - who: a
+        say:
+          - "{monster:1251} is up on the Toy Factory's second floor, in among all the {monster:1249}s. I'd like to see it once, just not on my own."
+          - voices: [devoted]
+            say: "I will go up to {monster:1251} with anyone who asks, and I will stay beside them until they are ready to leave."
+          - voices: [ominous]
+            say: "The Toy Factory's second floor is all gift boxes and little toy soldiers, with {monster:1251} somewhere in the middle. It's such a pretty place to die!"
+          - voices: [cold-certain]
+            say: "I go up to {monster:1251} only with a Priest behind me."
+          - voices: [mercenary]
+            say: "For first pick of the drops, I'll come up for {monster:1251}."
+          - voices: [cutting]
+            say: "The {monster:1249}s on the second floor waste more time than {monster:1251} ever does."
+          - voices: [polite-contempt]
+            say: "{monster:1251} is upstairs in the Toy Factory, for anyone who has quite finished with the Cookies."
+
+  # Lutie Field (xmas_fild01): Hatii (1252), the field's MVP, back two hours after it dies; one Baby Hatii (1515); 35
+  # Marin and 20 Sasquatch (rA npc/pre-re/mobs/fields/lutie.txt). Hatii is level 73 (the install's monster table).
+  - id: lutie.town.hatii
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [xmas] }
+    beats:
+      - who: a
+        say:
+          - ["{monster:1252} walks the field south of town, and there's a {monster:1515} out there too.", "Most days I only meet the odd {monster:1243} on the way, and that suits me."]
+          - voices: [precise]
+            say: "Before I cross the field south of town, I ask who has seen {monster:1252} lately. It's level seventy-three, and it walks the whole field."
+          - voices: [eager]
+            say: "Has anyone seen {monster:1252} in the field out there? Is it big? Does it come anywhere near the road?"
+          - voices: [devoted]
+            say: "If anyone has to cross the field and is worried about {monster:1252}, I will walk with them as far as the warp."
+          - voices: [gloomy]
+            say: "{monster:1252} is somewhere in that field, and with my luck it's near the road."
+          - voices: [mean]
+            say: "I won't feel sorry for anyone {monster:1252} catches out in that field on their own."
+          - voices: [direct]
+            say: "{monster:1252} walks the field south of town. I won't cross it alone."
+          - voices: [arrogant]
+            say: "{monster:1252} would be a fair fight if people didn't arrive half dead from the field."
+
+  # The Snowman (134,112), south-west of the square by the second Christmas tree and a bench, talks; the town's people
+  # say more and more visitors come to see him and that he stands alone (rA npc/cities/lutie.txt:100-140, 451;
+  # sheets-batch4, the snowman picture).
+  - id: lutie.town.snowman
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [xmas] }
+      place.features: { all: [snow] }
+    beats:
+      - who: a
+        say:
+          - "Has anyone talked to the snowman down by the other tree? He actually talks back, and people say more and more visitors come up just to see him."
+          - voices: [gentle]
+            say: "I think the snowman by the bench gets lonely, standing out there on his own. If anyone passes him, would you say something kind? He does talk back."
+          - voices: [shy]
+            say: "I keep wondering how a snowman learned to talk. Does anyone know? I, um, didn't want to ask him myself."
+          - voices: [indifferent]
+            say: "The snowman talks. I'm not sure why that impresses anyone."
+          - voices: [sarcastic]
+            say: "The snowman talks back, how wonderful. Does he do anything else, or is that it?"
+          - voices: [polite-contempt]
+            say: "Visitors climb all this way to chat with a snowman, I'm told, and I'm sure he finds them riveting."
+
+  # The Tool Dealer (xmas_in 40,38; door 120,131, west of the square) sells Yggdrasil Leaves (610), as Al De Baran's
+  # does; only the tool shops of six towns do, and Prontera's is not one (rA npc/merchants/shops.txt:62,193). The card
+  # plays anywhere in Lutie, so its lines say "west of the square", never "here".
+  - id: lutie.town.yggdrasil-leaf
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [xmas] }
+    beats:
+      - who: a
+        say:
+          - "The tool shop west of the square sells the {item:610}, which only a few tool shops do. I stock up there before anything long."
+          - voices: [precise]
+            say: "Only a handful of tool shops sell the {item:610}, so I buy mine at the one west of the Town Square, or at Al De Baran's."
+          - voices: [caretaker]
+            say: "Anyone heading somewhere dangerous should buy a {item:610} at the tool shop west of the square, since most towns don't sell it."
+          - voices: [mercenary]
+            say: "I'll fetch a {item:610} from the tool shop west of the square for fifty zeny."
+          - voices: [cold-certain]
+            say: "I buy {item:610}s here before every long hunt. Few shops carry them."
+          - voices: [arrogant]
+            say: "Few people think to buy {item:610}s in Lutie, though the tool shop has plenty."
+
+  # The Weapon Dealer (xmas_in 174,98; doors 173,160 and 181,169, north-east of the square) sells eight daggers, from
+  # the Knife (1201) to the Damascus (1222), and no other weapon; an Armor Dealer stands in the same building (xmas_in
+  # 168,104) (rA npc/merchants/shops.txt:194-196; towns.md, "weapon and armour shop"). Many classes use daggers.
+# Al De Baran's Weapon Dealer sells the same eight daggers (shops.txt:60). The Damascus is the strongest of the eight
+# (item_db), so "worth the money" is cutting's opinion. No line jokes that a Knight finds no sword here (Comodo keeps
+# the joke of a weapon shop with one kind of weapon).
+  - id: lutie.town.daggers
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [xmas] }
+    beats:
+      - who: a
+        say:
+          - ["The weapon shop north-east of the square sells the same eight daggers as Al De Baran's, and nothing else.", "I only go in for the armour dealer who shares the building."]
+          - voices: [blunt]
+            say: "Don't bother with the weapon shop here unless you want a dagger. It's eight kinds of dagger and not one other weapon."
+          - voices: [easy]
+            say: "The weapon shop only has daggers, which suits me fine. They're light, and I'm not carrying anything heavy round a town with no Kafra."
+          - voices: [cutting]
+            say: "Of the eight daggers in Lutie's weapon shop, only the {item:1222} is worth the money."
+          - voices: [direct]
+            say: "The weapon shop here only sells daggers. I'm only after its armour dealer."
+          - voices: [mean]
+            say: "Only a lost Rogue waits for Lutie to buy daggers Al De Baran already sells."
+          - voices: [polite-contempt]
+            say: "How clever of the weapon dealer here to find eight different ways to sell a dagger."
+
+  # The Gift Seller (xmas_in 169,34; door 174,131, east of the square) sells a Flower Ring, a Bouquet, a Witherless
+  # Rose, China, a Glass Bead, a Puppet and a Diamond Ring (2613) (rA npc/merchants/shops.txt:195; towns.md).
+  - id: lutie.town.gift-shop
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [xmas] }
+    beats:
+      - who: a
+        say:
+          - "The gift shop east of the square sells a {item:2613}, of all things, so I'm going in to have a look at it."
+          - voices: [vain]
+            say: "The gift shop has a {item:2613}, and I can't think of anyone it would suit better than me. Someone thoughtful would buy it for me."
+          - voices: [teasing]
+            say: "Whoever buys a {item:2613} at the gift shop up here, I want to know who it's for. Any guesses?"
+          - voices: [gentle]
+            say: ["Would a {item:740} from the gift shop be a silly present for a grown-up?", "I'd like to give something to a friend, and I don't want it to seem childish."]
+          - voices: [sarcastic]
+            say: "Oh good, the gift shop sells a {item:2613}, just what every adventurer needs."
+          - voices: [polite-contempt]
+            say: "The gift shop keeps a {item:2613} for visitors with more zeny than sense, I gather."
+          - voices: [mercenary]
+            say: "Pay me ten percent and I'll deliver anything from the gift shop for you."
+
+  # The church in the north-west: door 104,289 (rA warps/cities/lutie.txt), a snow-roofed building whose double doors
+  # each carry a cross above a wreath (sheets-batch4-final, the church picture).
+  - id: lutie.town.church
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [xmas] }
+      place.features: { all: [church] }
+    beats:
+      - who: a
+        say:
+          - "There's a little church up in the north-west corner, with a wreath on each of its doors. I go and sit in it whenever the square gets too loud."
+          - voices: [gentle]
+            say: "If anyone needs somewhere quiet, the church in the north-west is very peaceful. Forgive me, I just think people walk past it without looking."
+          - voices: [courteous]
+            say: "I'm going up to the church in the north-west for a while, if anyone would like to come. The doors alone are worth the walk, with their crosses and wreaths."
+          - voices: [verdict]
+            say: "Nobody uses the church in the north-west. That is why I go there."
+          - voices: [gloomy]
+            say: "A quiet hour in the church won't stop me dying on the second floor."
+          - voices: [cold-certain]
+            say: "I am going to the church in the north-west, where it is quiet."
+
+  # Lutie's people lived apart for centuries making toys in the factory (towns.md, In short: IWC, likely). Said as
+  # hearsay. The town has one tool shop and no Kafra (above).
+  - id: lutie.town.toy-makers
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [xmas] }
+    beats:
+      - who: a
+        say:
+          - "People say the folk in Lutie spent hundreds of years making toys in that factory without the rest of the world knowing. I'd like to know who the toys were for."
+          - voices: [ominous]
+            say: "They say Lutie made toys in secret for centuries. Keeping a secret that long takes real dedication, and I do admire dedication!"
+          - voices: [eager]
+            say: "Is it true the people here made toys for hundreds of years without anyone knowing? Who were they making them all for?"
+          - voices: [polite-contempt]
+            say: "I'm told Lutie made toys in secret for centuries, and I do admire how fiercely its toys now greet visitors."
+          - voices: [cutting]
+            say: "Lutie made toys for centuries, and the only ones left are in the factory, biting people."
+
+  # The man east of Santa's house (xmas 176,236) warns visitors about the Lutie Flu: his little boy had it, the snow
+  # kept melting on the boy's forehead, and he cooled the fever with an Ice Poring he found in the Christmas dungeon
+  # (rA npc/cities/lutie.txt:318-440, his talk to anyone not on the snowman quest). He is never named. Written after
+  # the checker's reading, in place of the Bard-test card (Comodo keeps the snowman test).
+  - id: lutie.town.lutie-flu
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [xmas] }
+      place.features: { all: [snow] }
+    beats:
+      - who: a
+        say:
+          - ["The man east of Santa's house warns visitors about something called the Lutie Flu.", "His little boy had it once, and he says the snow kept melting on the boy's forehead before it could cool him down."]
+          - voices: [gentle]
+            say: "The man east of Santa's house says his little boy once had the Lutie Flu. I'm so glad the boy got better, it sounds like a frightening night."
+          - voices: [caretaker]
+            say: "Please look after yourselves up here. The man east of Santa's house says there's such a thing as the Lutie Flu, and his own boy caught it."
+          - voices: [eager]
+            say: "Has anyone heard of the Lutie Flu? The man east of Santa's house says his boy had it. Is it only in Lutie? Can adventurers catch it too?"
+          - voices: [ominous]
+            say: "There's an illness up here called the Lutie Flu, and the man east of Santa's house nearly lost his boy to it. He tells the story so cheerfully, too!"
+          - voices: [gloomy]
+            say: "If there's a Lutie Flu going round, I'll catch it before I leave."
+          - voices: [indifferent]
+            say: "The man east of Santa's house talks about a Lutie Flu. I've never caught it."
+          - voices: [sarcastic]
+            say: "Lutie even has its own flu, so it really does think of everything."
+          - voices: [direct]
+            say: "Has anyone caught the Lutie Flu? A man up north says it's real."
+          - voices: [cold-certain]
+            say: "The Lutie Flu is real. A man up north nearly lost his son to it."
+          - voices: [mean]
+            say: "The man up north tells his Lutie Flu story to anyone who talks to him."
+
+  # ---- The Town Square, where the crowd stands ----
+
+  # The big Christmas tree just north of the square, gifts heaped at its foot (towns.yaml, christmas-tree; sheets-batch4-
+  # final, the square picture). Nothing is claimed of what the gifts hold.
+  - id: lutie.square.tree-gifts
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [xmas] }
+      place.here: { all: [christmas-tree] }
+    beats:
+      - who: a
+        say:
+          - "I keep wondering who all the presents under this Christmas tree are for, since nobody ever seems to take one home."
+          - voices: [eager]
+            say: "Are the presents under the Christmas tree real? Can anyone open one? Has anybody tried?"
+          - voices: [ominous]
+            say: "All those presents under the Christmas tree, and nobody touches a single one. I wonder what happened to the last person who tried!"
+          - voices: [mercenary]
+            say: "If anyone gets one of the presents under the Christmas tree open, I want a cut."
+          - voices: [sarcastic]
+            say: "Those presents under the Christmas tree look wonderful, not that anyone's ever allowed to open one."
+          - voices: [gloomy]
+            say: "Someone will open those presents under the tree one day, and I'll miss it."
+          - voices: [direct]
+            say: "Has anyone opened one of the presents under the Christmas tree?"
+
+  # The same tree, with garlands and baubles (sheets-batch4-final, the square picture).
+  - id: lutie.square.tree-baubles
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [xmas] }
+      place.district: { any: [Town Square] }
+      place.here: { all: [christmas-tree] }
+    beats:
+      - who: a
+        say:
+          - "Whoever hung the baubles at the top of this Christmas tree must have had a very long ladder. I'd love to have watched them do it."
+          - voices: [grand]
+            say: "This is the finest Christmas tree I have ever stood beside, and whoever hung those baubles deserves to be thanked by name!"
+          - voices: [shy]
+            say: "Um, is it all right to stand this close to the Christmas tree? I-I just like looking at the baubles."
+          - voices: [cold-certain]
+            say: "I wait by this Christmas tree until the Toy Factory empties out."
+          - voices: [arrogant]
+            say: "This Christmas tree is far too big for a square this small."
+          - voices: [indifferent]
+            say: "It's a nice enough Christmas tree. I'm only here to sort my bag."
+          - voices: [polite-contempt]
+            say: "Someone took such care over this Christmas tree, my dear, and so much less over the shops around it."
+          - voices: [direct]
+            say: "This Christmas tree is easy to find. I'll wait here for a bit."
+          - voices: [cutting]
+            say: "The baubles on this tree are hung far too high for anyone to see them properly."
+
+  # Beside the tree (xmas 146,136) stands a man who, only when someone talks to him, sings "Merry Christmas" in his
+  # dialogue and says he is thinking up a show for two children who no longer laugh at his jokes; he has no npctalk,
+  # so nobody in the square hears singing (rA npc/cities/lutie.txt:767-840). The two children (xmas 206,168, east of
+  # the square) call his show boring (lutie.txt:841-880). He is never named.
+  - id: lutie.square.singer
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [xmas] }
+      place.district: { any: [Town Square] }
+      place.here: { all: [christmas-tree] }
+    beats:
+      - who: a
+        say:
+          - "If you talk to the fellow in front of the tree, he'll tell you about the two kids who don't laugh at his jokes anymore. It's a bit sad, really."
+          - voices: [gentle]
+            say: "Has anyone spoken to the man by the tree? He's worried the two children he puts on shows for have stopped laughing, and I think he'd like some company."
+          - voices: [teasing]
+            say: "Somebody go and laugh at the jokes of the man by the tree, would you? I'd do it myself, but he'd know I was pretending."
+          - voices: [cutting]
+            say: "The man by the tree can't see why the children stopped laughing, and his jokes explain it."
+          - voices: [sarcastic]
+            say: "The man by the tree is writing better jokes, and I simply can't wait to hear them."
+          - voices: [mean]
+            say: "The kids east of the square call the man by the tree boring, and they're right."
+          - voices: [arrogant]
+            say: "The man by the tree needs better jokes, not a bigger show."
+
+  # Toy Factory Road runs north from the square past Santa's house (doors 142 to 149,239 to 258) to the Toy Factory's
+  # door (143,314) (rA npc/warps/cities/lutie.txt; warps/dungeons/xmas_dun.txt:16; towns.md, district names).
+  - id: lutie.square.factory-road
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [xmas] }
+      place.district: { any: [Town Square] }
+    beats:
+      - who: a
+        say:
+          - "From here I'm heading straight up the north road, past Santa's house, to the Toy Factory. If anyone wants to come along, I'll wait a few minutes."
+          - voices: [courteous]
+            say: "I'm walking up to the Toy Factory shortly, past Santa's house. Anyone is welcome to come along, of course, and I'll keep to whatever pace suits them."
+          - voices: [hearty]
+            say: "Who wants to race me up the north road to the Toy Factory? Loser buys dinner!"
+          - voices: [direct]
+            say: "Who's coming up the north road to the Toy Factory? I'm leaving soon."
+          - voices: [cold-certain]
+            say: "I leave for the Toy Factory by the north road in ten minutes."
+          - voices: [gloomy]
+            say: "I'm going up the north road now, though I doubt I'll find much."
+
+  # The tool shop's door (120,131) and the gift shop's (174,131) stand on one row, west and east of the square, about
+  # 27 cells from its centre (rA npc/warps/cities/lutie.txt; towns.md).
+  - id: lutie.square.shops-row
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [xmas] }
+      place.district: { any: [Town Square] }
+    beats:
+      - who: a
+        say:
+          - "The tool shop and the gift shop are on the same row, one each side of the square. I'm doing the tool shop first, then I'll look at the rings in the gift shop."
+          - voices: [precise]
+            say: "From the tree it's about twenty-five steps west to the tool shop, and the same distance east to the gift shop. I'm doing the tool shop first."
+          - voices: [mercenary]
+            say: "Twenty zeny a trip, and I'll run to the tool shop west of here for anyone."
+          - voices: [indifferent]
+            say: "I'm going to the tool shop west of here, and then I'm leaving town."
+
+  # ---- Exchanges ----
+
+  # Walking home: the warp at the field's south end goes to the north side of Al De Baran (aldebaran 140,234; rA
+  # npc/warps/fields/lutie_fild.txt:18), close to where Mr. Claus sets people down (78,68); Santa says the same (rA
+  # npc/cities/lutie.txt:68-90). The town's south exit is 149,41. Bifrost's Town Warper stands by the tree, so a chooses
+  # the walk and asks where it comes out; no line says the field is the only way home.
+  - id: lutie.exchange.way-down
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [xmas] }
+    beats:
+      - who: a
+        say:
+          - "If I walk back down to Al De Baran through the field, where does it come out?"
+          - neutral: true
+            say: "Where does the field south of town come out?"
+      - who: b
+        wait: 3
+        say:
+          - "On the north side of Al De Baran. The warp is at the bottom of the field, close to where the man from Al De Baran sets people down."
+          - voices: [direct]
+            say: "Al De Baran's north side. The warp's at the bottom of the field."
+          - voices: [cold-certain]
+            say: "The warp at the field's far end goes to Al De Baran's north side."
+          - voices: [sarcastic]
+            say: "Al De Baran's north side, after a lovely long stroll down the whole field."
+          - voices: [gloomy]
+            say: "Al De Baran, after the whole field. You'll be tired long before the warp."
+          - voices: [indifferent]
+            say: "Somewhere near Al De Baran's north side, I think. I've never walked it."
+          - voices: [mercenary]
+            say: "Al De Baran's north side. I'll walk you to the warp for a hundred zeny."
+          - voices: [polite-contempt]
+            say: "At the bottom of the field, my dear, which is where one would expect a warp to be."
+      - who: a
+        wait: 3
+        say:
+          - "I'll walk it, then. I'd like to see the whole field once."
+          - neutral: true
+            say: "All right, I'll walk it, then."
+
+  # Christmas all year: the man in Al De Baran calls Lutie a land of winter with a year-round air of festivity (rA
+  # npc/cities/lutie.txt:30-35); the town is decorated on its map, whatever the date (sheets-batch4-final). Lutie's
+  # festive tag is likely (towns.md).
+  - id: lutie.exchange.all-year
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [xmas] }
+    beats:
+      - who: a
+        say:
+          - "Is it really Christmas in Lutie all year round, or does the town ever take the decorations down?"
+          - neutral: true
+            say: "Is it Christmas here all year round?"
+      - who: b
+        wait: 3
+        say:
+          - "All year, as far as anyone can tell. The man who sends people up from Al De Baran says the celebrating never stops."
+          - voices: [grand]
+            say: "All year round! It is Christmas here every single day, and I would happily stay for every one of them."
+          - voices: [sarcastic]
+            say: "All year, lucky us. Nobody ever gets tired of Christmas, do they?"
+          - voices: [indifferent]
+            say: "All year, as far as I know. It makes no difference to me."
+          - voices: [cold-certain]
+            say: "All year round. The decorations here do not come down."
+          - voices: [gloomy]
+            say: "All year. I expect it gets tiring after the first week."
+          - voices: [mean]
+            say: "All year. Were the giant tree and the presents not enough of a hint?"
+      - who: a
+        wait: 3
+        say:
+          - "Every day of the year, then. I'll have to come back up some time and see for myself."
+          - neutral: true
+            say: "All year, then. Good to know."
+
+  # The Toy Factory's two floors (rA npc/pre-re/mobs/dungeons/xmas_dun.txt): Cookies below, gift boxes (Myst Case),
+  # toy soldiers (Cruiser) and Stormy Knight above.
+  - id: lutie.exchange.factory-floor
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [xmas] }
+    beats:
+      - who: a
+        say:
+          - "Are you going up to the Toy Factory too? First floor or second?"
+          - neutral: true
+            say: "Which floor of the Toy Factory are you going to?"
+      - who: b
+        wait: 3
+        say:
+          - "The second. The {monster:1265}s on the first aren't worth the walk anymore, and I'd like a look at {monster:1251}."
+          - voices: [eager]
+            say: "The second! Everyone says it's all gift boxes and little soldiers up there, and I've wanted to see it for ages!"
+          - voices: [cold-certain]
+            say: "The second floor. The first is a waste of the walk."
+          - voices: [gloomy]
+            say: "The second floor, if the gift boxes don't get me first."
+          - voices: [arrogant]
+            say: "The second, obviously. The first floor is nothing but Cookies."
+          - voices: [mercenary]
+            say: "Whichever floor someone pays me to clear. I charge two thousand zeny an hour."
+      - who: a
+        wait: 3
+        say:
+          - "Fair enough. I'm only after the first floor myself."
+          - neutral: true
+            say: "I'm only going to the first floor myself."
+
+  # The gift shop's Witherless Rose (748) and Bouquet (744) (rA npc/merchants/shops.txt:195).
+  - id: lutie.exchange.gift
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [xmas] }
+    beats:
+      - who: a
+        say:
+          - "Which would you buy at the gift shop here, the {item:748} or the {item:744}?"
+      - who: b
+        wait: 3
+        say:
+          - "The rose. A bouquet would look tired before you got it all the way down the field."
+          - voices: [teasing]
+            say: "Depends who it's for. Tell me that first, and I'll tell you which."
+          - voices: [gentle]
+            say: "The rose, I think. It lasts, and I'd want them to be able to keep it."
+          - voices: [mercenary]
+            say: "Neither, the rose costs more than it's worth. Give them the zeny instead."
+          - voices: [cutting]
+            say: "The rose. A bouquet looks like you remembered at the last minute."
+          - voices: [polite-contempt]
+            say: "The bouquet, my dear, if whoever it's for is not worth the price of the rose."
+          - voices: [direct]
+            say: "The rose, because it won't wilt on the way."
+      - who: a
+        wait: 3
+        say:
+          - "Hmm. I'll make up my mind once I'm in the shop."

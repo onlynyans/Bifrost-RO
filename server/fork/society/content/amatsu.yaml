@@ -1,0 +1,693 @@
+# Bifrost fork, living world (spec 01, phase 1e, batch 4): Amatsu's own lines. Facts from
+# docs/living-world/world/towns.md (Amatsu), the sheet in towns.yaml and its reviewer's notes, and rAthena at the pinned
+# commit (paths under npc/), each sure unless a comment says otherwise: a land in an old Japanese style across the sea,
+# reached by the ship from Alberta, whose 10,000 zeny pays for the round trip (cities/amatsu.txt:80-90); cherry trees
+# in bloom all over town (the guide's "town of cherry blossoms", guides_amatsu.txt; the drama teacher's "everlasting
+# cherry blossoms", cities/amatsu.txt:378-383); the lord's palace behind its moat and covered bridge (seen in the test
+# world, recordings/batch4-1e/amatsu-castle-bridge.jpg), which locals may not enter and visitors may
+# (quests/quests_amatsu.txt:1309-1335); the dungeon reached through the palace with the lord's permit; the bar with
+# the red banner (a bar, never an inn); the one Kafra far west at 102,149; the red torii at the north exit, a gate and
+# not a shrine.
+#
+# The crowd stands on the docks where the ship from Alberta lands (Harbor Square, 198,84, radius 14): the Sea Captain
+# at the gangway (194,79) and the guide, the thirteenth Miss Amatsu (207,89), stand there, beside the moored ship and
+# its crates (recordings/batch4-1e/amatsu-docks.jpg, amatsu-sea-captain.jpg). The harbour and the sea are "here"
+# there. A line at the docks needs the Harbor Square district, and the harbour or the sea when it names them; a line
+# anywhere in Amatsu that names the ship, the sea, the blossoms, the moat or the bridge needs that feature. Never: an
+# inn, a fountain, a river, a lake by name, a shrine at the north-east pond or the north gate, the palace by the docks,
+# rain, or petals falling (Bifrost's weather, not the map's). See town.yaml for how the voices on variants work.
+schema: 1
+cards:
+  # ---- Anywhere in Amatsu ----
+
+  # The Gate Soldiers before the palace (112,164 and 119,164): locals may not enter, but the lord lets visitors from
+  # other lands in (quests/quests_amatsu.txt:1309-1335).
+  - id: amatsu.town.palace-visitors
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [amatsu] }
+    beats:
+      - who: a
+        say:
+          - "The soldiers at the palace gate keep the people of Amatsu out, but anyone from abroad can walk straight in. It's the lord's order, and I'm not sure if it's kind or odd."
+          - voices: [courteous]
+            say: "It is very good of the lord to open his palace to visitors from abroad, when his own people may not go in. I try to keep that in mind while I'm inside."
+          - voices: [cold-certain]
+            say: "I enter the palace when I like. The lord admits visitors, not his own people."
+          - voices: [arrogant]
+            say: "Letting every visitor into the palace while the locals wait outside is a poor rule."
+          - voices: [mean]
+            say: "Visitors wander that palace like they own it. The guards should throw some out."
+
+  # The way into Amatsu Dungeon: a soldier on the palace's top floor opens the gate only for someone carrying the lord's
+  # Feudal Lord Permit (item 7160), which the lord gives to whoever helped his mother; one carried by anyone else is
+  # taken away; the palace's administrator replaces a lost one for 10,000 zeny (quests/quests_amatsu.txt:1466-1490,
+  # 1657-1760, 1870-1880).
+  - id: amatsu.town.permit
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [amatsu] }
+    beats:
+      - who: a
+        say:
+          - "I keep meaning to earn the lord's permit, because the soldier on the palace's top floor won't let anyone into the dungeon without one of their own."
+          - voices: [precise]
+            say: ["The soldier on the palace's top floor takes any {item:7160} that isn't your own, so I'm earning mine.", "A lost one costs ten thousand zeny to replace."]
+          - voices: [shy]
+            say: "Does anyone know how people get the lord's permit? I'd like to see the dungeon, but... I don't really want to go and bother the lord himself."
+          - voices: [direct]
+            say: "I'm going up to the palace's top floor. The dungeon gate's there."
+          - voices: [gloomy]
+            say: "Even with the lord's permit, the dungeon past the palace will go badly."
+          - voices: [mercenary]
+            say: "I'll explain how to earn the lord's permit for two hundred zeny."
+
+  # Samurai Specter, the MVP on the dungeon's third floor (ama_dun03), back 91 minutes after it dies, plus up to ten
+  # (pre-re/mobs/dungeons/ama_dun.txt: 5,460,000 ms and 600,000 ms; mob_db 1492, level 71). After the second reading no
+  # line gives the respawn time or asks who is going after it (alberta.town.drake and payon.town.moonlight keep those).
+  - id: amatsu.town.samurai
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [amatsu] }
+    beats:
+      - who: a
+        say:
+          - ["The {monster:1492} haunts the third floor of the dungeon past the palace.", "I've heard plenty about it and never seen it, and I think I'm happy to keep it that way."]
+          - voices: [hearty]
+            say: "Who wants to see how hard the {monster:1492} hits? I'll go in front, and you can all laugh at me when I fall over!"
+          - voices: [devoted]
+            say: "The {monster:1492} is no place to go alone. Say the word, and I will go down there with you."
+          - voices: [cold-certain]
+            say: "I will be on the third floor when the {monster:1492} comes back."
+          - voices: [arrogant]
+            say: "Nobody should go down to the {monster:1492} with fewer than two Priests."
+          - voices: [sarcastic]
+            say: "Lovely, it only takes three floors of dungeon to get to the {monster:1492}."
+
+  # The Legendary Tree, a huge old cherry tree on the hill in the east (262,197): its bark carved with hearts and
+  # lovers' initials, and the story that a proposal under it means a happy life together; the animal doctor nearby
+  # says it stays white because of the bodies buried under it (cities/amatsu.txt:343-376, 457-505, 510-530). Seen in
+  # the test world (recordings/batch4-1e/amatsu-legendary-tree.jpg). The proposal's day and hour are left out.
+  - id: amatsu.town.legendary-tree
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [amatsu] }
+      place.features: { all: [blossom] }
+    beats:
+      - who: a
+        say:
+          - "Have you seen the old cherry tree on the hill in the east? Its bark has hearts and initials carved into it, since proposing under it is meant to bring a happy life."
+          - voices: [teasing]
+            say: "Is anyone planning to propose under the big cherry tree on the hill? Tell me first, would you? I want a good spot to watch from."
+          - voices: [gentle]
+            say: "I think the carvings on the old cherry tree on the hill are lovely, all those hearts and initials. I hope everyone who carved one is still happy."
+          - voices: [ominous]
+            say: "The animal doctor by the old cherry tree swears it stays so white because of the bodies buried under it. Someone really ought to dig and find out!"
+          - voices: [polite-contempt]
+            say: "My congratulations to every couple who trusts the old cherry tree to give them a happy life."
+          - voices: [indifferent]
+            say: "People propose under that big cherry tree on the hill. I've never seen why."
+          - voices: [sarcastic]
+            say: "Who could doubt that every couple who carved the old cherry tree stays together forever?"
+          - voices: [direct]
+            say: "I'm walking up to the old cherry tree on the hill. Anyone coming?"
+
+  # The well card (the Well-side Maiden, cities/amatsu.txt:155-166) is held after the second reading: the fear of
+  # something climbing out of dark water is Niflheim's bridges card's.
+
+  # The red torii at the north exit (248,292; recordings/batch4-1e/amatsu-north-exit.jpg) leads to ama_fild01 (warps/
+  # fields/amatsu_fild.txt:16): fifty Karakasa, Kapha, Poporing and Bigfoot, and fourteen Hydras packed into one
+  # spot round 173,313 (pre-re/mobs/fields/amatsu.txt). Karakasa is level 30 (mob_db 1400), easy for any bot.
+  - id: amatsu.town.north-field
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [amatsu] }
+    beats:
+      - who: a
+        say:
+          - ["The field past the red gate up north is mostly {monster:1400}s and {monster:1406}s, with a few {monster:1060}s among them.", "I'm going out there for a while after the Kafra."]
+          - voices: [eager]
+            say: "Has anyone been through the big red gate up north? Is there really a crowd of {monster:1068}s packed into one spot out there? Why would they all stand together?"
+          - voices: [caretaker]
+            say: "Anyone going out past the red gate, please walk round the {monster:1068}s packed together out there, not through them."
+          - voices: [indifferent]
+            say: "I hunt {monster:1400}s past the red gate. I don't have to think about it."
+          - voices: [mercenary]
+            say: "I'll hunt the field past the red gate with anyone who pays for the potions."
+          - voices: [cutting]
+            say: "The big red gate up north is grander than anything you'll find past it."
+          - voices: [sarcastic]
+            say: "Nothing in Amatsu frightens me like the hopping umbrellas past the red gate."
+
+  # The lord's mother lies ill in the house the Gate Soldiers guard (door 168,182; soldiers 164,174 and 171,174): ill
+  # for months, and every doctor so far failed and made it worse; it was a fox's revenge, not an illness
+  # (quests/quests_amatsu.txt:1367-1450, 1765-1870).
+  - id: amatsu.town.lords-mother
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [amatsu] }
+    beats:
+      - who: a
+        say:
+          - "The soldiers outside the lord's mother's house say she has been ill for months, and that doctor after doctor has failed to help her. I feel sorry for the lord."
+          - voices: [gentle]
+            say: "I hope the lord's mother gets better soon. The soldiers outside her house look so worried, and I don't think anyone has asked them how they're holding up."
+          - voices: [devoted]
+            say: "If the lord asks for help with his mother, I will go. I am no doctor, but I can keep watch at her door for as long as he needs."
+          - voices: [ominous]
+            say: "The lord's mother isn't really ill, you know. People say it's a fox taking its revenge, which is so much more interesting than a fever!"
+          - voices: [polite-contempt]
+            say: "So many doctors from abroad have tried to cure the lord's mother, each more confident than the last."
+          - voices: [arrogant]
+            say: "Every doctor who came for the lord's mother treated the wrong thing entirely."
+          - voices: [cutting]
+            say: "Doctors from abroad keep visiting the lord's mother, and she keeps getting worse."
+
+  # The cook on the corner (179,107) came from the kingdom five years ago to learn Amatsu cooking and stayed; since the
+  # sushi master opened across the street, he has no customers (cities/amatsu.txt:171-225). The sushi master works in
+  # the bar's building (quests/quests_amatsu.txt:794; warps/cities/amatsu.txt, ama_tavern).
+  - id: amatsu.town.corner-cook
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [amatsu] }
+    beats:
+      - who: a
+        say:
+          - "The cook on the corner came from the kingdom years ago to learn Amatsu cooking, and now the sushi place across the street has all his customers. I'll eat at his today."
+          - voices: [hearty]
+            say: "I'm eating at the corner cook's today! Somebody has to, now the sushi master's got everyone else, and his food's good. Ha ha, who's coming?"
+          - voices: [vain]
+            say: "The sushi master and the cook on the corner should both cook for me, and I'll tell everyone whose food is better. People do trust my taste, after all!"
+          - voices: [easy]
+            say: "Sushi or the cook on the corner? Whichever's closer. Crossing the street is a lot to ask of anyone on an empty stomach."
+          - voices: [mercenary]
+            say: "I'd eat at the corner cook's if he paid me to. The sushi's better."
+          - voices: [direct]
+            say: "I'm eating at the corner cook's today, since nobody else is."
+          - voices: [gloomy]
+            say: "The corner cook will give up and go home soon, with no customers left."
+          - voices: [mean]
+            say: "The corner cook lost his customers to the sushi place, and I can see why."
+
+  # The drunk in the street (185,115) lost his money in some far town and won't go home for fear of his wife; his wife,
+  # up the street (217,179), worries he's drinking again (cities/amatsu.txt:246-296).
+  - id: amatsu.town.drunk-husband
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [amatsu] }
+    beats:
+      - who: a
+        say:
+          - "There's an old man drinking in the street who's scared to go home, because he lost his money in some far-off town and his wife will be furious. I might walk him home."
+          - voices: [teasing]
+            say: "Who wants to bet the drunk old man in the street makes it home before his wife comes and finds him? I say he doesn't. Loser buys the next round, deal?"
+          - voices: [caretaker]
+            say: "Somebody should get that old man in the street some water and send him home, please. His wife's worried sick about him, and he can barely stand."
+          - voices: [sarcastic]
+            say: "The old man in the street lost his money, so naturally he spent the rest on drink."
+          - voices: [mean]
+            say: "That drunk old man takes up half the street. Somebody drag him home."
+          - voices: [indifferent]
+            say: "The old man in the street lost money somewhere. It's not my business."
+          - voices: [polite-contempt]
+            say: "That poor gentleman is drinking away his losses in the street. Shall someone fetch his wife for him?"
+
+  # Cherry trees in bloom all over town (towns.yaml: everywhere: [blossom]; the drama teacher's "everlasting cherry
+  # blossoms", cities/amatsu.txt:378-383; in bloom all year, IWC, likely). Nothing about petals falling.
+  - id: amatsu.town.blossoms
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [amatsu] }
+      place.features: { all: [blossom] }
+    beats:
+      - who: a
+        say:
+          - "The cherry trees here are in bloom whenever I come here, whatever the time of year. I keep hoping to catch one of them bare, just to know it can happen."
+          - voices: [grand]
+            say: "Not one town in Rune-Midgarts has cherry trees like Amatsu's, in bloom all year round! I declare it the loveliest town I have ever seen!"
+          - voices: [cold-certain]
+            say: "The cherry trees in Amatsu bloom all year. I have never seen a bare one."
+          - voices: [gloomy]
+            say: "Every blossom will be gone the week I bring someone to see them."
+          - voices: [arrogant]
+            say: "The cherry trees here are lovely, though the town makes far too much of them."
+
+  # The Ninja guild is entered through a house in the middle of town (amatsu 149,140; classes.md, Ninja,
+  # warps/other/jobquests.txt:143). No bot is a Ninja; players can be. The Kafra is further west (102,149).
+  - id: amatsu.town.ninja-house
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [amatsu] }
+    beats:
+      - who: a
+        say:
+          - "Somebody said the Ninja guild is behind one of the house doors in the middle of town. Every one of those doors looks the same to me, so I've given up guessing."
+          - voices: [eager]
+            say: "Which house is the Ninja guild in? Do they really just walk in through an ordinary door? Is anyone allowed to go in and have a look?"
+          - voices: [cutting]
+            say: "Ninjas spend more zeny on throwing stars than most people spend on potions."
+          - voices: [direct]
+            say: "I'm passing the Ninja guild's house on my way to the Kafra."
+          - voices: [mean]
+            say: "Ninjas act so secretive about their house, and the whole town knows where it is."
+
+  # Amatsu was a small village before the lord began the trade with the kingdom, and the trade was his idea (the Gate
+  # Soldiers, quests/quests_amatsu.txt:1323-1335, 1352-1365); the cook on the corner speaks of it too
+  # (cities/amatsu.txt:171-190). The docks are the harbour, so the card needs it.
+  - id: amatsu.town.trade
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [amatsu] }
+      place.features: { all: [harbour] }
+    beats:
+      - who: a
+        say:
+          - "The palace guards say Amatsu was a small village before the lord started trading with the kingdom. It's hard to picture now, with the docks this busy."
+          - voices: [courteous]
+            say: "The guards at the palace give the lord the credit for the trade with the kingdom, and I think they're right to. I would not be standing here without it."
+          - voices: [polite-contempt]
+            say: "The guards say Amatsu was a little village before the trade, and parts of it still look it."
+          - voices: [mercenary]
+            say: "Trade with the kingdom made this town. I came for the same reason."
+          - voices: [cold-certain]
+            say: "Amatsu was a village before the lord opened trade with the kingdom."
+
+  # ---- On the docks, where the crowd stands (Harbor Square) ----
+
+  # The guide on the docks (207,89) is the thirteenth Miss Amatsu (pre-re/guides/guides_amatsu.txt); a girl up in town
+  # means to enter the contest when she's older (cities/amatsu.txt:228-244). Her map marks are left out (other towns
+  # have the guide's marks).
+  - id: amatsu.docks.miss-amatsu
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [amatsu] }
+      place.district: { any: [Harbor Square] }
+      place.here: { all: [harbour] }
+    beats:
+      - who: a
+        say:
+          - "The guide here on the docks says she's the thirteenth Miss Amatsu. I didn't know there was a contest, but a little girl up in town is already planning to enter it."
+          - voices: [vain]
+            say: "The thirteenth Miss Amatsu is the guide right here on the docks, and all I can think is, imagine if they held one back home. I'd win it without trying!"
+          - voices: [polite-contempt]
+            say: "The thirteenth Miss Amatsu won a whole contest, my dear, and they have her giving directions on the docks."
+          - voices: [indifferent]
+            say: "The guide says she's the thirteenth Miss Amatsu. I only asked where the Kafra was."
+          - voices: [arrogant]
+            say: "Thirteen Miss Amatsu contests is twelve more than any sensible town would bother with."
+          - voices: [mean]
+            say: "Miss Amatsu talks to every visitor like they're lost, and most of them are."
+
+  # A first visit: the cherry trees in bloom right down to the docks (towns.yaml: everywhere: [blossom]).
+  - id: amatsu.docks.first-look
+    tier: contextual
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.recent: { any: [firstVisit] } }
+    needs:
+      place.town: { any: [amatsu] }
+      place.district: { any: [Harbor Square] }
+      place.here: { all: [harbour, blossom] }
+    beats:
+      - who: a
+        say:
+          - "So this is Amatsu. I knew about the cherry trees, but I didn't expect them in bloom everywhere I look, right down to the docks."
+          - voices: [eager]
+            say: "Is every cherry tree in Amatsu in bloom like this? Even the ones by the docks? Where should I go first, the palace or the big tree on the hill?"
+          - voices: [direct]
+            say: "First time in Amatsu. I'm starting with the palace."
+          - voices: [gentle]
+            say: "It's my first time here, and it's even prettier than people said. I hope nobody minds if I just stand on the docks and look for a minute."
+
+  # The crates on the moored ship, most of them on its deck behind the rigging (recordings/batch4-1e/amatsu-sea-captain.jpg,
+  # amatsu-docks.jpg), and the trade
+  # between the kingdom and Amatsu (cities/amatsu.txt:171-190).
+  - id: amatsu.docks.crates
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [amatsu] }
+      place.district: { any: [Harbor Square] }
+      place.here: { all: [harbour] }
+    beats:
+      - who: a
+        say:
+          - "What do you think is in all those crates on the ship? Somebody's doing very well out of the trade with the kingdom, and I'd like to know who."
+          - voices: [ominous]
+            say: "Those crates on the ship are big enough to fit a person in, aren't they? Anyway, I'm off to ask the captain what's in them."
+          - voices: [mercenary]
+            say: "Somebody gets paid to move those crates off the ship. I'd like to know how much."
+          - voices: [cutting]
+            say: "The crates on that ship are stacked badly for a town that lives on trade."
+          - voices: [gloomy]
+            say: "A crate will fall off that ship one day, and I'll be under it."
+
+  # From the docks the one Kafra is across town in the far west (102,149; server/bots/errands.mjs), and the Tool Shop
+  # nearly as far (door 94,117). The cherry trees on the way are everywhere in town (towns.yaml: everywhere: [blossom]).
+  - id: amatsu.docks.long-walk
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [amatsu] }
+      place.features: { all: [blossom] }
+      place.district: { any: [Harbor Square] }
+      place.here: { all: [harbour] }
+    beats:
+      - who: a
+        say:
+          - "Whenever I come off the ship, the first thing I want is the Kafra, and she's right over on the far west side of town. It's a long walk from the docks with a heavy bag."
+          - voices: [blunt]
+            say: "The only Kafra in Amatsu is on the far west side, nowhere near the docks, and my bag is full. I'll be complaining the whole way there."
+          - voices: [easy]
+            say: "The Kafra's all the way over on the west side, so storage can wait. Sitting here on the docks is a lot less work."
+          - voices: [cold-certain]
+            say: "The Kafra is on the far west side. I go there before anything else."
+          - voices: [arrogant]
+            say: "Visitors who stop to admire every cherry tree on the way to the Kafra deserve the walk."
+          - voices: [indifferent]
+            say: "The Kafra's a long way from the docks. I don't mind the walk."
+          - voices: [mean]
+            say: "People get off the ship and start moaning about the Kafra walk straight away."
+
+  # The Sea Captain stands at the gangway (194,79) and says the ship to Alberta is always ready to leave
+  # (cities/amatsu.txt:127-150).
+  - id: amatsu.docks.captain
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [amatsu] }
+      place.district: { any: [Harbor Square] }
+      place.here: { all: [harbour] }
+    beats:
+      - who: a
+        say:
+          - "The captain says his ship is ready to leave for Alberta whenever anyone wants it, and I believe him. He never seems to step off that gangway."
+          - voices: [courteous]
+            say: "I'm grateful the captain keeps his ship ready for anyone who wants to go home. It cannot be an easy life, standing at that gangway all day for the rest of us."
+          - voices: [devoted]
+            say: "If anyone needs to get back to Alberta, I will walk them to the captain at the gangway. It is only a few steps, but I do not mind."
+          - voices: [direct]
+            say: "I'm taking the captain's ship back to Alberta soon."
+          - voices: [polite-contempt]
+            say: "The captain keeps his ship ready to sail for Alberta at any moment, for the homesick among us."
+
+  # Standing on the docks with the sea between Amatsu and the kingdom (towns.yaml: sea at the docks).
+  - id: amatsu.docks.sea-view
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [amatsu] }
+      place.district: { any: [Harbor Square] }
+      place.here: { all: [sea, harbour] }
+    beats:
+      - who: a
+        say:
+          - "It's strange to think Alberta is somewhere out across that sea. Standing here, I couldn't even tell you which way to point."
+          - voices: [gentle]
+            say: "Does anyone else miss home a little, standing here by the sea? I don't mean anything by it, I just think about the people back in the kingdom sometimes."
+          - voices: [cold-certain]
+            say: "I sail back across this sea when my business in Amatsu is done."
+          - voices: [cutting]
+            say: "The best view of the sea in Amatsu is blocked by the side of that ship."
+          - voices: [gloomy]
+            say: "The sea looks calm from the dock, and it'll be rough the moment I sail."
+          - voices: [mercenary]
+            say: "I'd cross any sea if someone covered the fare and my wages."
+          - voices: [indifferent]
+            say: "The sea looks the same from every dock. I'm only here for the captain."
+
+  # Everyone who comes off the ship from Alberta arrives here (landing 197,83, cities/amatsu.txt:101-102), among the
+  # cherry trees (towns.yaml: everywhere: [blossom]).
+  - id: amatsu.docks.arrivals
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [amatsu] }
+      place.district: { any: [Harbor Square] }
+      place.here: { all: [harbour, blossom] }
+    beats:
+      - who: a
+        say:
+          - "Everyone who comes off the ship stops right about here and stares at the cherry blossoms for a moment. It's the nicest welcome any town gives, if you ask me."
+          - voices: [hearty]
+            say: "Whenever a ship comes in, I want to shout welcome at everyone on it! I'm not the guide, I just love the food in this town."
+          - voices: [shy]
+            say: "Sorry, am I in the way here? Everyone coming off the ship has to walk right past me, and I-I don't want to be the one blocking them."
+          - voices: [cutting]
+            say: "Everyone stops right at the foot of the gangway to stare, which is the worst place to stop."
+          - voices: [arrogant]
+            say: "This dock is far too narrow for a ship that carries this many visitors."
+          - voices: [sarcastic]
+            say: "Oh good, another ship full of visitors, because the docks weren't crowded enough already."
+
+  # ---- Exchanges in Amatsu ----
+  # The four exchanges of the first draft (the tree's legend, the drunk and his wife, the permit, the sushi master)
+  # each repeated a subject a solo card here keeps, so after the checker's reading they are held and these four take
+  # new subjects (the lead's decision).
+
+  # The drama teacher (amatsu 243,202, in the east near the hill) says Amatsu is where the legendary play "White
+  # Dryad" comes from, that the White Dryad is the nymph of a cherry tree, and that it has been hard to find anyone
+  # to play her (rA npc/cities/amatsu.txt:378-420). The play is named only as she names it.
+  - id: amatsu.exchange.white-dryad
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [amatsu] }
+      place.features: { all: [blossom] }
+    beats:
+      - who: a
+        say:
+          - "Has anyone told you about the play the drama teacher in the east of town keeps talking about? The White Dryad, it's called."
+          - neutral: true
+            say: "What is the White Dryad that the drama teacher keeps talking about?"
+      - who: b
+        wait: 3
+        say:
+          - "It's an old play from Amatsu about the nymph of a cherry tree. The drama teacher has been looking for someone to play the nymph for ages, and nobody's been right yet."
+          - neutral: true
+            say: "An old play from Amatsu about a cherry tree nymph. The teacher needs someone to play her."
+          - voices: [vain]
+            say: "An old play about a cherry tree nymph, and the teacher still hasn't found anyone to play her. Clearly nobody has thought to ask me!"
+          - voices: [teasing]
+            say: "An old Amatsu play about a cherry tree nymph. The teacher's still looking for someone to play her, so why not try out? I'd come and watch!"
+          - voices: [indifferent]
+            say: "Some old play about a cherry tree nymph. The teacher wants someone to play her."
+          - voices: [sarcastic]
+            say: "The teacher's desperate to find someone to play a cherry tree nymph, which sounds thrilling."
+          - voices: [cold-certain]
+            say: "A play from this town. The teacher needs someone to play the tree's nymph."
+          - voices: [mercenary]
+            say: "It's a play nobody can cast. Whoever takes the part should ask to be paid."
+          - voices: [polite-contempt]
+            say: "An old play about a cherry tree nymph, my dear. The teacher is still searching for anyone graceful enough."
+      - who: a
+        wait: 3
+        say:
+          - "A tree nymph? Then I think I'll leave that part to someone else."
+          - neutral: true
+            say: "Someone else can have the part, then."
+
+  # The publisher (amatsu 223,236, in the north-east) says his company's Momotaro story sold over a million copies and
+  # runs a field trip where visitors play Momotaro and fight Dokebis, with two prizes picked at random for finishing,
+  # once for each adventurer (rA npc/quests/quests_amatsu.txt:23-214).
+  - id: amatsu.exchange.momotaro
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [amatsu] }
+    beats:
+      - who: a
+        say:
+          - "What's the publisher in the north-east of town so excited about? Something about a field trip?"
+          - neutral: true
+            say: "What is the publisher's field trip in the north-east of town?"
+      - who: b
+        wait: 3
+        say:
+          - "His company's storybook about Momotaro sold a million copies, so he sends people off to play Momotaro and fight Dokebis like in the story. There's a prize at the end."
+          - neutral: true
+            say: "You play Momotaro from his storybook and fight Dokebis. There's a prize at the end."
+          - voices: [hearty]
+            say: "You get to be Momotaro and beat up Dokebis, just like in the storybook! And there's a prize after, so count me in!"
+          - voices: [precise]
+            say: "His storybook sold a million copies, so he sends people to fight Dokebis as Momotaro. Whoever finishes gets two prizes, picked at random."
+          - voices: [cutting]
+            say: "A storybook sold a million copies, so now grown adults fight Dokebis for his prizes."
+          - voices: [mean]
+            say: "You fight Dokebis for a kids' storybook. Go and ask him yourself if you're that curious."
+          - voices: [gloomy]
+            say: "You fight Dokebis as Momotaro for a random prize, and I'd draw the worst one."
+          - voices: [mercenary]
+            say: "You fight Dokebis for his company, and the prize won't cover your potions."
+          - voices: [indifferent]
+            say: "It's something from a storybook where you fight Dokebis. I've never gone."
+      - who: a
+        wait: 3
+        say:
+          - "Fighting Dokebis for a storybook? Then I might go and ask him about it."
+          - neutral: true
+            say: "Then I'll go and ask him about it."
+
+  # The little boy in the street (amatsu 189,166, in the middle of town) sings to whoever talks to him, and only then,
+  # in his dialogue: a song about everything being blue, which turns into hints about a fox while someone is helping
+  # the lord's mother (rA npc/quests/quests_amatsu.txt:2081-2135). Nobody in the street hears it unasked.
+  - id: amatsu.exchange.boy-song
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [amatsu] }
+    beats:
+      - who: a
+        say:
+          - "Has the little boy in the middle of town sung his song to you? Why is everything in it blue?"
+          - neutral: true
+            say: "Why does the little boy in the middle of town sing about everything being blue?"
+      - who: b
+        wait: 3
+        say:
+          - "He sings to anyone who talks to him. No idea why it's all blue, but while someone's helping the lord's mother, his song turns into one about a fox."
+          - neutral: true
+            say: "Nobody knows. He sings it to anyone who talks to him."
+          - voices: [gentle]
+            say: "I don't know, but I think it's sweet. He sings to everyone who stops to talk, and he seems so happy doing it."
+          - voices: [ominous]
+            say: "Nobody knows! Though while someone's helping the lord's mother, his song is all about a fox following him, which I find delightful."
+          - voices: [cold-certain]
+            say: "He sings to anyone who speaks to him. The words change with the fox business."
+          - voices: [indifferent]
+            say: "No idea. He sings it at anyone who talks to him."
+          - voices: [mean]
+            say: "Because he's a child. Stop talking to him and he'll stop singing."
+          - voices: [sarcastic]
+            say: "Blue is clearly the most important thing in Amatsu, so naturally he sings about it."
+          - voices: [arrogant]
+            say: "It hardly matters. Once someone is helping the lord's mother, his song gives a real hint."
+      - who: a
+        wait: 3
+        say:
+          - "Then I'll go back and hear it again, and see if I can work it out."
+          - neutral: true
+            say: "I'll go and hear it again, then."
+
+  # The dungeon's first floor (ama_dun01): 65 Miyabi Dolls and 45 Firelock Soldiers (rA
+  # npc/pre-re/mobs/dungeons/ama_dun.txt); the Firelock Soldier attacks from 10 cells (pre-re mob_db 1403,
+  # AttackRange 10). The dungeon is reached through the palace with the lord's permit (amatsu.town.permit).
+  - id: amatsu.exchange.firelock
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [amatsu] }
+    beats:
+      - who: a
+        say:
+          - "Is there anything on the dungeon's first floor I should watch out for? I'm going down past the palace soon."
+          - neutral: true
+            say: "What should I watch out for on the dungeon's first floor?"
+      - who: b
+        wait: 3
+        say:
+          - "The {monster:1403}s. They shoot from right across the room, so close in on them fast instead of standing about in the open."
+          - neutral: true
+            say: "The {monster:1403}s. They shoot from across the room, so close in on them quickly."
+          - voices: [precise]
+            say: "The {monster:1403}s, forty-five of them among sixty-five {monster:1404}s. Their shots reach ten cells, so close the gap first."
+          - voices: [caretaker]
+            say: "The {monster:1403}s shoot from right across the room, so keep your HP up and don't stand out in the open, please."
+          - voices: [cold-certain]
+            say: "The {monster:1403}s shoot from across the room. Kill them before the dolls."
+          - voices: [arrogant]
+            say: "Only the {monster:1403}s. Their name tells you they shoot, I would think."
+          - voices: [gloomy]
+            say: "The {monster:1403}s. They'll shoot you before you even see them."
+          - voices: [mercenary]
+            say: "The {monster:1403}s. I'll show you where they can't reach you for a hundred zeny."
+          - voices: [sarcastic]
+            say: "The {monster:1403}s are lovely, they shoot you from across the room to save you the walk."
+          - voices: [mean]
+            say: "The {monster:1403}s shoot from across the room, so don't stand there gawking at the dolls."
+      - who: a
+        wait: 3
+        say:
+          - "Then I'll go for the {monster:1403}s first, thanks."
+          - neutral: true
+            say: "The {monster:1403}s first, then."

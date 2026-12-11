@@ -1,0 +1,759 @@
+# Bifrost fork, living world (spec 01, phase 1e, step 3): Comodo's own lines. Comodo is the beach town built inside a
+# huge cave, where no sunlight reaches and it always looks like night, with the casino and the Bard and Dancer guilds
+# (docs/living-world/world/towns.md, Comodo). Facts, each sure unless a comment says otherwise: the guide's account of
+# the town (rA npc/pre-re/guides/guides_comodo.txt); every way out is a cave, west, north and east (rA
+# npc/warps/dungeons/beach_dun.txt); the monsters in the caves and fields (rA npc/pre-re/mobs/dungeons/beach_dun.txt,
+# npc/pre-re/mobs/fields/comodo.txt); the shops (rA npc/merchants/shops.txt:88-91); the casino's people (rA
+# npc/cities/comodo.txt); the diamond woman, her friend and the man selling a tip in the square (rA
+# npc/other/comodo_gambling.txt); the campground and the witch (rA npc/quests/quests_comodo.txt); the Bard and Dancer
+# tests (docs/living-world/world/classes.md); and where a Kafra warp to Comodo sets people down (rA
+# npc/kafras/functions_kafras.txt:314).
+#
+# Places are needed through the fact sheet (the sea at the shores, never in view from the square; the casino), the
+# Kafra (place.here: kafra) and the fork's district name for the crowd's spot (Central Square). No line names an inn,
+# a gate, a harbour, sand, rain or daylight: Comodo has none (towns.yaml, the sheet's notes). See town.yaml for how the
+# voices on variants work.
+schema: 1
+cards:
+  # ---- Anywhere in Comodo ----
+
+  # The town is built in a huge cave, so no sunlight reaches it and it always looks like night (rA
+  # pre-re/guides/guides_comodo.txt, the guide's last answer; towns.md, "Everywhere", sure). Not weather: the cave.
+  - id: comodo.town.cave-dark
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [comodo] }
+    beats:
+      - who: a
+        say:
+          - "Since {town} sits inside a cave and never gets any sunlight, it looks like night here whenever I arrive. I lose all track of how long I've been in town."
+          - "Coming back into {town} from outside, my eyes need a minute. The whole town is under the cave roof, so it never gets any lighter than this."
+          - voices: [gentle]
+            say: "Does anyone else find it hard to sleep properly in {town}? I'm sorry, it's a silly question. It's just that it's dark under the cave roof at every hour."
+          - voices: [easy]
+            say: "A town that looks like night at every hour suits me fine. Nobody here can tell me it's too early for a nap."
+          - voices: [ominous]
+            say: "Nobody sees very far in {town}, under a cave roof. So if anything ever followed you home from the caves, you wouldn't know until it was right behind you!"
+          - voices: [gloomy]
+            say: "No sunlight ever gets into this cave. I've nearly forgotten what it looks like."
+          - voices: [indifferent]
+            say: "It's dark in {town} at every hour. I can't say it bothers me."
+          - voices: [sarcastic]
+            say: "Who needs sunlight anyway? I'm sure nobody in {town} has missed it once."
+          - voices: [cold-certain]
+            say: "The sun never reaches {town}. It looks like this at every hour."
+          - voices: [mean]
+            say: "Complaining about the dark in {town} is all half these visitors ever do."
+
+  # A witch lived in this cave before the town was built, and many died driving her out; people gather at the
+  # campground up north, with a barbecue, in memory of them (rA quests/quests_comodo.txt:476-560; the campground mark
+  # 210,308 in the guide, north of the square at 209,143).
+  - id: comodo.town.witch
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [comodo] }
+    beats:
+      - who: a
+        say:
+          - "The families barbecuing at the campground up north say they gather there for the people who died driving a witch out of this cave, back before {town} was built."
+          - "I took the campground up north for a place to grill meat and nothing more. Apparently people go there to remember the ones who died fighting the witch in this cave."
+          - voices: [courteous]
+            say: "I think it's right that people still gather at the campground for those who fell fighting the witch here. The town owes them its whole existence, after all."
+          - voices: [gentle]
+            say: "I hope people still remember why they gather at the campground up north. It would be sad if it became only a barbecue, and the ones who fought the witch were forgotten."
+          - voices: [hearty]
+            say: "The campground up north does the best barbecue in {town}, and it's for the folks who fought the witch here! Eat a bit of meat for them, that's what I say."
+          - voices: [ominous]
+            say: "People say a witch lived in this cave before {town} was here, and plenty died getting her out! They hold barbecues for them now, which I think is lovely."
+          - voices: [cold-certain]
+            say: "People died driving the witch out of this cave. The town came after."
+          - voices: [gloomy]
+            say: "Some say the cave's old witch is still around. She'll turn up when I'm here."
+          - voices: [polite-contempt]
+            say: "It is touching that they honour the witch's victims with a barbecue. I hear the meat is excellent, too."
+          - voices: [arrogant]
+            say: "Grilling meat is a poor way to remember people who died fighting a witch."
+          - voices: [direct]
+            say: "I'm going to the barbecue up north. It's for those who fought the witch."
+
+  # The casino west of the square (warps 140,111 and three more; giant dice at the door, seen in the test world,
+  # recordings/batch4-1e/comodo-casino.jpg). Its people lose their zeny and keep going: one who lost all of it and
+  # plans to do it again, one waiting for a steel bead to drop in the right hole, one conned out of his money (rA
+  # cities/comodo.txt:29-120); one of them (Martine) is cheerful about it, and a con man laughs at the man he robbed.
+# Players can't gamble there in rAthena (the blackjack and roulette scripts are commented out in
+# npc/scripts_custom.conf), and Kafra storage keeps items, not zeny, so no line claims a loss, a win or a game.
+  - id: comodo.town.casino
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [comodo] }
+      place.features: { all: [casino] }
+    beats:
+      - who: a
+        say:
+          - "Has anyone actually been inside the casino? The people in there seem to do nothing but lose their zeny, and one of them is cheerful about it."
+          - "There's a man in the casino who keeps saying that one more go and the bead will drop into the right hole. Has anyone ever seen it drop for him?"
+          - voices: [precise]
+            say: "The casino has four doors, each into a different room, so anyone looking for someone in there should check all four before giving up."
+          - voices: [teasing]
+            say: "Those giant dice at the casino door are there so nobody can say they weren't warned, right? Who wants to bet how long the next visitor lasts in there?"
+          - voices: [caretaker]
+            say: "If anyone goes into the casino, don't hand your zeny to a stranger who promises to double it. One poor man in there did, and the man who took it is still laughing."
+          - voices: [mercenary]
+            say: "I'll find anyone's friend in that casino, all four rooms, for fifty zeny."
+          - voices: [sarcastic]
+            say: "Good news, the man in the casino is one more go from his jackpot, he says."
+          - voices: [cutting]
+            say: "Half the people inside that casino could have bought a decent weapon with what they lost."
+          - voices: [mean]
+            say: "That casino is full of people who lost everything and still won't go home."
+          - voices: [gloomy]
+            say: "Nobody comes out of that casino richer. I keep well away from it."
+
+  # Comodo's Tool Dealer (cmd_in01, door 92,128 west of the square) sells Berserk Potions (rA merchants/shops.txt:90),
+  # which the square's bulletin board calls a special product of Comodo (rA other/bulletin_boards.txt:160-181). In
+  # rA's item_db a Berserk Potion costs 3,000 zeny, needs level 85 and suits only some classes: no Acolyte, Archer or
+  # Thief class but the Rogue may drink one (db/pre-re/item_db_usable.yml, 657). Lighthalzen's dealer sells them too.
+  - id: comodo.town.berserk
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [comodo] }
+    beats:
+      - who: a
+        say:
+          - "The Tool Dealer here is one of the few that sells Berserk Potions. They're pricey, and nobody under level 85 can drink one, but they're worth having for a hard fight."
+          - voices: [precise]
+            say: "Berserk Potions are three thousand zeny each at the Tool Dealer here, and they need level 85. A Priest can't drink one at any level, so check before buying for a friend."
+          - voices: [eager]
+            say: "Does the Tool Dealer here really sell Berserk Potions? Do they make you attack that much faster? Has anyone tried one in a big fight?"
+          - voices: [blunt]
+            say: "Somebody tell the Tool Dealer here that three thousand zeny for one Berserk Potion is robbery. He knows nobody nearby sells them but him."
+          - voices: [direct]
+            say: "Buy Berserk Potions from the Tool Dealer here. Few towns sell them."
+          - voices: [arrogant]
+            say: "Anyone under level 85 buying Berserk Potions here is wasting three thousand zeny."
+          - voices: [mercenary]
+            say: "Pay my fee and I'll fetch Berserk Potions from the Tool Dealer for you."
+          - voices: [indifferent]
+            say: "The Tool Dealer here has Berserk Potions. I only go in for Fly Wings."
+          - voices: [cutting]
+            say: "Half an hour of Berserk Potion is wasted on a fight that only takes five minutes."
+
+  # The Weapon Dealer in Comodo's weapon and armor shop (cmd_in01; door 265,74, south-east) sells six instruments and
+  # six whips and nothing else (rA merchants/shops.txt:89): Bards play instruments, Dancers use whips. The lines speak
+  # for everyone else (the shop is no use to them), so Bards, Clowns, Dancers and Gypsies are left out of the cast.
+  - id: comodo.town.instruments
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { none: [Bard, Clown, Dancer, Gypsy] } }
+    needs:
+      place.town: { any: [comodo] }
+    beats:
+      - who: a
+        say:
+          - "Whoever wants a new sword had better not count on the weapon shop in {town}. All it sells is instruments and whips, which I suppose makes sense here."
+          - voices: [grand]
+            say: "A weapon shop that sells nothing but instruments and whips! I find that wonderful, because it tells every visitor what {town} cares about, and it is not swords."
+          - voices: [teasing]
+            say: "Who's brave enough to walk into the weapon shop here and ask for an axe? They only sell instruments and whips, so I'd love to see the face they make."
+          - voices: [eager]
+            say: "Is it true the weapon shop here sells only instruments and whips? Could I try a Violin even if I can't play one? Do you think they'd mind?"
+          - voices: [polite-contempt]
+            say: "How thoughtful of the weapon shop to stock only instruments and whips. Swordsmen must feel so welcome."
+          - voices: [mean]
+            say: "The weapon shop here sells whips and fiddles, useless to anyone who actually fights."
+          - voices: [indifferent]
+            say: "Instruments and whips are all that weapon shop sells. I don't need either."
+          - voices: [direct]
+            say: "Buy swords elsewhere. This weapon shop only sells instruments and whips."
+
+  # The Bard test: give Lalo (comodo 226,123) a flower, befriend the lonely snowman in Lutie, then type his song back
+  # exactly (classes.md, Bard, sure; rA jobs/2-2/bard.txt:30). A Clown was a Bard before rebirth. The snowman is in
+  # Lutie, so the card says so with elsewhere.
+  - id: comodo.town.bard-test
+    tier: ambient
+    moment: idle
+    reviewed: false
+    elsewhere: xmas
+    cast:
+      a: { speaker.job: { any: [Bard, Clown] } }
+    needs:
+      place.town: { any: [comodo] }
+    beats:
+      - who: a
+        say:
+          - "Typing Lalo's song back to him word for word was the hardest part of the Bard test for me. I was sure I'd get one word wrong."
+          - "Every Bard has the same story about the Bard test. You go all the way to Lutie to make friends with a lonely snowman, and nobody believes you afterwards."
+          - voices: [proud]
+            say: "I typed Lalo's song back from memory for the Bard test, and I do not see why people find it so difficult. It is not a long song."
+          - voices: [easy]
+            say: "Lalo wanted a flower, a trip to Lutie and his whole song typed back before he'd make me a Bard. The walk to Lutie alone should have been enough to pass."
+          - voices: [sarcastic]
+            say: "Nothing proves you can play music like befriending a snowman in Lutie."
+          - voices: [cold-certain]
+            say: "The Bard test sends everyone to Lutie. There is no way around it."
+          - voices: [gloomy]
+            say: "If I took the Bard test again, I'd get the song wrong."
+          - voices: [mercenary]
+            say: "Lalo's song for the Bard test, written out for anyone, costs five hundred zeny."
+
+  # The Dancer test: a 10,000-zeny tuition paid with every set of items, Bijou's quiz with about 80% needed, then the
+  # dance on the stage (classes.md, Dancer and "Fees seen in rAthena", sure; rA jobs/2-2/dancer.txt:310-321). The
+  # dance itself is families.yaml's subject (family.archer.dancer-test), so these speak of the fee and the quiz.
+  - id: comodo.town.dancer-tuition
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Dancer, Gypsy] } }
+    needs:
+      place.town: { any: [comodo] }
+    beats:
+      - who: a
+        say:
+          - "Nobody warned me the Dancer test charges ten thousand zeny of tuition on top of the items. I'd have hunted a few more days before coming to {town} if I'd known."
+          - "The quiz in the Dancer test worried me more than the dancing did. You need about four answers in five right, and I was counting them on my fingers the whole way through."
+          - voices: [gentle]
+            say: "If anyone is saving up for the Dancer test, please don't forget the ten thousand zeny tuition. It's easy to miss, and I'd hate for anyone to come all this way without it."
+          - voices: [teasing]
+            say: "Ten thousand zeny of tuition for the Dancer test, and they still quiz you after! Is any other Dancer around here ready to complain about it with me?"
+          - voices: [precise]
+            say: "The Dancer test asks ten thousand zeny of tuition with every set of items, and the quiz wants about eight answers in ten. Anyone taking it should study first."
+          - voices: [arrogant]
+            say: "The quiz is the easy part of the Dancer test, and Archers still fail it."
+          - voices: [mercenary]
+            say: "I'll lend any Archer the Dancer test's tuition, if I get eleven thousand back."
+          - voices: [indifferent]
+            say: "The Dancer test cost ten thousand zeny. It was worth it, I suppose."
+
+  # The west cave (beach_dun, "Comodo Western Cave Karu"; door 24,214): 60 Medusas (level 79) among Mermen, Nereids and
+  # Pests, and Tao Gunka, an MVP back five hours after it dies, or up to ten minutes later (rA
+  # pre-re/mobs/dungeons/beach_dun.txt; mob_db 1148, 1583). The other caves' monsters are weaker (level 68 at most).
+  - id: comodo.town.west-cave
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [comodo] }
+    beats:
+      - who: a
+        say:
+          - "The west cave is mostly {monster:1148}, and they hit far harder than anything in the other two caves. I wouldn't go in there without a Priest."
+          - "Is anyone going into the west cave for {monster:1583}? I'd like to know if someone's already waiting down there before I make the trip."
+          - voices: [precise]
+            say: "The west cave holds about sixty {monster:1148}s at level seventy-nine, eleven levels above anything in the other two caves."
+          - voices: [courteous]
+            say: "If anyone is going into the west cave, I would be glad to come along and stand at the front. Nobody should face a {monster:1148} in there alone, I'm afraid."
+          - voices: [ominous]
+            say: "I do like the west cave. A {monster:1148} in there makes short work of anyone careless, so it's never crowded! Anyone want to come along?"
+          - voices: [cold-certain]
+            say: "Without a Priest, nobody lasts long among the {monster:1148}s in the west cave."
+          - voices: [mean]
+            say: "Going into the west cave without a Priest to save zeny is plain stupid."
+          - voices: [gloomy]
+            say: "Somebody from the west cave will be back at their save point within the hour."
+          - voices: [direct]
+            say: "I'm going after {monster:1583} in the west cave soon. Anyone coming?"
+          - voices: [indifferent]
+            say: "I'm going into the west cave for the {monster:1148}. I'll be in there a while."
+          - voices: [cutting]
+            say: "The west cave would be worth more with fewer {monster:1148}s between the door and {monster:1583}."
+
+  # The north cave (beach_dun2, "Northern Comodo Cave Luanda"; door 176,358): 65 Stalactic Golems with Megaliths, Tri
+  # Joints, Hydras and Nereids (rA pre-re/mobs/dungeons/beach_dun.txt). Its far exit leads on to Umbala's forest
+  # (rA warps/fields/umbala_fild.txt:18-19); that road is the subject of comodo.exchange.umbala, not of this card.
+  - id: comodo.town.north-cave
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [comodo] }
+    beats:
+      - who: a
+        say:
+          - "The north cave is mostly {monster:1278} and {monster:1274}, and they take forever to bring down. I'd love a Wizard along next time I go up there."
+          - voices: [hearty]
+            say: "Who's coming up to the north cave with me? A {monster:1278} takes forever to bring down, so let's all eat a big meal first and make a day of it!"
+          - voices: [caretaker]
+            say: "Anyone going up to the north cave, take more potions than you think you need. The fights go on forever, and I don't want to see anyone come back half dead."
+          - voices: [verdict]
+            say: "...Every fight in the north cave is a slow one. If you can't stand long fights, hunt somewhere else."
+          - voices: [arrogant]
+            say: "Nobody without strong magic should bother hunting in the north cave."
+          - voices: [sarcastic]
+            say: "Thank goodness for the north cave, where a single {monster:1278} can take forever to fall."
+          - voices: [mercenary]
+            say: "Any party for the north cave can have me, if my share's paid up front."
+          - voices: [indifferent]
+            say: "I hunt {monster:1278} in the north cave. Nobody else bothers me there."
+          - voices: [polite-contempt]
+            say: "Anyone with a whole free day will find the north cave delightful, I'm sure."
+
+  # The east cave (beach_dun3, "Comodo Eastern Cave Mao"; door 333,175): Thara Frogs, Hydras and Megalodons, all
+  # level 24 or under, with a single Nereid of level 40, and a far exit into the Papuchicha Forest (cmd_fild01) (rA pre-re/mobs/dungeons/beach_dun.txt;
+  # warps/dungeons/beach_dun.txt:22).
+  - id: comodo.town.east-cave
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [comodo] }
+    beats:
+      - who: a
+        say:
+          - "The east cave is the easy one, mostly {monster:1034} and {monster:1068}. I just walk straight through it to the forest on the far side."
+          - voices: [precise]
+            say: "Of the three caves, the east one has the weakest monsters, hardly anything above level 24, and its far exit opens onto {map:cmd_fild01}."
+          - voices: [gentle]
+            say: "If anyone is new to {town}, I think the east cave is the kindest place to start. The monsters there are much gentler than in the other two, I promise."
+          - voices: [direct]
+            say: "Take the east cave to reach the fields. Its monsters are weak."
+          - voices: [polite-contempt]
+            say: "Some adventurers find the {monster:1034}s in the east cave very challenging, I'm sure."
+          - voices: [gloomy]
+            say: "A {monster:1068} in the east cave will still catch me off guard somehow."
+          - voices: [mean]
+            say: "Anyone still hunting frogs in the east cave should be embarrassed."
+
+  # On foot, every way out of Comodo is a cave, west, north and east; there is no field gate (rA
+  # warps/dungeons/beach_dun.txt; towns.md, Not here, sure). The west cave has no other exit; the other two lead on.
+  # Bifrost's own Town Warper stands at 194,158 (rathena/npc/bifrost_warper_towns.txt), so lines say "on foot" and
+  # never that a cave is the only way out. The missing gate is Izlude's subject (izlude.town.one-road), not this card's.
+  - id: comodo.town.no-gate
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [comodo] }
+    beats:
+      - who: a
+        say:
+          - "On foot, every road out of {town} starts in a cave. I just wish the caves had fewer monsters between me and the fields."
+          - "Whenever I tell someone to meet me on the road out, they ask which cave I mean. Only the north and east ones lead anywhere, the west one is a dead end."
+          - voices: [blunt]
+            say: "Walking out of {town} means fighting through a cave first, and I'm sick of doing it."
+          - voices: [verdict]
+            say: "...On foot, the only roads out of {town} are caves. Check your potions before you pick one."
+          - voices: [devoted]
+            say: "I am going out through the north cave later. Anyone who wants company on the way is welcome to it."
+          - voices: [ominous]
+            say: "Do remember that every road out of {town} on foot starts in a cave, won't you? It would be such a shame to walk out and not walk back."
+          - voices: [sarcastic]
+            say: "Walking out of {town} is so relaxing, with a cave full of monsters at every exit."
+          - voices: [cutting]
+            say: "Of the three caves round {town}, the west one doesn't even lead anywhere else."
+          - voices: [cold-certain]
+            say: "On foot, you leave {town} through a cave, and you fight before you reach anywhere."
+          - voices: [indifferent]
+            say: "Whichever cave is closest is the one I walk out through. It hardly matters which."
+
+  # The souvenir stall in the east (vendor 296,125) sells Crab Shells and Clam Shells (rA merchants/shops.txt:91),
+  # which Crabs and Shellfish drop on Kokomo Beach (cmd_fild02; rA mobs/fields/comodo.txt; mob_db 1073, 1074).
+  - id: comodo.town.souvenirs
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [comodo] }
+    beats:
+      - who: a
+        say:
+          - "The souvenir stall on the east side sells Crab Shells to visitors, and any {monster:1073} out on Kokomo can drop one for nothing. That seems a bit cheeky to me."
+          - voices: [teasing]
+            say: "Who's buying a Clam Shell at the souvenir stall to take home? Go on, tell me what anyone would even do with one."
+          - voices: [eager]
+            say: "Has anyone looked at the souvenir stall on the east side? Are the shells from Kokomo? Is there anything else I could take home?"
+          - voices: [shy]
+            say: "Um, I'd quite like a shell from the souvenir stall to take home... Is that silly? Please don't tell anyone I asked."
+          - voices: [polite-contempt]
+            say: "How charming that the souvenir stall sells shells. Visitors do so like proof that they came all this way."
+          - voices: [mercenary]
+            say: "I'll fetch anyone ten Clam Shells from Kokomo for four hundred, cheaper than that stall."
+          - voices: [arrogant]
+            say: "That souvenir stall ought to sell something better than shells. {town} deserves it."
+          - voices: [sarcastic]
+            say: "Wow, two whole kinds of shell at the souvenir stall. I can barely choose."
+
+  # ---- In the Central Square ----
+
+  # Kachua (219,158, at the square's north-east edge) gives a piece of equipment for a 3 carat diamond: you choose the
+  # kind (weapon, armor, garment...), not the piece, and the good ones are rare; her friend Devellin (204,148, in the
+  # square) fears she will give away something precious for one (rA other/comodo_gambling.txt:31-120, 388-399).
+  - id: comodo.square.diamonds
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [comodo] }
+      place.district: { any: [Central Square] }
+    beats:
+      - who: a
+        say:
+          - "The woman at the edge of the square gives equipment for a three carat diamond, but you only choose the kind, not the piece. Has anyone ever got something good?"
+          - neutral: true
+            say: "The woman by the square trades equipment for three carat diamonds. You choose the kind, not the piece."
+          - voices: [eager]
+            say: "Has anyone traded that woman a diamond yet? What did she give you? Is it true she has a crown somewhere in her collection?"
+          - voices: [grand]
+            say: "That woman's friend fears she will give away something priceless for a diamond one day! I will keep an eye on whoever trades with her, because somebody ought to."
+          - voices: [ominous]
+            say: "Her friend worries she'll give away something precious for a diamond. I'd worry more about the man selling tips right beside them, myself!"
+          - voices: [cutting]
+            say: "Trading a three carat diamond for a random piece of armor is a poor bargain."
+          - voices: [arrogant]
+            say: "That woman's good weapons turn up about once in a hundred trades. Keeping the diamond is obvious."
+          - voices: [mean]
+            say: "Handing that woman a diamond for her junk is the dumbest trade in {town}."
+          - voices: [mercenary]
+            say: "If that woman hands anyone something good, I'll buy it off them at a fair price."
+          - voices: [polite-contempt]
+            say: "That poor woman would give her whole collection for a diamond. How fortunate for everyone who has one."
+
+  # The Suspicious Guy (210,154, in the square) sells his tip about the diamond woman for 500 zeny, gives it free to
+  # anyone of the Thief family "in the same line of work", and asks them to help rob her house (rA
+  # other/comodo_gambling.txt:401-482). Only a Thief, Assassin or Rogue line, so the family is in the cast.
+  - id: comodo.square.thief-tip
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.family: { any: [thief] } }
+    needs:
+      place.town: { any: [comodo] }
+      place.district: { any: [Central Square] }
+    beats:
+      - who: a
+        say:
+          - "The shady man in the square charges five hundred zeny for his tip, but any Thief gets it free, since he says we're in the same line of work. I wish he'd say it quieter."
+          - voices: [teasing]
+            say: "The shady man in the square charges five hundred zeny for his tip, unless you're a Thief, and then it's free. He calls it courtesy. Should I be flattered or worried?"
+          - voices: [verdict]
+            say: "...The man in the square wants a partner to rob the diamond woman's house. Nobody he asks should say yes."
+          - voices: [cold-certain]
+            say: "That man asks every Thief to help him rob the diamond woman. I will not."
+          - voices: [mean]
+            say: "That con man thinks every Thief is his partner. He can find someone else."
+          - voices: [indifferent]
+            say: "The man in the square gives Thieves his tip for free. I've never bothered to listen."
+
+  # The bulletin board in the square (210,148, beside the crowd) heads itself "Comodo: The Beach City", says the town
+  # is surrounded by ancient relics from a forgotten era, that only Comodo has the Dancer and Bard guilds, that the
+  # casino is a tourist attraction and a place to lounge, and that Berserk Potions are its special product (rA
+  # other/bulletin_boards.txt:160-181). Nobody claims to have found a relic. No line names the casino or the beach,
+  # which are out of sight of the square (towns.yaml). This replaces comodo.square.arrivals,
+  # whose subject (the warp landing) is Alberta's.
+  - id: comodo.square.board
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [comodo] }
+      place.district: { any: [Central Square] }
+    beats:
+      - who: a
+        say:
+          - "The board in the square says {town} is surrounded by ancient relics from a forgotten era. Has anyone actually seen one? I'd like to know where to look."
+          - voices: [eager]
+            say: "Did anyone read the board here? It says there are ancient relics all round {town}! Where are they? Has anybody gone looking?"
+          - voices: [courteous]
+            say: "According to the board, {town} is the only town with a Bard guild and a Dancer guild. I think the town is quite right to be proud of that."
+          - voices: [cold-certain]
+            say: "The board promises ancient relics round {town}, and I have not seen a single one."
+          - voices: [sarcastic]
+            say: "The board is so proud of its Berserk Potions, at three thousand zeny each."
+          - voices: [arrogant]
+            say: "That board should warn visitors about the caves instead of promising them relics."
+          - voices: [indifferent]
+            say: "Something about relics is written on that board. I never read past it."
+          - voices: [mean]
+            say: "Visitors stand round that board reading it like it holds some great secret."
+          - voices: [gloomy]
+            say: "Someone else will find those relics the board talks about before I do."
+          - voices: [direct]
+            say: "Read the board in the square if you're new here. It's short."
+          - voices: [polite-contempt]
+            say: "How kind of that board to promise visitors ancient relics, and never say where."
+
+  # The Hula Dance Stage just north-west of the square (guide mark 188,168), where the Dancer test is danced: an
+  # octagonal stone stage under a giant plant (recordings/batch4-1e/comodo-stage.jpg).
+  - id: comodo.square.stage
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [comodo] }
+      place.district: { any: [Central Square] }
+    beats:
+      - who: a
+        say:
+          - "Has anyone been up to the big stage just north-west of the square? There's a plant the size of a house growing over it, and I'd like a proper look at it sometime."
+          - voices: [vain]
+            say: "That stage north-west of the square needs a real star on it! Somebody should put on a proper show up there, and I know exactly who that somebody should be."
+          - voices: [hearty]
+            say: "Hey, anyone want to climb up on that big stage north-west of here and dance? Good or bad, I'll cheer for every one of you!"
+          - voices: [shy]
+            say: "Um, the stage north-west of here... I'd love to see a real show up there one day. Just thinking about an audience makes me nervous, though."
+          - voices: [sarcastic]
+            say: "I'm sure the audience loves that giant plant hanging over the stage."
+          - voices: [mean]
+            say: "That stage is for Dancers, not for gawkers standing around staring at it."
+          - voices: [cutting]
+            say: "A stage that good is wasted on job tests, in a town full of Bards and Dancers."
+
+  # The shore south of the square: water from about y 118, some 24 cells south of the crowd (towns.yaml, the sea at
+  # 209,119). The water is out of view from the square, so lines say the beach is a short walk away.
+  - id: comodo.square.beach
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [comodo] }
+      place.district: { any: [Central Square] }
+      place.features: { all: [sea] }
+    beats:
+      - who: a
+        say:
+          - "The beach is only a short walk south of the square. I like to go and sit by the water for a bit between hunts, even if it's dark down there too."
+          - voices: [caretaker]
+            say: "Whoever's going down to the beach, eat something first, and don't wander too far along the water in the dark. Be back before I have to come looking for you."
+          - voices: [devoted]
+            say: "If anyone wants to walk down to the beach south of here, I will come with you and keep watch while you sit."
+          - voices: [mercenary]
+            say: "Sitting on the beach costs nothing, so that's where I wait between jobs."
+          - voices: [cold-certain]
+            say: "The beach is a short walk south. Nothing on it will hurt you."
+          - voices: [direct]
+            say: "Who wants to walk down to the beach south of here with me?"
+          - voices: [arrogant]
+            say: "The beach just south of here is the best thing in {town}."
+          - voices: [polite-contempt]
+            say: "The beach south of the square is quite pleasant, provided one ignores the tourists."
+
+  # The Kafra company's Western Branch, a building west of the square (door 130,195, guide mark 136,202) with a Kafra
+  # Employee inside (rA warps/cities/comodo.txt; pre-re/guides/guides_comodo.txt; cities/comodo.txt:378).
+  - id: comodo.kafra.branch
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [comodo] }
+      place.here: { all: [kafra] }
+    beats:
+      - who: a
+        say:
+          - "The Kafra company keeps a whole branch office over on the west side of {town}, with a Kafra inside it. I've never worked out why they need an office out here."
+          - voices: [gentle]
+            say: "Does anyone know what goes on in the Kafra branch office on the west side? I've only ever walked past it, and it didn't seem right to go in without asking."
+          - voices: [grand]
+            say: "The Kafra company keeps its Western Branch right here in {town}! I would very much like to see inside a Kafra office, so I am going over to ask for a tour."
+          - voices: [polite-contempt]
+            say: "The Kafra branch office is on the west side, for any visitor who keeps walking straight past it."
+          - voices: [indifferent]
+            say: "There's a Kafra office on the west side. This one here does me fine."
+          - voices: [sarcastic]
+            say: "Working in a Kafra branch office inside a cave must be everyone's dream job."
+
+  # Bor Robin, beside the Kafra (193,151), takes Archers onto the stage for the Dancer test (rA jobs/2-2/dancer.txt:46;
+  # classes.md, Dancer).
+  - id: comodo.kafra.stage-man
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [comodo] }
+      place.here: { all: [kafra] }
+    beats:
+      - who: a
+        say:
+          - "The man standing next to this Kafra is the one who lets Archers up onto the stage for the Dancer test. Half the people here walk past him without knowing."
+          - voices: [courteous]
+            say: "The gentleman beside the Kafra is the one who takes Archers up to the stage for the Dancer test. I think he deserves more thanks than he gets."
+          - voices: [devoted]
+            say: "If any Archer here is going to the stage with the man beside the Kafra, I will wait outside it until the test is done."
+          - voices: [direct]
+            say: "The man beside the Kafra takes Archers to the stage for the Dancer test."
+
+  # ---- Two bots ----
+
+  # The tip the Suspicious Guy sells for 500 zeny says only that the diamond woman trades rare equipment for a 3 carat
+  # diamond (rA other/comodo_gambling.txt:401-482). Both stand in the square.
+  - id: comodo.exchange.tip
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [comodo] }
+      place.district: { any: [Central Square] }
+    beats:
+      - who: a
+        say:
+          - neutral: true
+            say: "Is the tip that man in the square sells worth five hundred zeny?"
+      - who: b
+        wait: 3
+        say:
+          - "Not really. It's only that the woman at the edge of the square trades equipment for three carat diamonds, and anyone standing here long enough hears that for free."
+          - voices: [teasing]
+            say: "Depends. Do you want to pay to hear that the lady over there loves diamonds, or stand here with me and find out for nothing?"
+          - voices: [sarcastic]
+            say: "Absolutely. You'll learn that a woman likes diamonds, which nobody could have guessed."
+          - voices: [mercenary]
+            say: "No. I'll tell you the same thing for two hundred."
+          - voices: [mean]
+            say: "Five hundred zeny to hear that a woman likes diamonds? Only an idiot pays that."
+          - voices: [direct]
+            say: "No. He tells you she trades equipment for diamonds, that's all."
+          - voices: [cold-certain]
+            say: "No. It is about the diamond woman, and everyone here already knows it."
+          - voices: [cutting]
+            say: "A tip this whole square repeats for free isn't worth five hundred zeny."
+
+  # The north cave's far exit comes out in Umbala's Luluka Forest (um_fild01) (rA warps/fields/umbala_fild.txt:18-19);
+  # Stalactic Golems fill the cave (rA pre-re/mobs/dungeons/beach_dun.txt). The east cave gets there too, by the
+  # Papuchicha Forest and Kalala Swamp (beach_dun3, cmd_fild01, um_fild03, um_fild02: umbala_fild.txt and
+  # beach_dun.txt:22), one map longer, so every b says the north one is the shorter, not the only, way.
+  - id: comodo.exchange.umbala
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [comodo] }
+    beats:
+      - who: a
+        say:
+          - neutral: true
+            say: "Which cave is the way to Umbala from here?"
+      - who: b
+        wait: 3
+        say:
+          - "They both get there, but the north one is shorter. Keep going past the {monster:1278} and it comes out in the forest near Umbala."
+          - voices: [precise]
+            say: "Both do. The north cave opens onto {map:um_fild01}, which is one map shorter than the east cave and the swamp, so I'd go north."
+          - voices: [hearty]
+            say: "North's the shorter one! It's still a long walk, so eat something before you go."
+          - voices: [gloomy]
+            say: "The shorter one is north, and you'll fight {monster:1278} most of the way."
+          - voices: [indifferent]
+            say: "Either, I think. North is shorter, from what people say."
+          - voices: [direct]
+            say: "Take the north one. The east cave gets there too, but it's longer."
+          - voices: [arrogant]
+            say: "North, obviously. Going east adds a swamp, as any map would show."
+
+  # The Bard test ends with Lalo's song typed back exactly (classes.md, Bard, sure; rA jobs/2-2/bard.txt). b is
+  # restricted to the class that took it (a Clown was a Bard first), and a, who asks, to every other class.
+  - id: comodo.exchange.bard-song
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: { speaker.job: { none: [Bard, Clown] } }
+      b:
+        near: a
+        within: 7
+        speaker.job: { any: [Bard, Clown] }
+    needs:
+      place.town: { any: [comodo] }
+    beats:
+      - who: a
+        say:
+          - neutral: true
+            say: "Is it true the Bard test makes you type a song back word for word?"
+      - who: b
+        wait: 3
+        say:
+          - "It's true. Lalo sings it, and you have to type it back to him exactly. Writing it down while he sings is the only sensible way to do it."
+          - voices: [proud]
+            say: "It is true. Every word has to match, and I do not think that is too much to ask of a Bard."
+          - voices: [teasing]
+            say: "Every word of it, yes. Why, are you thinking of becoming a Bard? Sing me the first line and I'll tell you your chances."
+          - voices: [sarcastic]
+            say: "It does, because typing is obviously the most important thing a Bard does."
+          - voices: [indifferent]
+            say: "Yes. It's not that hard if you write it down first."
+          - voices: [cold-certain]
+            say: "Yes. If one word is wrong, he will not accept it."
+          - voices: [direct]
+            say: "Yes, exactly as he sings it. Write it down."
+
+  # Kokomo Beach (cmd_fild02) is reached through the east cave and the Papuchicha Forest south of it (rA
+  # warps/dungeons/beach_dun.txt:22; pre-re/warps/fields/com_fild.txt), with Seals (level 63) and Galapagos (61) (rA
+  # pre-re/mobs/fields/comodo.txt; mob_db 1317, 1391). The easy variant says "beach", so the card needs the sea.
+  - id: comodo.exchange.kokomo
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [comodo] }
+      place.features: { all: [sea] }
+    beats:
+      - who: a
+        say:
+          - neutral: true
+            say: "Is Kokomo Beach worth the walk from here?"
+      - who: b
+        wait: 3
+        say:
+          - "I think so. It's the east cave and a whole forest first, but the hunting's good, {monster:1317} and {monster:1391} among the crabs and shellfish."
+          - voices: [precise]
+            say: "You go through the east cave, then south across the forest. You'll find {monster:1317} and {monster:1391} at the end, both around level sixty."
+          - voices: [easy]
+            say: "Only if someone else does the walking. It's the east cave and a whole forest just to reach a beach, and a nap here sounds much better to me."
+          - voices: [gloomy]
+            say: "It's a long walk through the east cave first. You'll be tired before you start."
+          - voices: [mercenary]
+            say: "It is, if somebody pays me to walk there with them."
+          - voices: [sarcastic]
+            say: "Of course, who doesn't love a cave, a whole forest and then a {monster:1317}?"
+          - voices: [direct]
+            say: "Yes. Go through the east cave and the forest, then south."
+          - voices: [mean]
+            say: "Worth the walk? Only if you like getting chased along the water by a {monster:1317}."

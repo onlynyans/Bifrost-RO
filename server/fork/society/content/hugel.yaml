@@ -1,0 +1,741 @@
+# Bifrost fork, living world (spec 01, phase 1e, batch 3): Hugel's own lines. Facts from
+# docs/living-world/world/towns.md (Hugel), the sheet in towns.yaml and its reviewer's notes, and rAthena at the pinned
+# commit (the copy in .bifrost/rathena, paths under npc/), each sure there unless a comment says otherwise: a small
+# seaside village in the far north-east of the Schwarzwald Republic; the Monster Race Arena in the south-west and the
+# bingo room in the north-west; the airport the guide says strangers built a while ago, whose airship turns back to
+# Juno; the pier on the eastern docks, where the boatman takes people to the Odin Shrine; the Hunter guild on the
+# north-east point, reached along the beach, where Archers become Hunters (classes.md); the Odin Shrine expedition's
+# house in the west and its recruitment notice in the middle of the square. No Kafra: the Cool Event Corp. staff stands
+# in for one, and no line names storage here. The install shows the client's seasonal Christmas map in Hugel; nothing
+# here mentions it. Bifrost's weather is the client's own, so no line names it.
+#
+# Places: the town lines need place.town only, and the feature a line names (the boat and the pier need the harbour, the
+# beach needs the sea). The crowd stands in the Central Square, round 96,145 (radius 16): cobbles, two tables under blue
+# parasols, the expedition's notice (91,152), the tool shop's door just to the north (92,167), and a shallow stream over
+# a paved bed past a low wooden fence on the east side (recordings/batch3-1e/hugel-square.jpg, hugel-stream.jpg,
+# hugel-tool-shop.jpg). The stream has no feature id; it is never called a river, a canal or a pond. The square's lines
+# need the Central Square district. Never: a Kafra or storage, the sea in view from the square, Thanatos Tower in or by
+# Hugel, a windmill, the boat's fare, ships at the pier (one rowing boat), or anything seasonal. No NPC is named. See
+# town.yaml for how the voices on variants work.
+schema: 1
+cards:
+  # ---- Anywhere in Hugel ----
+
+  # The Monster Race Arena in the south-west (58,72), "the biggest attraction in Hugel": it grew out of children racing
+  # their pets; six runners, each shown with its Luck and HP; 2,000 zeny to enter, 500 to watch a race already running;
+  # private bets between players are forbidden (other/monster_race.txt:172, 486-560).
+  - id: hugel.town.races
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [hugel] }
+    beats:
+      - who: a
+        say:
+          - "The monster races in the south-west started as children racing their pets, and now grown adults pay two thousand zeny to bet on them. I'm going to watch one anyway."
+          - voices: [precise]
+            say: "Each runner at the monster races shows its Luck and its HP before the start, and entry is two thousand zeny. I want to work out which of the two actually wins races."
+          - voices: [teasing]
+            say: "Anyone coming to the monster races with me? I'll let you pick my runner, so when it loses, it's your fault and not mine. Deal?"
+          - voices: [cold-certain]
+            say: "Betting privately on the monster races is forbidden here. The arena takes every wager."
+          - voices: [mercenary]
+            say: "For two hundred zeny, I'll pick a runner for anyone heading to the races."
+          - voices: [sarcastic]
+            say: ["Monster races started out as children racing their pets.", "Charging grown adults two thousand zeny was clearly the natural next step."]
+          - voices: [arrogant]
+            say: "Most people at the races pick by looks and never read the Luck and HP."
+
+  # The airship: 1,200 zeny from Hugel's airport (airports/hugel.txt:15-25), and from Hugel its next stop is always Juno
+  # (airports/airships.txt:15-19, 120-150). A young man by the airport (189,143) wonders whether filling his stomach with
+  # air would make him float like it (cities/hugel.txt:34-41).
+  - id: hugel.town.airship
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [hugel] }
+    beats:
+      - who: a
+        say:
+          - "There's a young man by the airport who wonders whether he'd float like the airship if he filled his stomach with air. I'd like to be there when he tries it."
+          - voices: [hearty]
+            say: "There's a young fellow by the airport wondering if he'd float like the airship if he filled his belly with air! I like him. Somebody should buy that lad a big lunch."
+          - voices: [ominous]
+            say: "The young man by the airport wants to fill his stomach with air and float off like the airship. I do hope someone's standing underneath when he tries it."
+          - voices: [eager]
+            say: "Has anybody talked to the young man by the airport? Does he really think swallowing air will make him float? What gave him the idea?"
+          - voices: [indifferent]
+            say: "The young man by the airport wants to float like the airship. Let him."
+          - voices: [gloomy]
+            say: "The young man by the airport will swallow air and never leave the ground."
+          - voices: [direct]
+            say: "Someone should tell the young man by the airport he won't float."
+          - voices: [mean]
+            say: "That fool by the airport thinks swallowing air will make him float."
+
+  # The boatman at the end of the pier (209,109) takes passengers to the Odin Shrine and calls it "this dangerous place"
+  # (quests/quests_hugel.txt:9497-9560); the fare is left out (towns.md: 800 against 500). Skogul (1752, level 70) and
+  # Frus (1753, level 69) live on all three of its floors (pre-re/mobs/dungeons/odin.txt).
+  - id: hugel.town.odin-boat
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [hugel] }
+      place.features: { all: [harbour] }
+    beats:
+      - who: a
+        say:
+          - "The boatman at the end of the pier takes people out to the Odin Shrine, and even he calls it a dangerous place. I'd like to see it once, with a good Priest along."
+          - voices: [caretaker]
+            say: "Anyone going out to the Odin Shrine, please take a Priest with you and not just extra potions. The {monster:1752} out there hits far too hard to fight alone."
+          - voices: [grand]
+            say: "The boatman rows people out to the Odin Shrine in one small boat, and he calls the place dangerous himself! I am going anyway, because I want to see it with my own eyes."
+          - voices: [devoted]
+            say: "If a party rowing out to the Odin Shrine is one short, I will go along and do whatever job it gives me."
+          - voices: [cold-certain]
+            say: "Every {monster:1753} on the Odin Shrine's floors hits hard. Bring more potions than usual."
+          - voices: [polite-contempt]
+            say: "One should thank the boatman for calling the Odin Shrine dangerous right before he takes the fare."
+          - voices: [gloomy]
+            say: "Out at the Odin Shrine, something will catch me on the first floor."
+
+  # Valkyrie Randgris (1751, level 99) on the Odin Shrine's third floor, back eight hours after she dies, plus up to ten
+  # minutes (pre-re/mobs/dungeons/odin.txt:65: 28,800,000 and 600,000 ms).
+  - id: hugel.town.randgris
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [hugel] }
+    beats:
+      - who: a
+        say:
+          - "People say the {monster:1751} on the Odin Shrine's third floor takes eight hours to come back after she's beaten. I can't imagine sitting up there that long."
+          - voices: [precise]
+            say: ["The {monster:1751} on the Odin Shrine's third floor returns eight hours after she falls, or up to ten minutes after that.", "I'd want the exact time she last fell before I sat down to wait."]
+          - voices: [devoted]
+            say: "Whoever waits out the eight hours for the {monster:1751} should not wait alone. I will sit up there with them, if they want me."
+          - voices: [proud]
+            say: "I will face the {monster:1751} one day, but only once I can clear the shrine's second floor without a Fly Wing, and not a moment before."
+          - voices: [cutting]
+            say: "Parties wait eight hours for the {monster:1751} and then fall apart in five minutes."
+          - voices: [arrogant]
+            say: "The {monster:1751} is not worth eight hours of anyone's day. The lower floors pay better."
+          - voices: [mercenary]
+            say: "Waiting eight hours for the {monster:1751} costs extra. My rate goes up every hour."
+          - voices: [indifferent]
+            say: "The {monster:1751} comes back eight hours after she's killed. I won't wait that long."
+
+  # Two of Hugel's old folks on the east side: a woman (169,112) who says everyone who has lived here starts to look
+  # alike after a while, and a man (175,115) who offers to wrestle visitors and says Hugel's old people live longest
+  # because they refuse to die (cities/hugel.txt:88-122).
+  - id: hugel.town.old-folks
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [hugel] }
+    beats:
+      - who: a
+        say:
+          - "There's an old man on the east side who offers to wrestle anyone passing by. He says Hugel's old folks live longer than anyone because they simply refuse to die."
+          - voices: [gentle]
+            say: "Everyone who lives in Hugel starts to look alike after a while, the old woman on the east side says. I think she means it kindly, and I hope I'm right about that."
+          - voices: [hearty]
+            say: "That old fellow on the east side wants to wrestle anybody who walks by! I'd take him on, but I've got a feeling he'd win, and then I'd never hear the end of it."
+          - voices: [ominous]
+            say: "Hugel's old folks claim they live longer because they flatly refuse to die. I'd love to know how they manage it, so I'm going to watch them very closely."
+          - voices: [sarcastic]
+            say: ["The old man on the east side wants to wrestle every visitor, which sounds perfectly safe.", "He says he can beat anyone young any day of the week, and he means it."]
+          - voices: [polite-contempt]
+            say: "The old lady on the east side so kindly warns visitors that everyone here ends up looking alike."
+
+  # The big old tree near the beach (198,169): people feel safe and calm beside it; the woman who stands by it (191,172)
+  # says it means a great deal to everyone in town, and that a man who used to court her sister under it is surveying
+  # the land to cut it down for his shop (quests/quests_hugel.txt:4182-4300). "Beach" needs the sea.
+  - id: hugel.town.beach-tree
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [hugel] }
+      place.features: { all: [sea] }
+    beats:
+      - who: a
+        say:
+          - "Someone is measuring the ground round the big old tree near the beach so he can cut it down for a shop. The woman who stands by it is furious, and I don't blame her."
+          - voices: [gentle]
+            say: "I hope nobody really cuts down the big tree near the beach. People say they feel safe just standing next to it, and I don't think a shop is worth losing that."
+          - voices: [courteous]
+            say: "The woman by the big tree near the beach says it holds memories for the whole town. I believe the shop could stand elsewhere, and I would gladly tell the builder so."
+          - voices: [mercenary]
+            say: "A shop where the beach tree stands will make good money. I want a share."
+          - voices: [cold-certain]
+            say: "The woman by the big beach tree will not let anyone cut it down."
+          - voices: [mean]
+            say: "The fool surveying by the beach tree can put his shop somewhere nobody cares about."
+          - voices: [direct]
+            say: "Nobody should cut down the tree by the beach. The shop can go elsewhere."
+          - voices: [cutting]
+            say: "Cutting down the big beach tree for a shop would be the ugliest thing Hugel could do."
+
+  # Mastela Fruit (522) from the vegetable gardener (77,167; merchants/shops.txt:130), the only shop in rAthena's lists
+  # that sells it (towns.md: likely); 8,500 zeny, healing 400 to 600 HP (db/pre-re/item_db_usable.yml).
+  - id: hugel.town.mastela
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [hugel] }
+    beats:
+      - who: a
+        say:
+          - ["The vegetable seller here has {item:522}, which I've never seen sold anywhere else.", "Eight and a half thousand zeny for one piece of fruit, though, so I just look at it."]
+          - voices: [precise]
+            say: ["One {item:522} is eight and a half thousand zeny for four to six hundred HP.", "That works out at about seventeen zeny a point of healing."]
+          - voices: [easy]
+            say: "{item:522} costs a fortune, so I'll just sit down here and let my HP come back by itself. It's free, and nobody has to carry anything."
+          - voices: [vain]
+            say: ["Of course I'd buy {item:522}, it's sold nowhere but Hugel and it's the only fruit fit for someone like me!", "I simply haven't had a moment to go and get one."]
+          - voices: [polite-contempt]
+            say: "The gardener asks eight and a half thousand zeny for one {item:522}. He must have wonderfully generous customers."
+          - voices: [sarcastic]
+            say: "At eight and a half thousand zeny each, {item:522} is clearly what I'll be living on."
+          - voices: [indifferent]
+            say: "Only the gardener here sells {item:522}, I'm told. I've never needed one."
+
+  # The party supplies shop round the middle of the village (door 91,104) sells five Firecrackers (12018) for 500 zeny,
+  # named in plain words since the slot fills a singular name;
+  # the guide warns against using them near other people (cities/hugel.txt:141-170; pre-re/guides/guides_hugel.txt).
+  - id: hugel.town.firecrackers
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [hugel] }
+    beats:
+      - who: a
+        say:
+          - ["The party supplies shop sells firecrackers five at a time for five hundred zeny.", "I'm tempted, but I'd have to find somewhere to set them off where nobody's standing."]
+          - voices: [teasing]
+            say: "Who wants to split a pack of firecrackers from the party shop? Whoever flinches first pays for the next pack. Sound fair?"
+          - voices: [shy]
+            say: "Um, are firecrackers very loud? I'd like to try some from the party shop, but I'd hate to scare anybody..."
+          - voices: [caretaker]
+            say: ["If anyone buys firecrackers from the party shop, please set them off well away from other people.", "Those things are more dangerous than they look."]
+          - voices: [arrogant]
+            say: "People still light firecrackers in the square, although the guide warns against doing it near others."
+          - voices: [direct]
+            say: "I'm buying some firecrackers at the party shop, five for five hundred."
+          - voices: [gloomy]
+            say: "If I buy firecrackers, one of them will go off in my hand."
+          - voices: [mean]
+            say: "Whoever sets off firecrackers in the middle of the square is an idiot."
+          - voices: [cutting]
+            say: "Five hundred zeny is a lot to pay for five loud bangs from the party shop."
+
+  # The stone column at hu_fild05 (168,304), whose three grooves take a Dragon Canine, a Dragon Scale and a Dragon Tail
+  # and open the way down to the Abyss Lake cave; eating the three instead does nothing but taste foul
+  # (warps/fields/abyss_warper.txt:20-87). The cave is full of dragons: Ferus, Acidus, Novus (pre-re/mobs/dungeons/
+  # abyss.txt). The field joins Hugel's south field (pre-re/warps/fields/hugel_fild.txt:40-41).
+  - id: hugel.town.abyss-column
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [hugel] }
+    beats:
+      - who: a
+        say:
+          - ["The stone column at {map:hu_fild05} wants a Dragon Canine, a Dragon Scale and a Dragon Tail before it opens the way down to the cave.", "The tail is the hard part to find."]
+          - voices: [eager]
+            say: ["Has anyone opened the column at {map:hu_fild05}?", "Does it really take a Dragon Canine, a Dragon Scale and a Dragon Tail? Where do people even find the tail?"]
+          - voices: [ominous]
+            say: "Once the column at {map:hu_fild05} opens, it's dragons all the way down, I hear. I'd love to go and see how many of them notice me at once!"
+          - voices: [blunt]
+            say: "Look, a column that wants three dragon parts before it opens is fine, but nobody ever says where the Dragon Tail drops, and that's the one people get stuck on."
+          - voices: [indifferent]
+            say: "Whoever wants into the lake cave can collect the dragon parts. I'll hunt up here."
+          - voices: [sarcastic]
+            say: ["The lake cave opens for three dragon parts, and the dragons just love handing those over.", "The tail drops far less often than the other two."]
+          - voices: [cold-certain]
+            say: "The cave under {map:hu_fild05} stays shut until all three dragon parts are in the column."
+
+  # A man in the weapon shop's building (hu_in01 111,386) says Hugel's people don't fight monsters, they only wear armor,
+  # and sends anyone wanting better armor to a bigger city (cities/hugel.txt:125-139); the guide doubts its weapons are
+  # much use (pre-re/guides/guides_hugel.txt). Its bow dealer sells the Hunter Bow (merchants/shops.txt:133).
+  - id: hugel.town.armor-shop
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [hugel] }
+    beats:
+      - who: a
+        say:
+          - ["The man in Hugel's weapon shop says people here don't fight monsters, they just wear armor, and he sends anyone wanting better gear to a bigger city.", "It's an odd thing to hear from inside a shop."]
+          - voices: [blunt]
+            say: "Look, I'm not shopping for armor here. The man inside the weapon shop tells people himself to go and buy it in a bigger city, so why would I argue with him?"
+          - voices: [easy]
+            say: "Why shop for armor in Hugel when the man in the weapon shop himself says to go somewhere bigger? I'll take his advice and not go anywhere at all."
+          - voices: [verdict]
+            say: "Sending people to bigger cities for their armor is honest of the man in the weapon shop. He's right, and I respect him for admitting it."
+          - voices: [cutting]
+            say: "The weapon shop's man says nobody in Hugel fights, in the town where Hunters are made."
+          - voices: [arrogant]
+            say: "The weapon shop's man trusts armor to keep Hugel safe. I'd trust a good Priest first."
+
+  # The field past the south exit (95,33), hu_fild06: fifty Holden (1628, a mole, level 36) and some Caramel, Poring,
+  # Poporing and Metaling (pre-re/mobs/fields/hugel.txt; warps/cities/hugel.txt:27). Moks Mushrooms grow out there, and
+  # the cookie baker on the west side (70,137) says they grow only round Hugel and make cookies better
+  # (quests/quests_hugel.txt:1900-1960, 3488-3600).
+  - id: hugel.town.south-field
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [hugel] }
+    beats:
+      - who: a
+        say:
+          - "The field past the south exit has a {monster:1628} popping out of the ground every few steps. I go out there when I want an easy hour without thinking."
+          - voices: [hearty]
+            say: "Mole hunting past the south exit is my plan! Every {monster:1628} out there pops up like it's asking for it, and anyone who joins gets lunch on me after!"
+          - voices: [eager]
+            say: "The baker on the west side says the mushrooms in the south field grow only round Hugel! Do they really make cookies taste better? Has anyone tried?"
+          - voices: [gloomy]
+            say: "Every {monster:1628} out past the south exit will come up right behind me."
+          - voices: [direct]
+            say: "I'm hunting {monster:1628} out past the south exit. Anyone can come."
+          - voices: [polite-contempt]
+            say: "There's a {monster:1628} every few steps past the south exit, perfect for anyone who finds Porings too demanding."
+
+  # The Hunter guild on the north-east point (door 206,228), reached by following the beach (guides_hugel.txt), where
+  # Archers become Hunters (classes.md; jobs/2-1/hunter.txt:81). A falcon breeder inside rents falcons only to Hunters
+  # who have learned Falcon Mastery (merchants/renters.txt:158-200), so no bot here has rented one. Bifrost's Hunters and Snipers have no falcon (checker-brief, "What is true in
+  # Bifrost"). "Beach" needs the sea.
+  - id: hugel.town.hunter-guild
+    tier: contextual
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Hunter, Sniper] } }
+    needs:
+      place.town: { any: [hugel] }
+      place.features: { all: [sea] }
+    beats:
+      - who: a
+        say:
+          - ["The Hunter guild up the beach on the north-east point has a falcon breeder, but he only rents birds to Hunters who've learned to handle one.", "I never learned, so I've never had one."]
+          - voices: [proud]
+            say: "The breeder at the guild up the beach rents falcons only to Hunters who have learned to handle them. I never learned, and I will not apologise for it."
+          - voices: [shy]
+            say: "Um, the falcon breeder at the guild up the beach looks so busy that I've never dared ask him anything about his birds."
+          - voices: [indifferent]
+            say: "The guild up the beach rents falcons to Hunters who can handle them. Not me."
+          - voices: [direct]
+            say: "I'm walking up the beach to the Hunter guild later, where I changed job."
+          - voices: [cutting]
+            say: "Once a Hunter has changed job, the guild up the beach is a long walk for nothing."
+
+  # ---- In the Central Square, where the crowd stands ----
+
+  # The notice in the middle of the square (91,152): "We are now hiring recruits for the Odin Shrine Expedition"
+  # (quests/quests_hugel.txt:7680-7697); the guide says the expedition stays in a house in the west and put a sign in
+  # the middle of the village (guides_hugel.txt). The office's part-timer says the Schwarzwald Republic's team and the
+  # Rune-Midgarts Kingdom's share the house, and that they can't really pay volunteers (cities/hugel.txt:172-197).
+  - id: hugel.square.notice
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [hugel] }
+      place.district: { any: [Central Square] }
+    beats:
+      - who: a
+        say:
+          - "The notice in the middle of the square says the Odin Shrine expedition is hiring. Their office helper says they can't really pay anybody, so I'm not rushing over."
+          - voices: [grand]
+            say: "I have read the expedition's notice here, and I will join them, pay or no pay, because the Odin Shrine deserves someone who will write it all down properly!"
+          - voices: [courteous]
+            say: "It's good of the kingdom's team and the republic's to share one house in the west for the expedition. I hope the notice here finds them plenty of help."
+          - voices: [cold-certain]
+            say: "The expedition cannot really pay its recruits, so I will not answer that notice."
+          - voices: [mercenary]
+            say: "Nobody hires me without paying, and that expedition notice offers nothing."
+          - voices: [polite-contempt]
+            say: "One does admire an expedition that recruits so cheerfully when its own helper says it can't really pay."
+          - voices: [sarcastic]
+            say: ["Joining the expedition sounds wonderful, now that its own office helper says they can't really pay.", "I'll read the notice and keep walking."]
+
+  # The man at the table under a blue parasol in the square (87,139), who collects strange and unique things
+  # (quests/quests_hugel.txt:5908-5990; seen in recordings/batch3-1e/hugel-square.jpg).
+  - id: hugel.square.collector
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [hugel] }
+      place.district: { any: [Central Square] }
+    beats:
+      - who: a
+        say:
+          - "The man under the blue parasol here says he collects anything strange or unique. I'd love to know what the oddest thing in his collection is."
+          - voices: [vain]
+            say: "The collector under the parasol wants strange and unique things, and he hasn't even asked about me yet! I'm easily the most unique thing in this square."
+          - voices: [ominous]
+            say: "Niflheim would suit the man collecting oddities under the parasol, I think. I'd bring him something back from there, if he doesn't mind it being a bit dead."
+          - voices: [cutting]
+            say: "The parasol collector scolds his soup deliverers for being late, then asks them a favour."
+          - voices: [mercenary]
+            say: "The parasol collector wants a Bookclip with his soup and pays nothing extra for it."
+
+  # The young man at the parasol table by the tool shop (102,161), first son of a noble family, who calls people
+  # commoners and won't eat his Fish Cake Soup without china (quests/quests_hugel.txt:6056-6140; seen in
+  # recordings/batch3-1e/hugel-tool-shop.jpg).
+  - id: hugel.square.noble
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [hugel] }
+      place.district: { any: [Central Square] }
+    beats:
+      - who: a
+        say:
+          - ["The young man at the table by the tool shop says he's the first son of a noble family, and he won't eat his soup unless it comes on proper china.", "I'd like to know how he ended up in Hugel."]
+          - voices: [hearty]
+            say: "Somebody give me that young noble's soup! He won't touch it without china, and it'd be a shame to waste good soup."
+          - voices: [gentle]
+            say: "I feel a little sorry for the young man at the table by the tool shop. He talks like a noble, but I think he might just be lonely, eating out here on his own."
+          - voices: [polite-contempt]
+            say: "Hugel is lucky to have a noble's son by the tool shop who needs china for his fish soup."
+          - voices: [mean]
+            say: "The noble brat by the tool shop calls everyone commoner. Someone should tip his soup over."
+          - voices: [arrogant]
+            say: "A noble's son demanding china in Hugel has simply chosen the wrong village to eat in."
+          - voices: [sarcastic]
+            say: ["Fish soup without china is beneath the young noble by the tool shop.", "Life out here must be terribly hard for him."]
+
+  # The shallow stream over a paved bed past the low wooden fence on the square's east side, about nine cells from the
+  # crowd's centre (towns.yaml, hugel; recordings/batch3-1e/hugel-square.jpg, hugel-stream.jpg). No feature id names it;
+  # it is never a river.
+  - id: hugel.square.stream
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [hugel] }
+      place.district: { any: [Central Square] }
+    beats:
+      - who: a
+        say:
+          - "The stream past the fence on the east side is so shallow you can see the paving stones at the bottom. I keep meaning to sit on the bank with my boots off for an hour."
+          - voices: [easy]
+            say: "Somebody ought to put a bench by the stream past the fence. Then I could sit there for hours and call it resting before a hunt."
+          - voices: [gentle]
+            say: "Does anyone else find the stream past the fence calming? I'm sorry, I know it's only a little water running over some stones, but I like having it nearby."
+          - voices: [shy]
+            say: "Sorry, does anyone know if people are allowed to paddle in the stream past the fence? I don't want to get told off in front of everyone."
+          - voices: [gloomy]
+            say: "Paddling in the stream past the fence would only give me a cold."
+          - voices: [indifferent]
+            say: "There's a stream past the fence. Is it clean enough to wash in?"
+          - voices: [direct]
+            say: "I'm going to sit by the stream past the fence for a while."
+          - voices: [cold-certain]
+            say: "The stream past the fence is shallow enough to walk through, and I will."
+
+  # The tool shop's door just north of the square (92,167; server/bots/errands.mjs). Its two dealers sell arrows, the
+  # potions, Fly and Butterfly Wings, Traps, Blue Gemstones, Sunglasses (2201), Garlet and Monster's Feed
+  # (merchants/shops.txt:131-132). Hugel's Hunters change job here (classes.md); Bifrost's own have no traps.
+  - id: hugel.square.tool-shop
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [hugel] }
+      place.district: { any: [Central Square] }
+    beats:
+      - who: a
+        say:
+          - ["The tool shop just up from the square sells {item:2201} on the same shelf as the Garlet and the Monster's Feed.", "I've never seen a tool shop carry those, and I'm half tempted to buy a pair."]
+          - voices: [precise]
+            say: "The second dealer in the tool shop north of here sells {item:2201}, right beside the Garlet and the Monster's Feed."
+          - voices: [vain]
+            say: "Those {item:2201} in the tool shop up there were made for a face like mine, I've decided. Everyone in Hugel will wonder who I am!"
+          - voices: [courteous]
+            say: ["Whoever thought to put {item:2201} in Hugel's tool shop deserves some credit.", "I'd never have thought of it myself."]
+          - voices: [arrogant]
+            say: "Selling {item:2201} in a tool shop is the kind of thing only Hugel would do."
+          - voices: [mercenary]
+            say: "I'd wear the {item:2201} from the tool shop if someone paid me to."
+          - voices: [mean]
+            say: "Whoever stocks that tool shop put {item:2201} next to the Monster's Feed, the idiot."
+
+  # The little boy by the tool shop (86,165) who wants "that red bottle" and means to ask his mother to buy him one,
+  # since it doesn't look too expensive (cities/hugel.txt:61-69). Red Potion (501).
+  - id: hugel.square.red-bottle
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [hugel] }
+      place.district: { any: [Central Square] }
+    beats:
+      - who: a
+        say:
+          - ["The little boy by the tool shop door keeps saying he'll ask his mother to buy him a {item:501}.", "He's sure it can't cost much, and I hope she says yes."]
+          - voices: [caretaker]
+            say: ["Somebody tell the little boy by the tool shop that a {item:501} isn't a sweet, please.", "Do it before his mother buys him one and he drinks the whole thing."]
+          - voices: [hearty]
+            say: "Ha, the boy by the tool shop wants a {item:501} so badly! If his mother says no, I'll buy him one myself, they hardly cost anything."
+          - voices: [devoted]
+            say: "If the boy by the tool shop still wants a {item:501} when I come back, I will buy one for him, if his mother says he may."
+          - voices: [direct]
+            say: "I'll get the boy by the tool shop the {item:501} he wants."
+          - voices: [gloomy]
+            say: "The boy by the tool shop will get his {item:501} and hate the taste."
+
+  # The villagers say Hugel has been busy with visitors since the airport was built: the cookie baker on the west side
+  # (quests/quests_hugel.txt:1900-1915) and the old woman who cooks at the pub (4173-4178); the guide says strangers built
+  # the airport a while ago (guides_hugel.txt). The crowd stands in the square.
+  - id: hugel.square.busy
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [hugel] }
+      place.district: { any: [Central Square] }
+    beats:
+      - who: a
+        say:
+          - "The people who live here say the village was never this crowded before the airship started coming. Most of them seem pleased about it, which is kind of them."
+          - voices: [verdict]
+            say: "Before the airship, the locals say, Hugel was quiet. They've taken the crowds better than most towns would."
+          - voices: [courteous]
+            say: "The old woman who cooks at the pub says she's glad of the visitors since the airship came. I'm grateful, because a village this small didn't have to welcome us at all."
+          - voices: [polite-contempt]
+            say: "The locals are so gracious about all the visitors the airship drops into their quiet little square."
+          - voices: [indifferent]
+            say: "Hugel got busy when the airship came, apparently. It doesn't bother me."
+          - voices: [cutting]
+            say: "This square was built for a village, not for everyone the airship drops off."
+          - voices: [mean]
+            say: "Every airship brings more people into this tiny square, and none of them can walk straight."
+
+  # ---- Exchanges in Hugel ----
+
+  # The bingo room in the north-west (55,209): a game needs at least five people, costs 1,000 zeny, and each player
+  # numbers a board of twenty-five squares in any order (other/hugel_bingo.txt:24-30, 884-940). a's closer fits every b:
+  # each one agrees to come.
+  - id: hugel.exchange.bingo
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [hugel] }
+    beats:
+      - who: a
+        say:
+          - "Do you want to play bingo up in the north-west? They won't start a game until there are five people, so I'm rounding some up."
+          - neutral: true
+            say: "Want to play bingo in the north-west? They need five people to start."
+      - who: b
+        wait: 3
+        say:
+          - "Sure. That's the one where you number your own card from one to twenty-five, isn't it? I can never remember where I put anything."
+          - neutral: true
+            say: "All right. It's a thousand zeny a game, isn't it?"
+          - voices: [precise]
+            say: "Yes, if it's still a thousand zeny a game. You number your own card, so put the numbers somewhere you'll remember them."
+          - voices: [hearty]
+            say: "Bingo? I'm in! I'm hopeless at it, but I love the bit at the end where everyone shouts."
+          - voices: [gloomy]
+            say: "I'll come. Someone else will shout bingo before me anyway."
+          - voices: [indifferent]
+            say: "If you need a fifth person, fine. I don't care about the prizes."
+          - voices: [sarcastic]
+            say: ["A thousand zeny to sit and listen to numbers being called sounds thrilling.", "Fine, I'll come along, since you need the numbers."]
+          - voices: [mean]
+            say: "Fine, but if you type bingo wrong and waste the game, you're paying."
+      - who: a
+        wait: 3
+        say:
+          - "Good, that makes two of us. Let's go and find three more on the way."
+          - neutral: true
+            say: "That makes two. We still need three more people."
+
+  # The Hunter guild's man has a remark for each class that walks in: Merchants are asked how business is, Swordmen are
+  # told they can't throw a sword from far away, Thieves are shouted at that nothing in there is worth stealing or anyone
+  # worth killing (jobs/2-1/hunter.txt:107-141). a's closer fits every b; "beach" needs the sea.
+  - id: hugel.exchange.hunter-greeting
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [hugel] }
+      place.features: { all: [sea] }
+    beats:
+      - who: a
+        say:
+          - "Is it true the man at the Hunter guild has something different to say to every class that walks in?"
+          - neutral: true
+            say: "Does the man at the Hunter guild really greet every class differently?"
+      - who: b
+        wait: 3
+        say:
+          - "So people say. He asks Merchants how business is going, and any Thief who walks in gets shouted at that there's nothing in there worth stealing."
+          - neutral: true
+            say: "Apparently. He tells Thieves there's nothing worth stealing in there."
+          - voices: [ominous]
+            say: "He does! He tells any Thief there's nobody in there worth killing, which I think is very considerate of him to mention."
+          - voices: [teasing]
+            say: "So I hear. He tells Swordmen they can't throw their swords at anything far away. I'd pay to watch a Knight hear that one, wouldn't you?"
+          - voices: [cutting]
+            say: "It's true, and the Swordman one is the only remark of his that's fair."
+          - voices: [direct]
+            say: "Yes. He asks Merchants about business and shouts at Thieves."
+          - voices: [arrogant]
+            say: "Every class gets a remark, and none of them is clever, though the Thief one comes closest."
+          - voices: [polite-contempt]
+            say: "Merchants are asked how their business is going, which I'm sure they find very touching."
+          - voices: [indifferent]
+            say: "No idea, and I don't really care what he'd say to me."
+      - who: a
+        wait: 3
+        say:
+          - "Then I'm walking up the beach to hear what he says to me."
+          - neutral: true
+            say: "I'll go up the beach and hear it for myself, then."
+
+  # The farmer on the west side (56,104) says only his farmhand can milk his cow (68,99), and the farmhand keeps running
+  # off because he wants to be a Swordman; he is somewhere just outside town. The farmhand's notes say the cow shows how
+  # she feels by singing, and the comb for her takes three Concentration Potions (645) (quests/quests_hugel.txt:
+  # 6896-6960, 7373-7420, 7508-7560). Both of a's openers say the farmhand runs off, so b may answer either; a's closer
+  # fits every b.
+  - id: hugel.exchange.cow
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [hugel] }
+    beats:
+      - who: a
+        say:
+          - "Have you heard about the farmer's cow on the west side? He says only one farmhand can milk her, and the farmhand keeps running off because he wants to be a Swordman."
+          - neutral: true
+            say: "The farmer's cow on the west side only lets one farmhand milk her, and he keeps running off."
+      - who: b
+        wait: 3
+        say:
+          - "The one that sings? Somebody found the farmhand's notes, and apparently you have to listen to her song to know how she's feeling before you comb her."
+          - neutral: true
+            say: "You mean the singing cow? Only the farmhand knows how to milk her."
+          - voices: [eager]
+            say: "Wait, the cow that sings? Does she really sing? Can anyone learn to milk her, or does it have to be the farmhand?"
+          - voices: [easy]
+            say: "I don't blame the farmhand one bit. Somebody else can learn all her songs, and I'll just hear about it."
+          - voices: [precise]
+            say: "The comb beside her says it needs three Concentration Potions, and the farmhand's notes are all about her songs."
+          - voices: [mean]
+            say: "Let the farmhand run off. I'm not chasing anyone for a singing cow's milk."
+          - voices: [gloomy]
+            say: "That farmhand won't come back, and the milk will never get delivered."
+      - who: a
+        wait: 3
+        say:
+          - "Somebody ought to find him for the farmer, at least. He says the lad's hiding just outside town."
+          - neutral: true
+            say: "Someone should find him. The farmer says he's just outside town."
+
+  # A barrel north of the tool shop (100,176) begs for Steamed Crab Nippers (12051); the man inside says he is playing
+  # hide-and-seek with his son, the little boy crying by the pub (107,67) because his father hasn't been home for days
+  # (quests/quests_hugel.txt:4893-4920, 5191-5240, 5371-5400). a's closer fits every b.
+  - id: hugel.exchange.barrel
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [hugel] }
+    beats:
+      - who: a
+        say:
+          - "Did you know there's a voice in the barrel up past the tool shop, begging for {item:12051}?"
+          - neutral: true
+            say: "There's a barrel past the tool shop asking for food. Did you know?"
+      - who: b
+        wait: 3
+        say:
+          - "That's the father of the little boy crying down by the pub. They were playing hide-and-seek, and he's been in there for days."
+          - neutral: true
+            say: "He's the crying boy's father, hiding from his son in a game."
+          - voices: [ominous]
+            say: "The boy crying by the pub is his son. He's been in there for days and nobody's lifted the lid yet. Isn't that something?"
+          - voices: [caretaker]
+            say: "Oh, the poor man, he's the little boy's father, hiding for a game! Somebody cook him something before he faints, and then send him home to his son."
+          - voices: [sarcastic]
+            say: "He's beating his own son at hide-and-seek, so good for him."
+          - voices: [cold-certain]
+            say: "It is the father of the boy by the pub. He has hidden there for days."
+          - voices: [direct]
+            say: "His son's the boy crying by the pub. He's hiding from him."
+          - voices: [mercenary]
+            say: "Whoever cooks crab for the crying boy's father should send the bill home."
+      - who: a
+        wait: 3
+        say:
+          - "Then someone ought to feed the man and tell his son where he's been all this time."
+          - neutral: true
+            say: "Someone should feed him and tell his son, then."

@@ -1,0 +1,697 @@
+# Bifrost fork, living world (spec 01, phase 1e, step 3): Ayothaya's own lines. Facts from
+# docs/living-world/world/towns.md (Ayothaya) and rAthena at the pinned commit, each sure unless a comment says
+# otherwise: a village in an old Thai style built above the water, near a beach (rA guides_ayothaya.txt); the ship from
+# Alberta lands at the south pier for 10,000 zeny and the sailor there takes people back for nothing (rA
+# cities/ayothaya.txt:20-90); the weapon and tool shops stand on plank walks over the water in the south, the fish
+# market beside them; the tavern in the south-east; the inn and the Kafra in the east; the gilded shrine at the north
+# end; the way out east to ayo_fild01, where a man on a hill sends people down to the ruins' field (rA
+# quests/quests_ayothaya.txt:1826-1930).
+#
+# The crowd stands in the Central Plaza (150,163, radius 14), a grass courtyard framed by stone walks with no water in
+# view (recordings/batch4-1e/ayothaya-plaza.jpg). The Kafra (212,169) is a long walk east of it, so no plaza line puts
+# her beside the speaker. A line that says ship, boat or pier needs the harbour; beach or sea needs the sea; inn needs
+# the inn. Never a canal: the water under the south shops is not one (sheets-batch4-final.md). See town.yaml for how
+# the voices on variants work.
+schema: 1
+cards:
+  # ---- Anywhere in Ayothaya ----
+
+  # The village is built above the water (rA guides_ayothaya.txt:16-21, "built above the water"); the south shops stand
+  # on plank walks over water channels (recordings/batch4-1e/ayothaya-weapon-shop.jpg, ayothaya-tool-shop.jpg).
+  - id: ayothaya.town.planks
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [ayothaya] }
+    beats:
+      - who: a
+        say:
+          - "The walks down by the shops are planks laid over the water, and I still look at every board before I step on it, while the locals just run across them."
+          - voices: [gentle]
+            say: "The plank walks down south are perfectly safe, I know, but I can see the water between the boards and I can't help slowing down. Is it only me who feels that way?"
+          - voices: [shy]
+            say: "Does anyone else walk really slowly on the planks down by the shops? The locals just run across, and I-I feel so silly creeping along behind them..."
+          - voices: [sarcastic]
+            say: "Shops out on planks over the water, how relaxing for anyone carrying a full bag."
+          - voices: [gloomy]
+            say: "The shop I need will be the one at the far end of the planks."
+          - voices: [proud]
+            say: "I do not look down when I cross the planks to the shops. Somebody watching would think I was afraid of the water, and I am not."
+          - voices: [indifferent]
+            say: "People keep mentioning the water under the shops. I've never looked down long enough to care."
+
+  # Tom Yum Goong (item 566) heals and cures poison, silence, blindness, confusion, curse and hallucination (rA
+  # db/pre-re/item_db_usable.yml). The cook makes ten bowls from twenty Shrimp, ten Lemons and thirty Red Chiles; the
+  # shrimp seller in the south sells twenty for 11,000 zeny (rA quests/quests_ayothaya.txt:2195-2690). The sailor calls
+  # the dish famous (rA cities/ayothaya.txt:33-35).
+  - id: ayothaya.town.tom-yum-goong
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [ayothaya] }
+    beats:
+      - who: a
+        say:
+          - ["Has anyone had the cook here make them {item:566}?", "Apparently it cures poison and curses on top of healing you, which sounds far too good for a bowl of soup."]
+          - voices: [hearty]
+            say: "Somebody find me a bowl of {item:566} and I'll be happy all week! Shrimp, lemon and chiles in one bowl, what more could anybody want?"
+          - voices: [precise]
+            say: ["If anyone's making {item:566}, the twenty {item:567} the cook asks for are the expensive part.", "You get ten bowls back, so it's worth splitting the shopping with a friend."]
+          - voices: [caretaker]
+            say: ["Anyone going into the ruins should eat some {item:566} first, please.", "It cures curses and poison as well as healing you, and you'll want both cured in there."]
+          - voices: [mercenary]
+            say: "Anyone making {item:566}? I'll fetch the {item:567} for two of the bowls."
+          - voices: [arrogant]
+            say: "Ten bowls of {item:566} for twenty {item:567} is a fair trade for anyone with real zeny."
+          - voices: [direct]
+            say: "I want the cook to make me {item:566} before I go to the ruins."
+          - voices: [eager]
+            say: "Is {item:566} really as spicy as people say? Does it actually cure curses, or is that just something the cook says?"
+          - voices: [mean]
+            say: "The shrimp seller down south charges like his {item:567} are made of gold."
+
+  # The fish market in the south (rA cities/ayothaya.txt: the old man at 143,102 finds he has walked into it; the guide
+  # names the fish markets among the sights, rA guides_ayothaya.txt:22-24). Spicy and sweet seafood (rA
+  # quests/quests_ayothaya.txt:1185-1195).
+  - id: ayothaya.town.fish-market
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [ayothaya] }
+    beats:
+      - who: a
+        say:
+          - "Whenever I'm in {town} I end up wandering through the fish market down south, even with nothing to buy, just to see what came in."
+          - voices: [easy]
+            say: "Somebody else can do the hunting today. I'm going to stroll round the fish market down south, and I'm counting that as exploring."
+          - voices: [ominous]
+            say: "I love the fish market down south! The fish round here eat anything they find, they say, so I can't help wondering what's inside the big ones."
+          - voices: [polite-contempt]
+            say: "The fish market here is quite charming, provided one can bear the smell for more than a minute."
+          - voices: [mean]
+            say: "Visitors who stop dead at every fish stall should do their gawking somewhere wider."
+          - voices: [indifferent]
+            say: "I don't eat much fish, so the market's just a way through for me."
+          - voices: [hearty]
+            say: "The people here say their spicy and sweet seafood beats anything in Midgard! I'm going down to the fish market to see it all for myself!"
+
+  # The way to the ruins: the shaman makes Holy Threads (item 7285); without them the man on the hill in ayo_fild01
+  # (129,197) sends nobody on, and with them he pushes you off the hill into ayo_fild02, taking a tenth of your health
+  # (rA quests/quests_ayothaya.txt:1339-1600, 1826-1900). Bifrost's Warper can also send a player to that field, so no
+  # line says the hill is the only way.
+  - id: ayothaya.town.hill-shove
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [ayothaya] }
+    beats:
+      - who: a
+        say:
+          - ["Did you know that walking down to the ruins means letting a man on the hill out east push you off it?", "He won't even do that much unless you've got the shaman's {item:7285}."]
+          - voices: [ominous]
+            say: "Out east there's a man who pushes people off a hill so they can reach the ruins, and it only hurts a little! I'd go just to watch him do it."
+          - voices: [teasing]
+            say: "Who here has been shoved off the hill by the man out east yet? Come on, somebody admit it, I want to know how you landed."
+          - voices: [cold-certain]
+            say: "The man on the hill sends nobody to the ruins without the shaman's {item:7285}."
+          - voices: [sarcastic]
+            say: "Oh good, the road to the ruins starts with a stranger pushing me off a hill."
+          - voices: [gloomy]
+            say: "That hill takes a tenth of your health before the ruins have even started."
+          - voices: [shy]
+            say: "Is it true the man on the hill out east just pushes you off? Sorry, I just... I don't think I could do that, even with the {item:7285}."
+
+  # Lady Tanee (1688) is the MVP of the ruins' second level, ayo_dun02, among a hundred Tamruans (1584) (rA
+  # pre-re/mobs/dungeons/ayo_dun.txt:28-31); walking down needs the Holier Threads (item 7287), which the shaman makes
+  # from a longer list than the first threads (rA quests/quests_ayothaya.txt:1690-1717, 2073-2095). Bifrost's Warper in
+  # its default mode sends a player straight to ayo_dun02 (server/admin.mjs; rA npc/custom/warper.txt:974), so the
+  # threads are needed only on foot.
+  - id: ayothaya.town.lady-tanee
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [ayothaya] }
+    beats:
+      - who: a
+        say:
+          - ["Walking down to {monster:1688} takes the shaman's {item:7287}, and those need far more fetching than the first threads.", "I'd want a full party for her, either way."]
+          - voices: [devoted]
+            say: "If anyone is going down to {monster:1688}, I will carry spare potions for the whole party, and I will not be the one who runs."
+          - voices: [grand]
+            say: ["I am going to face {monster:1688} at the bottom of the ruins before I leave {town}, because nobody should have to live a few fields away from her!", "I need a party first, of course."]
+          - voices: [cold-certain]
+            say: "Once I have the {item:7287}, I go down to {monster:1688}."
+          - voices: [mercenary]
+            say: "I'll fight {monster:1688} with anyone, for half of whatever she drops."
+          - voices: [cutting]
+            say: "{monster:1688}'s floor has a hundred {monster:1584}s on it, and they wear a party down first."
+          - voices: [direct]
+            say: "I'm putting a party together for {monster:1688}. Ask me if you want in."
+          - voices: [proud]
+            say: "I will go down to {monster:1688} with a party I trust and enough potions, and not a day before. I have nothing to prove by hurrying."
+
+  # The shrine at the north end (208,283), gilded pillars and a carved golden roof over stone steps
+  # (recordings/batch4-1e/ayothaya-shrine.jpg); the guide says anyone may come, to pray or to look
+  # (rA guides_ayothaya.txt:57-64).
+  - id: ayothaya.town.shrine
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [ayothaya] }
+    beats:
+      - who: a
+        say:
+          - "Before I leave {town} I like to walk up to the shrine at the north end. I'm not one for praying, really, but all that gold on the roof is worth the walk."
+          - voices: [gentle]
+            say: "The shrine at the north end is the most peaceful place in {town}, I think. Would anyone like to walk up there with me? I don't mind going slowly."
+          - voices: [courteous]
+            say: "The people here say their shrine welcomes anyone, whether they come to pray or only to look. I would be one of the lookers, I think, but I'd like to go all the same."
+          - voices: [polite-contempt]
+            say: "What a beautifully gilded shrine. Rather a lot of gold for a village of fishermen, but it is lovely."
+          - voices: [indifferent]
+            say: "It's gold all over, the shrine up north. Is there anything else to it?"
+          - voices: [cutting]
+            say: "Visitors climb all the way up to the shrine just to stare at its roof."
+
+  # ayo_fild01, out the east exit (276,176): Coco, Yoyo, Smokie and a few Leaf Cats, Level 17 to 38 (rA
+  # pre-re/mobs/fields/ayothaya.txt; mob_db), so nothing there troubles a bot of Level 50 or more. The man on the hill
+  # stands in it (rA quests/quests_ayothaya.txt:1826). ayo_fild01 and ayo_fild02 both fill as "Ayothaya Field"
+  # (.bifrost/locale/en/maps.json), so neither card uses the map slot: this one says "the field past the east exit".
+  - id: ayothaya.town.east-field
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [ayothaya] }
+    beats:
+      - who: a
+        say:
+          - ["Later on I'm walking out through the field past the east exit.", "It's only {monster:1104} and {monster:1057} out there, so it's more of a stroll than a hunt, really."]
+          - voices: [eager]
+            say: ["Has anyone seen a {monster:1586} in the field out the east exit?", "There are only supposed to be a few, and I really want to see one! Are they actually cats?"]
+          - voices: [direct]
+            say: "The field past the east exit is too easy. I just walk through it."
+          - voices: [mean]
+            say: "Anyone who brags about hunting {monster:1104} out east needs a harder field."
+          - voices: [mercenary]
+            say: "A thousand zeny, and I'll walk anyone out east to the man on the hill."
+          - voices: [arrogant]
+            say: "Past the east exit is a field for beginners, not for anyone of my level."
+          - voices: [cold-certain]
+            say: "Nothing out the east exit can hurt me. I walk straight through to the hill."
+          - voices: [precise]
+            say: ["Out in the field past the east exit, only about three monsters in a hundred are a {monster:1586}.", "So if you're going out there to see one, be ready to look for a while."]
+
+  # The inn by the Kafra has four doors, one on each side, at 202,161, 211,150, 202,140 and 192,150, leading to rooms
+  # upstairs (rA warps/cities/ayothaya.txt). Named as a building only: no innkeeper, no rest (sheets-batch4-final.md).
+  - id: ayothaya.town.inn-doors
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [ayothaya] }
+      place.features: { all: [inn] }
+    beats:
+      - who: a
+        say:
+          - "Does anyone know why the inn by the Kafra has a door on every side? I can never work out which one is meant to be the front."
+          - voices: [easy]
+            say: "The inn by the Kafra has a door on all four sides, so whichever way you come, there's one right in front of you. I like a building that saves me a few steps."
+          - voices: [sarcastic]
+            say: "Sure, give the inn a door on every side, that won't confuse anyone at all."
+          - voices: [cutting]
+            say: "An inn with four doors, and not one of them looks like the front."
+          - voices: [indifferent]
+            say: "I use whichever of the inn's four doors is nearest."
+          - voices: [teasing]
+            say: "How many people here have walked right round the inn by the Kafra looking for the front door? There's one on every side, so any of them will do."
+
+  # The tavern in the south-east (mark 232,76, door 229,69); the guide says people from all sorts of places meet there
+  # (rA guides_ayothaya.txt:47-55). Its roof was seen beside the water (recordings/batch4-1e/ayothaya-tavern.jpg).
+  - id: ayothaya.town.tavern
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [ayothaya] }
+    beats:
+      - who: a
+        say:
+          - "Anyone fancy the tavern down in the south-east? Everyone from out of town seems to end up in there sooner or later, so it's the best place to hear some news."
+          - voices: [hearty]
+            say: "Who's coming down to the tavern with me? I want to hear every story in the place, and I've got a few of my own to tell!"
+          - voices: [teasing]
+            say: "Bet you anything half the people in the tavern down south-east right now are from Prontera. Want to go and count?"
+          - voices: [mercenary]
+            say: "Anyone at the tavern who knows the ruins well can earn some zeny from me."
+          - voices: [polite-contempt]
+            say: "The tavern is ever so popular with visitors. I suppose they find the villagers rather too quiet."
+          - voices: [gloomy]
+            say: "It'll be packed with strangers at the tavern, and none of them will know anything."
+          - voices: [sarcastic]
+            say: "Brilliant, the tavern is where everyone swaps news they heard from somebody else."
+          - voices: [courteous]
+            say: "I would be glad of company at the tavern down south-east, if anyone is going. I don't drink much myself, but I enjoy hearing where people have come from."
+
+  # The beach on the west side (61,149): sand, palm trees, sun loungers, a starfish and a thatched hut
+  # (recordings/batch4-1e/ayothaya-beach.jpg); the guide says the village stands close to a beach
+  # (rA guides_ayothaya.txt:73-75). The sheet lists it as sea.
+  - id: ayothaya.town.beach
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [ayothaya] }
+      place.features: { all: [sea] }
+    beats:
+      - who: a
+        say:
+          - "There's a little beach on the west side of {town} with loungers under the palm trees. One of these days I'll lie on one for an hour instead of hunting."
+          - voices: [vain]
+            say: "I want the beach out west to myself for an hour. Nobody in {town} would look better on those loungers, I can promise you that!"
+          - voices: [gloomy]
+            say: "I'll never have time for the loungers on the beach out west."
+          - voices: [mean]
+            say: "The people lying on the beach loungers out west should be out hunting instead."
+          - voices: [arrogant]
+            say: "The beach out west is far nicer than anything they have built in the village."
+          - voices: [polite-contempt]
+            say: "Visitors do seem to adore that little beach out west, loungers and all."
+          - voices: [easy]
+            say: "The loungers on the beach out west hardly ever seem to have anyone on them, which feels like a waste. Somebody ought to use them, so it might as well be me."
+
+  # The villagers fear the ancient ruins: a few curious people went in and never came out (rA cities/ayothaya.txt,
+  # the young man at 189,120), and another tells visitors never to go into the ruins of the old shrine in the forest
+  # (the young man at 197,189). Said as what the people here say.
+  - id: ayothaya.town.ruins-dread
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [ayothaya] }
+    beats:
+      - who: a
+        say:
+          - "The people here won't go anywhere near the old ruins out east. They say a few curious ones went in once and never came back out, and I don't think they're joking."
+          - voices: [shy]
+            say: "Does everyone in {town} really stay away from the ruins? Oh no. Someone said people went in and never came out, and now I really don't want to go alone..."
+          - voices: [devoted]
+            say: "If you are going into the ruins out east, I will walk with you as far as you go. The people here are afraid of that place, and I would rather you were not alone."
+          - voices: [ominous]
+            say: "Some people who went into the ruins never came out again, they say! Isn't that exciting? I'd love to know where they ended up."
+          - voices: [cold-certain]
+            say: "Nobody from the village goes near the ruins. I am going in anyway."
+          - voices: [cutting]
+            say: "The village fears the ruins, yet a man on its hill pushes visitors toward them."
+          - voices: [direct]
+            say: "The locals avoid the ruins. I'm going in, if anyone wants to come."
+          - voices: [verdict]
+            say: "...The villagers are afraid of the ruins. They have their reasons, and anyone going in should listen to them first."
+
+  # ayo_fild02, where the hill drops you, below the ruins' entrance (285,149): fifty Leaf Cats, twenty Wootan Fighters
+  # and thirty Beetle Kings, Level 34 to 41 (rA pre-re/mobs/fields/ayothaya.txt; warps/dungeons/ayo_dun.txt; mob_db).
+  # Named in words ("the field below the hill"), since its map name is the same as ayo_fild01's.
+  - id: ayothaya.town.ruins-field
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [ayothaya] }
+    beats:
+      - who: a
+        say:
+          - ["Below the hill, the field has a {monster:1586} every few steps.", "They're no trouble, but they do get in the way on the walk to the ruins."]
+          - voices: [precise]
+            say: ["{monster:1586} is the commonest monster in the field below the hill, about fifty of them, more than anything else there.", "So if you're crossing it to the ruins, expect to spend most of your time on the cats."]
+          - voices: [blunt]
+            say: "The field below the hill is for crossing, not hunting. The {monster:1586}s aren't worth my time."
+          - voices: [arrogant]
+            say: "Nobody should be stopping to fight every {monster:1586} on the way down to the ruins."
+          - voices: [sarcastic]
+            say: "Somebody thought a {monster:1586} every few steps to the ruins was a nice touch."
+          - voices: [gloomy]
+            say: "The man on the hill will drop me right on top of a {monster:1586}."
+          - voices: [hearty]
+            say: "There's a {monster:1586} every few steps below the hill! I want to see how many I get through before the ruins, so who's with me?"
+
+  # ---- The Central Plaza, where the crowd stands ----
+
+  # A grass courtyard framed by stone walks, with no water in view (recordings/batch4-1e/ayothaya-plaza.jpg), in a
+  # village built above the water (rA guides_ayothaya.txt:16-21). The pictures show plank walks only by the south
+  # shops, so no line says how much of the village is planks.
+  - id: ayothaya.plaza.dry-ground
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [ayothaya] }
+      place.district: { any: [Central Plaza] }
+    beats:
+      - who: a
+        say:
+          - ["This plaza is solid ground, at least, after the planks down by the shops.", "I like to stop here for a bit before I head back down to the shops."]
+          - voices: [gentle]
+            say: "It's nice to stand on the grass here for a while, isn't it? After all the plank walks down south it feels very restful, and I hope nobody minds me lingering."
+          - voices: [gloomy]
+            say: "I trust this grass under my feet more than any plank in {town}."
+          - voices: [indifferent]
+            say: "There's grass here instead of planks. It makes no difference to me."
+          - voices: [mean]
+            say: "Anyone just standing around can do it on the grass and keep off the stone walk."
+          - voices: [shy]
+            say: "Um, is it all right if I stand on the grass here for a while? The planks down south make me nervous, and it's nice to have something solid underfoot."
+
+  # The ship from Alberta lands at the south pier (149,71; rA cities/ayothaya.txt:61), due south of the plaza (150,163),
+  # and the walk up passes the shops on their plank walks (recordings/batch4-1e/ayothaya-landing.jpg,
+  # ayothaya-tool-shop.jpg). The Kafra stands 62 cells east of the plaza (212,169; rA kafras/kafras.txt:450).
+  # Arrivals stopping to look around is Alberta's subject, so these lines keep to the walk up from the pier.
+  - id: ayothaya.plaza.off-the-ship
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [ayothaya] }
+      place.district: { any: [Central Plaza] }
+      place.features: { all: [harbour] }
+    beats:
+      - who: a
+        say:
+          - ["From the pier it's a long walk north past the shops on their planks before you reach this plaza.", "I've done it enough times now that I barely look at the water any more."]
+          - voices: [courteous]
+            say: "The walk up from the pier takes you right past the shops, which I find rather convenient. I usually stop in at the tool shop on the way."
+          - voices: [sarcastic]
+            say: "Such a quick walk up from the pier, I'm sure nobody ever stops for breath."
+          - voices: [cutting]
+            say: "Half the people coming up from the pier stop at every shop and block the planks."
+          - voices: [direct]
+            say: "The pier is straight south of here. I'm walking down to it now."
+          - voices: [eager]
+            say: "Did anybody here just come off the ship from Alberta? What was the trip like? Was it long? I keep wondering whether to try it!"
+
+  # East of the plaza: the Kafra (212,169), and past her the way out to ayo_fild01 (276,176) (rA kafras/kafras.txt;
+  # warps/cities/ayothaya.txt).
+  - id: ayothaya.plaza.east-way
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [ayothaya] }
+      place.district: { any: [Central Plaza] }
+    beats:
+      - who: a
+        say:
+          - "Before the ruins I walk east from this plaza to the Kafra, and from there it's only a little further to the way out of town. It's an easy route to remember, at least."
+          - voices: [caretaker]
+            say: "If you're heading out east from here, stop at the Kafra on the way and count your potions, please. She's right on your path, so there's no excuse to skip her."
+          - voices: [devoted]
+            say: "I will walk east with anyone going out to the ruins, as far as the Kafra or further. You only need to say so."
+          - voices: [cold-certain]
+            say: "I stop at the Kafra east of here before the ruins, without exception."
+          - voices: [arrogant]
+            say: "Walking east past the Kafra without stopping is the commonest mistake visitors make here."
+          - voices: [mercenary]
+            say: "Anyone going east to the ruins can hire me. Half the drops, and I pick first."
+
+  # The girl at 171,152, at the plaza's south-east edge, asks visitors about the clothes, jewellery and songs of the
+  # lands they come from (rA cities/ayothaya.txt). Her name and her words are not used.
+  - id: ayothaya.plaza.curious-girl
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [ayothaya] }
+      place.district: { any: [Central Plaza] }
+    beats:
+      - who: a
+        say:
+          - ["There's a girl just south-east of this plaza who wants to hear everything about Midgard, from the clothes to the songs.", "I wouldn't know what to tell her about the songs."]
+          - voices: [teasing]
+            say: "Who's going to tell the girl just south-east of here what the songs in Midgard sound like? Not me, I can't sing. Want to bet on which of us she asks first?"
+          - voices: [eager]
+            say: "Have you met the girl just south-east of the plaza? She wants to know all about Midgard! Should I tell her about the Porings? Do you think she'd like them?"
+          - voices: [polite-contempt]
+            say: "The girl by the plaza is so curious about Midgard. One hardly likes to tell her the truth about it."
+          - voices: [mean]
+            say: "Somebody keep that girl by the plaza busy. I'm not describing Midgard's fashions to anyone."
+          - voices: [direct]
+            say: "Has anyone talked to the girl south-east of here? She wants news of Midgard."
+          - voices: [vain]
+            say: "That girl south-east of the plaza wants to know what people wear in Midgard. Then she should see me! I'll stand where she can get a good look."
+
+  # The plaza (150,163) lies about halfway between the pier (149,71) due south, the Kafra (212,169) east and the beach
+  # (61,149) west (towns.yaml; rA kafras/kafras.txt). "Everyone passes here, so I wait here" is Izlude's subject.
+  - id: ayothaya.plaza.middle
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [ayothaya] }
+      place.district: { any: [Central Plaza] }
+      place.features: { all: [harbour, sea] }
+    beats:
+      - who: a
+        say:
+          - "This plaza sits about halfway between the pier, the Kafra and the beach, so I come back through it more often than anywhere else in {town}."
+          - voices: [verdict]
+            say: "...The pier is due south of this plaza and the Kafra due east. Anyone lost in {town} should start from here."
+          - voices: [easy]
+            say: "Everything in {town} is about the same walk from this plaza, so I'll stay right here until I've worked out which way is least effort."
+          - voices: [indifferent]
+            say: "It's all about the same walk from here. I just pick whichever comes first."
+          - voices: [cutting]
+            say: "The middle of {town} is a patch of grass with nothing to do on it."
+          - voices: [polite-contempt]
+            say: "How convenient to have the plaza in the middle, with everything else such a long walk from it."
+          - voices: [cold-certain]
+            say: "The beach is due west of here. I have no reason to go there."
+
+  # The tool shop (door 129,86) and the weapon shop (door 165,90) stand south of the plaza on plank walks over the
+  # water (rA warps/cities/ayothaya.txt; recordings/batch4-1e/ayothaya-tool-shop.jpg, ayothaya-weapon-shop.jpg). The
+  # weapon dealer sells common weapons (rA merchants/shops.txt:75).
+  - id: ayothaya.plaza.south-shops
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [ayothaya] }
+      place.district: { any: [Central Plaza] }
+    beats:
+      - who: a
+        say:
+          - ["I'm heading south to the tool shop for potions, out on the plank walks over the water.", "It's a fair way down from this plaza, but one trip now beats running out in the ruins."]
+          - voices: [blunt]
+            say: "The tool shop is all the way south, out over the water, and I'm sick of walking there and back for potions."
+          - voices: [mercenary]
+            say: "Give me the zeny and a list, and I'll fetch your potions from the tool shop."
+          - voices: [arrogant]
+            say: "The weapon shop down south sells nothing a serious fighter would carry."
+          - voices: [gloomy]
+            say: "I'll walk all the way down to the shops and forget what I came for."
+
+  # ---- Exchanges in Ayothaya ----
+
+  # The Sa-mhing tiger: it eats people and takes their shape, and the way to tell is to ask someone to strike a match,
+  # which a tiger cannot do (rA quests/quests_ayothaya.txt:1240-1270).
+  - id: ayothaya.exchange.tiger-match
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [ayothaya] }
+    beats:
+      - who: a
+        say:
+          - "Have you heard the story they tell here about the Sa-mhing tiger? It eats people and then takes their shape, apparently."
+          - neutral: true
+            say: "Have you heard the story they tell here about the Sa-mhing tiger?"
+          - voices: [eager]
+            say: "Have you heard about the Sa-mhing tiger? It eats people and then pretends to be them! Is that true? How would anyone even know?"
+      - who: b
+        wait: 3
+        say:
+          - "I have. The way to catch it, they say, is to ask someone to strike a match, because a tiger can't."
+          - neutral: true
+            say: "Yes. They say you test someone by asking them to strike a match."
+          - voices: [teasing]
+            say: "I have! So if I ever ask you to strike a match out of nowhere, you'll know why, right?"
+          - voices: [sarcastic]
+            say: "Oh yes, the tiger you catch by handing someone a match. I feel much safer already."
+          - voices: [cutting]
+            say: "Everyone here tells that story, and nobody has heard of the tiger doing anything in years."
+          - voices: [gloomy]
+            say: "I have. If it's real, it'll come for one of us eventually."
+      - who: a
+        wait: 3
+        say:
+          - "I'll remember the match, anyway."
+          - neutral: true
+            say: "I'll remember the match."
+
+  # The fishing spot in the east (Fisherman, 253,99): the fish there eat anything, and things turn up inside them when
+  # they're gutted; an old man says someone found a ring inside one (rA quests/quests_ayothaya.txt:838-946; rA
+  # cities/ayothaya.txt, the old man at 143,102). In the quest's fishing, most catches hold a Stone or a potion.
+  - id: ayothaya.exchange.fish-ring
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [ayothaya] }
+    beats:
+      - who: a
+        say:
+          - "Is it true people find rings inside the fish at the fishing spot out east? Someone at the market swore it had happened to a friend of theirs."
+          - neutral: true
+            say: "Do people really find rings inside the fish at the fishing spot?"
+      - who: b
+        wait: 3
+        say:
+          - "So the fisherman out there says. The fish eat anything they come across, so I suppose a ring isn't so strange."
+          - neutral: true
+            say: "So the fisherman says. The fish there eat anything."
+          - voices: [precise]
+            say: "Mostly it's stones, I hear, and now and then a potion, so a ring would be a very lucky catch."
+          - voices: [mercenary]
+            say: "If you catch one with a ring in it, I'll buy it from you."
+          - voices: [arrogant]
+            say: "That story gets told to every visitor. I would not take it seriously."
+          - voices: [gloomy]
+            say: "Maybe. I'd catch nothing but stones."
+      - who: a
+        wait: 3
+        say:
+          - "Well, I'm going to try it at least once anyway."
+          - neutral: true
+            say: "I'll try it once, anyway."
+
+  # The young man up north (241,264) asks visitors if they want to challenge him to a match; say yes and he says he
+  # was only kidding, he isn't so rude as to pick fights with strangers; say no and he tells you not to be afraid of
+  # fighting (rA cities/ayothaya.txt:270-290). His name is not used. A Monk comparing a local fighting school with the
+  # abbey is Louyang's card (louyang.town.monk-trainees), so this one needs no class. The lines say "a fight" or "a
+  # sparring match", never a bare "match", since striking a match is the tiger card's (exchange.tiger-match).
+  - id: ayothaya.exchange.match-offer
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [ayothaya] }
+    beats:
+      - who: a
+        say:
+          - "There's a young man up north who offers every visitor a fight, and then says he was only joking the moment they agree. Have you met him?"
+          - neutral: true
+            say: "Have you met the young man up north who offers everyone a fight?"
+          - voices: [hearty]
+            say: "A young man up north is challenging visitors to sparring matches! Is it true he backs out the moment you say yes? I want to try!"
+      - who: b
+        wait: 3
+        say:
+          - "I've heard of him. Apparently if you say no instead, he tells you not to be afraid of fighting."
+          - neutral: true
+            say: "Yes. Say no, and he tells you not to be afraid of fighting."
+          - voices: [direct]
+            say: "Say no to him and he lectures you instead."
+          - voices: [cutting]
+            say: "He offers a fight he doesn't mean to every stranger who walks past."
+          - voices: [indifferent]
+            say: "I haven't. I don't fight people for fun anyway."
+          - voices: [courteous]
+            say: "I believe he means well. He only says he wouldn't be so rude as to pick fights with strangers."
+      - who: a
+        wait: 3
+        say:
+          - "I might go up and say yes, just to see."
+          - neutral: true
+            say: "I might go up and see him, then."
+
+  # The shaman tells a Priest or a Crusader that holy power is not enough: they still need the protection of this land,
+  # his Holy Threads, to enter the ruins (rA quests/quests_ayothaya.txt:1444-1456, the check is on Job_Priest,
+  # Job_Acolyte and Job_Crusader, so part b is a Priest or a Crusader, not a transcendent one). The man on the hill
+  # checks everyone for the threads (rA quests/quests_ayothaya.txt:1826-1900).
+  - id: ayothaya.exchange.holy-threads
+    tier: contextual
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7, speaker.job: { any: [Priest, Crusader] } }
+    needs:
+      place.town: { any: [ayothaya] }
+    beats:
+      - who: a
+        say:
+          - "You won't need the shaman's holy threads for the ruins, surely? I thought keeping ghosts off was half of what your sort of training was for."
+          - neutral: true
+            say: "Do you need the shaman's holy threads for the ruins as well?"
+          - voices: [teasing]
+            say: "So does the shaman make holy folk like you fetch the makings of his threads too, or do you get waved through?"
+      - who: b
+        wait: 3
+        say:
+          - "I do, apparently. The shaman says holy power isn't enough down there without the protection of this land, so I'd need the same things as everyone else."
+          - neutral: true
+            say: "I do. The shaman says holy power isn't enough on its own there."
+          - voices: [courteous]
+            say: "So it seems. The shaman holds that holy power counts for little in there without his threads, and I don't intend to argue with him."
+          - voices: [direct]
+            say: "Yes. The shaman makes no exception for holy classes."
+          - voices: [gloomy]
+            say: "I do. Holy power won't save me in there either."
+          - voices: [cutting]
+            say: "Holy training doesn't impress the shaman. He asks me for the same things as anyone."
+      - who: a
+        wait: 3
+        say:
+          - "Same as the rest of us, then. I suppose that's fair."
+          - neutral: true
+            say: "Same as the rest of us, then."

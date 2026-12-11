@@ -1,0 +1,674 @@
+# Bifrost fork, living world (spec 01, phase 1e, batch 4): Moscovia's own lines. Facts from
+# docs/living-world/world/towns.md (Moscovia) and rAthena at the pinned commit, each sure unless a comment says
+# otherwise: a small island kingdom north of Rune-Midgarts, where the Czar lives in the palace with the gold onion
+# domes; reached by the P.R. Officer's ship from Alberta for 10,000 zeny, and taken home again for nothing; no gate
+# out of town at all, so on foot the field and the three forests beyond it are reached through Whale Island; the inn, the
+# "Sticky Herb Tree", just north of the centre; the tool shop just south of it; the armor and weapon house in the
+# south-west; the docks at the island's south-west tip.
+#
+# The crowd stands in the Central Square (223,184, radius 14), round a great mosaic of a double-headed eagle with the
+# Kafra (223,191) standing on it (recordings/batch4-1e/moscovia-square.jpg, seen in the test world 2026-12-11). The
+# harbour and the sea are listed only at the docks (150,56), 140 cells away, so a line that says docks, pier, ship or
+# boat needs place.features: harbour, and one that says sea needs the sea too. The inn (229,207) is not in view from
+# the square, so a line about it needs place.features: inn. No snow anywhere: Moscovia's long winter is over (the
+# P.R. Officer, rA cities/moscovia.txt:41-44). Lines at the square need the Central Square district and the town, since
+# other towns have a Central Square too. See town.yaml for how the voices on variants work.
+#
+# Two notes for whoever checks this file. The forest dungeon's monsters (Wood Goblin 1880 to Gopinich 1885) have no
+# name in the install's leveling table, but their names now fill from the install's entities table
+# (server/fork/society/install.mjs), so a line may name them. And the game's own people here (the old sailor at the
+# docks, the witch of the forest, the Czar) are never named: a line says "the Czar", "the old sailor", "the old
+# stranger on Whale Island", "a witch".
+schema: 1
+cards:
+  # ---- Anywhere in Moscovia ----
+
+  # The board at the docks (135,52) is the old sailor's: his boat (the "charabel" of the Moving Island quest) can only
+  # leave when the tide is low, at four set stretches of the day, and he checks the hour before sailing (rA
+  # quests/quests_moscovia.txt:266-280, 538). The ship to Alberta is not on it and leaves at any hour (rA
+  # cities/moscovia.txt:95-118). The clock times are not repeated, and the sailor is not named.
+  - id: moscovia.town.tide-notice
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [moscovia] }
+      place.features: { all: [harbour] }
+    beats:
+      - who: a
+        say:
+          - "The board down at the docks says the old sailor's boat can only go out when the tide is low. Does anyone know where he even sails it to?"
+          - voices: [precise]
+            say: "Four stretches of the day are listed on the board at the docks, for the old sailor's boat. The ship to Alberta isn't on it."
+          - voices: [gloomy]
+            say: "If I ever need the old sailor's boat, the tide will be high."
+          - voices: [direct]
+            say: "I'm walking down to read the tide notice at the docks."
+          - voices: [sarcastic]
+            say: "Sure, I'll just stand at the docks and wait for the tide to go out."
+          - voices: [hearty]
+            say: "A boat that waits for the tide! I like a boat that takes its time. I'm going down to the docks to see when it's next going out."
+
+  # The palace's gilded onion domes (recordings/batch4-1e/moscovia-palace.jpg, 255,140); the guide says the Czar lives
+  # there (rA pre-re/guides/guides_moscovia.txt). The Palace Promenade lies south-east of the square.
+  - id: moscovia.town.palace-domes
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [moscovia] }
+    beats:
+      - who: a
+        say:
+          - "The gold domes on the palace are the prettiest thing in Moscovia, and I don't think anyone who's walked down to see them would argue with me."
+          - voices: [grand]
+            say: "I mean to stand right under those gold domes at the palace before I sail home! Something that fine deserves a proper look!"
+          - voices: [vain]
+            say: "Someone ought to paint me standing in front of the palace with its gold domes. I'd be the best thing in the picture, and the domes could come second!"
+          - voices: [polite-contempt]
+            say: "The palace domes are gilded so beautifully. One does wonder who on this little island paid for them."
+          - voices: [arrogant]
+            say: "Admiring the palace domes from outside is a waste of the walk. Go in."
+          - voices: [indifferent]
+            say: "Everyone keeps going down to look at the palace domes. They're gold, apparently."
+          - voices: [courteous]
+            say: "I admire the gold work on the palace domes very much. Whoever looks after it deserves more credit than they get, I would say."
+
+  # Whale Island (mosk_fild01, "Whale Island" in the install's map names): in the Moving Island quest an island rises
+  # out of the sea off the docks, and it is a whale (rA quests/quests_moscovia.txt:2613-2650).
+  - id: moscovia.town.whale-island
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [moscovia] }
+      place.features: { all: [harbour, sea] }
+    beats:
+      - who: a
+        say:
+          - "Has anyone heard the story about the island that comes up out of the sea off the docks? Everybody here swears it's a whale."
+          - voices: [eager]
+            say: "Is it true there's an island out there that's really a whale? Has anyone stood on it? Does it move while you're standing there?"
+          - voices: [ominous]
+            say: "They say the island off the docks is a whale's back. I do wonder what happens to everyone standing on it when the whale decides to go back under!"
+          - voices: [sarcastic]
+            say: "Oh sure, the island off the docks is a whale. Who'd ever doubt that?"
+          - voices: [shy]
+            say: "Um, if the island off the docks really is a whale, is it all right to stand on it? I'd feel awful if it minded."
+          - voices: [cold-certain]
+            say: "{map:mosk_fild01} is a living whale, and I will not hunt on its back."
+          - voices: [indifferent]
+            say: "Apparently the island off the docks is a whale. I don't see why it matters."
+
+  # The forest dungeon has three maps, named in the install as Moscovia Forest, Moscovia Deep Forest and Moscovia
+  # Very Deep Forest (maps.json). Nothing in the first is above level 42 (Wood Goblin; Les 39, Mantis 26, Poporing 14);
+  # the third holds Uzhas (1883, level 61) and Mavka (1884, level 63) (rA pre-re/mobs/dungeons/mosk_dun.txt:44-45;
+  # mob_db), whose names fill from the install's entities table.
+  - id: moscovia.town.three-forests
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [moscovia] }
+    beats:
+      - who: a
+        say:
+          - ["The forest past the field goes three maps deep, all the way to {map:mosk_dun03}.", "I'd like to reach the end of it before I go home, if only to see what lives there."]
+          - voices: [precise]
+            say: ["Nothing in {map:mosk_dun01} is above level forty-two, so for anyone past fifty the first forest is only a walk.", "In {map:mosk_dun03}, both the {monster:1883} and the {monster:1884} are in their sixties."]
+          - voices: [devoted]
+            say: "If anyone goes into {map:mosk_dun03}, I will wait at the edge of the forest until they come back out."
+          - voices: [cold-certain]
+            say: "Today I hunt in {map:mosk_dun03}. The first two forests are a waste of time."
+          - voices: [mean]
+            say: "Nobody follow me into {map:mosk_dun02} asking to party. I'm going alone."
+          - voices: [mercenary]
+            say: "I'll walk anyone through {map:mosk_dun03} for five thousand zeny, half before we go in."
+          - voices: [verdict]
+            say: "The first forest is no test for anyone past fifty. Go to {map:mosk_dun03} if you want one."
+
+  # The field beyond Whale Island, mosk_fild02: Bigfoot (40), Mantis (30), Caramel (20), Poring and two plants
+  # (rA pre-re/mobs/fields/moscovia.txt), none of them a threat to a bot of level 50 or more. On foot it lies past Whale
+  # Island, and the forest dungeon opens off its far end (rA quests_moscovia.txt:1660-1686; warps/dungeons/mosk_dun.txt);
+  # Bifrost's Warper reaches it in one step, so the lines say "on foot". Louyang's field has the same monsters, so this
+  # card speaks of the way there and the forest beyond.
+  - id: moscovia.town.field
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [moscovia] }
+    beats:
+      - who: a
+        say:
+          - ["On foot, {map:mosk_fild02} is past {map:mosk_fild01}, so it's a long way round just to reach a field.", "The forest opens off its far end, at least, so the walk isn't wasted."]
+          - voices: [hearty]
+            say: "Who wants to come out to {map:mosk_fild02} and wrestle a {monster:1060} with me? There's a whole forest past it after that!"
+          - voices: [caretaker]
+            say: "If anyone's going out to {map:mosk_fild02}, take enough potions for the forest after it, please. It's a long way back on foot."
+          - voices: [direct]
+            say: "I'm walking through {map:mosk_fild02} to get to the forest."
+          - voices: [cutting]
+            say: "{map:mosk_fild02} is far too easy to be worth all the trouble of getting there."
+          - voices: [gloomy]
+            say: "The walk out to {map:mosk_fild02} takes ages, and I'll forget a potion halfway."
+
+  # The armor shop in the south-west corner (185,187): the guide says its armor is made by the best craftsmen of
+  # Moscovia (rA pre-re/guides/guides_moscovia.txt); the Armor Dealer sells the usual Buckler, Muffler, Guard and
+  # the rest (rA merchants/shops.txt:219).
+  - id: moscovia.town.armor-shop
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [moscovia] }
+    beats:
+      - who: a
+        say:
+          - "Does anyone know if the armor shop in the south-west corner sells anything you can't get at home? The guide says the best craftsmen in Moscovia make all of it."
+          - voices: [proud]
+            say: "A guide may call the armor makers here the best in Moscovia. I will judge that for myself when I see their work, and not before."
+          - voices: [blunt]
+            say: "Look, the armor shop sells the same {item:2103} as everywhere else, so don't walk all that way expecting anything special."
+          - voices: [arrogant]
+            say: "The best craftsmen in Moscovia, they say. Any decent Blacksmith would disagree."
+          - voices: [mercenary]
+            say: "Anyone buying armor here, I'll say which pieces are worth it. A hundred zeny."
+          - voices: [polite-contempt]
+            say: "The guide promises armor from the best craftsmen in Moscovia, and then they sell a perfectly ordinary {item:2503}."
+
+  # The inn, the "Sticky Herb Tree", just north of the centre (229,208): the landlady says it is named after a big
+  # apple tree outside the village, and calls it the calmest place in Moscovia (rA quests/quests_moscovia.txt:3313-3330).
+  - id: moscovia.town.inn-name
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [moscovia] }
+      place.features: { all: [inn] }
+    beats:
+      - who: a
+        say:
+          - "Does anyone know where the apple tree is? The inn north of the square is named after a big one somewhere outside the village, and I'd like to see it."
+          - voices: [easy]
+            say: "The inn north of the square is meant to be the calmest place in Moscovia, and that sounds like something I should test properly. Somebody wake me if anything happens."
+          - voices: [gentle]
+            say: "If anyone is worn out, the inn just north of the square is meant to be the calmest place in Moscovia. I think anyone would sleep well there."
+          - voices: [indifferent]
+            say: "Some apple tree outside the village gave the inn its name. I never asked which one."
+          - voices: [gloomy]
+            say: "They call the inn the calmest place in Moscovia. Something will still wake me."
+          - voices: [mean]
+            say: "Anyone who needs the calmest place in Moscovia to sleep is too soft for the forest."
+
+  # The pub owner (mosk_in 141,212, beside the inn's rooms; likely the inn's own pub) sells Milk or a juice for 1,000
+  # zeny a glass (rA quests/quests_moscovia.txt:3473-3535); the Vendor from Milk Ranch (199,110) sells Milk at the usual
+  # price, 25 zeny (rA merchants/shops.txt:221; item_db 519). The line doesn't say where the pub is.
+  - id: moscovia.town.milk-price
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [moscovia] }
+    beats:
+      - who: a
+        say:
+          - ["There's a pub in Moscovia that charges a thousand zeny for a glass of {item:519}.", "The man from the milk ranch sells it for twenty-five, so I can't work out who the pub is for."]
+          - voices: [teasing]
+            say: "Bet nobody here has ever paid the pub a thousand zeny for a glass of {item:519}. Who wants to be the first? I'll watch."
+          - voices: [verdict]
+            say: "The milk ranch man sells {item:519} for twenty-five zeny. Buy it from him, not from the pub."
+          - voices: [mercenary]
+            say: "The pub wants a thousand for {item:519}. I'll fetch it from the ranch for two hundred."
+          - voices: [sarcastic]
+            say: "Paying the pub a thousand for {item:519} sounds wonderful. I'll buy mine at the ranch."
+          - voices: [cutting]
+            say: "A pub that charges a thousand zeny for {item:519} is counting on visitors not knowing better."
+          - voices: [easy]
+            say: "Walking out to the milk ranch for {item:519} sounds like work. The pub costs a thousand, but somebody else does the walking."
+
+  # The Fruit Gardener (152,71) sells Apple, Banana, Carrot and Potato (rA merchants/shops.txt:220); he stands on the
+  # plank landing of Harbor Pier with crates of fruit, crates of fish and water barrels round him
+  # (recordings/batch4-1e/moscovia-guide.jpg, 161,74). Harbor Pier is a long walk from the square.
+  - id: moscovia.town.pier-stall
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [moscovia] }
+      place.features: { all: [harbour] }
+    beats:
+      - who: a
+        say:
+          - ["If anyone wants food for the forest, the fruit seller on the pier sells {item:512} by the crate.", "It's a long walk down from the square, though."]
+          - voices: [courteous]
+            say: "May I recommend the fruit stall down on the pier, if anyone is buying food? It is a long walk, I'm afraid, but the crates there are full."
+          - voices: [direct]
+            say: "I'm going to the pier for fruit before the forest. Does anyone need anything?"
+          - voices: [polite-contempt]
+            say: "What a charming little fruit stall, set right beside the fish crates on the pier."
+          - voices: [mean]
+            say: "Only someone with nothing to do walks to the pier for an {item:512}."
+
+  # A kingdom of its own: the P.R. Officer calls Moscovia "a beautiful kingdom on an island located north of
+  # Rune-Midgarts", and the guide says the Czar resides in the palace (rA cities/moscovia.txt:28-30; guides_moscovia.txt).
+  - id: moscovia.town.czar
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [moscovia] }
+    beats:
+      - who: a
+        say:
+          - "It still feels strange to be somewhere with a Czar instead of the king. Moscovia's a whole kingdom of its own, up north of Rune-Midgarts."
+          - voices: [courteous]
+            say: "We are guests in the Czar's kingdom here, not the king's, so I try to mind my manners a little more than usual."
+          - voices: [shy]
+            say: "Does anyone know what you're supposed to call the Czar? Is it Sire, like the king? I-I'd hate to get it wrong if I ever met him."
+          - voices: [cold-certain]
+            say: "Moscovia answers to its Czar, not to the king of Rune-Midgarts."
+          - voices: [arrogant]
+            say: "A Czar who rules one island hardly needs a palace with that many domes."
+          - voices: [cutting]
+            say: "Calling one island a kingdom is very generous of the Czar."
+          - voices: [proud]
+            say: "One island or not, this is the Czar's kingdom, and I give him the same respect I give the king."
+
+  # Warm to visitors (towns.md, "warm to visitors", likely [IWC Moscovia]): said as the speaker's opinion.
+  - id: moscovia.town.friendly
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [moscovia] }
+    beats:
+      - who: a
+        say:
+          - "People in Moscovia seem genuinely glad to see visitors. It's a nice change from towns where nobody looks up when you walk past."
+          - voices: [gentle]
+            say: "I think the people here are some of the kindest I've met anywhere. Has anyone else found that, or is it just me?"
+          - voices: [shy]
+            say: "Everyone here is so nice to visitors, and I never know what to say back... I mostly just smile and hope that's enough."
+          - voices: [gloomy]
+            say: "They're all friendly to visitors here. It won't last once they know me."
+          - voices: [sarcastic]
+            say: "Wow, a whole town that's pleased to see visitors. I'm not used to that at all."
+          - voices: [indifferent]
+            say: "People here are friendly to visitors, I suppose. I haven't really been paying attention."
+          - voices: [eager]
+            say: "Has anyone else noticed how nice everyone here is to visitors? Is it like this all year? Do you think someone would show me around?"
+
+  # The old stranger on Whale Island teaches visitors to play the Gusli, and a Bard or a Clown learns the song with
+  # better odds than anyone else (rA quests/quests_moscovia.txt:1203, 1566-1585). Said as something heard.
+  - id: moscovia.town.gusli
+    tier: contextual
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Bard, Clown] } }
+    needs:
+      place.town: { any: [moscovia] }
+    beats:
+      - who: a
+        say:
+          - ["Apparently the old stranger on {map:mosk_fild01} teaches people to play the gusli, and Bards and Clowns pick his song up faster than anyone.", "That's the best reason to go out there I've heard."]
+          - voices: [vain]
+            say: ["They say Bards learn the gusli on {map:mosk_fild01} faster than anyone. Well, naturally!", "I'd like to see the old stranger find better hands than mine to teach."]
+          - voices: [eager]
+            say: "Is it true the old stranger on {map:mosk_fild01} teaches the gusli? And that Bards learn it faster? Do you think he'd let me try it today?"
+          - voices: [arrogant]
+            say: "Bards and Clowns learn the old stranger's gusli faster than anyone, as they should."
+          - voices: [indifferent]
+            say: "There's a gusli to learn on {map:mosk_fild01}, I hear. I have enough instruments."
+
+  # ---- The Central Square, where the crowd stands ----
+
+  # The double-headed eagle in the paving, one head turned each way (recordings/batch4-1e/moscovia-square.jpg).
+  - id: moscovia.square.eagle
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [moscovia] }
+      place.district: { any: [Central Square] }
+    beats:
+      - who: a
+        say:
+          - "Has anyone looked properly at the eagle in the paving here? It's got two heads, one looking each way, and I can't work out what that's meant to say."
+          - voices: [eager]
+            say: "Wait, does the eagle in the middle of the square have two heads? Is that a Moscovia thing? Does it mean something?"
+          - voices: [teasing]
+            say: "Why does the eagle in the paving get two heads when the rest of us have to manage with one? Anyone want to guess?"
+          - voices: [arrogant]
+            say: "Visitors walk straight across the eagle to the Kafra and never notice its two heads."
+          - voices: [cutting]
+            say: "That eagle is far too fine for a square where everyone just queues for the Kafra."
+          - voices: [direct]
+            say: "The eagle in the paving has two heads. I only just noticed."
+          - voices: [precise]
+            say: "The Kafra stands right between the eagle's two heads. If you're meeting someone here, say which head, and you'll find each other straight away."
+
+  # The long winter: the P.R. Officer says it has passed (rA cities/moscovia.txt:41-44); in the Banish Winter quest a
+  # magic bottle of a witch's medicine is dropped at the centre of town, 224,190, and the season changes
+  # (rA quests/quests_moscovia.txt:5484-5520). The centre is in this square, beside the Kafra.
+  - id: moscovia.square.winter
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [moscovia] }
+      place.district: { any: [Central Square] }
+    beats:
+      - who: a
+        say:
+          - "This square is meant to be the exact middle of town. The story goes that Moscovia's long winter only ended once someone dropped a magic bottle right on this spot."
+          - voices: [ominous]
+            say: "They say the long winter ended when someone dropped a witch's medicine right here in the square. I do hope nobody drops anything else of hers by mistake!"
+          - voices: [gentle]
+            say: "I'm glad the long winter here is over. It must have been hard on the families round this square, waiting all that time for it to end."
+          - voices: [cold-certain]
+            say: "The long winter ended in this square, when the medicine was dropped right here."
+          - voices: [gloomy]
+            say: "The winter here ended in this square, they say. It'll come back."
+          - voices: [polite-contempt]
+            say: "A whole winter ended with one little bottle in this square. How efficient of whoever finally bothered."
+
+  # The tool shop's door is at 223,174, at the square's south edge ("just south from the center of town", rA
+  # pre-re/guides/guides_moscovia.txt; warps/cities/moscovia.txt; the Tool Dealer, server/bots/errands.mjs).
+  - id: moscovia.square.tool-shop
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [moscovia] }
+      place.district: { any: [Central Square] }
+    beats:
+      - who: a
+        say:
+          - "The tool shop is right there at the south edge of the square, and somehow it's the last place anyone thinks to look. I'm stopping there before the forest."
+          - voices: [caretaker]
+            say: "Before anyone goes into the forest, stop at the tool shop just south of here and buy potions, please. It's a short walk, and you'll be glad of them."
+          - voices: [easy]
+            say: "Having the tool shop right next to the square might be the best thing about Moscovia, because I can get everything I need without walking anywhere."
+          - voices: [mercenary]
+            say: "I'll carry potions out to the forest for anyone, for a share of the drops."
+          - voices: [direct]
+            say: "Tool shop's just south of here. I'm going in for potions."
+          - voices: [mean]
+            say: "Getting to the forest with no potions is a mistake I've no sympathy for."
+
+  # The Acorn Dealer stands just west of the square (208,182) and sells acorns at 100 zeny each, "for squirrels"; on
+  # Whale Island a big squirrel eats twenty acorns and spits up a jewel (rA quests/quests_moscovia.txt:4063-4215).
+  - id: moscovia.square.acorns
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [moscovia] }
+      place.district: { any: [Central Square] }
+    beats:
+      - who: a
+        say:
+          - ["The acorn seller just west of the square wants a hundred zeny an acorn.", "Apparently a big squirrel on {map:mosk_fild01} eats twenty of them and spits up a jewel, which is the strangest deal I've heard in a while."]
+          - voices: [hearty]
+            say: "A squirrel on {map:mosk_fild01} that spits out a jewel for twenty acorns? I'd feed that squirrel all day long! Who's coming with me?"
+          - voices: [vain]
+            say: "A squirrel that hands out jewels for acorns? It ought to be handing them to me for nothing. I'm far better company than an acorn."
+          - voices: [mercenary]
+            say: "Twenty acorns is two thousand zeny. The squirrel's jewel had better be worth it."
+          - voices: [sarcastic]
+            say: "Two thousand zeny in acorns so a squirrel can spit at me? Count me right in."
+          - voices: [indifferent]
+            say: "The acorn seller is just west of the square. I don't feed squirrels."
+
+  # The ship back to Alberta keeps no timetable: the P.R. Officer at the docks (166,53) sends anyone home whenever they
+  # ask (rA cities/moscovia.txt:95-118). The docks are about 140 cells from the square (towns.yaml); the long walk to
+  # them is Amatsu's subject (amatsu.docks.long-walk), so these lines speak of the ship's hours, not the walk.
+  - id: moscovia.square.ship-anytime
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [moscovia] }
+      place.district: { any: [Central Square] }
+      place.features: { all: [harbour] }
+    beats:
+      - who: a
+        say:
+          - "The ship back to Alberta sails whenever anyone's ready, so I'm in no hurry to walk down to the docks. I'd like one more look at the palace first."
+          - voices: [easy]
+            say: "Somebody else can rush down to the docks. The ship home leaves whenever you turn up, so I'm staying by the Kafra a while longer."
+          - voices: [blunt]
+            say: "There's no timetable for the ship home, it just leaves when you turn up, so I don't know why I keep worrying about it."
+          - voices: [mean]
+            say: "Anyone running to catch the ship home can slow down. It leaves when they arrive."
+          - voices: [cutting]
+            say: "The ship home keeps no timetable, so nobody here has an excuse for missing it."
+          - voices: [cold-certain]
+            say: "I go down to the docks only when I leave. The ship sails when I arrive."
+          - voices: [hearty]
+            say: "No hurry to get down to the docks, the ship home goes whenever you're ready! I'm having one more bowl of something before I go!"
+
+  # The Kafra (223,191) stands on the eagle mosaic in the paving, between its two heads
+  # (recordings/batch4-1e/moscovia-square.jpg). Nobody keeps a place in her queue for another player.
+  - id: moscovia.square.kafra-eagle
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [moscovia] }
+      place.district: { any: [Central Square] }
+    beats:
+      - who: a
+        say:
+          - "The Kafra stands right on top of the eagle in the paving, so anyone waiting for her ends up treading all over its wings."
+          - voices: [devoted]
+            say: "If the queue for the Kafra gets long, I will step out of it and let anyone in a hurry go ahead of me."
+          - voices: [courteous]
+            say: "I'm afraid I keep stepping on the eagle when I wait for the Kafra. It seems rude, somehow, but there is nowhere else to stand."
+          - voices: [polite-contempt]
+            say: "Do take care not to scuff the eagle while you queue. The Kafra stands on it so proudly."
+          - voices: [arrogant]
+            say: "If people admired the mosaic somewhere else, the Kafra queue would move twice as fast."
+          - voices: [gloomy]
+            say: "The Kafra queue spills right across the eagle. I'll be at the back of it."
+          - voices: [vain]
+            say: "Everyone queues on the eagle while the Kafra stands in the middle. I should have her spot, really. People would enjoy the view far more."
+
+  # ---- Exchanges in Moscovia ----
+
+  # The old sailor at the docks (135,49) tells visitors he was a great adventurer once and wishes he were twenty years
+  # younger; his boat sails only at low tide, and for the quest he wants steel pieces, screws and tubes for it (rA
+  # quests/quests_moscovia.txt:266-300, 525-540). His name is not used. The free trip home is Amatsu's subject.
+  - id: moscovia.exchange.old-sailor
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [moscovia] }
+      place.features: { all: [harbour] }
+    beats:
+      - who: a
+        say:
+          - "Have you met the old man at the docks? He says he was a great adventurer once, and he'd give anything to be twenty years younger."
+          - neutral: true
+            say: "Have you met the old sailor at the docks?"
+      - who: b
+        wait: 3
+        say:
+          - "Only to hear him talk. His boat can't go out until the tide is low, so he has plenty of time for stories."
+          - neutral: true
+            say: "His boat only sails at low tide, they say."
+          - voices: [mercenary]
+            say: "He wants screws and steel for his boat. I'd sell him some, at a price."
+          - voices: [cutting]
+            say: "He talks about adventuring far more than his boat ever goes out."
+          - voices: [gloomy]
+            say: "So I've heard. I'll be that old one day, without the stories."
+          - voices: [teasing]
+            say: "Twenty years younger, he says? I bet he'd still tell the same stories. Want to go down and count them?"
+      - who: a
+        wait: 3
+        say:
+          - "I'll go down and hear a few of his stories, then."
+          - neutral: true
+            say: "I'll go down and talk to him, then."
+
+  # Whale Island, Moscovia's own: on foot the field is reached through it, where the old stranger sends people on to
+  # mosk_fild02 once the Moving Island quest is done, and the forest dungeon opens off the field's north end (rA
+  # quests/quests_moscovia.txt:1660-1686; warps/dungeons/mosk_dun.txt:19; towns.md, likely). Bifrost's Warper reaches
+  # the field and forests directly (rA npc/custom/warper.txt:813-815, 1120-1123), so every answer says "on foot".
+  - id: moscovia.exchange.whale-way
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [moscovia] }
+    beats:
+      - who: a
+        say:
+          - "Is it true you have to cross a whale to get out to the forest from here?"
+          - neutral: true
+            say: "Do you have to cross a whale to reach the forest from here?"
+      - who: b
+        wait: 3
+        say:
+          - "On foot, yes. It's through {map:mosk_fild01} once the whale business is done, and the field and the forest are past that."
+          - neutral: true
+            say: "Through {map:mosk_fild01}, on foot, once the whale quest is done."
+          - voices: [arrogant]
+            say: "If you walk, yes. I would have thought the name {map:mosk_fild01} made that obvious."
+          - voices: [polite-contempt]
+            say: "I'm afraid so, my dear, if one walks. Do finish the whale business before you set out."
+          - voices: [direct]
+            say: "Yes, on foot. Through {map:mosk_fild01}, after the whale quest."
+          - voices: [caretaker]
+            say: "You do, if you're walking: through {map:mosk_fild01} after the whale quest. It's a long way, so buy your potions here first, please."
+      - who: a
+        wait: 3
+        say:
+          - "Through {map:mosk_fild01}, then. I'd better find out what this whale business involves."
+          - neutral: true
+            say: "{map:mosk_fild01}, then. Thanks."
+
+  # The palace is open (door 256,138 leads into mosk_in, rA warps/cities/moscovia.txt); a soldier outside asks
+  # visitors not to cause the Czar any trouble, and the soldiers inside ask for silence, or the Czar will be angry
+  # (rA cities/moscovia.txt:121-140).
+  - id: moscovia.exchange.palace-quiet
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [moscovia] }
+    beats:
+      - who: a
+        say:
+          - "Have you ever been inside the palace? I'd love to see it, but I'm not sure they let visitors in."
+          - neutral: true
+            say: "Can visitors go inside the palace?"
+      - who: b
+        wait: 3
+        say:
+          - "You can walk right in. The soldiers ask everyone to keep quiet so the Czar isn't disturbed, so I'd whisper the whole way round."
+          - neutral: true
+            say: "Yes, you can go in. The soldiers ask everyone to keep quiet."
+          - voices: [cold-certain]
+            say: "You may walk in. Keep quiet inside, or the soldiers will tell you to."
+          - voices: [ominous]
+            say: "Oh, do go in! Only keep very quiet. The soldiers say the Czar gets angry, and I'd hate for you to find out how angry."
+          - voices: [mean]
+            say: "Visitors can go in. You'd last two minutes before a soldier told you to hush."
+          - voices: [sarcastic]
+            say: "Sure, go in. The soldiers just love loud visitors, I hear."
+      - who: a
+        wait: 3
+        say:
+          - "Then I'll go, and I'll keep my voice down the whole time."
+          - neutral: true
+            say: "I'll go in and keep quiet, then."
+
+  # The MVP of the Very Deep Forest, Gopinich (1885; mosk_dun03, 207,221): level 85, large, Earth 3 (rA
+  # pre-re/mobs/dungeons/mosk_dun.txt:49; mob_db 1885); Fire does double against Earth 3 (attr_fix.yml). Its name fills
+  # from the install's entities table. Wizards and Sages have Fire Bolt (Bifrost's builds), so b is any other class and
+  # can say it has none. Its respawn time is Alberta's Drake's subject, so no line gives it.
+  - id: moscovia.exchange.forest-mvp
+    tier: contextual
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7, speaker.job: { none: [Wizard, High Wizard, Sage, Professor] } }
+    needs:
+      place.town: { any: [moscovia] }
+    beats:
+      - who: a
+        say:
+          - "Do you have any Fire magic? {monster:1885} at the far end of {map:mosk_dun03} is Earth, and I'd like to try for it."
+          - neutral: true
+            say: "Do you have any Fire magic? {monster:1885} is Earth."
+      - who: b
+        wait: 3
+        say:
+          - "Not me, I'm afraid. You'll want a Wizard for that, and a full party besides."
+          - neutral: true
+            say: "No. Ask a Wizard."
+          - voices: [precise]
+            say: "None. It's level eighty-five and Earth, so Fire does double against it. A Wizard is who you want."
+          - voices: [cold-certain]
+            say: "I have none. Take a Wizard, or do not go."
+          - voices: [gloomy]
+            say: "No. I'd only get in the way down there."
+          - voices: [indifferent]
+            say: "I don't have any. I only hunt in the field anyway."
+          - voices: [hearty]
+            say: "No Fire, but I can shout encouragement the whole way down! Does that count?"
+      - who: a
+        wait: 3
+        say:
+          - "I'll keep asking until I find someone with Fire, then."
+          - neutral: true
+            say: "I'll keep asking, then."

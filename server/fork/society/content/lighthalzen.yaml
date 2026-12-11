@@ -1,0 +1,736 @@
+# Bifrost fork, living world (spec 01, phase 1e, batch 3): Lighthalzen's own lines. Facts from
+# docs/living-world/world/towns.md (Lighthalzen), each sure there unless a comment says otherwise, from the fact sheet
+# (towns.yaml: the hotel 159,131 and a statue fountain far east at 244,116, both far from every crowd) and its notes
+# (sheets-batch3-final.md), and from rAthena at the pinned commit: the Rekenber Corporation's city, with its
+# headquarters in the north-west and the Bio Lab under the city; one gate, the north gate (214,329) to lhz_fild01, though
+# Bifrost's own Town Warper stands in the South Plaza (162,102, rathena/npc/bifrost_warper_towns.txt:47) and reaches
+# fields and dungeons, so no line makes the gate or the airship the only way out; no
+# Teleport, Fly Wing or Dead Branch in town (npc/mapflag/noteleport.txt:57, nobranch.txt:31); the Kafras' storage
+# costs 40 zeny and they have no teleport service (kafras/kafras.txt:522-543; a second Kafra stands by the north gate,
+# 191,320); the slums in the east behind guards; the department store in the middle of town; the shops (weapon shop,
+# jewelry shop, Merchant Guild) in the south, Rekenber's buildings, the bank and the police in the north; the jewelry shop west of the South Plaza; the townsfolk's own talk
+# (npc/cities/lighthalzen.txt).
+#
+# Where the crowd stands: the South Plaza (158,92, radius 18), by the plaza Kafra (164,100), in the residential south.
+# Plaza lines need the district, and always the town, since Geffen has a South Plaza too. No line names a fountain:
+# the upstream's "Central Fountain" (now Central Square) has none, and the statue fountain in the east is far from
+# every crowd. No line names the Rekenber water garden (not listed), a park, a train ride, an airship standing at the
+# airport, a windmill, sea or harbour (sheets-batch3-final.md, "Must not claim"). The Bio Lab is inside the town map's
+# reach, so a line that used {nearbyMonster} could name one of its strongest monsters; none here does. See town.yaml
+# for how the voices on variants work.
+schema: 1
+cards:
+  # ---- Anywhere in Lighthalzen ----
+
+  # The way from the Bio Lab's second floor down to its third turns back anyone under base level 95, or under 90 for
+  # a reborn character, and puts them back on the second floor (rA warps/dungeons/lhz_dun.txt, lhz_dun5-1: Upper,
+  # BaseLevel, warp to lhz_dun02 145,149), sure. The Bio Lab lies under the city (towns.md, features: biolab).
+  - id: lighthalzen.town.bio-lab-third-floor
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [lighthalzen] }
+    beats:
+      - who: a
+        say:
+          - ["The Bio Lab won't let anyone down to its third floor under level ninety-five, or ninety for someone who's been reborn.", "A lot of people end up waiting on the second floor until they're high enough."]
+          - voices: [precise]
+            say: "The way down to the Bio Lab's third floor checks your level: ninety-five, or ninety if you're reborn. Below that, it puts you back on the second floor."
+          - voices: [gentle]
+            say: "If anyone is thinking about the Bio Lab's third floor, I believe it needs level ninety-five, or ninety after rebirth. I'd hate for anyone to be turned back."
+          - voices: [cold-certain]
+            say: "The Bio Lab's third floor turns back anyone under ninety-five, or ninety once reborn."
+          - voices: [arrogant]
+            say: "The third floor's level check is perfectly fair, whatever the people it turns away say."
+          - voices: [gloomy]
+            say: "Even at ninety-five, the Bio Lab's third floor would have me dead in minutes."
+
+  # The third floor's boss is one of six, picked at random (rand(1646,1651)), summoned between 100 and 130 minutes
+  # after the last one died (timers 6,000,000 to 7,800,000 ms, restarted on its death) (rA pre-re/mobs/dungeons/
+  # lhz_dun.txt:221-301), sure.
+  - id: lighthalzen.town.bio-lab-boss
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [lighthalzen] }
+    beats:
+      - who: a
+        say:
+          - "You never know which of the six will turn up on the Bio Lab's third floor, so anyone waiting down there has to be ready for every one of them."
+          - voices: [teasing]
+            say: "Who wants a bet on which one turns up next on the Bio Lab's third floor? A hundred zeny says it's {monster:1649}, because she's the one I'd least like to meet."
+          - voices: [precise]
+            say: "The boss on the Bio Lab's third floor comes back between a hundred and a hundred and thirty minutes after the last one dies, and it can be any of six."
+          - voices: [ominous]
+            say: "Whichever of the six comes back on the Bio Lab's third floor, somebody is walking back from their save point soon after. I do enjoy hearing who it was."
+          - voices: [indifferent]
+            say: "I don't wait for the third floor's boss. Whichever one comes, it's not my business."
+          - voices: [direct]
+            say: "Anyone going to the Bio Lab's third floor should pack for all six bosses."
+          - voices: [cutting]
+            say: "Most parties waiting on the third floor have only prepared for one of the six."
+
+  # No Teleport or Fly Wing in town (rA npc/mapflag/noteleport.txt:57; towns.md, "Everywhere"), and no Dead Branch
+  # (rA npc/mapflag/nobranch.txt:31), sure. The only gate is in the north (towns.md, gate-north).
+  - id: lighthalzen.town.no-fly-wings
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [lighthalzen] }
+    beats:
+      - who: a
+        say:
+          - "Fly Wings don't work inside {town}, so getting round town means walking the whole way. I still reach for one out of habit."
+          - voices: [easy]
+            say: "No Fly Wings in town means walking everywhere, and walking everywhere is exactly what I come to town to get away from."
+          - voices: [blunt]
+            say: "Fly Wings do nothing inside {town}, and neither does a Dead Branch. Somebody decided we should all walk, and I'd like a word with whoever it was."
+          - voices: [mean]
+            say: "Everyone here whines about the Fly Wing ban, and I'm sick of hearing it."
+          - voices: [sarcastic]
+            say: "Both Fly Wings and Dead Branches banned in {town}? Somebody really thought of everything."
+          - voices: [cold-certain]
+            say: "A Fly Wing or a Dead Branch does nothing inside {town}, so do not waste one."
+          - voices: [indifferent]
+            say: "The Fly Wing ban here doesn't bother me. I walk everywhere anyway."
+
+  # The north gate (214,329) is the town's only gate and opens on lhz_fild01 (rA warps/fields/lhalzen_fild.txt:18;
+  # towns.md, "Not here", sure); Bifrost's Town Warper also reaches the fields, so no line calls the gate the only way out; where 70 Metalings, 30 Holdens and 20 Caramels live (rA pre-re/mobs/fields/lighthalzen.txt).
+  - id: lighthalzen.town.north-field
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [lighthalzen] }
+    beats:
+      - who: a
+        say:
+          - "Past the north gate it's mostly {monster:1613}s, dozens of them, out in {map:lhz_fild01}. I go there for something easy before the Bio Lab."
+          - voices: [hearty]
+            say: "I'm off to knock over some {monster:1613}s past the north gate, and I've packed enough food for two! Anyone hungry is welcome to come along."
+          - voices: [eager]
+            say: "Has anyone met a {monster:1628} out past the north gate? What does one look like up close? Is it worth walking out for?"
+          - voices: [gloomy]
+            say: "I save by the north gate's Kafra, since the field past it will kill me."
+          - voices: [direct]
+            say: "I'm heading out the north gate to hunt {monster:1613}s."
+          - voices: [polite-contempt]
+            say: "The field past the north gate is lovely for anyone who finds {monster:1613}s a challenge."
+
+  # The slums lie in the east, behind guards at their border: a townsman says he jumped the fence while the guards
+  # weren't looking and found little to do there (rA cities/lighthalzen.txt:360, Sigmund); a pub stands in the slums
+  # (towns.md, pub, rA warps :85,:89); its people are poor and hungry (rA cities/lighthalzen.txt:2627, Bodger), sure.
+  - id: lighthalzen.town.slum-fence
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [lighthalzen] }
+    beats:
+      - who: a
+        say:
+          - "Why are there guards on the way into the slums? From what I hear there's nothing over there but a pub and people with nothing to eat."
+          - voices: [courteous]
+            say: "I'm afraid the slums are fenced off, with guards on the way in. If you have business at the pub over there, I would keep it short and polite."
+          - voices: [ominous]
+            say: "Those guards on the slum fence must be keeping somebody in, or somebody out. I'd love to know which, wouldn't you?"
+          - voices: [arrogant]
+            say: "The guards on the slum fence would be far more use anywhere else in {town}."
+          - voices: [mercenary]
+            say: "Somebody pays those slum guards to stand there all day. I'd like to know how much."
+          - voices: [sarcastic]
+            say: "They put guards on the slum fence, as if anyone's rushing to get in there."
+
+  # A shop worker outside, north of the weapon shop (192,63; the shop's door is 196,46), tells the story of the axe
+  # "hanging over there", so lines put the axe at or by the weapon shop, never inside it: its old owner was a serial
+  # killer, beheaded with it, whose ghost still sharpens it at night (rA cities/lighthalzen.txt:2742-2780, Sergei);
+  # other townsfolk mention an axe murderer as an old ghost story (rA cities/lighthalzen.txt:313 Klaubis, 912 Merpi).
+  # Said as a story people tell.
+  - id: lighthalzen.town.axe-ghost
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [lighthalzen] }
+    beats:
+      - who: a
+        say:
+          - "Have you heard about the axe hanging by the weapon shop? The story goes that the old owner was a murderer, and his ghost still comes back to sharpen it."
+          - voices: [ominous]
+            say: "The axe at the weapon shop belonged to a murderer, they say, and his ghost still sharpens it! I'd love to know how sharp it's got by now."
+          - voices: [shy]
+            say: "Um, does anyone else find the axe at the weapon shop a bit creepy? I know it's only a ghost story, but I still don't like going near it."
+          - voices: [cold-certain]
+            say: "There is no ghost at the weapon shop, whatever the people who work there say."
+          - voices: [gloomy]
+            say: "If that axe by the weapon shop is haunted, the ghost will come for me."
+          - voices: [indifferent]
+            say: "People keep telling me the weapon shop's ghost story. I never asked to hear it."
+          - voices: [mean]
+            say: "That weapon shop ghost story is rubbish, and the people telling it know it."
+          - voices: [direct]
+            say: "The weapon shop's axe comes with a ghost story. I don't believe it."
+
+  # Rekenber, the Republic's largest company, runs the city (towns.md, "In short"; rA guides_lighthalzen.txt); a
+  # townsman wishes his son could join it, since it gives the best jobs and hardly anyone gets hired (rA
+  # cities/lighthalzen.txt:397, Collins), sure.
+  - id: lighthalzen.town.rekenber-jobs
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [lighthalzen] }
+    beats:
+      - who: a
+        say:
+          - "Half of {town} seems to want a job at Rekenber, and from what I hear it's nearly impossible to get one. I think I'll stick to hunting."
+          - voices: [grand]
+            say: "Should Rekenber ever offer me a post, I would turn it down at once, because I belong out in the fields helping people, not behind a company's desk!"
+          - voices: [vain]
+            say: "Rekenber would hire me in a heartbeat, obviously. They just haven't asked yet, which is their loss, and frankly a little rude of them."
+          - voices: [polite-contempt]
+            say: "So many people here want a desk at Rekenber, and I do hope a few get one."
+          - voices: [cutting]
+            say: "Everyone in this town talks about Rekenber jobs, and almost nobody here actually gets one."
+          - voices: [indifferent]
+            say: "People here talk about Rekenber all day. I don't care who runs the place."
+
+  # The department store (door 198,163) in the middle of town holds the tool, gift, wedding, toy and food dealers
+  # (towns.md, market and tool-dealer; rA shops:171-178); the guide calls it the biggest place to shop for almost
+  # everything (rA guides_lighthalzen.txt), sure.
+  - id: lighthalzen.town.department-store
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [lighthalzen] }
+    beats:
+      - who: a
+        say:
+          - "The department store in the middle of town has the Tool Dealer, food, toys and even wedding things under one roof. I could spend hours in there."
+          - voices: [caretaker]
+            say: "Anyone heading out should stop at the department store in the middle of town first. The Tool Dealer's right inside, so there's no excuse for leaving without potions."
+          - voices: [hearty]
+            say: "There's a whole food shop inside the department store! Ha, I knew I'd like this town. Who's hungry?"
+          - voices: [devoted]
+            say: "I am going to the department store for supplies. If anyone needs something from the Tool Dealer there, tell me, and I will bring it back."
+          - voices: [mercenary]
+            say: "The department store's Tool Dealer charges the same however many potions you buy."
+          - voices: [direct]
+            say: "Off to the department store for potions. Does anyone need anything?"
+
+  # The Blacksmith test sends each candidate to one of five customers at random with a finished weapon: in Geffen,
+  # Morroc, Lighthalzen, Payon or Hugel; Lighthalzen's stands near the weapon shop, "6 o'clock from the town centre"
+  # (rA jobs/2-1/blacksmith.txt:584,721,848,1127; classes.md, Blacksmith), sure. Every Blacksmith and Whitesmith took
+  # the test; none says which customer they drew.
+  - id: lighthalzen.town.blacksmith-delivery
+    tier: contextual
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Blacksmith, Whitesmith] } }
+    needs:
+      place.town: { any: [lighthalzen] }
+    beats:
+      - who: a
+        say:
+          - "The Blacksmith test sends some people all the way here, to hand a weapon to a customer near the weapon shop. Whoever drew {town} had a long walk with it."
+          - voices: [precise]
+            say: "Of the five customers the Blacksmith test can send a delivery to, the one in {town} stands near the weapon shop, a long way from the three in Rune-Midgarts."
+          - voices: [proud]
+            say: "Carrying a finished weapon across the world is part of becoming a Blacksmith, and I would have walked to {town} for mine without a word of complaint."
+          - voices: [mercenary]
+            say: "If the Blacksmith test had sent me here, the customer would have paid for my walk."
+
+  # Townsfolk say the air here is clean, not like Einbroch's, thanks to Rekenber (rA cities/lighthalzen.txt:258,
+  # Maivi), and one has heard that Rekenber made the city's surroundings by artificial means (rA
+  # cities/lighthalzen.txt:2794, Victor Perfecto), said as hearsay. Einbroch is the polluted factory city (towns.md,
+  # Einbroch, likely; lore.md 5).
+  - id: lighthalzen.town.clean-air
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [lighthalzen] }
+    beats:
+      - who: a
+        say:
+          - "People here love to tell you the air is cleaner than in Einbroch, and it really is. Someone also told me Rekenber made the whole place that way on purpose."
+          - voices: [gentle]
+            say: "The air here is so much easier to breathe than in Einbroch, I think. Forgive me, I can't help noticing it whenever I come back."
+          - voices: [teasing]
+            say: "Everyone in {town} brags about the clean air. Has anyone actually checked, or is it just Rekenber saying so?"
+          - voices: [sarcastic]
+            say: "Oh yes, the famous clean air. Everyone here makes sure I've heard about it."
+          - voices: [direct]
+            say: "I like the air here. It's cleaner than Einbroch's."
+          - voices: [gloomy]
+            say: "The air's cleaner than Einbroch's, but that won't help me in the Bio Lab."
+          - voices: [arrogant]
+            say: "Rekenber cleaned the air, and everyone here talks as if they did it themselves."
+          - voices: [polite-contempt]
+            say: "The townsfolk here credit Rekenber for their clean air, which I'm sure Rekenber appreciates enormously."
+
+  # The bank (198,257) is just opposite the police station (236,276), north of the city's centre; the guide calls
+  # that "a pretty good idea" (rA guides_lighthalzen.txt; towns.md, bank and police), sure.
+  - id: lighthalzen.town.bank-police
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [lighthalzen] }
+    beats:
+      - who: a
+        say:
+          - "Whoever put the bank right across from the police station knew what they were doing. I wish more towns planned things that sensibly."
+          - voices: [teasing]
+            say: "The bank's right across from the police station. So who are they more worried about, thieves or the people working in the bank?"
+          - voices: [blunt]
+            say: "Putting the bank across from the police station is the first sensible thing I've seen in this town."
+          - voices: [mean]
+            say: "The bank sits across from the police station. Good, because I don't trust bankers."
+          - voices: [cold-certain]
+            say: "The bank stands opposite the police station, so nobody will try to rob it."
+          - voices: [gloomy]
+            say: "Somebody will rob that bank one day, police station or not."
+          - voices: [mercenary]
+            say: "Robbing a bank opposite the police station would cost far more than it paid."
+
+  # A flower seller inside the department store (lhz_in02 34,212, among its food sellers; the store's door 198,163 leads
+  # to lhz_in02 21,195) says the city's lease is so high it's hardly worth renting, and the law won't let her raise her
+  # prices (rA cities/lighthalzen.txt:514-530, Maggie; rA warps/cities/lighthalzen.txt:69), sure.
+  - id: lighthalzen.town.flower-rent
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [lighthalzen] }
+    beats:
+      - who: a
+        say:
+          - "The flower seller in the department store says her rent is so high it's barely worth staying, and the city won't even let her raise her prices."
+          - voices: [courteous]
+            say: "I'm afraid the flower seller in the department store has a fair complaint. Her rent is very high, and the city does not allow her to charge any more for her flowers."
+          - voices: [easy]
+            say: "If I paid rent like the flower seller in the department store and couldn't raise my prices, I'd shut the stall and take a long nap. She works much harder than I would."
+          - voices: [mercenary]
+            say: "The department store's flower seller pays heavy rent at fixed prices. I'd never sign that."
+          - voices: [polite-contempt]
+            say: "I do admire the department store's flower seller, paying such rent for the privilege of selling flowers here."
+
+  # ---- The South Plaza, by the plaza Kafra ----
+
+  # The Kafras here use rAthena's no-teleport menu: because of the "Limited Transport Agreement" the Kafra Corporation
+  # can't teleport anyone in the Schwarzwald Republic, and asks you to use the Airship Service (rA kafras/kafras.txt:
+  # 522-531, F_Kafra menu 4; kafras/functions_kafras.txt:157-172), sure. The airport is in the south-east (rA warp
+  # 267,76; towns.md, airship). The plaza Kafra stands at 164,100, and Bifrost's Town Warper two cells from her
+  # (162,102), so no line gives the airship or the gate as the only ways out.
+  - id: lighthalzen.plaza.kafra-no-teleport
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [lighthalzen] }
+      place.district: { any: [South Plaza] }
+      place.here: { all: [kafra] }
+    beats:
+      - who: a
+        say:
+          - "Ask this Kafra for a teleport and she'll tell you about some transport agreement that stops her doing it anywhere in the Republic. Then she points you to the airship."
+          - voices: [courteous]
+            say: "I'm afraid this Kafra cannot teleport anyone, because an agreement covers the whole Republic. She will point you to the airship instead, very politely, of course."
+          - voices: [precise]
+            say: "The Limited Transport Agreement stops Kafra teleports anywhere in the Schwarzwald Republic, so she will only ever point you to the airship."
+          - voices: [mean]
+            say: "This Kafra can't teleport anyone, and fools still queue up to ask her."
+          - voices: [polite-contempt]
+            say: "Everyone asks this Kafra for a teleport, and she recommends the airship to each of them so very sweetly."
+          - voices: [gloomy]
+            say: "I'll be in a hurry one day, and this Kafra still won't teleport me."
+          - voices: [direct]
+            say: "Kafras here don't teleport, so I take the airship when I leave {town}."
+          - voices: [cold-certain]
+            say: "An agreement forbids Kafra teleports across the Republic, so this one will not send anyone."
+
+  # A man just east of the plaza (182,102) collects 1 to 30,000 zeny for the hungry, but only asks people carrying
+  # under 90,000 zeny; anyone richer gets a short talk about not loving money; when his total passes 260,000, the
+  # donor who passes it gets a gift (rA cities/lighthalzen.txt:549-640, Lucius), sure.
+  - id: lighthalzen.plaza.donations
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [lighthalzen] }
+      place.district: { any: [South Plaza] }
+    beats:
+      - who: a
+        say:
+          - "There's a man just east of the plaza collecting for the hungry. He only asks people who haven't got much on them, and anyone with a fat purse gets a talk about greed."
+          - voices: [gentle]
+            say: "Has anyone given anything to the man east of the plaza who collects for the hungry? I think I'd like to, even if it's only a little. I hope a little still helps."
+          - voices: [hearty]
+            say: "That fellow collecting for the hungry just east of here, I like him! Anybody who's feeding people is all right by me."
+          - voices: [precise]
+            say: "The collector east of the plaza takes one to thirty thousand zeny at a time, and whoever pushes his total past two hundred and sixty thousand gets a present back."
+          - voices: [mercenary]
+            say: "I'll give to the man east of here once his total is nearly at the prize."
+          - voices: [cutting]
+            say: "The man collecting east of here asks only people carrying under ninety thousand, and lectures everyone richer."
+          - voices: [indifferent]
+            say: "A man east of here collects for the hungry. I usually just walk past."
+          - voices: [arrogant]
+            say: "A city this rich should not need a man collecting for the hungry beside its plaza."
+
+  # The hotel: door 159,133, north of the plaza crowd (towns.yaml, inn, 159,131); the guide calls it very popular for
+  # its service and luxurious rooms (rA guides_lighthalzen.txt), and a guest inside says the drinks are horrible (rA
+  # cities/lighthalzen.txt, lhz_in02 201,181, Safwat Fahmy), sure. "Hotel" is no feature word; the card needs the inn.
+  - id: lighthalzen.plaza.hotel
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [lighthalzen] }
+      place.district: { any: [South Plaza] }
+      place.features: { all: [inn] }
+    beats:
+      - who: a
+        say:
+          - "The hotel is just up the street north of the plaza. It's supposed to be very grand inside, though I've heard the drinks there are awful."
+          - voices: [vain]
+            say: "Naturally I'd stay at the hotel up the street, since it's the only place in {town} good enough for me. Well, apart from the drinks, which I hear are dreadful."
+          - voices: [easy]
+            say: "The hotel's right up the street, and I'm very tempted to go and lie down there instead of doing anything useful today."
+          - voices: [devoted]
+            say: "If anyone here is too tired to go on, the hotel is just up the street to the north. I will wait for you here, so you need not hurry back."
+          - voices: [cold-certain]
+            say: "Stay at the hotel north of this plaza if you like, but drink somewhere else."
+          - voices: [mean]
+            say: "The hotel up the street is for snobs, and I hear even its drinks are awful."
+          - voices: [gloomy]
+            say: "That hotel up the street would be wasted on me, since I never sleep well."
+
+  # The jewelry shop is "just west of the South Plaza" (door 93,110; rA guides_lighthalzen.txt; towns.md), sure; a
+  # townswoman says Lighthalzen has many beautiful clothing and accessory shops (rA cities/lighthalzen.txt:2608, Kimmy).
+  - id: lighthalzen.plaza.jewelry-shop
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [lighthalzen] }
+      place.district: { any: [South Plaza] }
+    beats:
+      - who: a
+        say:
+          - "The jewelry shop is just west of the plaza, and somebody told me {town} has a lot of clothes and accessory shops. I'm not buying, I just like to look."
+          - voices: [teasing]
+            say: "Anyone want to guess the priciest thing in the jewelry shop west of here? Closest guess gets lunch on me."
+          - voices: [grand]
+            say: "Today I shall see the jewelry shop west of the plaza, not to buy anything, but because a city known for fine things deserves to be seen properly!"
+          - voices: [arrogant]
+            say: "Most of what the jewelry shop west of here sells, I would not be seen wearing."
+          - voices: [polite-contempt]
+            say: "Do visit the jewelry shop west of here. It is the most charming thing on this side of {town}."
+          - voices: [indifferent]
+            say: "I've never been in that jewelry shop west of here. I've no use for jewelry."
+
+  # The plaza (158,92) is at the south end; the only gate is at 214,329, the far north end of town (rA
+  # warps/fields/lhalzen_fild.txt:18; towns.md, gate-north), sure.
+  - id: lighthalzen.plaza.long-way-north
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [lighthalzen] }
+      place.district: { any: [South Plaza] }
+    beats:
+      - who: a
+        say:
+          - "It's a good walk from this plaza up to the north gate, so if anyone's heading out to hunt, I'd be glad of the company on the way."
+          - voices: [eager]
+            say: "How long does it take to walk from here to the north gate? Is it really the whole length of town? Does anyone know a shortcut?"
+          - voices: [verdict]
+            say: "If anyone is walking to the north gate with me, we leave now, not in ten minutes."
+          - voices: [direct]
+            say: "It's a long walk from here to the north gate, so I'm leaving now."
+          - voices: [sarcastic]
+            say: "Wonderful, the north gate is only the whole length of {town} away from this plaza."
+          - voices: [mercenary]
+            say: "I hunt past the north gate for five hundred zeny an hour, if anyone's buying."
+          - voices: [cutting]
+            say: "The only gate in {town} is about as far from this plaza as it could be."
+
+  # Commercial district north, residential south (towns.md, "In short", likely: IWC and IW); the South Plaza is in the
+  # residential south (towns.md, upstream district names). Rekenber's headquarters are in the north-west (rA guide), and
+  # the bank and police are north of the centre; the shops are not: the weapon shop (196,46), the jewelry shop (93,110)
+  # and the Merchant Guild (74,53) are in the south (towns.md).
+  - id: lighthalzen.plaza.where-people-live
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [lighthalzen] }
+      place.district: { any: [South Plaza] }
+    beats:
+      - who: a
+        say:
+          - "This end of {town} is where people actually live. The company buildings and the bank are up north, so down here it's mostly people out for a walk."
+          - voices: [gentle]
+            say: "It's nice down here where people live, I think. I'm glad the Kafra is at this end of town and not up among the company buildings."
+          - voices: [proud]
+            say: "I prefer the south end of {town}, where people live, to the company's streets up north. I have no business with Rekenber, and I will not pretend otherwise."
+          - voices: [cold-certain]
+            say: "I stay in the south of {town}. Rekenber's streets up north have nothing for me."
+          - voices: [indifferent]
+            say: "This is the part of town where people live, apparently. I'm only here for the Kafra."
+          - voices: [arrogant]
+            say: "Rekenber's buildings up north are built far better than these houses down here."
+
+  # A man just west of the plaza (132,103) lists his own good looks, intelligence, manners and "strong, manly chin"
+  # to anyone who talks to him (rA cities/lighthalzen.txt:460, Sefith); another nearby (147,105) admits he's no match
+  # for him (rA cities/lighthalzen.txt:646, Laqumet), sure.
+  - id: lighthalzen.plaza.handsome-man
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [lighthalzen] }
+      place.district: { any: [South Plaza] }
+    beats:
+      - who: a
+        say:
+          - "There's a man just west of the plaza who'll tell anyone who stops how handsome and clever he is. Once he gets going, it's hard to get away."
+          - voices: [vain]
+            say: "That man by the plaza going on about his good looks has clearly never seen me. It's almost sad, really."
+          - voices: [teasing]
+            say: "Has anyone heard the man west of the plaza describe his own chin? Somebody should put him on a stage and sell tickets."
+          - voices: [cutting]
+            say: "Every stranger who stops near the man west of the plaza hears about his chin."
+          - voices: [mean]
+            say: "Somebody should tell the show-off west of the plaza to shut up about his chin."
+          - voices: [polite-contempt]
+            say: "The gentleman west of the plaza is so very sure of his chin. One does envy such certainty."
+          - voices: [sarcastic]
+            say: "The man west of the plaza is so modest. He barely mentions his chin at all."
+
+  # Far west of the plaza (about 90 cells) an old couple walk side by side, and he tells her how lucky he is to be with
+  # her (65-66,94: Elmer and Margie Keays, rA cities/lighthalzen.txt:228-257); a man near his home (89,73) wants couples
+  # arrested for holding hands and says all he needs are his ship models, teen novels and dominoes (rA
+  # cities/lighthalzen.txt:183-215, Sameer; nothing says he is old), sure.
+  - id: lighthalzen.plaza.couples
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [lighthalzen] }
+      place.district: { any: [South Plaza] }
+    beats:
+      - who: a
+        say:
+          - "There's an old couple who walk side by side over in the west of town, and he still tells her how lucky he is to have her. It's lovely to see."
+          - voices: [shy]
+            say: "Um, that old couple walking together in the west of town are so sweet to each other. I-I never know where to look when I pass them, so I just look at my feet."
+          - voices: [sarcastic]
+            say: "A man in the west of town wants couples arrested for holding hands. Very romantic of him."
+          - voices: [cutting]
+            say: "The man who wants couples arrested in {town} says all he needs are his novels and dominoes."
+          - voices: [mean]
+            say: "That man in the west of town who rants about couples should mind his own business."
+
+  # ---- Two bots ----
+
+  # The Bio Lab's monsters are copies of adventurers made in Rekenber's laboratory under the city (lore.md 5, likely:
+  # IWC, IW). Its first two floors hold copies of the six first jobs, which use their skills (Heal, Fire Wall, Double
+  # Strafe, Bash and the rest: rA pre-re/mob_skill_db.txt, 1652-1657); the third holds second-job copies (1634-1639)
+  # and transcendent ones (1640-1645) (rA pre-re/mobs/dungeons/lhz_dun.txt), sure. Every b variant says yes, so a's
+  # closer answers each.
+  - id: lighthalzen.exchange.bio-lab-copies
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [lighthalzen] }
+    beats:
+      - who: a
+        say:
+          - neutral: true
+            say: "Is it true the monsters down in the Bio Lab are copies of adventurers?"
+      - who: b
+        wait: 3
+        say:
+          - "That's what people say. The ones on the second floor throw Heal and Fire Wall and all the rest at you, so it's like fighting a whole party that never gets tired."
+          - voices: [precise]
+            say: "Yes. The first two floors have copies of the six first jobs, Heal and Fire Wall included, and the third has the second jobs and the transcendent ones."
+          - voices: [ominous]
+            say: "Oh, yes! They cast the same spells we do, so you finally get to find out what a Fire Wall feels like from the wrong side!"
+          - voices: [gloomy]
+            say: "It's true. And they fight the way we do, which is the worst part."
+          - voices: [cold-certain]
+            say: "Yes. They use our skills, and they do not tire."
+          - voices: [sarcastic]
+            say: "Yes, Heal and Fire Wall included. I can hardly wait to meet them."
+          - voices: [indifferent]
+            say: "They are. I hunt them the same as anything else down there."
+      - who: a
+        wait: 3
+        say:
+          - neutral: true
+            say: "Then I'm not going down there without a proper party."
+
+  # A Rekenber employee near the company buildings (159,222) says a repairman is finishing work on the chairman's
+  # private airship, and that the chairman's money can do almost frightening things (rA cities/lighthalzen.txt:2438,
+  # Benatuth), sure. The slums are poor (rA cities/lighthalzen.txt:2627). Two beats: b's reply ends it.
+  - id: lighthalzen.exchange.chairman-airship
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [lighthalzen] }
+    beats:
+      - who: a
+        say:
+          - neutral: true
+            say: "Did you hear that the head of Rekenber has his own private airship?"
+      - who: b
+        wait: 3
+        say:
+          - "I heard one of his people talking about it up by the company buildings. Imagine having so much money that an airship is just something you keep for yourself."
+          - voices: [teasing]
+            say: "I did. Shall we go up and ask him for a ride? I'll do the talking, and you can do the begging."
+          - voices: [gentle]
+            say: "I did hear that. It seems a lot for one person, I think, when there are people in the slums with so little."
+          - voices: [mercenary]
+            say: "I heard. I'd fly it for him, at the right price."
+          - voices: [arrogant]
+            say: "I had heard. Rekenber's chairman has more zeny than sense, clearly."
+          - voices: [mean]
+            say: "Yes. Why, were you hoping he'd let you sweep it?"
+          - voices: [direct]
+            say: "I heard. Someone was repairing it up by the company building."
+
+  # A sewage pipe in the slums (313,301) lets in those who have done its quest (MISC_QUEST 512) and leads through a
+  # maze (lhz_cube) to the Bio Lab's second floor; the stench from it is "barely endurable" (rA
+  # warps/dungeons/lhz_dun.txt; towns.md, sewer-pipe), sure. The door in the company building (lhz_in01 24,140) also
+  # needs that quest and a Laboratory Permit (rA cities/lighthalzen.txt:1951, Regenschirm Guard), so a's closer does the
+  # quest either way. Every b variant says it's real, so a's closer fits each.
+  - id: lighthalzen.exchange.sewer-pipe
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [lighthalzen] }
+    beats:
+      - who: a
+        say:
+          - neutral: true
+            say: "Someone told me there's a pipe in the slums that leads into the Bio Lab. Is that true?"
+      - who: b
+        wait: 3
+        say:
+          - "It's true, but it only lets in people who've done the quest for it. And I'm told the smell alone is enough to put most people off."
+          - voices: [precise]
+            say: "It is. The pipe opens onto a maze, and the maze comes out on the Bio Lab's second floor, but only once you've done the quest."
+          - voices: [hearty]
+            say: "Yep, the sewer pipe's real! It smells terrible, they say, but a way in is a way in, right?"
+          - voices: [cutting]
+            say: "It is. You'd need the quest first, which is where most people stop."
+          - voices: [indifferent]
+            say: "Yes. I've never needed it, so I haven't looked."
+          - voices: [polite-contempt]
+            say: "It is, though one does have to do the quest first, and survive the smell."
+          - voices: [gloomy]
+            say: "It's true. Something in there would get me before the lab did."
+      - who: a
+        wait: 3
+        say:
+          - neutral: true
+            say: "Then I'll do the quest and use the door in the company building instead, where at least it won't smell."
+
+  # Inside the Rekenber building, a scientist and the guards throw out anyone not wearing a Grampa Beard (2241) and
+  # Geek Glasses (2243) together; with both on, they leave you be (rA cities/lighthalzen.txt, lhz_in01 Scientist#li_03
+  # and Rekenber Guard#li03: isequipped(2241) && isequipped(2243)), sure. Every b variant says yes or asks for more,
+  # so a's closer fits each.
+  - id: lighthalzen.exchange.disguise
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [lighthalzen] }
+    beats:
+      - who: a
+        say:
+          - neutral: true
+            say: "Is it true you can walk past the guards in the Rekenber building wearing a fake beard and glasses?"
+      - who: b
+        wait: 3
+        say:
+          - "Apparently, yes. You need the beard and the glasses on together, and then nobody inside stops you. I'd love to know who worked that out."
+          - voices: [eager]
+            say: "Yes, I heard that too! The beard and the glasses together, and the guards just let you walk in? I want to see their faces!"
+          - voices: [sarcastic]
+            say: "It is. The company's finest security, and it loses to a beard and some glasses."
+          - voices: [cold-certain]
+            say: "It is true. {item:2241} and {item:2243}, both of them, or they throw you out."
+          - voices: [polite-contempt]
+            say: "So I am told. It says a great deal about the company's guards, does it not?"
+          - voices: [mean]
+            say: "Yes. Even you could manage it, with {item:2241} and {item:2243}."
+          - voices: [direct]
+            say: "Yes. {item:2241} and {item:2243}, both on, and the guards leave you alone."
+      - who: a
+        wait: 3
+        say:
+          - neutral: true
+            say: "Then I'm going to find a beard and a pair of glasses, and see for myself."

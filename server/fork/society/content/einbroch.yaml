@@ -1,0 +1,675 @@
+# Bifrost fork, living world (spec 01, phase 1e, batch 3): Einbroch's own lines. Facts from
+# docs/living-world/world/towns.md (Einbroch), each sure there unless a comment says otherwise, from the fact sheet in
+# towns.yaml (settled by the test world's pictures, recordings/batch3-1e/) and from rAthena at the pinned commit: the
+# industrial city of the Schwarzwald Republic, which its guide greets as "the City of Steel"; riveted steel plates,
+# iron grates and chain-link fences on every street; the factory in the south and its laboratory in the south-west,
+# with soldiers at the door; Einbroch Tower in the middle, ten zeny to go up; the Blacksmith Guild in the south-east,
+# where Merchants become Blacksmiths; the Gunslinger guild's door west of the tower (136,199, about 38 cells from its
+# mark 174,195); no Fly Wing or Teleport anywhere on the map (npc/mapflag/noteleport.txt), and no teleport service at its
+# Kafras, one by the West Plaza (59,203) and one in the east by the weapon shop and the hotel (242,205); the hotel on the
+# east side. Bifrost's own Town Warper stands in the West Plaza (69,202, rathena/npc/bifrost_warper_towns.txt:42) and
+# reaches fields, dungeons and Einbech, so no line makes a gate, a walk or the airship the only way anywhere.
+#
+# Where the crowd stands: the West Plaza (64,200), on a carved ring of runes by the Kafra (59,203), with the guide
+# (72,202) and a street peddler a little way east (82,199). Plaza lines need the district, and always the town. Nothing
+# here says there is a train or an airship (only a station platform was seen, and the airport's walls can't be told
+# from a ship), that the smog is always there (it is a quest event), that the town has a tool shop, or that the West
+# Plaza is the guide's shopping Plaza (that one is east of the centre). Einbech, the mining village, is its own map.
+# See town.yaml for how the voices on variants work.
+schema: 1
+cards:
+  # ---- Anywhere in Einbroch ----
+
+  # Riveted steel plates, iron grates and chain-link fences everywhere (towns.yaml, Einbroch: einbroch-gunslinger.jpg,
+  # einbroch-tower-square.jpg, einbroch-lab-soldiers.jpg); the factory in the south, mark 158,78, doors 132,79 and
+  # 179,73 (towns.md; rA warps/cities/einbroch.txt).
+  - id: einbroch.town.steel-streets
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [einbroch] }
+    beats:
+      - who: a
+        say:
+          - "Every street in Einbroch is steel plates and iron grates, with the big factory down on the south side. It's a strange place to come back to after a week in the fields."
+          - voices: [hearty]
+            say: "All this steel underfoot! The people who riveted every street in Einbroch must have had arms like a Blacksmith, and I'd have loved to train with them."
+          - voices: [gentle]
+            say: "I think all the steel plates and grates here take some getting used to. I'm sure the people who live in Einbroch hardly notice them anymore, though."
+          - voices: [indifferent]
+            say: "It's steel plates on every street here, but the Kafra works, so I don't mind."
+          - voices: [arrogant]
+            say: "Einbroch has no taste at all, only rivets and grates wherever one looks."
+          - voices: [mean]
+            say: "These grates catch my boots on every street, and the locals act like that's normal."
+          - voices: [cutting]
+            say: "Einbroch is nothing but steel plates and grates, and I can't see why anyone stays long."
+
+  # A worker inside the factory (ein_in01 31,217) says it badly needs repairs and that adventurers are rumoured to be
+  # donating materials to keep it from falling apart (rA cities/einbroch.txt:873-903, Cendadt; the factory quest in
+  # quests_ein.txt). Said as a rumour. Lighthalzen has the no-teleport card, so Einbroch leaves that subject alone.
+  - id: einbroch.town.factory-repairs
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [einbroch] }
+    beats:
+      - who: a
+        say:
+          - "Word is the factory down south is half falling apart, and adventurers have been bringing in materials to keep it going. It could just be gossip, of course."
+          - voices: [easy]
+            say: "Apparently adventurers bring materials to keep the factory from falling apart. If enough of them do, nobody will miss the little I'd carry, so I'll sit this one out."
+          - voices: [precise]
+            say: "The workers in the factory say it needs repairs everywhere, and that adventurers have been donating materials. I'd like to know which materials, and how many."
+          - voices: [sarcastic]
+            say: "Adventurers donate materials to keep the factory standing. I'm sure the owners are deeply grateful."
+          - voices: [direct]
+            say: "The factory needs repairs, I've heard. Adventurers bring it materials."
+          - voices: [mercenary]
+            say: "Adventurers give the factory materials for nothing, I hear. I'd charge for every one."
+          - voices: [cold-certain]
+            say: "The factory is falling apart. Materials from adventurers will not save it."
+
+  # Einbroch Tower, in the centre: admission ten zeny, or the "Apple Combo Set" for twenty with an Apple; the tower
+  # guide calls it the best view of the city, and a guide warps you to the top (rA cities/einbroch.txt:35-125, Mark,
+  # Oberu, Khemko). The top is a riveted platform with a statue (einbroch-tower.jpg); no clock.
+  - id: einbroch.town.tower-fee
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [einbroch] }
+    beats:
+      - who: a
+        say:
+          - "It's ten zeny to go up Einbroch Tower, or twenty if you want an Apple to eat up there. I keep meaning to go up and look out over the whole city."
+          - voices: [hearty]
+            say: "Twenty zeny gets you up Einbroch Tower with an Apple to munch on at the top! I'm going up before I head out to hunt, who's with me?"
+          - voices: [teasing]
+            say: "Bet you most people going up the tower pay the extra ten zeny for the Apple. Who can say no to an Apple, right?"
+          - voices: [ominous]
+            say: "Ten zeny for the tower! The view from the top is lovely, and it's a very long drop from the edge, so do mind your step up there."
+          - voices: [polite-contempt]
+            say: "The tower is only ten zeny. I would recommend it, since Einbroch is much improved from a height."
+          - voices: [indifferent]
+            say: "The tower's ten zeny. I've no use for a view, so I skip it."
+          - voices: [cutting]
+            say: "They charge ten zeny for the tower, and the top is a steel platform with a statue."
+
+  # The Flu Mask Dealer stands on the street at 138,66, near the factory's west door (132,79), and sells Flu Masks
+  # (300 zeny) and Bucket Hats (rA merchants/shops.txt:103; item_db). The townsfolk complain of the factories' air (rA
+  # cities/einbroch.txt: Tan, Leslie, Khowropher, the station staff). Said as what the locals say, never as smog seen.
+  - id: einbroch.town.flu-masks
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [einbroch] }
+    beats:
+      - who: a
+        say:
+          - "There's a man near the factory selling Flu Masks, and from the way the people who live here talk about the air, I can see why he stays in business."
+          - voices: [caretaker]
+            say: "If you're staying in Einbroch a while, buy a Flu Mask from the man by the factory. The locals all complain about the air, so it's worth having one."
+          - voices: [vain]
+            say: "The man by the factory sells Bucket Hats as well as masks! I'd never hide my face behind a mask, of course, but a hat is another matter."
+          - voices: [sarcastic]
+            say: "A man sells Flu Masks right outside the factory, and I'm sure that's just a coincidence."
+          - voices: [gloomy]
+            say: "The locals keep complaining about the air here. I'll end up needing a mask."
+          - voices: [mercenary]
+            say: "The mask man by the factory charges three hundred a mask. That's good business."
+          - voices: [mean]
+            say: "The locals whine about the factory air nonstop. They should buy a mask and be quiet."
+
+  # The Laboratory, the factory's annex, in the south-west (mark 36,49), with soldiers standing at it (51,46-56)
+  # (towns.md; rA guides_einbroch; quests_ein.txt), seen with its soldiers in einbroch-lab-soldiers.jpg. A townsman calls
+  # it a mysterious facility (rA cities/einbroch.txt, Khetine). Said as a question and a rumour.
+  - id: einbroch.town.laboratory
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [einbroch] }
+    beats:
+      - who: a
+        say:
+          - "Does anyone know what they do in the laboratory in the south-west corner? There are soldiers standing outside it, and nobody in town seems willing to say."
+          - voices: [eager]
+            say: "Have you seen the soldiers outside the laboratory in the south-west? What are they guarding? Do they ever let anyone in? I really want to know now!"
+          - voices: [ominous]
+            say: "The laboratory in the south-west has soldiers at its door. I'd guess they're there to keep something in rather than keep us out, wouldn't you?"
+          - voices: [shy]
+            say: "The soldiers outside the laboratory in the south-west watch everyone who walks past. Um, I keep to the far side of the street, just in case they ask me something."
+          - voices: [cold-certain]
+            say: "Leave the laboratory in the south-west alone. Its soldiers are there for a reason."
+          - voices: [indifferent]
+            say: "Soldiers guard the laboratory down in the south-west. Whatever's in there isn't my business."
+          - voices: [arrogant]
+            say: "That laboratory is the only building in Einbroch I would bother guarding."
+          - voices: [cutting]
+            say: "Putting soldiers outside the laboratory only makes everyone in town more curious about it."
+
+  # The Blacksmith Guild, south-east (mark 244,90, door 255,107), where Merchants change job; its people call
+  # themselves the Workers of Steel, and the test makes you buy your own materials (rA jobs/2-1/blacksmith.txt:46-60;
+  # classes.md, Blacksmith; towns.md).
+  - id: einbroch.town.blacksmith-guild
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [einbroch] }
+    beats:
+      - who: a
+        say:
+          - "Any Merchant who wants to be a Blacksmith has to find the guild down in the south-east of Einbroch. They call themselves the Workers of Steel, which suits this town."
+          - voices: [grand]
+            say: "The Blacksmith Guild calls itself the Workers of Steel, and before I leave Einbroch I shall see their hall in the south-east, because a name like that deserves a visit!"
+          - voices: [courteous]
+            say: "If anyone is looking for the Blacksmith Guild, it is in the south-east corner. I'm told they take their test very seriously, and I respect them for it."
+          - voices: [direct]
+            say: "Merchants change job at the Blacksmith Guild in the south-east."
+          - voices: [polite-contempt]
+            say: "The smiths here call themselves the Workers of Steel, and they do say it with such pride."
+          - voices: [mercenary]
+            say: "Making candidates buy their own materials for the test is sensible of the Blacksmith Guild."
+
+  # The Gunslinger guild's door is west of Einbroch Tower (einbroch 136,199, about 38 cells west of the tower's mark
+  # 174,195); Master Miller inside sends each candidate to
+  # Payon and changes them on their return (classes.md, Gunslinger; rA jobs/1-1e/gunslinger.txt:31,42,218), sure. Bots
+  # are never Gunslingers; they speak of them as other people.
+  - id: einbroch.town.gunslingers
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [einbroch] }
+    beats:
+      - who: a
+        say:
+          - "Gunslingers start out here in Einbroch, through the door west of the tower. I've heard the first thing their master does is send them all the way to Payon and back."
+          - voices: [eager]
+            say: "There's a Gunslinger guild just west of the tower! Can anyone walk in? I'd love to see one of their guns up close, just once!"
+          - voices: [teasing]
+            say: "If anyone here ever joins up at the Gunslinger door west of the tower, I'm calling you Sharpshooter until you hit something, all right?"
+          - voices: [proud]
+            say: "The Gunslingers train behind the door west of the tower. I have no use for a gun myself, but I respect anyone who learns one properly."
+          - voices: [arrogant]
+            say: "I find guns crude, whatever the Gunslingers west of the tower say about them."
+          - voices: [sarcastic]
+            say: "Their master sends new Gunslingers straight off to Payon? That's a warm welcome."
+          - voices: [indifferent]
+            say: "I've never had a reason to go through the Gunslinger door west of the tower."
+          - voices: [mean]
+            say: "The Gunslingers from that door west of the tower think a gun makes them special."
+
+  # Metalings: 50 in ein_fild04 past the north gate and 25 in ein_fild08 past the south gate (rA
+  # pre-re/mobs/fields/einbroch.txt; warps/cities/einbroch.txt: 157,331 to ein_fild04, 150,25 to ein_fild08). They cast
+  # Strip Weapon and Mammonite (rA db/pre-re/mob_skill_db.txt:2695-2699) and drop Iron Ore (mob_db). While Strip
+  # Weapon lasts no weapon can be equipped, so no line advises a spare.
+  - id: einbroch.town.metalings
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [einbroch] }
+    beats:
+      - who: a
+        say:
+          - "Watch out for the {monster:1613}s outside either gate. They can knock the weapon right out of your hands, and fighting on without it feels very silly."
+          - voices: [precise]
+            say: "A {monster:1613} can strip your weapon and use Mammonite on you. There are about fifty of them past the north gate, so fight them with that in mind."
+          - voices: [hearty]
+            say: "Those {monster:1613}s outside town drop Iron Ore, buddy! Knock enough of them over and you'll have a whole bag of it for the Blacksmiths."
+          - voices: [devoted]
+            say: "The {monster:1613}s past the north gate can strip a weapon, so I hope nobody here goes out there alone."
+          - voices: [cutting]
+            say: "Most Blacksmiths hunting {monster:1613}s for ore have lost their weapon to one at least once."
+          - voices: [mercenary]
+            say: "Iron Ore from {monster:1613}s isn't worth the time a stripped weapon costs me."
+          - voices: [gloomy]
+            say: "Some {monster:1613} past the north gate will strip my weapon, probably within the hour."
+          - voices: [cold-certain]
+            say: "Once a {monster:1613} strips your weapon, no weapon can be equipped until it wears off."
+
+  # Geographers: about eighty in ein_fild04 past the north gate (rA pre-re/mobs/fields/einbroch.txt); immobile and
+  # aggressive (Ai 10, like Mandragora and Hydra), they Heal any monster near them under 60% of its health and have a
+  # sleep attack (rA db/pre-re/mob_db.yml; mob_skill_db.txt:1583-1585). Race: Plant.
+  - id: einbroch.town.geographers
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [einbroch] }
+    beats:
+      - who: a
+        say:
+          - "Up past the north gate, kill the {monster:1368}s before anything else. They never move from their spot, but they heal every monster near them if you let them."
+          - voices: [precise]
+            say: "A {monster:1368} heals any monster near it under sixty percent of its health, which is why I kill them first."
+          - voices: [ominous]
+            say: "A {monster:1368} can put you to sleep and then heal whatever is hitting you, so do take it first!"
+          - voices: [polite-contempt]
+            say: "The {monster:1368}s north of town heal the others. One would think that obvious, but apparently not."
+          - voices: [direct]
+            say: "Kill the {monster:1368}s first up north. They heal everything near them."
+          - voices: [arrogant]
+            say: "Leaving the {monster:1368}s alive up north is a beginner's mistake. Kill them first."
+          - voices: [indifferent]
+            say: "The {monster:1368}s up north heal things. I kill them first and move on."
+
+  # {map:einbech} fills as the install's name, "Einbech, the Mining Village", so each line puts it last in its sentence.
+  # Einbech, the mining village, is its own map, two fields from the south gate: einbroch 150,25 to ein_fild08, then
+  # ein_fild09, then einbech (rA warps/cities/einbroch.txt; warps/fields/ein_fild.txt). The Einbech Mine is entered there
+  # (138,252; rA warps/dungeons/ein_dun.txt:17). towns.md, Einbroch with Einbech, sure. A townsman there speaks of
+  # cave-ins that injured many miners, and says they dug too deep (rA cities/einbech.txt:118-126). The mine has two
+  # floors (rA warps/dungeons/ein_dun.txt), so no line says it goes down a long way.
+  - id: einbroch.town.einbech
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [einbroch] }
+    beats:
+      - who: a
+        say:
+          - "Later on I'm walking out to {map:einbech}. It's only two fields past the south gate, and I want a look at the mine while I'm there."
+          - voices: [gentle]
+            say: "I've heard there have been cave-ins at the mine in {map:einbech}. I hope the miners there are all right, and that someone is looking after them."
+          - voices: [blunt]
+            say: "There's no excuse to keep putting off the mine. It's only two fields past the south gate, at {map:einbech}."
+          - voices: [sarcastic]
+            say: "Nothing says a relaxing trip like two fields of walking and then a mine at {map:einbech}."
+          - voices: [mercenary]
+            say: "I'll pay three hundred zeny for any ore brought back from the mine at {map:einbech}."
+          - voices: [cold-certain]
+            say: "The mine is two fields past the south gate, at {map:einbech}."
+          - voices: [gloomy]
+            say: "Someone will get hurt again in the mine at {map:einbech}. They dug too deep."
+
+  # Minerals: five in ein_fild04 past the north gate (106,284), back about an hour after they fall (rA
+  # pre-re/mobs/fields/einbroch.txt); they drop Oridecon (0.8%) and, very rarely, an Emperium (0.02%) (mob_db).
+  - id: einbroch.town.minerals
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [einbroch] }
+    beats:
+      - who: a
+        say:
+          - "There are a few {monster:1614}s in the field past the north gate, and people say one can drop an Emperium. I've never heard of it happening, mind you."
+          - voices: [eager]
+            say: "People say a {monster:1614} north of town can drop Oridecon, and even an Emperium! How many of them are out there? Has anyone here actually had one drop?"
+          - voices: [mercenary]
+            say: "A {monster:1614} is worth ten {monster:1613}s to me, because of the Oridecon."
+          - voices: [cutting]
+            say: "There are only five {monster:1614}s up north, and they almost never drop an Emperium."
+          - voices: [gloomy]
+            say: "If a {monster:1614} ever drops an Emperium, it won't be for me."
+
+  # The Blacksmith test, taken at the guild here: a ten-question quiz that passes only at a full score, where the tenth
+  # question counts whatever the answer, so the first nine must be right (the examiner's "you can miss one" on a retry
+  # changes nothing; rA jobs/2-1/blacksmith.txt:356-360, 493-501), materials bought by the candidate, deliveries to
+  # customers in other towns (classes.md, Blacksmith; rA jobs/2-1/blacksmith.txt).
+  # Every Blacksmith took it, and every Whitesmith was a Blacksmith first.
+  - id: einbroch.town.smith-test
+    tier: contextual
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Blacksmith, Whitesmith] } }
+    needs:
+      place.town: { any: [einbroch] }
+    beats:
+      - who: a
+        say:
+          - "Being back in Einbroch reminds me of the Blacksmith test. The quiz wanted every answer right except the last, and I was sure I'd slip somewhere."
+          - voices: [proud]
+            say: "I became a Blacksmith at the guild in the south-east, and the Workers of Steel do not let just anyone in."
+          - voices: [precise]
+            say: "The Blacksmith quiz has ten questions. The first nine must all be right, and the tenth counts whatever you answer."
+          - voices: [gloomy]
+            say: "I passed the Blacksmith test here. I was sure the quiz would sink me."
+          - voices: [mercenary]
+            say: "I paid for my own materials for the Blacksmith test here. I've charged for everything since."
+
+  # ---- The West Plaza, by the Kafra and the guide ----
+
+  # The guide at 72,202 greets everyone to "Einbroch, the City of Steel" (rA pre-re/guides/guides_einbroch.txt:21-26).
+  - id: einbroch.west-plaza.city-of-steel
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [einbroch] }
+      place.district: { any: [West Plaza] }
+    beats:
+      - who: a
+        say:
+          - "The guide here welcomes everyone to the City of Steel, and one look round this plaza tells you the name is fair."
+          - voices: [courteous]
+            say: "Every visitor to the City of Steel gets a very polite greeting from the guide here. I'm afraid I can't think of a better name for the place, either."
+          - voices: [vain]
+            say: "'The City of Steel,' the guide says. Well, I think I look rather good against all this metal, don't you?"
+          - voices: [cold-certain]
+            say: "The guide calls Einbroch the City of Steel. The name is accurate."
+          - voices: [sarcastic]
+            say: "Thank goodness the guide tells everyone this is the City of Steel. I'd never have noticed otherwise."
+          - voices: [mean]
+            say: "The guide says 'City of Steel' to every single person. I'd go mad."
+          - voices: [direct]
+            say: "City of Steel is about right for Einbroch, like the guide says."
+
+  # The street peddler at 82,199, a little east of the plaza Kafra (59,203), sells Apples, Red Potions, Concentration
+  # Potions and Arrows (rA merchants/shops.txt:104; towns.md). There is no tool shop on the map (towns.yaml notes).
+  - id: einbroch.west-plaza.peddler
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [einbroch] }
+      place.district: { any: [West Plaza] }
+    beats:
+      - who: a
+        say:
+          - "The peddler a little way east of the Kafra sells Red Potions, Apples, arrows and Concentration Potions. It's not much, but it saves hunting all over town for a shop."
+          - voices: [easy]
+            say: "The peddler's just a short walk east of the Kafra. If anyone's going that way, could you bring me a couple of Apples? I'll owe you one."
+          - voices: [precise]
+            say: "The peddler just east of here sells four things: Red Potions, Apples, Concentration Potions and arrows. That's enough for a short trip north and no more."
+          - voices: [mercenary]
+            say: "The peddler east of here charges full price for everything. I respect that."
+          - voices: [indifferent]
+            say: "There's a peddler just east of here. I only ever buy Apples from him."
+          - voices: [cutting]
+            say: "A peddler with four things to sell is the closest this end of town gets to a shop."
+          - voices: [gloomy]
+            say: "Whatever I buy from the peddler east of here, I'll run out of it anyway."
+
+  # The West Plaza is a great carved ring of runes on the ground by the Kafra (towns.yaml, Einbroch:
+  # einbroch-west-plaza.jpg, einbroch-airport-south-door.jpg). Nothing says what the runes mean; said as a question.
+  - id: einbroch.west-plaza.rune-ring
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [einbroch] }
+      place.district: { any: [West Plaza] }
+    beats:
+      - who: a
+        say:
+          - "I like standing on this ring of runes by the Kafra. After all the grates and rivets in Einbroch, it's nice to have something carved underfoot."
+          - voices: [ominous]
+            say: "Everyone stands on this ring of runes while they wait for the Kafra. I do hope it isn't the sort that wakes up!"
+          - voices: [grand]
+            say: "This ring of runes deserves better than a spot beside the Kafra in a city of rivets, and I shall tell the guide so before I leave!"
+          - voices: [shy]
+            say: "Sorry, I hope nobody minds me stepping round the runes here. I-I keep thinking it might be rude to stand on them."
+          - voices: [indifferent]
+            say: "There are runes carved in the ground here. They don't do anything, I think."
+          - voices: [arrogant]
+            say: "The runes here are wasted on a plaza that people only cross to reach the Kafra."
+          - voices: [polite-contempt]
+            say: "Please mind the runes underfoot. They were carved with more care than the rest of Einbroch put together."
+
+  # The West Plaza is at the west end of town; the signboard a little east of it (104,202) points east to the weapon
+  # shop and the hotel (rA cities/einbroch.txt:866-871). The weapon shop's door is 216,214 and the hotel's 257,199
+  # (towns.md; rA warps/cities/einbroch.txt). The hotel is on the fact sheet (inn).
+  - id: einbroch.west-plaza.long-walk-east
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [einbroch] }
+      place.district: { any: [West Plaza] }
+      place.features: { all: [inn] }
+    beats:
+      - who: a
+        say:
+          - "Everything I need today is on the far side of town from this plaza. The board just east of here points to the weapon shop and the hotel, and both are a good long walk."
+          - voices: [caretaker]
+            say: "If you're walking to the weapon shop from here, sit and catch your breath first, because it's right over on the east side and the walk is longer than it looks."
+          - voices: [blunt]
+            say: "I'm walking clear across town for one weapon, because the weapon shop is all the way over on the east side, and I'm not happy about it."
+          - voices: [direct]
+            say: "The weapon shop and the hotel are both far east of here."
+          - voices: [mean]
+            say: "That useless signboard points east to the weapon shop and doesn't even say how far."
+          - voices: [gloomy]
+            say: "I'll be worn out before I reach the weapon shop. It's clear across town."
+          - voices: [polite-contempt]
+            say: "I do hope everyone shopping here owns sensible boots, since the weapon shop is at the far east end."
+
+  # The airport's door is at 64,207, just north of the West Plaza's centre (64,200) and the Kafra (59,203), with a second
+  # door at 64,234; the airship boards at 92,281, up in the north of town (rA warps/other/airplane.txt:28-36; towns.md,
+  # airship, sure). Nothing says an airship stands at the airport (sheets-batch3-final.md, "Must not claim"), no line
+  # names a fare, and none makes the airship the only way out (Bifrost's Town Warper stands here too, 69,202). It
+  # replaces apple-price, retired after the checker's reading (held2-einbroch.yaml).
+  - id: einbroch.west-plaza.airport-door
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [einbroch] }
+      place.district: { any: [West Plaza] }
+    beats:
+      - who: a
+        say:
+          - "It's handy having the airport door just north of this plaza, right next to the Kafra. Not every town puts the two so close together."
+          - voices: [eager]
+            say: "Oh, the airport door is right there north of the plaza! Where does the airship go from here? Has anyone here flown on it?"
+          - voices: [precise]
+            say: "The airport has two doors on this side of town, one just north of this plaza and one further up. The airship itself boards up in the north of town."
+          - voices: [polite-contempt]
+            say: "Einbroch was good enough to put the airport door beside the plaza, so nobody need stay long."
+          - voices: [indifferent]
+            say: "I don't fly, so the airport door north of here is just another wall to me."
+          - voices: [gloomy]
+            say: "The airship will make me sick. I'll take it anyway, since the door's right there."
+          - voices: [direct]
+            say: "The airport door is just north of this plaza. I'm flying out from here."
+          - voices: [mean]
+            say: "That airport door is the ugliest slab of steel in all of Einbroch."
+          - voices: [mercenary]
+            say: "I'll fly anywhere the airship stops, as long as someone else pays the fare."
+
+  # The peddler's arrows are the plain Arrow only (rA merchants/shops.txt:104, item 1750). Archers, Bards and Dancers
+  # all shoot arrows, and plain arrows still hurt the Metalings and Geographers north of town.
+  - id: einbroch.west-plaza.plain-arrows
+    tier: contextual
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.family: { any: [archer] } }
+    needs:
+      place.town: { any: [einbroch] }
+      place.district: { any: [West Plaza] }
+    beats:
+      - who: a
+        say:
+          - "The peddler east of the Kafra sells plain arrows and no other kind, so I bring anything better with me before I come to Einbroch."
+          - voices: [verdict]
+            say: "...The peddler here sells nothing better than plain arrows. That is enough for the fields north of town, and not for much more."
+          - voices: [direct]
+            say: "The peddler's arrows are all plain ones, which is fine for a short hunt."
+          - voices: [mean]
+            say: "Why can't the peddler here sell anything better than plain arrows? This town is a joke."
+
+  # ---- Two bots ----
+
+  # The Suspicious Man stands on top of Einbroch Tower (184,194; seen beside the statue in einbroch-tower.jpg). Ninja
+  # candidates are sent from Amatsu on an errand to a man in Einbroch (classes.md, Ninja; rA jobs/1-1e/ninja.txt:376).
+  # Said as hearsay. Two beats, so b's answer ends it whatever b says.
+  - id: einbroch.exchange.tower-man
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [einbroch] }
+    beats:
+      - who: a
+        say:
+          - "Have you seen the suspicious-looking man at the top of Einbroch Tower? He just stands up there by the statue, looking out over the city."
+      - who: b
+        wait: 3
+        say:
+          - "I've heard Ninja trainees get sent all the way from Amatsu to find somebody in Einbroch. I'd bet anything it's him."
+          - voices: [ominous]
+            say: "Oh, him! Ninja trainees come all the way from Amatsu to find someone in this town, you know. I wouldn't stand too close to him, just in case!"
+          - voices: [indifferent]
+            say: "No, I don't go up the tower. Is he interesting?"
+          - voices: [cutting]
+            say: "He stands in plain sight on top of the tower, so he isn't hiding much."
+          - voices: [sarcastic]
+            say: "A suspicious man in a town with a guarded laboratory? I'm stunned."
+          - voices: [mean]
+            say: "Why do you care who stands on a tower? Go and hunt something."
+          - voices: [direct]
+            say: "Ninja trainees from Amatsu come here to find someone, I've heard. Maybe it's him."
+
+  # The Blacksmith test: past the quiz (smith-test owns that subject), the candidate buys the materials and carries a
+  # finished weapon to a customer in another town, Geffen, Morroc, Lighthalzen, Payon or Hugel (rA
+  # jobs/2-1/blacksmith.txt; classes.md). b is a Blacksmith or a Whitesmith (who was a Blacksmith first); a is anyone.
+  # Two beats.
+  - id: einbroch.exchange.smith-quiz
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b:
+        near: a
+        within: 7
+        speaker.job: { any: [Blacksmith, Whitesmith] }
+    needs:
+      place.town: { any: [einbroch] }
+    beats:
+      - who: a
+        say:
+          - "You're a smith, so you must have taken your test at the guild here. Was it as hard as people say?"
+      - who: b
+        wait: 3
+        say:
+          - "More long than hard, really. I had to buy my own materials, and then they sent me to another town with a finished weapon for a customer."
+          - voices: [proud]
+            say: "I would not call it hard. I bought my own materials and carried the weapon to its customer myself, as every Blacksmith must."
+          - voices: [hearty]
+            say: "Hard? The walking was the hard part! They had me carry a finished weapon all the way to a customer in another town, and I was starving by the end!"
+          - voices: [arrogant]
+            say: "No. Buying my own materials and carrying one weapon to a customer was hardly a trial."
+          - voices: [direct]
+            say: "Not hard, just long. You buy materials and carry a weapon to another town."
+          - voices: [cold-certain]
+            say: "The test asks you to buy materials and deliver a weapon, and nothing harder than that."
+          - voices: [gloomy]
+            say: "I'd probably fail it if I took it again."
+          - voices: [mercenary]
+            say: "Hard enough. If you want my advice on passing it, that'll cost you."
+
+  # Einbroch Tower: ten zeny, or twenty with an Apple, and a guide warps you to the top (rA cities/einbroch.txt:35-125).
+  # Two beats.
+  - id: einbroch.exchange.tower-trip
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [einbroch] }
+    beats:
+      - who: a
+        say:
+          - "Do you want to come up Einbroch Tower with me before I head out? It's only ten zeny, and I hear the view is worth it."
+      - who: b
+        wait: 3
+        say:
+          - "Sure, but I'm paying the twenty, because I want the Apple. Lead the way."
+          - voices: [easy]
+            say: "If the guide takes us straight up without any stairs, then yes, I'm in. I don't climb anything on a day off."
+          - voices: [shy]
+            say: "Um, is it very high? I'd like to come, if you don't mind me staying well away from the edge."
+          - voices: [indifferent]
+            say: "No. I don't need to see the town from above."
+          - voices: [mercenary]
+            say: "Only if you pay my ten. I don't spend zeny on views."
+          - voices: [polite-contempt]
+            say: "Do go without me. I can see quite enough of Einbroch from down here."
+          - voices: [sarcastic]
+            say: "Ten zeny to look at more steel from higher up? Fine, I'm coming."
+
+  # Past the north gate (ein_fild04): 50 Metalings, about 80 Geographers, 20 Holdens (15 of them with the five Minerals
+  # in the north-west, 106,284), 10 Giearths in the east (285,240) and some plants (rA pre-re/mobs/fields/einbroch.txt:
+  # 59-72). The town cards own the advice on Metalings and Geographers, so b says what else is there. a's two beats are
+  # flat enough for any voice, and the closer answers every b.
+  - id: einbroch.exchange.north-gate
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [einbroch] }
+    beats:
+      - who: a
+        say:
+          - neutral: true
+            say: "What's out past the north gate? I'm thinking of hunting there."
+      - who: b
+        wait: 3
+        say:
+          - "Mostly {monster:1613}s and {monster:1368}s, but there are {monster:1628}s up in the north-west corner too."
+          - voices: [precise]
+            say: ["There are about fifty {monster:1613}s and eighty {monster:1368}s spread across the field.", "Then twenty {monster:1628}s, most of them round the five {monster:1614}s in the north-west corner."]
+          - voices: [gloomy]
+            say: "A lot of {monster:1368}s. Every one of them will be in my way."
+          - voices: [direct]
+            say: "It's mostly {monster:1613}s and {monster:1368}s, with some {monster:1628}s in the north-west."
+          - voices: [mean]
+            say: "The same {monster:1613}s everyone else is hunting. Did you think you'd have it to yourself?"
+          - voices: [mercenary]
+            say: "Plenty to kill, and not much that sells. Hunt somewhere else if it's zeny you want."
+      - who: a
+        wait: 3
+        say:
+          - neutral: true
+            say: "All right. I'll go and see for myself."

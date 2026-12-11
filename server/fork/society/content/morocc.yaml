@@ -1,0 +1,693 @@
+# Bifrost fork, living world (spec 01, phase 1e, batch 2): Morroc's own lines. Morroc here is rAthena's town after
+# Episode 12 (docs/living-world/world/towns.md, Morroc): wrecked when the demon broke loose, volunteers rebuilding it,
+# the palace door closed and the palace oasis dry. Bots are players passing through: they remark on the damage and the
+# rebuilding and repeat what people say about the demon, and never claim to have fought it. Facts, each sure unless a
+# comment says otherwise: the two Kafras (156,97 in the square, 160,258 by the north gate) and where each one's save
+# point puts you (rA npc/kafras/kafras.txt:160-185); the Kafra's teleports (functions_kafras.txt, morocc); the Tool
+# Dealer out in the ruins, not in town (server/bots/errands.mjs); the four gates and the ruins road in the north-west
+# (rA npc/warps/cities/morroc.txt); the Pyramids past the ruins with the Thief guild under them, the Sphinx past the
+# west gate, the Assassin guild out in the desert (docs/living-world/world/classes.md); the pub in the north-west,
+# where the Soul Linker change starts; and the monsters of rA npc/pre-re/mobs. The inns say nothing about staying in
+# them, since their service may have ended (towns.md, Contradictions).
+#
+# Places are needed through the fact sheet (sand everywhere, so place.features: sand), the Kafras (place.here: kafra)
+# and the fork's district names (Central Square, where the crowd stands). See town.yaml for how the voices on
+# variants work.
+schema: 1
+cards:
+  # ---- Anywhere in Morroc ----
+
+  # Volunteers rebuilding the town after the demon (rA npc/cities/morocc.txt:49-144).
+  - id: morocc.town.volunteers
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [morocc] }
+    beats:
+      - who: a
+        say:
+          - "There are volunteers all over {town}, still putting the place back together. I keep meaning to ask if they could use a hand, and then I go hunting instead."
+          - voices: [hearty]
+            say: "Hauling stone like those volunteers do must be better training than most of the fields round {town}! I've half a mind to ask if I can carry some."
+          - voices: [gentle]
+            say: "I hope someone is looking after the volunteers here. They work so hard on the town, and I don't think anyone ever stops to ask how they're doing."
+          - voices: [gloomy]
+            say: "The volunteers will be rebuilding {town} for years. I can't see them ever finishing."
+          - voices: [indifferent]
+            say: "The volunteers look busy. I just try to stay out of their way."
+          - voices: [mercenary]
+            say: "Nobody pays the volunteers for rebuilding, so I'm not helping. Tell me if that changes."
+          - voices: [polite-contempt]
+            say: "The volunteers are doing splendid work for no pay at all. Do try not to stand in their way."
+          - voices: [courteous]
+            say: "The volunteers deserve far more thanks than they get, I think. They are doing the work the rest of us only walk past."
+
+  # The palace door is closed (the warp to moc_castle is commented out, rA warps/cities/morroc.txt:18). One soldier
+  # stands at 150,120, just north of the square, and says "This is a restricted area" to anyone within three cells of
+  # him (rA cities/morocc.txt:32-45, touch area 3,3); he talks, he does not block. From the square's Kafra (156,97) he
+  # is 23 cells north and 6 west. Whether the ruins block the way to the door (160,183) is not known, so no line says.
+  - id: morocc.town.palace
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [morocc] }
+    beats:
+      - who: a
+        say:
+          - "Does anyone know if the palace is ever going to open again? The soldier just north of the square still tells everyone who comes near him that it's restricted."
+          - voices: [precise]
+            say: "If you're curious about the palace, its soldier stands about twenty steps north of the square's Kafra, a little west. Get within three steps and he says it's restricted."
+          - voices: [grand]
+            say: "When the palace opens again, I mean to be first through the door! Until then I shall keep that poor soldier company, since he stands guard over it all on his own."
+          - voices: [cold-certain]
+            say: "The palace is closed, and its soldier says so to anyone who comes near him."
+          - voices: [arrogant]
+            say: "The soldier north of the square guards a closed door, and nothing else."
+          - voices: [sarcastic]
+            say: "Such a grand palace, and all anyone sees of it is one soldier saying it's restricted."
+          - voices: [direct]
+            say: "There's no point walking up to the palace. It's closed."
+          - voices: [verdict]
+            say: "I would leave the palace alone. The soldier north of the square still calls it restricted."
+
+  # A pale-looking young man in the ruins (moc_ruins 94,117) saw the palace oasis dry up all at once when the town was
+  # wrecked, and says the laughing he heard is still ringing in his ears (rA cities/morocc.txt:243-260). Where the demon
+  # went is left to morocc.exchange.demon-rumour.
+  - id: morocc.town.oasis
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [morocc] }
+    beats:
+      - who: a
+        say:
+          - "People say there was an oasis inside the palace, and it dried up when the town was wrecked. I wish I'd seen it, it sounds like it was lovely."
+          - voices: [eager]
+            say: "Is it true there was an oasis inside the palace? Did anyone here ever see it before it dried up? What was it like?"
+          - voices: [ominous]
+            say: "A pale young man out in the ruins saw the palace oasis dry up all at once. He says the laughing he heard that day is still ringing in his ears, poor thing!"
+          - voices: [gloomy]
+            say: "The palace oasis is dry now, so I don't stay in {town} long."
+          - voices: [indifferent]
+            say: "I never saw the palace oasis. The palace was shut whenever I came through."
+          - voices: [polite-contempt]
+            say: "People still ask the way to the palace oasis, and it seems unkind to tell them it is dry."
+
+  # The Tool Dealer stands in the ruins (moc_ruins 91,128), not in town (server/bots/errands.mjs; lore.md, Episode
+  # 12); the ruins road leaves from the far north-west (rA warps/cities/morroc.txt:22).
+  - id: morocc.town.tool-dealer
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [morocc] }
+    beats:
+      - who: a
+        say:
+          - "Having the Tool Dealer all the way out in the ruins is fine until you run out of potions halfway through a hunt. I count mine twice before I leave {town} now."
+          - neutral: true
+            say: "The Tool Dealer is out in the ruins, past the north-west road. There isn't one in town."
+          - voices: [caretaker]
+            say: "Check your potions before you head out, all of you, because the Tool Dealer is out in the ruins and you won't want to walk back there in the middle of a hunt."
+          - voices: [easy]
+            say: "Whoever starts selling potions here in town gets every zeny I have, because walking all the way out to the ruins is more effort than I'm willing to make."
+          - voices: [mercenary]
+            say: "Two hundred zeny and I'll fetch your potions from the ruins. Pay first."
+          - voices: [mean]
+            say: "Whoever put the Tool Dealer out in the ruins is the stupidest person in {town}."
+          - voices: [direct]
+            say: "Buy your potions before you leave. The Tool Dealer's out in the ruins."
+          - voices: [sarcastic]
+            say: "Putting the Tool Dealer out in the ruins was clever. Now I buy twice what I need."
+          - voices: [cutting]
+            say: "A shop belongs in town, not out in the ruins where the Tool Dealer stands now."
+
+  # The Pyramids past the ruins came through unharmed, as one young man there says, maybe by some special power (rA
+  # cities/morocc.txt:146-160, moc_ruins 123,154). Floor 1 holds Familiars (bats) and Poporings; floor 2 is mixed
+  # (30 Mummies, 30 Soldier and 30 Archer Skeletons); floor 3 has 70 Mummies against 40 others; floor 4 holds Osiris
+  # and 50 Isis (rA npc/pre-re/mobs/dungeons/moc_pryd.txt). Four floors up and two basements (moc_pryd01-06).
+  - id: morocc.town.pyramids
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [morocc] }
+    beats:
+      - who: a
+        say:
+          - "A man out in the ruins says the Pyramids came through the whole thing without a scratch. He thinks some special power protects them, and I'm half inclined to believe him."
+          - voices: [precise]
+            say: "The third floor of the Pyramids is {monster:1041} after {monster:1041}, seventy of them against forty of everything else. The second is more mixed."
+          - voices: [shy]
+            say: "I've been through the Pyramids so many times, and I still jump when one of the, um, the wrapped-up ones turns round at me..."
+          - voices: [cold-certain]
+            say: "The town was wrecked and the Pyramids were not touched. Their monsters are all still inside."
+          - voices: [arrogant]
+            say: "Parties in the Pyramids loot after every fight and then wonder why the third floor beats them."
+          - voices: [indifferent]
+            say: "The only thing I want from the Pyramids is a {monster:1029} card off the fourth floor."
+          - voices: [polite-contempt]
+            say: "The Pyramids came through the demon untouched. One cannot say the same for the parties that go in."
+          - voices: [hearty]
+            say: "I love training on the third floor of the Pyramids! You barely finish one fight before the next one comes shuffling up behind you."
+          - voices: [cutting]
+            say: "The first floor of the Pyramids is bats and Poporings, fit for Novices and nobody else."
+
+  # The Sphinx is entered from moc_fild19, out the west gate (rA warps/cities/morroc.txt:23; warps for in_sphinx1),
+  # five floors down, Marduks on the third and Pharaoh on the fifth (rA mobs/dungeons/in_sphinx.txt; combat.md).
+  - id: morocc.town.sphinx
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [morocc] }
+    beats:
+      - who: a
+        say:
+          - "If you're looking for the Sphinx, it's out the west gate. People mix it up with the Pyramids, but those are out past the ruins in the north-west."
+          - voices: [blunt]
+            say: "I'm done carrying parties through the third floor of the Sphinx. Half of them can't take one {monster:1140} hitting them, never mind ten."
+          - voices: [devoted]
+            say: "If anyone goes down the Sphinx for {monster:1157}, I will walk at the back on the fifth floor, so whatever comes up behind reaches me first."
+          - voices: [mean]
+            say: "Every party in the Sphinx panics at the first {monster:1140}, so I go alone."
+          - voices: [gloomy]
+            say: "{monster:1157} will be dead long before anyone gets through five floors of the Sphinx."
+          - voices: [cutting]
+            say: "A party that can't clear the Sphinx's third floor has no business going after {monster:1157}."
+          - voices: [sarcastic]
+            say: "Going after {monster:1157} is such a rare idea in {town}. Expect a crowd on the fifth floor."
+          - voices: [cold-certain]
+            say: "You will need a full party to reach the fifth floor of the Sphinx."
+          - voices: [proud]
+            say: "I will go down the Sphinx as far as the fourth floor, and decide there whether to go on to the fifth."
+
+  # The east gate opens onto moc_fild20 (rA warps/cities/morroc.txt:29), where rAthena's Pre-Renewal spawns put the
+  # Incarnation of Morocc, a level 97 boss-class monster, back thirty seconds after it dies (rA npc/pre-re/mobs/fields/
+  # morocc.txt:302-305, 30000 ms; mob_db 1918). The road to the Assassin guild runs through this field (moc_fild16 is
+  # reached from moc_fild20, rA pre-re/warps/fields/morroc_fild.txt:104,107), so no line sends people to another gate
+  # instead, except those with no business out east.
+  - id: morocc.town.east-gate
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [morocc] }
+    beats:
+      - who: a
+        say:
+          - "Careful going out the east gate. {monster:1918} walks around in the field right outside, which is a lot more than you'd expect so close to town."
+          - voices: [caretaker]
+            say: "If you've no business out east, please leave the east gate alone, all of you. There's something in that field you don't want to meet without a full party."
+          - voices: [courteous]
+            say: "If you are going out the east gate, may I suggest a full party? {monster:1918} walks that field, and I would not want anyone to meet it alone."
+          - voices: [ominous]
+            say: "The east gate goes straight out to where {monster:1918} wanders about. Kill it and it's back in half a minute, which is rather impressive, really!"
+          - voices: [cold-certain]
+            say: "Do not take the east gate alone. {monster:1918} is out in that field."
+          - voices: [direct]
+            say: "If you're going east, take a party. {monster:1918} walks the first field out."
+          - voices: [gloomy]
+            say: "Some new adventurer is going to walk out the east gate and straight into {monster:1918}."
+          - voices: [mean]
+            say: "Whoever keeps dragging {monster:1918} up to the east gate needs to stop it."
+
+  # A young man in the ruins calls the desert wolves the desert's bandits, who roam in packs and turn on whoever hits
+  # one (rA cities/morocc.txt:172-182); Desert Wolves are aggressive and come to each other's aid (rA mob_db 1106, Ai
+  # 13). In Pre-Renewal they spawn only on moc_fild13 (rA pre-re/mobs/fields/morocc.txt:177), the field east of the
+  # Incarnation's moc_fild20 (pre-re/warps/fields/morroc_fild.txt:92), so two fields out of the east gate. They are
+  # level 27: a nuisance for traders and new players, not for the speakers.
+  - id: morocc.town.desert-wolves
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [morocc] }
+    beats:
+      - who: a
+        say:
+          - "A man out in the ruins calls the desert wolves bandits, and I can see why. Two fields out past the east gate, hit one and the whole pack turns on you."
+          - voices: [hearty]
+            say: "Desert wolves are only little things, but a whole pack at once is good practice for your footwork!"
+          - voices: [teasing]
+            say: "Who here ran from a pack of desert wolves back when they were new? Hands up, it's nothing to be ashamed of, right?"
+          - voices: [direct]
+            say: "If you're crossing two fields east, watch for desert wolves. They come in packs."
+          - voices: [mercenary]
+            say: "Five hundred zeny and I'll see any trader past the desert wolves, two fields east."
+          - voices: [cutting]
+            say: "The traders here treat level twenty-seven desert wolves like an army."
+          - voices: [arrogant]
+            say: "Desert wolves keep to the second field east, whatever the traders here say."
+          - voices: [polite-contempt]
+            say: "The desert wolves two fields east rob traders in packs. I do hope the traders here travel together."
+          - voices: [grand]
+            say: "I shall clear the desert wolves out of the second field east, so the traders can cross it in peace! They are only small, so it should not take me long."
+
+  # Sand everywhere in Morroc (towns.yaml, morocc: everywhere: [sand]).
+  - id: morocc.town.sand
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [morocc] }
+      place.features: { all: [sand] }
+    beats:
+      - who: a
+        say:
+          - "How does anyone in {town} keep the sand out of their boots? I've given up and just shake them out whenever I stop at the Kafra."
+          - voices: [vain]
+            say: "This sand gets into absolutely everything, my hair included, and nobody here has said a single word about how well I'm coping with it!"
+          - voices: [easy]
+            say: "Shaking the sand out of my bag is pointless, it's back five minutes later. I'll sort it out once I'm somewhere that isn't {town}."
+          - voices: [sarcastic]
+            say: "Oh good, more sand in my boots. I'll have to empty them again before I leave {town}."
+          - voices: [mean]
+            say: "Nobody in {town} ever shakes their boots out where it won't land on me."
+          - voices: [gloomy]
+            say: "I'll be finding this sand in my bag for weeks after I leave."
+          - voices: [shy]
+            say: "Does anyone know a good way to get sand out of a bag? It's in, um, everything I own, and I'm too embarrassed to ask the Kafra..."
+          - voices: [indifferent]
+            say: "The sand doesn't bother me. I shake my boots out once I'm gone."
+
+  # The pub is in the north-west (door 52,259, rA warps/cities/morroc.txt:31); the Soul Linker change starts in its
+  # back room, at job level 40 (classes.md; rA jobs/2-2e/SoulLinker.txt:26). No bot is a Soul Linker; players can be.
+  - id: morocc.town.pub
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [morocc] }
+    beats:
+      - who: a
+        say:
+          - "If any TaeKwon is looking for the Soul Linker change, it starts in the back room of the pub up in the north-west of {town}."
+          - voices: [gentle]
+            say: "If a TaeKwon nearby needs the Soul Linker change, I believe it starts in the back room of the pub in the north-west. I hope that's some help to someone."
+          - voices: [precise]
+            say: "Any TaeKwon with job level 40 can start the Soul Linker change in the back room of the pub, up in the north-west corner of {town}."
+          - voices: [polite-contempt]
+            say: "The Soul Linker change starts behind a pub, of all places. One does hope the room is kept clean."
+          - voices: [mercenary]
+            say: "Fifty zeny and I'll tell any TaeKwon where the Soul Linker change starts."
+          - voices: [arrogant]
+            say: "A pub's back room is a poor place to start the Soul Linker change."
+          - voices: [cold-certain]
+            say: "I send every TaeKwon I meet to the pub for the Soul Linker change."
+
+  # The Assassin test: a quiz that needs 9 right answers of 10, a room where only the marked monsters may die, a run
+  # through Mummies and Hydras, an invisible maze (classes.md; rA jobs/2-1/assassin.txt:806). Every Assassin and
+  # Assassin Cross passed it. Payon's Hunter card has the marked-monsters rule, so these lines lead with the quiz and
+  # the maze.
+  - id: morocc.town.assassin-test
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Assassin, Assassin Cross] } }
+    needs:
+      place.town: { any: [morocc] }
+    beats:
+      - who: a
+        say:
+          - "That quiz at the start of the Assassin test, where you need nine right out of ten, worried me more than any monster in it. Did anyone else find it hard?"
+          - "Anyone thinking about the Assassin test should be ready for the invisible maze near the end. That was the part I liked least, by a long way."
+          - voices: [verdict]
+            say: "If I took the Assassin test again, I would study for the quiz first. Nine out of ten leaves no room to guess."
+          - voices: [cold-certain]
+            say: "The Assassin test quiz wants nine right answers out of ten. Eight is a fail."
+          - voices: [mercenary]
+            say: "I'll coach anyone through the Assassin test quiz for three hundred zeny, half up front."
+          - voices: [indifferent]
+            say: "I passed the Assassin test a long time ago. Now I just farm the Sphinx."
+
+  # A reborn Thief is set down in Morroc as a High Novice (classes.md, Rebirth; rA jobs/valkyrie.txt:148-197). The Thief
+  # Guide under the Pyramids asks "You don't have a twin, do you?" and promotes a High Novice bound for Assassin Cross
+  # or Stalker to High Thief on the spot, with no test (rA pre-re/jobs/1-1/thief.txt:25-48). The reborn card is in four
+  # towns, so Morroc's keeps only this fact.
+  - id: morocc.town.reborn-thief
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Assassin Cross, Stalker] } }
+    needs:
+      place.town: { any: [morocc] }
+    beats:
+      - who: a
+        say:
+          - ["After my rebirth I came back to {town} as a High Novice, and the Thief Guide asked if I had a twin.", "Then he made me a High Thief on the spot, with no test at all."]
+          - voices: [teasing]
+            say: "The Thief Guide asked me if I had a twin when I came back as a High Novice. Do I really look that different, or was he just being polite?"
+
+  # ---- In the Central Square, by the Kafra ----
+
+  # Two Kafras: 156,97 in the square and 160,258 by the north gate (160,297) (rA kafras/kafras.txt:160,173). The north
+  # one's save point is 157,272, just inside the north gate (kafras.txt:184), handy for the fields north of town. Both
+  # count as kafra for place.here, so the card also needs the Central Square, which holds only the square's Kafra.
+  - id: morocc.square.north-kafra
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [morocc] }
+      place.here: { all: [kafra] }
+      place.district: { any: [Central Square] }
+    beats:
+      - who: a
+        say:
+          - "If you hunt north of {town}, save with the other Kafra up by the north gate. She puts you back right by the gate, so you don't have to cross the whole town."
+          - neutral: true
+            say: "The Kafra by the north gate saves you near that gate, not down here."
+          - voices: [courteous]
+            say: "If you are hunting north of {town}, may I recommend the Kafra by the north gate? Her save point is right by the gate, which spares you the walk through town."
+          - voices: [arrogant]
+            say: "For the north fields I save with the north gate Kafra, not this one."
+          - voices: [direct]
+            say: "Save with the north gate Kafra if you hunt north. She's closer."
+
+  # Saving with the square's Kafra sets the save point at 156,46, about fifty cells south of her, though she says it
+  # "has been saved here" (rA kafras/kafras.txt:169; functions_kafras.txt F_KafEnd); the north Kafra's is 157,272, a
+  # little north of her (kafras.txt:184). The card needs the Central Square, so the north Kafra never says it.
+  - id: morocc.square.save-point
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [morocc] }
+      place.here: { all: [kafra] }
+      place.district: { any: [Central Square] }
+    beats:
+      - who: a
+        say:
+          - "Something worth knowing if you save with this Kafra: you don't wake up beside her, you wake up a fair walk south of the square, closer to the south gate."
+          - voices: [precise]
+            say: "If you save with this Kafra, you come back about fifty steps south of her, not here in the square. The one by the north gate puts you a little north of where she stands."
+          - voices: [devoted]
+            say: "Should you save with this Kafra and fall somewhere, I will come down to the south end of town and walk back up with you."
+          - voices: [cold-certain]
+            say: "Saving here puts you south of the square, not beside this Kafra."
+          - voices: [gloomy]
+            say: "Save with this Kafra if you like. You'll be walking back up from the south."
+          - voices: [cutting]
+            say: "This Kafra tells you she's saved you 'here'. Her 'here' is fifty steps south of the square."
+          - voices: [polite-contempt]
+            say: "How charming of this Kafra to wake everyone up fifty steps south of where she stands."
+
+  # The Kafra in Morroc teleports to Prontera, Payon, Alberta, Comodo and Comodo Pharos Beacon, the last for 1,200
+  # zeny, landing on cmd_fild07 (rA kafras/functions_kafras.txt:315,641-642). The Rogue guild's door is on cmd_fild07
+  # too, under the Pharos lighthouse (classes.md). Geffen's card covers what a Kafra cannot reach, so this one keeps
+  # only the lighthouse.
+  - id: morocc.square.teleports
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [morocc] }
+      place.here: { all: [kafra] }
+    beats:
+      - who: a
+        say:
+          - "This Kafra goes to the Pharos lighthouse for twelve hundred zeny. It puts you down on the same field as the Rogue guild, which saves a lot of walking."
+          - voices: [eager]
+            say: "Did you know this Kafra goes all the way to the Pharos lighthouse? Has anyone been? Is it true the Rogue guild is somewhere under it?"
+          - voices: [teasing]
+            say: "Any Rogues heading back to the guild? This Kafra goes straight to the Pharos lighthouse, so you've got no excuse for walking, have you?"
+          - voices: [indifferent]
+            say: "The Pharos lighthouse is the one place on this Kafra's list I ever pay for."
+          - voices: [sarcastic]
+            say: "Twelve hundred zeny to Pharos, how kind. Still, it lands you on the Rogue guild's own field."
+
+  # The south gate (160,17) opens onto moc_fild12, mostly Picky with some Drops and Peco Peco Eggs (rA warps/cities/
+  # morroc.txt:17; rA mobs/fields/morocc.txt).
+  - id: morocc.square.south-gate
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [morocc] }
+      place.district: { any: [Central Square] }
+    beats:
+      - who: a
+        say:
+          - "If you want something easy to warm up on, walk south from the square and out the gate. It's mostly {monster:1049} and {monster:1113} out there."
+          - voices: [easy]
+            say: "The south gate's a straight walk from here, and nothing out there hits back very hard. That's about as much hunting as I feel like doing."
+          - voices: [arrogant]
+            say: "Nothing past the south gate is worth my time. I warm up in the Sphinx instead."
+          - voices: [polite-contempt]
+            say: "The field past the south gate is very restful, my dear. Some people even go out there to train."
+          - voices: [eager]
+            say: "Does a {monster:1047} past the south gate ever hatch if nobody hits it? Has anyone actually waited to see?"
+
+  # An offer to wait for company in the square (the fork's crowd stands here, by the Kafra).
+  - id: morocc.square.waiting
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [morocc] }
+      place.district: { any: [Central Square] }
+    beats:
+      - who: a
+        say:
+          - "Anyone want to go to the Pyramids? I'm after the third floor, so I'll wait here by the Kafra for ten minutes, and if nobody turns up I'll go on my own."
+          - voices: [caretaker]
+            say: "Don't go off into the desert alone, any of you. Wait here a few minutes and find a party, because {monster:1918} walks the field east of {town}."
+          - voices: [devoted]
+            say: "If anyone wants company in the desert, I will wait here in the square until you are ready. I do not mind how long it takes."
+          - voices: [indifferent]
+            say: "Anyone going to the fifth floor of the Sphinx can stand with me. I'm leaving soon."
+          - voices: [cold-certain]
+            say: "I leave for the Sphinx soon. If you are coming, be here when I go."
+          - voices: [mean]
+            say: "If you want to come to the Sphinx, hurry up. I'm not waiting for stragglers."
+          - voices: [direct]
+            say: "I'm going to the Pyramids soon. Does anyone want to come?"
+          - voices: [mercenary]
+            say: "Hire me for the Sphinx here. Five hundred zeny gets you the first three floors."
+          - voices: [verdict]
+            say: "...If you're coming to the Sphinx with me, wait here by the Kafra. I won't come looking for you."
+
+  # The square is where the fork's crowd stands in Morroc, round the Kafra.
+  - id: morocc.square.crowd
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [morocc] }
+      place.district: { any: [Central Square] }
+    beats:
+      - who: a
+        say:
+          - "It's busy round this Kafra. I suppose with half of {town} still being rebuilt, the square's about the only part that feels back to normal."
+          - voices: [teasing]
+            say: "We're all standing round this Kafra talking about the Sphinx, aren't we? Somebody has to actually go first, and I'm not volunteering."
+          - voices: [cutting]
+            say: "This square is too small for the crowd it gets, and the Kafra queue shows it."
+          - voices: [sarcastic]
+            say: "Great, the whole of {town} is in this square again. I'll never reach the Kafra."
+          - voices: [polite-contempt]
+            say: "Such a crowd, and nobody in a hurry. Do let me through to the Kafra, if it is no trouble."
+          - voices: [indifferent]
+            say: "It's busy here. I'm leaving for the west gate in a minute anyway."
+          - voices: [vain]
+            say: "I've been standing in this square long enough for half of {town} to see me, and not one compliment yet. What is wrong with everyone here?"
+
+  # The ruins road leaves from the far north-west corner (27,294, rA warps/cities/morroc.txt:22); the Pyramids and the
+  # Tool Dealer are out that way.
+  - id: morocc.square.ruins-way
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [morocc] }
+      place.district: { any: [Central Square] }
+    beats:
+      - who: a
+        say:
+          - "I'm heading up to the ruins for potions. It's a proper walk to the far north-west corner of {town}, so I'd better get going."
+          - voices: [courteous]
+            say: "If you are looking for the ruins, I would be glad to point the way. It is the far north-west corner, and the road is a little longer than it looks."
+
+  # ---- Exchanges ----
+
+  # Where the demon went is rumour: the desert, or another dimension (lore.md, Episode 12, both on IWC, likely).
+  - id: morocc.exchange.demon-rumour
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [morocc] }
+    beats:
+      - who: a
+        say:
+          - neutral: true
+            say: "Have you heard where the demon went after it wrecked {town}? People keep telling me different things."
+      - who: b
+        wait: 3
+        say:
+          - "Some people say it went off into the desert, and others say it isn't in this world anymore. I don't know which one I'd rather believe."
+          - voices: [teasing]
+            say: "Why, were you planning to go and look for it? Take me along, I'd love to watch you try."
+          - voices: [ominous]
+            say: "Somewhere out in the desert, people say! So if you ever hear something big walking behind you out there, I wouldn't turn round."
+          - voices: [gloomy]
+            say: "Into the desert, people say. It'll be back sooner or later."
+          - voices: [indifferent]
+            say: "I heard the desert. I didn't really ask for details."
+          - voices: [sarcastic]
+            say: "Into the desert, apparently. Very reassuring for those of us who hunt out there."
+          - voices: [cold-certain]
+            say: "Some say the desert, some say another world. Either way, it is not here."
+
+  # Osiris on the Pyramids' fourth floor, back an hour after it dies plus up to ten minutes, never sooner (combat.md,
+  # MVPs; rA moc_pryd.txt:47, 3,600,000 ms and a 600,000 ms window). Its card (4144) is an accessory that restores all
+  # HP and SP when the wearer returns to the save point (rA db/pre-re/item_db_etc.yml, bRestartFullRecover); Alberta's
+  # Drake card keeps the MVP respawn line.
+  - id: morocc.exchange.osiris
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [morocc] }
+    beats:
+      - who: a
+        say:
+          - neutral: true
+            say: "Do you know if anyone's waiting for {monster:1038} on the fourth floor of the Pyramids?"
+      - who: b
+        wait: 3
+        say:
+          - "Probably. From what I've heard, there's usually a party sitting up there waiting for it to come back."
+          - voices: [precise]
+            say: "Probably. Wear its card and you wake up at your save point with full HP and SP, so people wait up there for it."
+          - voices: [mercenary]
+            say: "If you want it, I'll help for a share of the drops. Half for me."
+          - voices: [mean]
+            say: "Why, think you can take it? You'd last about a minute up there."
+          - voices: [direct]
+            say: "Probably. It's worth checking before you go all the way up."
+          - voices: [arrogant]
+            say: "Of course someone is. Did you think you were the first to want it?"
+
+  # The Assassin guild is out in the Sograt Desert (moc_fild16, inside in_moc_16), not in town (classes.md; towns.md,
+  # Not here), reached out the east gate, across moc_fild20 and south into moc_fild16 (rA pre-re/warps/fields/
+  # morroc_fild.txt:104,107). The test opens with a quiz (classes.md). b is the class that knows; a is never one.
+  - id: morocc.exchange.assassin-guild
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: { speaker.job: { none: [Assassin, Assassin Cross] } }
+      b:
+        near: a
+        within: 7
+        speaker.job: { any: [Assassin, Assassin Cross] }
+    needs:
+      place.town: { any: [morocc] }
+    beats:
+      - who: a
+        say:
+          - neutral: true
+            say: "Is the Assassin guild really out in the desert somewhere?"
+      - who: b
+        wait: 3
+        say:
+          - "It is. You go out the east gate, across {monster:1918}'s field, and south into the next one. It's a long walk from {town}."
+          - voices: [verdict]
+            say: "It is. I would not go looking for it unless you have business there."
+          - voices: [cold-certain]
+            say: "It is in the desert. That is all I will say about it."
+          - voices: [mercenary]
+            say: "It is. I'll take you there for five hundred zeny."
+          - voices: [teasing]
+            say: "It is. Why, are you thinking of joining? I'd pay good zeny to watch you take the quiz."
+          - voices: [indifferent]
+            say: "Yes, it's out in the desert. I don't go back there much."
+      - who: a
+        wait: 3
+        say:
+          - neutral: true
+            say: "Well, I don't think I'll be making that walk any time soon."
+
+  # The Pyramids (Mummies and Isis) and the Sphinx (Marduks and Pasanas) (rA mobs/dungeons/moc_pryd.txt, in_sphinx.txt).
+  - id: morocc.exchange.which-dungeon
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [morocc] }
+    beats:
+      - who: a
+        say:
+          - neutral: true
+            say: "If you had to pick one, the Pyramids or the Sphinx?"
+      - who: b
+        wait: 3
+        say:
+          - "The Pyramids, I think. The Sphinx goes a long way down, and I'd want a good healer with me before I tried it."
+          - voices: [hearty]
+            say: "The Sphinx, easy! I like a fight that hits back, and every {monster:1140} on the third floor does, ha ha."
+          - voices: [precise]
+            say: "That depends on your build. The Pyramids are mostly undead, {monster:1041} above all. The Sphinx has {monster:1140} and {monster:1154}."
+          - voices: [easy]
+            say: "Whichever one is the shorter walk. I'm not going any further than I need to."
+          - voices: [gloomy]
+            say: "The Pyramids. The Sphinx goes five floors down, and I'd never get back up."
+          - voices: [indifferent]
+            say: "The Sphinx. There's a card down there I want anyway."
+          - voices: [sarcastic]
+            say: ["The Pyramids, since I love a {monster:1041} following me round.", "No, I would pick the Sphinx, really."]
+      - who: a
+        wait: 3
+        say:
+          - neutral: true
+            say: "Fair enough. I'll ask around and see who's going."

@@ -1,0 +1,703 @@
+# Bifrost fork, living world (spec 01, phase 1e, step 3): Kunlun's own lines. Facts from
+# docs/living-world/world/towns.md (Kunlun) and rAthena at the pinned commit, each sure unless a comment says
+# otherwise: an island land off the Rune-Midgarts coast that floats with no machinery, its people say because the land
+# is blessed (rA cities/gonryun.txt:53-64), reached from Alberta for 10,000 zeny that also pays for the way home
+# (gonryun.txt:91-95), with the envoy at the south end taking visitors back down to the field (gonryun.txt:168-189);
+# the chief's residence in the west with two guards at its door; the dungeon door at the top of town, with a soldier
+# beside it (rA warps/dungeons/gon_dun.txt:16); the pub in the east, the tea brewer's house in the north-west, the
+# Iron man's arena east of the square (rA other/powernpc.txt); and the monsters of rA npc/pre-re/mobs.
+#
+# The town stands on islands in open sky (towns.yaml, sky; recordings/batch4-1e/gonryun-south-exit.jpg). The ship
+# lands on the field below, so there is no sea or harbour in town: no line here says ship, boat, sea or harbour. The
+# sheet's notes forbid a shrine, a pavilion, a waterfall, a river, cherry trees (the petals are Bifrost's weather) and
+# bridges (none seen), and the dungeon's first floor is not named with its map slot, whose name holds "Shrine".
+#
+# The crowd stands in the Central Square (160,120, radius 14), by the Kafra (159,122), who stands in front of a big
+# tree on a stone base with a brazier either side of her (recordings/batch4-1e/gonryun-square.jpg). A line said there
+# needs the Central Square district. See town.yaml for how the voices on variants work.
+schema: 1
+cards:
+  # ---- Anywhere in Kunlun ----
+
+  # The south end: grass that stops at a rock edge over empty sky, past two stone lions (recordings/batch4-1e/
+  # gonryun-south-exit.jpg at 161,13; towns.yaml, sky; the exit down to gon_fild01 at 161,8, rA warps/cities/gonryun.txt).
+  - id: kunlun.town.edge
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [gonryun] }
+    beats:
+      - who: a
+        say:
+          - "Has anyone else been down past the stone lions at the south end? The grass stops at a rock edge, and there's nothing under it but sky. I can't stand near it for long."
+          - voices: [shy]
+            say: "Um, does the edge at the south end frighten anyone else? There's only sky under it, and I-I can't make myself go any closer than the stone lions."
+          - voices: [ominous]
+            say: "Oh, the south edge is my favourite spot in {town}! One careless step and there'd be nothing to catch you at all, so naturally I go and stand right at the rim."
+          - voices: [gloomy]
+            say: "One day I'll slip off the south edge, so I keep well back from it."
+          - voices: [cold-certain]
+            say: "The south edge drops into open sky. I have no reason to stand near it."
+          - voices: [courteous]
+            say: "If you are walking down to the south end, I would keep to the middle of the grass. Past the stone lions the edge drops straight into open sky."
+          - voices: [indifferent]
+            say: "People keep going down to stare over the south edge. It's just sky."
+
+  # Kunlun floats with no technology or power supply; its people call the land blessed (rA cities/gonryun.txt:53-64,
+  # the envoy). Juno floats on a piece of the shattered Heart of Ymir (lore.md, "The pieces power the north", sure);
+  # which building holds it is disputed (lore.md:149), so no line names one.
+  - id: kunlun.town.floating
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [gonryun] }
+    beats:
+      - who: a
+        say:
+          - ["The envoy in Alberta says {town} stays up in the air with no machinery at all, not like Juno with its piece of the Heart of Ymir.", "People here just say the land is blessed, and nobody's given me a better answer."]
+          - voices: [precise]
+            say: ["Juno is held up by a piece of the Heart of Ymir, though people there argue about which building it sits in.", "Ask anyone here what holds {town} up and the only answer is that the land is blessed."]
+          - voices: [grand]
+            say: ["{town} floats with no Heart of Ymir and no machinery at all, only the blessing its people speak of!", "Every visitor should be made to stand at the south edge and see it!"]
+          - voices: [arrogant]
+            say: "Juno at least knows what keeps it in the air. Blessed is not an explanation."
+          - voices: [polite-contempt]
+            say: ["Juno needed a piece of the Heart of Ymir to float.", "{town} simply calls itself blessed, and I do admire the economy of that."]
+          - voices: [verdict]
+            say: "People here say the land is blessed, and that is all anyone will tell me."
+          - voices: [sarcastic]
+            say: "{town} floats because it's blessed, apparently. That makes me feel much safer standing on it."
+
+  # The envoy says visitors see small replicas of buildings from Alberta and Prontera on arriving below the town (rA
+  # cities/gonryun.txt:39-43), and the guide speaks of miniatures where all of Prontera is seen at a glance
+  # (gonryun.txt:401-406): said as what people say, not as something the speaker saw.
+  - id: kunlun.town.miniatures
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [gonryun] }
+    beats:
+      - who: a
+        say:
+          - ["The envoy says {map:gon_fild01} below {town} has little models of buildings from Alberta and Prontera on it.", "I'd like to know who built them, and why out here of all places."]
+          - voices: [eager]
+            say: ["Wait, is it true there's a little Prontera down on {map:gon_fild01}? Small enough to see the whole thing at once?", "Did anyone get a proper look at it on the way up? I want to go and see!"]
+          - voices: [teasing]
+            say: "Somebody built a tiny Prontera down on {map:gon_fild01}, so I hear. Think it has a tiny Kafra charging tiny prices too?"
+          - voices: [indifferent]
+            say: "There are model buildings on {map:gon_fild01}, apparently. I've never stopped to look."
+          - voices: [mean]
+            say: "People stop on the field below to gawk at little model houses like children."
+          - voices: [sarcastic]
+            say: "Wonderful, someone built a tiny Prontera on the field below, as if one weren't enough."
+
+  # The envoy tells visitors to try the heaven peach (rA cities/gonryun.txt:67-69). The Enchanted Peach Tree lives on the
+  # dungeon's first floor (rA pre-re/mobs/dungeons/gon_dun.txt) and drops the Solid Peach (pre-re mob_db 1410), which
+  # a shop buys for 200 zeny (item_db 7164: Buy 400, so a sale pays half).
+  - id: kunlun.town.peach
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [gonryun] }
+    beats:
+      - who: a
+        say:
+          - ["The envoy in Alberta tells everyone to try the heaven peaches here.", "The only peaches I know of come off an {monster:1410} on the dungeon's first floor, and it fights you for them."]
+          - voices: [hearty]
+            say: "Who wants to come and pick peaches with me? Ha, the trees on the first floor hit back, but a {item:7164} is worth a few bruises!"
+          - voices: [easy]
+            say: "Why go into the dungeon for a {item:7164} when someone else could bring me one? Trees that hit back are a lot of work for fruit."
+          - voices: [mercenary]
+            say: "A shop pays two hundred zeny for each {item:7164}. I'll fight the trees for that."
+          - voices: [cutting]
+            say: "The envoy praises the heaven peach, and the only peaches here come off a tree that hits back."
+          - voices: [direct]
+            say: "I'm going down to the first floor for a {item:7164} or two."
+
+  # The dungeon's second floor, Hermit's Checkers (gon_dun02), holds twenty warps (gon_dun3-1 to 3-21, 3-13 missing)
+  # that all lead from room to room, and a separate warp down to the third floor (rA warps/dungeons/gon_dun.txt:20-42).
+  - id: kunlun.town.maze
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [gonryun] }
+    beats:
+      - who: a
+        say:
+          - "The second floor of the dungeon here is nothing but warps leading to other warps. I can't count the times I've ended up right back where I started."
+          - voices: [precise]
+            say: ["The dungeon's second floor has twenty warps that only send you to another room, and one more that goes down.", "I keep a note of which ones I've taken, and that makes it much easier."]
+          - voices: [verdict]
+            say: "I mark down every warp I take on the second floor. It is the only way down I have found."
+          - voices: [cold-certain]
+            say: "Twenty warps on the second floor lead nowhere, and one goes down. I remember which."
+          - voices: [gloomy]
+            say: "Those warps on the second floor will bring me back to the start again."
+          - voices: [sarcastic]
+            say: "I love the second floor down there. Twenty warps, and each one is a fresh surprise."
+          - voices: [direct]
+            say: "Does anyone know which warp on the second floor goes down?"
+          - voices: [caretaker]
+            say: "If you're going down to the second floor, write down every warp you take, please, or you'll be in there a very long while."
+
+  # Evil Snake Lord, the dungeon's MVP, on the third floor (gon_dun03), back 5,650,000 ms after it dies plus up to
+  # 600,000 more: an hour and a half, and up to ten minutes (rA pre-re/mobs/dungeons/gon_dun.txt). Fifty Evil Nymphs
+  # share that floor with it. After the second reading no line gives the respawn time or asks who is going after it
+  # (alberta.town.drake and payon.town.moonlight keep those).
+  - id: kunlun.town.snake-lord
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [gonryun] }
+    beats:
+      - who: a
+        say:
+          - ["Fifty {monster:1416}s share the third floor with {monster:1418}.", "From what I've heard, getting through them is harder than the fight itself."]
+          - voices: [devoted]
+            say: "If anyone is going down for {monster:1418}, I will keep the {monster:1416} off whoever is healing on the third floor. I can be ready in a few minutes."
+          - voices: [proud]
+            say: "I have no interest in sitting on the third floor with six strangers, waiting for {monster:1418} to come back. I will hunt it when the floor is empty."
+          - voices: [mercenary]
+            say: "I'll come down for {monster:1418} if the card is mine."
+          - voices: [cold-certain]
+            say: "I am going down to {monster:1418} once I have restocked at the Kafra."
+          - voices: [arrogant]
+            say: "The third floor is a long way to go for a single card from {monster:1418}."
+          - voices: [mean]
+            say: "I'm going for {monster:1418}, and nobody slow is coming with me."
+
+  # The soldier by the dungeon door (166,196) says the area was once where Taoist hermits gathered to reach the Sky
+  # Kingdom, and that they failed and the monsters came (rA cities/gonryun.txt:332-344). Taoist Hermits haunt the second
+  # and third floors (rA pre-re/mobs/dungeons/gon_dun.txt). His word "shrine" is not used (the sheet's notes).
+  - id: kunlun.town.hermits
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [gonryun] }
+    beats:
+      - who: a
+        say:
+          - ["The soldier by the dungeon door says hermits once gathered up there, trying to reach the Sky Kingdom, and the monsters only came after they failed.", "It makes the {monster:1412} on the second floor seem a bit sad, really."]
+          - voices: [ominous]
+            say: ["Have you heard the soldier's story by the dungeon door? Hermits tried to reach the Sky Kingdom from up there and failed, and then the monsters came.", "And now {monster:1412}s wander the dungeon. Do you suppose some of them never left?"]
+          - voices: [gentle]
+            say: ["I think the soldier's story about the hermits is a little sad.", "They gathered up by the dungeon hoping to reach the Sky Kingdom, it didn't work, and now the whole place is full of monsters."]
+          - voices: [indifferent]
+            say: "The soldier by the dungeon tells everyone about hermits. I go down for cards."
+          - voices: [polite-contempt]
+            say: "The soldier tells his hermit story very prettily. I do wish he warned people about the monsters as warmly."
+          - voices: [cutting]
+            say: "Those hermits wanted the Sky Kingdom and left a dungeon full of monsters instead."
+
+  # The chief says the village kept to itself and has only lately let visitors in from Alberta, so its people aren't
+  # friendly with visitors yet (rA quests/quests_gonryun.txt:28-37, his greeting to every visitor).
+  - id: kunlun.town.chief
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [gonryun] }
+    beats:
+      - who: a
+        say:
+          - "The chief here only started letting visitors in from Alberta a little while ago, so I don't take it personally when people in {town} are a bit short with me."
+          - voices: [courteous]
+            say: "The chief has only lately opened {town} to visitors from Alberta, and he says his people are not used to us yet. I think we ought to be patient with them."
+          - voices: [polite-contempt]
+            say: "The chief warns us his people are not used to visitors yet, which I had already gathered from their faces."
+          - voices: [mean]
+            say: "The chief let visitors in and never told his own people to be polite about it."
+          - voices: [direct]
+            say: "The chief only lately let visitors in, so I mind my manners here."
+          - voices: [gentle]
+            say: "I think people here are only careful with us because they aren't used to visitors yet. I'd sooner be patient with them than take it to heart."
+          - voices: [arrogant]
+            say: "{town} kept to itself for years, and it managed perfectly well without the rest of us."
+
+  # A man in the east of town says Kunlun is an independent nation that has fought off every invasion, helped by its
+  # Triumphal Song (rA cities/gonryun.txt:202-215), said as what people here say.
+  - id: kunlun.town.unconquered
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [gonryun] }
+    beats:
+      - who: a
+        say:
+          - ["People in the east of town are proud that {town} has fought off every invader it ever had.", "They have a song about it too, though nobody's ever sung it where I could hear."]
+          - voices: [grand]
+            say: ["{town} has driven off every invader that ever came for it, and its people sing a Triumphal Song about it!", "Somebody here must teach me the words, and I will sing it in every town I visit!"]
+          - voices: [courteous]
+            say: "I'm told {town} has never fallen to an invader. I would not like to be the visitor who forgets that, so I try to mind my manners here."
+          - voices: [sarcastic]
+            say: "{town} has never been conquered, everyone says. Were invaders really lining up for floating islands?"
+          - voices: [arrogant]
+            say: "A town that writes a song about its own victories is rather too pleased with itself."
+          - voices: [cold-certain]
+            say: "Every invader that came for {town} was driven off. I would not be the next."
+
+  # The Iron man east of the square (180,118) asks you to lift a stone and lets you in only if you can carry it
+  # (checkweight); then the arena's administrator charges 500 zeny for a fight with a monster you choose, ended after
+  # three minutes (rA other/powernpc.txt:15-180).
+  - id: kunlun.town.arena-stone
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [gonryun] }
+    beats:
+      - who: a
+        say:
+          - "The Iron man won't let anyone into his arena until they lift a stone for him, and it turns out the whole trick is having enough room in your bag to carry it."
+          - voices: [hearty]
+            say: "Lifting the Iron man's stone is the easy part! Then it's five hundred zeny to pick a monster and fight it for three minutes, and I could do that all day long."
+          - voices: [blunt]
+            say: "Empty your bag before you try lifting the Iron man's stone. All he checks is whether you can carry the thing, so it's the loot you forgot to sell that stops you."
+          - voices: [mercenary]
+            say: "Five hundred zeny for three minutes in the arena. I'd rather fight for someone else's zeny."
+          - voices: [mean]
+            say: "Half the Knights in that arena spend their three minutes swinging at air."
+          - voices: [cutting]
+            say: "The arena lets people choose their own monster, and they still choose ones they can't beat."
+          - voices: [direct]
+            say: "Anyone want to try the Iron man's arena? Five hundred zeny a fight."
+          - voices: [proud]
+            say: "I do not see why a strength test should only weigh my bag, but I will lift the Iron man's stone all the same, and fight whatever he offers."
+
+  # The pub in the east (door 215,114, rA warps/cities/gonryun.txt); its hostess says so many visitors come now that
+  # she keeps running out of wine (rA quests/quests_gonryun.txt:420-440), said as hearsay.
+  - id: kunlun.town.pub
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [gonryun] }
+    beats:
+      - who: a
+        say:
+          - "The woman who runs the pub in the east of town says she keeps running out of wine. So many visitors come over now that she can't keep up with them."
+          - voices: [teasing]
+            say: "The pub's out of wine again, I hear. Anyone want to bet a dinner it's the visitors from Alberta drinking it all?"
+          - voices: [vain]
+            say: "The pub here is always out of wine, and nobody ever thinks to keep a cup aside for me. Does nobody in {town} know who's visiting?"
+          - voices: [gloomy]
+            say: "The pub will be out of wine again by the time I get there."
+          - voices: [indifferent]
+            say: "I heard the pub ran out of wine. I don't drink, so it's fine."
+          - voices: [sarcastic]
+            say: "The pub's out of wine again, which is exactly the welcome I was hoping for."
+          - voices: [polite-contempt]
+            say: "The pub has run out of wine again, my dear. One would think a pub might keep some in."
+          - voices: [ominous]
+            say: "The pub keeps running out of wine, poor woman. If I ever find out who's drinking it all, I'll be sure to tell them how much it upsets her!"
+
+  # Kunlun Field (gon_fild01) below the town: Baby Leopard, Dumpling Child, Zipper Bear and Poporing (rA
+  # pre-re/mobs/fields/gonryun.txt: 40 Baby Leopards, 30 Dumpling Children, 20 Zipper Bears). The Dumpling Child drops
+  # the Festival Mask (pre-re mob_db 1409). Its name never takes a plural "s".
+  - id: kunlun.town.field
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [gonryun] }
+    beats:
+      - who: a
+        say:
+          - ["Most of what you meet on the field below {town} is {monster:1415}, {monster:1409} or {monster:1417}.", "I'm going down there in a bit, if anyone wants company."]
+          - voices: [eager]
+            say: "Has anyone hunted a {monster:1409} down on the field? Is it true they drop masks? I keep hearing they do, and I really want one!"
+          - voices: [blunt]
+            say: "I'm sick of the field below. Every second step there's another {monster:1415} in my way."
+          - voices: [direct]
+            say: "Anyone want to hunt {monster:1415}s on the field below with me?"
+          - voices: [gloomy]
+            say: "I'll hunt the field below for an hour and find nothing worth selling."
+          - voices: [mercenary]
+            say: "I'll hunt the field below with anyone for a thousand zeny an hour."
+          - voices: [cutting]
+            say: "People hunt the {monster:1409} for its mask, and the mask isn't worth the walk down."
+
+  # A woman north-east of the square (gonryun 181,161) says the men of Kunlun are brave but can't marry, because there
+  # are more men than women, and she doubts her son will find a wife (rA npc/cities/gonryun.txt:233-247). She is never
+  # named. Written after the checker's reading, in place of the cook's-helper card (Alberta keeps that joke).
+  - id: kunlun.town.more-men
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [gonryun] }
+    beats:
+      - who: a
+        say:
+          - ["The woman north-east of the square says {town} has more men than women, so a lot of the young men here can't find anyone to marry.", "She's worried about her own son."]
+          - voices: [gentle]
+            say: "I hope the woman north-east of the square stops worrying so much. She says there are more men than women in {town}, and she's afraid her son will never marry."
+          - voices: [teasing]
+            say: "{town} has more men than women, I hear, and the mothers are worried sick. Any single visitor might want to stay a while, I'm only saying!"
+          - voices: [sarcastic]
+            say: "Apparently the great trouble in {town} is too many brave young men, which sounds just terrible."
+          - voices: [polite-contempt]
+            say: "The mother north-east of the square fears her son will never marry. The young man has my deepest sympathy."
+          - voices: [cutting]
+            say: "A mother here blames too few women for her son being unmarried, and never once blames the son."
+          - voices: [indifferent]
+            say: "Someone said {town} has more men than women. I'm not sure why I'd care."
+          - voices: [cold-certain]
+            say: "{town} has more men than women. Some of its men will not marry."
+          - voices: [mean]
+            say: "The mothers here moan about too few brides to every visitor who'll stand still."
+          - voices: [arrogant]
+            say: "A town this small should have expected to run short of brides long ago."
+          - voices: [mercenary]
+            say: "If {town} is short of brides, a matchmaker could do very well up here."
+
+  # ---- The Central Square, where the crowd stands ----
+
+  # The big tree on its stone base behind the Kafra, with a brazier either side of her (recordings/batch4-1e/
+  # gonryun-square.jpg, gonryun-kafra.jpg).
+  - id: kunlun.square.tree
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [gonryun] }
+      place.district: { any: [Central Square] }
+      place.here: { all: [kafra] }
+    beats:
+      - who: a
+        say:
+          - "Whenever I'm back in {town}, I end up sitting under this big tree behind the Kafra. The stone round its base is just the right height for it."
+          - voices: [easy]
+            say: "I'll let the others go up to the dungeon first. The shade under this big tree by the Kafra is far too good to leave just yet."
+          - voices: [gentle]
+            say: "Is anyone sitting on this side of the tree? It's such a nice spot, with the stone round it, and I didn't want to take someone's place."
+          - voices: [indifferent]
+            say: "I wait by this tree because the Kafra's here. The tree itself doesn't matter."
+          - voices: [gloomy]
+            say: "I'll be back at this Kafra within the hour, so why leave the tree?"
+          - voices: [mean]
+            say: "Everyone who sits under this tree acts like the Kafra queue is their living room."
+          - voices: [shy]
+            say: "Um, is it all right to sit on the stone round the tree? I won't take up much room, I promise."
+          - voices: [polite-contempt]
+            say: "A fine tree stands behind the Kafra, and one has plenty of time to admire it in her queue."
+
+  # The dungeon door (159,201) at the top of the North Path (160,185), straight north of the square and about eighty
+  # steps from the Kafra (159,122) (rA warps/dungeons/gon_dun.txt:16; server/bots/cities.mjs). She is the only Kafra in
+  # Kunlun (rA kafras/kafras.txt:507).
+  - id: kunlun.square.north-path
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [gonryun] }
+      place.district: { any: [Central Square] }
+      place.here: { all: [kafra] }
+    beats:
+      - who: a
+        say:
+          - "The dungeon door is straight up the path north of this square. I stop at this Kafra before going up, since she's the only one in {town}."
+          - voices: [devoted]
+            say: "If anyone is going up the north path to the dungeon, I will walk with them as far as the door. It is only a short way from this square."
+          - voices: [precise]
+            say: "From this Kafra it's about eighty steps straight north to the dungeon door, so I check everything here before setting off. There's no Kafra up there."
+          - voices: [cold-certain]
+            say: "The dungeon is straight north of this Kafra. I go in within the hour."
+          - voices: [direct]
+            say: "Who's going up to the dungeon north of here? I'm leaving soon."
+          - voices: [gloomy]
+            say: "The dungeon's just up the north path. I won't get far in it."
+          - voices: [arrogant]
+            say: "The dungeon is straight north of this Kafra, so nobody has an excuse to forget anything."
+
+  # Tables piled with steamed buns at the arena, about twenty steps east of the square (recordings/batch4-1e/
+  # gonryun-arena.jpg at 180,116). The Bao (item 553) costs 1 zeny to buy, so a shop pays nothing for it (item_db).
+  - id: kunlun.square.buns
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [gonryun] }
+      place.district: { any: [Central Square] }
+    beats:
+      - who: a
+        say:
+          - "Has anyone else noticed the tables just east of the square, piled with steamed buns? Nobody seems to be selling them, and I can't work out whose they are."
+          - voices: [hearty]
+            say: ["Those tables of steamed buns just east of here are making me hungry!", "Who's coming down to the field with me to get a {item:553} off a {monster:1409}?"]
+          - voices: [vain]
+            say: "Someone has set out whole tables of steamed buns east of the square, and not one of them has my name on it. I'm a guest here, aren't I?"
+          - voices: [mercenary]
+            say: "A shop won't pay a single zeny for a {item:553}. I wouldn't fight anyone for one."
+          - voices: [indifferent]
+            say: "Those steamed buns east of here aren't mine. I don't know whose they are."
+          - voices: [caretaker]
+            say: ["Nobody touch the buns on the tables east of here, please, I don't think they're for us.", "If anyone's hungry, the cook's helper south-west of here sells {item:580}."]
+
+  # The chief's residence (door 109,131) is west of the square, with a guard either side of its door (113,127 and
+  # 113,135) who warn that anyone suspicious is arrested (rA cities/gonryun.txt:249-281). A townswoman says the chief
+  # opens his heart to others (gonryun.txt:218-230).
+  - id: kunlun.square.chief-west
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [gonryun] }
+      place.district: { any: [Central Square] }
+    beats:
+      - who: a
+        say:
+          - "The chief's residence is a short walk west of this square, with a guard on either side of the door. I've never worked up the nerve to knock."
+          - voices: [courteous]
+            say: "The chief lives just west of this square. His guards are quite clear that visitors must behave, and I think that's only fair, given how lately he let us in."
+          - voices: [shy]
+            say: "The two guards outside the chief's house, west of here... d-do they ever smile? I walk past them as fast as I can."
+          - voices: [cutting]
+            say: "The chief welcomes visitors, they say, and keeps two guards on his door."
+          - voices: [arrogant]
+            say: "The chief lives west of here. Two guards on one door is more show than safety."
+          - voices: [cold-certain]
+            say: "The chief's door is west of this square. His guards arrest anyone who misbehaves."
+          - voices: [devoted]
+            say: "If anyone needs to see the chief, I will walk with them to his door west of here and wait outside while they talk."
+
+  # The tea brewer's house is in the north-west (door 107,184; rA warps/cities/gonryun.txt), north-west of the square.
+  # Inside, the brewer only sighs that something is worrying him until a visitor's quest moves on (rA
+  # cities/gonryun.txt:283-291), said as what people say.
+  - id: kunlun.square.tea-house
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [gonryun] }
+      place.district: { any: [Central Square] }
+    beats:
+      - who: a
+        say:
+          - ["The tea brewer's house is up in the north-west, past the chief's.", "People say he just sighs at visitors and won't tell anyone what's worrying him. I'd like to know what it is."]
+          - voices: [gentle]
+            say: "I hope someone finds out what's troubling the tea brewer north-west of here. People say he only sighs when visitors come in, and that sounds so lonely."
+          - voices: [easy]
+            say: "Somebody should go up to the tea brewer's house north-west of here and find out why he keeps sighing. I'd go, but it's a long walk, and someone else will get there first."
+          - voices: [mercenary]
+            say: "If the tea brewer north-west of here ever pays for help, I'll hear him out."
+          - voices: [direct]
+            say: "Has anyone found out what's bothering the tea brewer north-west of here?"
+          - voices: [indifferent]
+            say: "People keep talking about the tea brewer's sighing. I've never been in there."
+          - voices: [gloomy]
+            say: "Whatever's worrying the tea brewer up north-west, it won't be anything good."
+          - voices: [mean]
+            say: "The tea brewer sighs at every visitor, so it's no wonder nobody stays for tea."
+          - voices: [ominous]
+            say: "Poor tea brewer, sighing away up north-west of here. I do hope whatever's worrying him isn't catching!"
+
+  # ---- Two bots in Kunlun ----
+
+  # The Evil Nymph on the dungeon's third floor (gon_dun03) drops the Oriental Lute, very rarely (rate 10 in 10,000),
+  # and the Transparent Celestial Robe often (pre-re mob_db 1416). Only b is restricted, to the class that plays it.
+  - id: kunlun.exchange.lutes
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b:
+        near: a
+        within: 7
+        speaker.job: { any: [Bard, Clown] }
+    needs:
+      place.town: { any: [gonryun] }
+    beats:
+      - who: a
+        say:
+          - neutral: true
+            say: "Is it true an {monster:1416} on the third floor can drop a lute?"
+      - who: b
+        wait: 3
+        say:
+          - ["It can, an {item:1918} even, but hardly ever.", "Every Bard who comes to {town} goes down there hoping, and most of us come back up with a bag full of robes instead."]
+          - voices: [grand]
+            say: ["It can! An {item:1918}, the finest instrument these islands have!", "One day I will play one right here in the square, for everyone!"]
+          - voices: [vain]
+            say: "It can, and an {item:1918} would suit me far better than it suits any nymph. I'm only waiting for one of them to admit it."
+          - voices: [gloomy]
+            say: "It can drop an {item:1918}. It never will for me, though."
+          - voices: [indifferent]
+            say: "Yes, an {item:1918}, but rarely. I only want the card."
+          - voices: [mercenary]
+            say: "It can. If anyone gets one, I'll pay a fair price for it."
+          - voices: [sarcastic]
+            say: "It can, about once in a thousand nymphs. Wonderful odds for a Bard, aren't they?"
+      - who: a
+        wait: 3
+        say:
+          - neutral: true
+            say: "Then I'll leave the third floor to the Bards."
+
+  # The Baby Leopard on Kunlun Field is Ghost element, level 1 (pre-re mob_db 1415), and a neutral attack does 25%
+  # against Ghost 1 (rA db/pre-re/attr_fix.yml, level 1, Neutral against Ghost).
+  - id: kunlun.exchange.leopard
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [gonryun] }
+    beats:
+      - who: a
+        say:
+          - neutral: true
+            say: "Why do plain weapons do so little to {monster:1415} on the field?"
+      - who: b
+        wait: 3
+        say:
+          - "It's a Ghost monster, small as it is, so a weapon with no element only does a quarter of its damage. Anything with an element works much better on it."
+          - voices: [precise]
+            say: "{monster:1415} is Ghost element, so a neutral weapon does only a quarter of its damage. Put an element on your weapon and it goes down far faster."
+          - voices: [hearty]
+            say: "It's a Ghost, little as it is! A plain sword only does a quarter to it, so grab something with an element and it'll go down fine!"
+          - voices: [direct]
+            say: "It's Ghost. Neutral weapons do a quarter of the damage."
+          - voices: [cold-certain]
+            say: "It is a Ghost monster. A neutral weapon does a quarter of the damage."
+          - voices: [arrogant]
+            say: "Because it is a Ghost monster. Any weapon with an element would do the job."
+          - voices: [cutting]
+            say: "It's a Ghost monster. You'd have known that before the fight if you'd looked."
+          - voices: [mean]
+            say: "Because it's Ghost, genius. Neutral weapons do a quarter of the damage."
+      - who: a
+        wait: 3
+        say:
+          - neutral: true
+            say: "That would explain why it takes so long, then."
+
+  # The chief tells every visitor that Kunlun has had a problem lately with thieves "enjoying themselves far too much"
+  # (rA quests/quests_gonryun.txt:45-47). Nobody can steal from a player's bag in this game, so the lines treat it as
+  # the village's and the chief's trouble, never a risk to the speaker or the listener (the lead's decision).
+  - id: kunlun.exchange.thieves
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [gonryun] }
+    beats:
+      - who: a
+        say:
+          - neutral: true
+            say: "The chief says {town} has had trouble with thieves lately. Have you heard anything about it?"
+      - who: b
+        wait: 3
+        say:
+          - "Only what he tells every visitor. He says they've been having far too easy a time of it in {town}, and he clearly takes it to heart."
+          - voices: [teasing]
+            say: "Only what the chief says. Why, were you hoping to catch them and claim a reward?"
+          - voices: [ominous]
+            say: "Not a thing! But I'd be so glad to help the chief find them, and I'd be very thorough about it!"
+          - voices: [gloomy]
+            say: "Not much. They'll still be at it after we've all gone home."
+          - voices: [mercenary]
+            say: "No. If the chief pays to have them caught, though, I'm listening."
+          - voices: [indifferent]
+            say: "No. It's the village's trouble, not mine."
+          - voices: [polite-contempt]
+            say: "Only that the poor chief is upset. Do tell me if his frowning guards ever catch one."
+          - voices: [cutting]
+            say: "Nothing. The chief tells every visitor about them, and nobody has caught one yet."
+          - voices: [verdict]
+            say: "Nothing. It is the chief's trouble, and he would not tell visitors if it were small."
+      - who: a
+        wait: 3
+        say:
+          - neutral: true
+            say: "Then I hope he catches them soon."
+
+  # Bloody Butterflies fill the dungeon's first floor (55 of them, rA pre-re/mobs/dungeons/gon_dun.txt); they are
+  # aggressive and come to each other's aid (pre-re mob_db 1408, Ai 13, as morocc.yaml reads Ai 13 for Desert Wolves).
+  - id: kunlun.exchange.butterflies
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [gonryun] }
+    beats:
+      - who: a
+        say:
+          - neutral: true
+            say: "Is the first floor of the dungeon here hard?"
+      - who: b
+        wait: 3
+        say:
+          - "Every {monster:1408} on that floor comes to help the one you're fighting, so one fight turns into three fast. It's not bad if you take them one at a time."
+          - voices: [caretaker]
+            say: "Hard enough. Every {monster:1408} there joins in once you hit one, so pull them one at a time and sit down to rest between fights, please."
+          - voices: [gloomy]
+            say: "Every {monster:1408} down there joins the fight. I'd last about three of them."
+          - voices: [direct]
+            say: "Not hard. Fight each {monster:1408} away from the others."
+          - voices: [cold-certain]
+            say: "Every {monster:1408} there helps the next one. Pull them one at a time."
+          - voices: [mean]
+            say: "Hard for you, probably. Every {monster:1408} down there joins in at once."
+          - voices: [arrogant]
+            say: "Not if you pull one {monster:1408} at a time, as anyone sensible does."
+          - voices: [sarcastic]
+            say: "Oh, it's lovely. One {monster:1408} calls the rest over, and I just adore company."
+      - who: a
+        wait: 3
+        say:
+          - neutral: true
+            say: "Then I'll take them one at a time, thanks."

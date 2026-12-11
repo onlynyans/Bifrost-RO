@@ -1,0 +1,656 @@
+# Bifrost fork, living world (spec 01, phase 1e, batch 2): Izlude's own lines. Facts from
+# docs/living-world/world/towns.md (Izlude), each sure there unless a comment says otherwise: Prontera's satellite town
+# on the coast; the Swordman Association on its island in the west, where Swordmen change job, and the Swordman Hall on
+# the island in the east; the arena at the north end; the marina in the north-east, where the Sailor takes people to
+# Byalan Island for 150 zeny and to Alberta for 500; the airship port in the south, for Juno and Rachel; the Kafra at
+# 134,87 and the guide at 121,87, both south of the Central Square; the west gate, the only way out on foot. No
+# fountain, no inn and no Knight change. The install may hold the Renewal Izlude, so no line describes the layout
+# beyond those places and their directions from the square.
+#
+# The dungeon under Byalan Island (iz_dun00 to iz_dun04, "Izlude Underwater Cave Dungeon" in the install's map names)
+# is all water: every monster rAthena's spawn scripts put there is Water, Hydras on all five floors, Marc only on the
+# fourth, Mermen (Water 3) on the fifth (server/locale/leveling.mjs reads those scripts; the elements are rAthena's
+# mob_db). Water takes double from Wind and nothing from Fire at level 3 (combat.md, the element table).
+#
+# The crowd stands in the Central Square (128,114), so the square's lines need that district; the marina's words
+# (boat, pier) need the harbour on the fact sheet. The sheet also lists the sea beside the marina and the bridge to the
+# western island (60,120, seen in the test world), so a line that says sea needs that feature and one that says bridge
+# needs the bridge. Izlude can be left by the west gate on foot, the Kafra, the Sailor's boats and the airship.
+# See town.yaml for how the voices on variants work.
+schema: 1
+cards:
+  # ---- Anywhere in Izlude ----
+
+  # The Sailor at the marina: Byalan Island 150 zeny, Alberta 500 (towns.md, harbour; rA pre-re/cities/izlude.txt:16).
+  - id: izlude.town.boats
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [izlude] }
+      place.features: { all: [harbour] }
+    beats:
+      - who: a
+        say:
+          - ["The Sailor at the pier wants a hundred and fifty zeny for {map:izlu2dun} and five hundred for Alberta.", "It's only a hundred and fifty, but I still check my purse before I walk down to the pier."]
+          - voices: [eager]
+            say: "Has anyone taken the Sailor's boat all the way to Alberta? Is it worth five hundred zeny, or should I just go to the island again and keep the money?"
+          - voices: [mercenary]
+            say: "Pay my boat to {map:izlu2dun}, and I'll fight beside you on every floor."
+          - voices: [direct]
+            say: "I'm taking the Sailor's boat over to {map:izlu2dun} next."
+          - voices: [gloomy]
+            say: ["The Sailor wants a hundred and fifty for {map:izlu2dun}.", "I'll probably die down there before I've earned it back."]
+          - voices: [sarcastic]
+            say: "Five hundred zeny for the boat to Alberta is such a kind price from the Sailor."
+          - voices: [cold-certain]
+            say: ["I leave for {map:izlu2dun} on the Sailor's boat shortly.", "Anyone who comes with me pays their own hundred and fifty."]
+          - voices: [polite-contempt]
+            say: ["The Sailor charges five hundred zeny for Alberta, and says it so very politely.", "I do admire a man who knows exactly what he can get away with."]
+          - voices: [blunt]
+            say: ["Look, if anyone's coming to {map:izlu2dun} with me, have your hundred and fifty ready for the Sailor.", "I'm not standing at the pier while you dig for it."]
+          - voices: [devoted]
+            say: "If anyone is short of the Sailor's hundred and fifty zeny, I will pay it. I would not like anyone to miss the island over a fare."
+
+  # The west gate is Izlude's only way out on foot, to prt_fild08 (towns.md, gate-west; rA pre-re/warps/cities/izlude.txt:20).
+  # Bifrost's own Town Warper (custom/bifrost_warper_towns.txt, free) also sends people out, so no line says the gate is
+  # the only way out except on foot.
+  - id: izlude.town.one-road
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [izlude] }
+      place.features: { all: [harbour] }
+    beats:
+      - who: a
+        say:
+          - "Have you noticed Izlude only has one gate? Unless you take the Town Warper, the Kafra, the Sailor or the airship, you're walking out the west gate."
+          - voices: [precise]
+            say: "If you're leaving on foot, it has to be the west gate, because that's the only one Izlude has. Otherwise it's the Town Warper, the Kafra, the Sailor or the airship."
+          - voices: [easy]
+            say: "There's only the one gate, and it's on the far side of town from the boats. So I just pay the Kafra and save myself the walk."
+          - voices: [cold-certain]
+            say: ["I leave Izlude through the west gate.", "I will not pay the Kafra for a walk I can make myself."]
+          - voices: [indifferent]
+            say: "Izlude has one gate, out west. It goes where I'm going, so I don't mind."
+          - voices: [mean]
+            say: "Whoever gave Izlude only one gate never had to walk across town to it."
+          - voices: [verdict]
+            say: "If you are walking to Prontera, the west gate is the only way out. Do not waste your time looking for another."
+
+  # The dungeon under Byalan Island is an underwater cave, by the install's own map name (iz_dun00-04).
+  - id: izlude.town.underwater
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [izlude] }
+    beats:
+      - who: a
+        say:
+          - "Does anyone else feel damp for ages after the cave under {map:izlu2dun}? I know it's an underwater cave, but I can't get used to it."
+          - voices: [hearty]
+            say: "Nothing makes me hungrier than the cave under {map:izlu2dun}! I swear I eat twice as much on the days I go down there."
+          - voices: [caretaker]
+            say: ["If you've been down in the cave under {map:izlu2dun}, sit somewhere and dry off before you go back.", "Walking about soaked won't do anyone any good."]
+          - voices: [ominous]
+            say: "I like the cave under {map:izlu2dun}. If anything happens to you down there, nobody up here hears a thing."
+          - voices: [sarcastic]
+            say: "Coming back from {map:izlu2dun} soaked to the knees is my favourite part of the day."
+          - voices: [mean]
+            say: "The cave under {map:izlu2dun} stinks of wet fish, and so does everyone coming out."
+          - voices: [gloomy]
+            say: "Whenever I go under {map:izlu2dun}, I come back damp and empty-handed."
+          - voices: [cutting]
+            say: "Nobody past Level 50 should still be hunting the top floors under {map:izlu2dun}."
+          - voices: [indifferent]
+            say: "People say the cave under {map:izlu2dun} is damp. I only go down for the cards."
+          - voices: [arrogant]
+            say: "A wind weapon is the only sensible thing to carry under {map:izlu2dun}, since everything there is water."
+
+  # Marc lives only on Byalan 4 (iz_dun03); its card stops freezing (combat.md, cards, sure).
+  - id: izlude.town.marc-card
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [izlude] }
+    beats:
+      - who: a
+        say:
+          - ["The fourth floor under {map:izlu2dun} is where I'll be for the next few days.", "That's the only place {monster:1045} lives, and I'd like a card that stops me getting frozen."]
+          - voices: [precise]
+            say: ["{monster:1045} only lives on the fourth floor under {map:izlu2dun}.", "Its card stops you being frozen, so if Storm Gust keeps catching you, that's the floor to farm."]
+          - voices: [cold-certain]
+            say: ["I am going to the fourth floor under {map:izlu2dun} for a {monster:1045} card.", "After that, nothing will be able to freeze me."]
+          - voices: [mercenary]
+            say: ["A thousand zeny an hour, and I'll farm {monster:1045} on the fourth floor for you.", "If the card drops, it's yours."]
+          - voices: [indifferent]
+            say: "I'm farming the fourth floor for a {monster:1045} card next. Come if you want."
+          - voices: [polite-contempt]
+            say: ["Should anyone find a {monster:1045} card on the fourth floor, I would pay a fair price.", "Perhaps not quite the price you would like to ask, though."]
+          - voices: [cutting]
+            say: "Fighting a Wizard without a {monster:1045} card means spending half the fight frozen solid."
+          - voices: [arrogant]
+            say: "Of every armor card, a {monster:1045} card is the only one I would call essential."
+          - voices: [gloomy]
+            say: ["{monster:1045} cards drop about once in ten thousand kills.", "I'll be on the fourth floor for a long time."]
+
+  # Hydras on all five floors (rA spawns, via leveling.json); the Hydra card adds 20% against Demi-Humans, players
+  # included (combat.md, cards, sure).
+  - id: izlude.town.hydra-card
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [izlude] }
+    beats:
+      - who: a
+        say:
+          - ["There are {monster:1068}s on every floor under {map:izlu2dun}, and their card's the one for fighting Demi-Humans and other players.", "Has anybody here actually seen one drop?"]
+          - voices: [teasing]
+            say: "Anyone hunting {monster:1068}s for the card? I'll bet dinner I find one before you do, sound fair?"
+          - voices: [ominous]
+            say: "I'd like a {monster:1068} card. Twenty percent more damage to people is such a nice thing to have when someone annoys me."
+          - voices: [cutting]
+            say: "Twenty percent against Demi-Humans is very little for the price of a {monster:1068} card."
+          - voices: [mean]
+            say: "Nobody else is hunting {monster:1068}s on the second floor while I'm down there."
+          - voices: [arrogant]
+            say: "A {monster:1068} card works on every Demi-Human, not just players, and few seem to know it."
+          - voices: [direct]
+            say: "I'm farming {monster:1068}s for the card, on whichever floor is emptiest."
+          - voices: [eager]
+            say: "Has anyone here ever got a {monster:1068} card? How long did it take? Is it true they're on every single floor under {map:izlu2dun}?"
+
+  # The Honeymoon Helper near the marina sends married couples to Jawaii for 100,000 zeny and turns single people away
+  # (rA pre-re/cities/jawaii.txt:16, at 171,185; rA cities/jawaii.txt, Honeymoon_Helper_Izlude).
+  - id: izlude.town.honeymoon
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [izlude] }
+      place.features: { all: [harbour] }
+    beats:
+      - who: a
+        say:
+          - ["Did you know the helper by the marina only takes married couples? It's a hundred thousand zeny to Jawaii for a honeymoon.", "I've never been, so I can't tell you if it's worth it."]
+          - voices: [gentle]
+            say: "I think it's lovely that someone by the marina is there just for married couples, to send them to Jawaii. I hope everyone who goes has a wonderful time."
+          - voices: [shy]
+            say: "Does anyone know about the helper by the marina? Somebody told me they, um, only take married couples, and I didn't want to walk up and get turned away."
+          - voices: [sarcastic]
+            say: "Only a hundred thousand zeny to Jawaii? The marina's honeymoon helper is far too generous."
+          - voices: [polite-contempt]
+            say: ["The helper by the marina sends married couples to Jawaii for a hundred thousand zeny.", "How very romantic of them, to put such a price on a wedding trip."]
+          - voices: [indifferent]
+            say: "Someone by the marina sends couples to Jawaii. I only take the island boat."
+
+  # The arena at the north end; the king built it and it keeps a Hall of Fame (towns.md, likely).
+  - id: izlude.town.arena-fame
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [izlude] }
+    beats:
+      - who: a
+        say:
+          - "The arena at the north end of town keeps a Hall of Fame. Has anyone here ever made it onto the list? I'd like to know what it takes."
+          - voices: [grand]
+            say: "One day my name will be in the arena's Hall of Fame, because the king built that arena for people like me, and I intend to prove him right!"
+          - voices: [vain]
+            say: "I'd be in the arena's Hall of Fame already if it weren't all the way at the north end of town. It's very far, and these boots are new."
+          - voices: [arrogant]
+            say: "The Hall of Fame at the arena lists far too many names to mean much."
+          - voices: [cutting]
+            say: "The arena is a poor test of anyone, since all you fight in there is monsters."
+          - voices: [mean]
+            say: "Half the arena's Hall of Fame would die on the first floor of a real dungeon."
+          - voices: [cold-certain]
+            say: "My name will go on the arena's Hall of Fame before the year is out."
+          - voices: [polite-contempt]
+            say: "The arena keeps a Hall of Fame. It must be such a comfort to the names on it."
+          - voices: [teasing]
+            say: "Has anyone here made the arena's Hall of Fame? If one of you does, I want to say I knew you first."
+
+  # The airship port in the south, on the route to Juno and Rachel (towns.md, airship; rA pre-re/airports/izlude.txt:15).
+  - id: izlude.town.airship
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [izlude] }
+    beats:
+      - who: a
+        say:
+          - "Has anyone taken the airship from the south end of town? It goes to Juno and Rachel, and I'd like to see Rachel, but being up that high makes me nervous."
+          - voices: [eager]
+            say: "Has anyone been on the airship from the south end? Is it true it goes all the way to Rachel? What can you see from up there?"
+          - voices: [gloomy]
+            say: "I'll take the airship one day. Something will go wrong up there."
+          - voices: [sarcastic]
+            say: ["The airship at the south end flies you to Juno, high up in the sky.", "I feel completely calm about that."]
+          - voices: [direct]
+            say: "The airship is the quickest way to Juno, so that's how I'm going."
+          - voices: [arrogant]
+            say: "The airship from the south end is the only civilised way to reach Juno."
+          - voices: [grand]
+            say: "I am going to ride the airship from the south end all the way to Rachel, and I will not sit down once the whole way there!"
+
+  # Mermen (level 53, Water 3) live mostly on the fifth floor, iz_dun04 (rA spawns, via leveling.json).
+  - id: izlude.town.mermen
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [izlude] }
+    beats:
+      - who: a
+        say:
+          - ["The first few floors under {map:izlu2dun} are easy now, but I still won't go down to the fifth on my own.", "Every {monster:1264} down there hits hard."]
+          - voices: [devoted]
+            say: "If you are going down to the fifth floor under {map:izlu2dun}, take me with you. I will keep the {monster:1264} off whoever is healing."
+          - voices: [blunt]
+            say: ["Look, if anyone's going to the fifth floor under {map:izlu2dun}, take a Priest.", "A {monster:1264} hits too hard to stand there drinking potions."]
+          - voices: [cold-certain]
+            say: ["The fifth floor under {map:izlu2dun} is the only one worth the trip.", "I do not go down there without a Priest."]
+          - voices: [mercenary]
+            say: "Two thousand zeny buys an hour of my help on the fifth floor under {map:izlu2dun}."
+          - voices: [gloomy]
+            say: "Someone will die on the fifth floor under {map:izlu2dun} today. It'll probably be me."
+          - voices: [cutting]
+            say: "Most parties on the fifth floor under {map:izlu2dun} bring too few potions and no Priest."
+          - voices: [sarcastic]
+            say: "Going down to the fifth floor under {map:izlu2dun} without a Priest sounds like a lovely short trip."
+          - voices: [direct]
+            say: "I need a Priest for the fifth floor under {map:izlu2dun}. Is anyone free?"
+          - voices: [vain]
+            say: "If anyone's going to the fifth floor, I'll come, but someone else stands in front. A {monster:1264} would ruin this outfit in one hit."
+          - voices: [verdict]
+            say: "Nobody should go down to the fifth floor under {map:izlu2dun} without a Priest. I will not be coming to fetch anyone."
+
+  # The Swordman Association on its island in the west (sure); bridges join the islands (likely: one NPC at 55,74
+  # speaks of a bridge).
+  - id: izlude.town.west-island
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [izlude] }
+      place.features: { all: [bridge] }
+    beats:
+      - who: a
+        say:
+          - "I like walking out over the bridge on the west side of town. The woman by the bridge swears it'll never collapse, though it looks a bit thin to me."
+          - voices: [easy]
+            say: "People keep telling me the bridge out to the Swordman Association is worth the walk. Someone go for me and tell me if it is."
+          - voices: [gentle]
+            say: "I hope the Novices who walk out to the west island for the Swordman test have someone waiting for them when they come back. It's a long way to go alone."
+          - voices: [indifferent]
+            say: "The Swordman Association is out on the west island. I've no reason to go there."
+
+  # A reborn Swordman returns to Izlude: the Valkyrie sends a reborn character to its first job's town as a High
+  # Novice, and the High Swordman change is at the same Association (classes.md, Rebirth; rA jobs/valkyrie.txt:148-197).
+  - id: izlude.town.second-time
+    tier: contextual
+    moment: idle
+    reviewed: false
+    cast:
+      a:
+        speaker.family: { any: [swordman] }
+        speaker.reborn: true
+    needs:
+      place.town: { any: [izlude] }
+    beats:
+      - who: a
+        say:
+          - "After rebirth the Valkyrie sent me back to Izlude as a High Novice, and I had to cross over to the Swordman Association's island all over again."
+          - voices: [cold-certain]
+            say: "After rebirth I changed job again on the Swordman Association's island."
+
+  # Everything under Byalan Island is Water; Wind does double against Water 3 and Fire nothing (combat.md, elements).
+  # Every Wizard, High Wizard, Sage and Professor has the bolts (Bifrost's builds).
+  - id: izlude.town.wind-magic
+    tier: contextual
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.family: { any: [mage] } }
+    needs:
+      place.town: { any: [izlude] }
+    beats:
+      - who: a
+        say:
+          - "Everything under {map:izlu2dun} is water, so I leave my fire spells alone down there and use Lightning Bolt. It does most of the work."
+          - voices: [precise]
+            say: ["Every {monster:1264} on the fifth floor under {map:izlu2dun} is level three water.", "So Fire Bolt does nothing at all to it, and Lightning Bolt does twice the damage."]
+          - voices: [proud]
+            say: "I go under {map:izlu2dun} without a party. Everything down there is water, and I have Lightning Bolt."
+          - voices: [arrogant]
+            say: "Fire Bolt is a waste of SP under {map:izlu2dun}, where everything is water."
+          - voices: [indifferent]
+            say: "Down under {map:izlu2dun} I just cast wind, because it's all water."
+
+  # Two Swordmen by the Swordman Association (Pre-Renewal 56,126 and 58,126, near its door at 52,140; Renewal 57,159)
+  # argue Bash against Magnum Break, one for each, and ask whoever talks to them to pick a side (rA cities/izlude.txt,
+  # Red_izlude; pre-re/cities/izlude.txt:22-23). Knights have both skills, Crusaders Bash (Bifrost's builds); any
+  # class may hold an opinion about them. Magnum Break hits everything round the caster, and in the script the
+  # Porings it hit all came after him.
+  - id: izlude.town.bash-or-magnum
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [izlude] }
+    beats:
+      - who: a
+        say:
+          - "The two Swordmen by the Association are still arguing over Bash and Magnum Break, and they ask anyone who stops to pick a side. I never know what to tell them."
+          - voices: [cutting]
+            say: "Magnum Break hits every monster around you, and then every one of them comes after you."
+          - voices: [arrogant]
+            say: "Bash is plainly the better skill, whatever the Magnum Break man by the Association says."
+          - voices: [mean]
+            say: "Those two Swordmen by the Association shouting about Bash give me a headache."
+          - voices: [sarcastic]
+            say: "Two Swordmen shouting about Bash by the Association is exactly what this town needed."
+          - voices: [gloomy]
+            say: "One of the Swordmen by the Association will shout at me, whatever I pick."
+          - voices: [indifferent]
+            say: "The Swordmen by the Association want everyone to choose Bash or Magnum Break. I'm not choosing."
+          - voices: [direct]
+            say: "Bash is for one monster and Magnum Break is for a crowd."
+          - voices: [cold-certain]
+            say: "Magnum Break clears a crowd faster than Bash, whatever the Swordmen by the Association say."
+          - voices: [polite-contempt]
+            say: "How lovely that two grown Swordmen by the Association still have the energy to argue about Bash."
+          - voices: [teasing]
+            say: "Anyone want to bet which of the two Swordmen by the Association gives in first? My money's on the Bash one."
+          - voices: [mercenary]
+            say: "Fifty zeny, and I'll tell the Swordmen by the Association whichever answer you like."
+
+  # A man north-east of the square (Pre-Renewal 150,143; Renewal 140,186) says Izlude keeps the peace at sea as well
+  # as on land, so the town has a huge telescope that watches over the sea (rA cities/izlude.txt, Kylick_izlude;
+  # pre-re/cities/izlude.txt:21). Nobody has seen the telescope (towns.md, likely as a local claim), so the lines
+  # give it as his word, and say the sea, which Izlude's sheet lists.
+  - id: izlude.town.telescope
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [izlude] }
+      place.features: { all: [sea] }
+    beats:
+      - who: a
+        say:
+          - "The man north-east of the square says Izlude has a huge telescope for watching the sea. I'd love to know where they keep it, because I've never spotted it."
+          - voices: [eager]
+            say: "Has anyone seen Izlude's big telescope? The man north-east of the square says it watches over the whole sea! Where is it? Can anyone look through it?"
+          - voices: [cutting]
+            say: "A huge telescope for watching the sea seems a lot of fuss for a town this small."
+          - voices: [sarcastic]
+            say: "I feel so much safer knowing a giant telescope is watching the sea from somewhere in town."
+          - voices: [indifferent]
+            say: "A man here talks about a telescope for the sea. I didn't ask where."
+          - voices: [gloomy]
+            say: "If Izlude's telescope ever spots trouble at sea, it'll be heading straight for me."
+          - voices: [direct]
+            say: "Someone here talks about a big telescope for the sea. Where is it?"
+          - voices: [mercenary]
+            say: "I'll hunt for Izlude's telescope at a hundred zeny an hour, if anyone's curious."
+          - voices: [mean]
+            say: "Somebody tell the man north-east of the square to stop going on about that telescope."
+          - voices: [polite-contempt]
+            say: "How warmly the man north-east of the square speaks of a telescope nobody has ever seen."
+
+  # ---- The Central Square, where the crowd stands ----
+
+  # The Kafra at 134,87, south of the square (towns.md, kafra; rA pre-re/kafras/kafras.txt:24).
+  # The town guide at 121,87, south of the square, who marks the Swordman Association, the Swordman Hall, the arena,
+  # the marina and the two shops on the map (rA pre-re/guides/guides_izlude.txt:22,51).
+  # From the square: the arena north (128,226), the marina north-east (200,180), the Swordman Association west on
+  # its island (52,140), over a bridge (likely). Directions read from towns.md's coordinates.
+  # The square as the place to gather before the boat to Byalan Island.
+  - id: izlude.square.meet-here
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [izlude] }
+      place.district: { any: [Central Square] }
+      place.features: { all: [harbour] }
+    beats:
+      - who: a
+        say:
+          - ["If anyone's coming to {map:izlu2dun} with me, let's meet here in the square and walk to the pier together.", "It's the easiest place in Izlude to find each other."]
+          - voices: [devoted]
+            say: "If anyone is going to the island, I will wait here in the square and walk to the pier with you."
+          - voices: [eager]
+            say: "Is anyone going to the island? We could all meet here in the square first! Should I run ahead and tell the Sailor?"
+          - voices: [mercenary]
+            say: "Meet me here in the square with my fare, and I'll come to the island."
+          - voices: [mean]
+            say: "I'm leaving for the pier soon. Keep up if you're coming, because I won't wait."
+          - voices: [gloomy]
+            say: "I'll wait here for anyone going to the island. I doubt anyone will."
+          - voices: [easy]
+            say: "If anyone's going to the island, I'll come, as long as someone else walks to the pier and pays the Sailor. I'll pay you back, promise."
+
+  # Izlude is small, and the square is its middle: who's in town passes through.
+  - id: izlude.square.small-town
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [izlude] }
+      place.district: { any: [Central Square] }
+    beats:
+      - who: a
+        say:
+          - "Izlude's small enough that if someone I know is in town, they'll walk through this square sooner or later. So I just stand here and let them find me."
+          - voices: [teasing]
+            say: "Has anyone else noticed you see the same faces in this square every few minutes? Izlude's that small, isn't it?"
+          - voices: [ominous]
+            say: "Everyone crosses this square in the end. It's very handy when the person you're waiting for would rather not be found."
+          - voices: [indifferent]
+            say: "Everyone walks through this square eventually. I don't need to go looking for anyone."
+          - voices: [polite-contempt]
+            say: "Everyone in Izlude passes through this square at some point. I do try to be elsewhere when they do."
+          - voices: [sarcastic]
+            say: "There's nothing I enjoy more than standing in this square watching people walk to the Kafra."
+
+  # A Swordman-family bot by the square, the Association out west where every one of them changed job
+  # (classes.md, Swordman; rA pre-re/jobs/1-1/swordman.txt:40).
+  - id: izlude.square.swordman-west
+    tier: contextual
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.family: { any: [swordman] } }
+    needs:
+      place.town: { any: [izlude] }
+      place.district: { any: [Central Square] }
+    beats:
+      - who: a
+        say:
+          - "The Swordman Association is just out west of this square. I like walking past it when I'm in Izlude, to see who's heading in for the test."
+          - voices: [courteous]
+            say: "I owe a great deal to the Swordman Association out west of here. Whenever I pass through this square, I think of the people who taught me there."
+          - voices: [hearty]
+            say: "You can nearly see where I became a Swordman from this square! I was such a scrawny little Novice back then."
+          - voices: [devoted]
+            say: "I learned to stand in front of other people at the Association west of here. I have not forgotten it."
+          - voices: [gloomy]
+            say: "I was sure I'd fail the test out west, and I passed anyway."
+          - voices: [cold-certain]
+            say: "I became a Swordman at the Association west of this square, a long time ago."
+
+  # ---- Two bots talking ----
+
+  # The Swordman test is an obstacle course of narrow paths; a fall sends you back (classes.md, Swordman, sure).
+  # Two beats, so b's reaction is the last word whatever a said.
+  - id: izlude.exchange.swordman-test
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: { speaker.family: { any: [swordman] } }
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [izlude] }
+    beats:
+      - who: a
+        say:
+          - "I was just thinking about the Swordman test out on the west island. It's nothing but narrow paths, and if you fall off, you go back and start that part again."
+          - voices: [proud]
+            say: "The Swordman test on the west island is only narrow paths, and a fall sends you back to start again. I would not call it difficult, but I would not call it easy."
+          - voices: [cold-certain]
+            say: ["Staying on the narrow paths is the whole of the Swordman test out west.", "If you fall off, you start that part again."]
+          - voices: [direct]
+            say: "All the Swordman test asks is that you don't fall off the narrow paths."
+      - who: b
+        wait: 3
+        say:
+          - "And you still remember every one of those paths? I'd have put the whole thing out of my head years ago."
+          - voices: [teasing]
+            say: "So you earned your sword by not falling over? I'm never letting you forget that."
+          - voices: [sarcastic]
+            say: "Wow, narrow paths, and you had to keep your balance? I'm amazed you made it through."
+          - voices: [indifferent]
+            say: "Okay. Did you fall off a lot, or not really?"
+          - voices: [gloomy]
+            say: "I'd still fall off those paths today, I'm sure of it."
+
+  # No Knight change in Izlude: Knights change at Prontera's Chivalry, Crusaders at Prontera Castle (towns.md, not
+  # here; classes.md, the job table).
+  - id: izlude.exchange.knight-change
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: { speaker.family: { none: [swordman] } }
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [izlude] }
+    beats:
+      - who: a
+        say:
+          - { neutral: true, say: "Remind me, do Knights change job here in Izlude, or in Prontera?" }
+      - who: b
+        wait: 3
+        say:
+          - "Prontera, at the Chivalry. Izlude only does the Swordman change."
+          - voices: [precise]
+            say: "Prontera. Knights change at the Chivalry there and Crusaders at the castle, so Izlude only does the first step, the Swordman."
+          - voices: [arrogant]
+            say: "Prontera, at the Chivalry. I am surprised anyone still needs to ask."
+          - voices: [polite-contempt]
+            say: "That would be Prontera's Chivalry, my dear. Izlude only makes Swordmen, which I'd have thought was obvious."
+          - voices: [cold-certain]
+            say: "Prontera, at the Chivalry. Here it is only the Swordman change."
+          - voices: [indifferent]
+            say: "Prontera, I think. The Chivalry, or somewhere near it."
+      - who: a
+        wait: 3
+        say:
+          - "Prontera, then. Thanks, I'd have walked all over Izlude looking for it."
+          - { neutral: true, say: "Prontera, then. Thanks." }
+
+  # The Swordman Hall on the island in the east (towns.md, hall, sure). What is inside isn't claimed.
+  - id: izlude.exchange.east-island
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: { speaker.family: { none: [swordman] } }
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [izlude] }
+    beats:
+      - who: a
+        say:
+          - "What's that building out on the island to the east? I keep meaning to walk over and have a look."
+          - { neutral: true, say: "What's the building on the island to the east?" }
+      - who: b
+        wait: 3
+        say:
+          - "That's the Swordman Hall. I've never actually been inside, though."
+          - voices: [precise]
+            say: "That's the Swordman Hall, on the eastern island. The Association, where Swordmen change job, is the other one, out west."
+          - voices: [indifferent]
+            say: "The Swordman Hall. I don't know what's in it."
+          - voices: [direct]
+            say: "That's the Swordman Hall. I've never gone in."
+          - voices: [sarcastic]
+            say: "That's the Swordman Hall. Go and knock, they'll be delighted to have a visitor."
+      - who: a
+        wait: 3
+        say:
+          - "The Swordman Hall? Do you think they'd let someone who isn't a Swordman in?"
+          - { neutral: true, say: "The Swordman Hall. I'll ask a Swordman what's inside." }
+
+  # The arena at the north end against the dungeon under Byalan Island (towns.md): two things to do in Izlude.
+  - id: izlude.exchange.arena-or-island
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [izlude] }
+    beats:
+      - who: a
+        say:
+          - { neutral: true, say: "I'm thinking of trying the arena at the north end. They say it counts how many stages you last." }
+      - who: b
+        wait: 3
+        say:
+          - "I'd rather go under {map:izlu2dun}. At least things drop down there."
+          - voices: [easy]
+            say: "Sounds tiring. I'll be right here when you come back down."
+          - voices: [hearty]
+            say: "Good training, that! I'd come along, but I've promised myself a big lunch first, ha ha."
+          - voices: [gloomy]
+            say: "I'd go out on the first stage and never hear the end of it."
+          - voices: [cold-certain]
+            say: "The arena gives nothing worth taking home. I go to the island."
+          - voices: [direct]
+            say: "I'm going to the island instead. You can come if you'd rather."
+          - voices: [mean]
+            say: "You? I'd be surprised if you got past the second stage."
+      - who: a
+        wait: 3
+        say:
+          - { neutral: true, say: "I'll go up and count how many stages I last." }

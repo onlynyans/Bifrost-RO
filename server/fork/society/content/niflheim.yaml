@@ -1,0 +1,654 @@
+# Bifrost fork, living world (spec 01, phase 1e, batch 4): Niflheim's own lines. Niflheim is the realm and town of the
+# dead (docs/living-world/world/towns.md, Niflheim), and the living who come here are visitors: every bot is an
+# adventurer passing through, so the lines are a visitor's remarks, plans and hearsay, and never claim the speaker lives
+# here or saved here. Facts, each sure unless a comment says otherwise: monsters spawn anywhere on the town map (rA
+# npc/pre-re/mobs/fields/niflheim.txt:49-55); dying in the streets costs experience, since the town map has no
+# `nopenalty` flag while its buildings (nif_in) do (rA npc/mapflag/nopenalty.txt:53); the Kafra keeps storage only, for
+# 150 zeny, and stammers her welcome (rA npc/kafras/kafras.txt:592, functions_kafras.txt F_Kafra welcome 1, menu 2);
+# the cook's assistant beside her sells Edible Mushrooms (rA npc/merchants/shops.txt:305); the welcome board north of
+# the square (rA npc/other/bulletin_boards.txt:362-385); the pub, which is not an inn (towns.yaml); the witch in the
+# house on the east side (rA npc/quests/quests_niflheim.txt:278-293); the bridges on the west road (towns.yaml, seen).
+#
+# Not claimed: rain or fog (Bifrost's weather), a church, an inn, a river or the sea, saving at the Kafra, or that the
+# Lord of Death's raid comes to the square (sheets-batch4-final.md, Niflheim). The raid's timer in rAthena fires once
+# after the script loads (pre-re/mobs/fields/niflheim.txt:57-60), so no line says how often it comes.
+#
+# Places are needed through the fact sheet (bridges in the west, place.features: bridge), the Kafra (place.here:
+# kafra) and the fork's district names (Town Square, where the crowd stands). See town.yaml for how the voices on
+# variants work.
+schema: 1
+cards:
+  # ---- Anywhere in Niflheim ----
+
+  # Keedz, one of the dead near the west exit (52,147), tells the living they aren't allowed in (rA
+  # npc/cities/niflheim.txt:31-36); the witch tells visitors the town is dangerous for the living (quests_niflheim.txt:278-290).
+  - id: niflheim.town.living
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [niflheim] }
+    beats:
+      - who: a
+        say:
+          - "There's one of the dead out toward the west exit who tells every living person they aren't allowed in {town}. He can't stop anyone, but he does mean it."
+          - voices: [gentle]
+            say: "I think we should try to be quiet guests here. It's their town, after all, and I don't believe the dead ever asked for visitors."
+          - voices: [ominous]
+            say: "One of the dead near the west exit says no living person is allowed in {town}! He's very firm about it, so do be polite if you walk past him."
+          - voices: [courteous]
+            say: "It is their town, not ours, so I keep my voice down near the dead. I would hate to be the visitor who made them less patient with the rest of us."
+          - voices: [cold-certain]
+            say: "The dead here do not want the living in their town, and they say so."
+          - voices: [mean]
+            say: "Even the dead out west tell the living to leave. Some visitors should take the hint."
+          - voices: [gloomy]
+            say: "No living visitor is welcome here, and I don't expect that to change for me."
+
+  # Dullahan, Gibbet, Heirozoist, Quve and Lude spawn anywhere on the town map, not in set places (rA
+  # npc/pre-re/mobs/fields/niflheim.txt:51-55: niflheim,0,0).
+  - id: niflheim.town.street-monsters
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [niflheim] }
+    beats:
+      - who: a
+        say:
+          - "Monsters walking the streets is the part of {town} I can't get used to. My weapon stays out the whole way from the Kafra to the shops."
+          - voices: [hearty]
+            say: "Who knew a walk to the shops could count as training? There's {monster:1509} and {monster:1508} the whole way here, so come along, anyone who's bored!"
+          - voices: [eager]
+            say: "Do the {monster:1508} here ever wander right up to the shop doors? Has anyone seen one go inside? Can they even do that?"
+          - voices: [devoted]
+            say: "I will walk with anyone going to the shops, and I will keep my weapon out the whole way there."
+          - voices: [direct]
+            say: "Keep your weapon ready in the streets. {monster:1504} walks right through town."
+          - voices: [sarcastic]
+            say: "So nice of {town} to let {monster:1503} stroll right past the shops."
+          - voices: [mercenary]
+            say: "I'll kill any street monster bothering anyone, for a hundred zeny a head."
+
+  # The town map has no nopenalty flag, so death in its streets costs experience; its buildings (nif_in) have the flag
+  # (rA npc/mapflag/nopenalty.txt:53; towns.md, Niflheim, "Dying here costs EXP").
+  - id: niflheim.town.exp-loss
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [niflheim] }
+    beats:
+      - who: a
+        say:
+          - "It's easy to forget that {town} doesn't protect you the way other towns do. Die in these streets and it costs you experience, the same as out in a field."
+          - voices: [caretaker]
+            say: "Don't treat {town} like a safe town, any of you. Dying in these streets costs experience, so keep your HP up even between the Kafra and the shops."
+          - voices: [precise]
+            say: "Dying in the streets of {town} costs experience, the same as in a field. Inside the buildings it doesn't, oddly enough, so the shops are the safe part."
+          - voices: [verdict]
+            say: "...Dying in these streets costs experience here. Remember that before you sit down out there."
+          - voices: [gloomy]
+            say: "I'll probably lose some experience in these streets before I leave."
+          - voices: [cutting]
+            say: "{town} only looks like a town. Die in its streets and you lose experience like in any field."
+          - voices: [indifferent]
+            say: "Dying here costs experience, I know. I'm only staying long enough for the Kafra."
+
+  # Past the Valley of Gyoll lies nif_fild01, "Skellington, a Solitary Village in Niflheim", with 50 Disguises, 20
+  # Dullahans, 30 Quves and some Gibbets and Heirozoists (rA npc/pre-re/mobs/fields/niflheim.txt:17-26; warps
+  # nif_fild02 to nif_fild01, rA npc/warps/cities/niflheim.txt:18-19). Dullahan is a headless knight (mob 1504).
+  # Everyone who walks in comes through it before Gyoll (yggdrasil01, nif_fild01, nif_fild02, niflheim; rA
+  # pre-re/warps/cities/yggdrasil.txt, warps/cities/niflheim.txt), so the lines treat it as the village on the way in
+  # and out. The install's map name spells it "Skelington" (locale maps.json, nif_fild01), so the lines do too.
+  # Umbala's file already has the tree and the bungee jump into Niflheim, so this card leaves them out.
+  - id: niflheim.town.skellington
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [niflheim] }
+    beats:
+      - who: a
+        say:
+          - "Skelington, the lonely village on the far side of Gyoll, is crawling with {monster:1506}. It's no place to stop for a rest on the way in or out."
+          - voices: [eager]
+            say: "Did anyone stop and look around Skelington on the way down here? Who would build a village all the way out there? Does anybody still live in it?"
+          - voices: [ominous]
+            say: "Skelington is the village past Gyoll, and it's full of {monster:1504}! They haven't got heads, so do aim a little lower than you'd think."
+          - voices: [arrogant]
+            say: "Skelington is worth a proper look, and running straight through it is a mistake."
+          - voices: [sarcastic]
+            say: "Skelington is such a cozy little village. I'd love to stop there for a nap sometime."
+          - voices: [polite-contempt]
+            say: "Skelington is on the way back for anyone leaving on foot. Do try to walk through it rather than run."
+
+  # The witch Kirkena, in the house on the east side (door 255,194; no source or picture puts it on a hill), sends any living visitor back to Umbala (rA
+  # npc/quests/quests_niflheim.txt:278-293; towns.md, castle row: "the Witch sends you to Umbala free", sure). How to
+  # reach her inside is not claimed, so the default says it as what people say.
+  - id: niflheim.town.witch
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [niflheim] }
+    beats:
+      - who: a
+        say:
+          - "People say the witch in the house on the east side sends any living person she meets straight back to Umbala, since it's no place for us. I might go and see."
+          - voices: [ominous]
+            say: "The witch in the east is very kind to the living! She sends them straight back to Umbala before anything worse can happen to them."
+          - voices: [shy]
+            say: "Um, is the witch in the east really friendly? I-I'd like to ask her to send me back to Umbala, but I'm a little scared to knock on her door..."
+          - voices: [mercenary]
+            say: "I'll tell anyone the way to the witch's house for fifty zeny."
+          - voices: [cold-certain]
+            say: "Umbala is where the witch in the east sends the living. That is my way out."
+          - voices: [indifferent]
+            say: "Apparently the witch in the east sends people back to Umbala. I'll walk instead."
+
+  # Gigantia, one of the dead by the pub (195,211), says the Lord of Death knows and sees all (rA
+  # npc/cities/niflheim.txt:38-62); the welcome board warns visitors about it (rA npc/other/bulletin_boards.txt:374-376).
+  # A boss of level 94 (pre-re mob_db 1373). No line says where or how often it comes.
+  - id: niflheim.town.lord-of-death
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [niflheim] }
+    beats:
+      - who: a
+        say:
+          - "One of the dead by the pub keeps telling everyone that {monster:1373} sees everything. I'm choosing to believe that's just something they say down here."
+          - voices: [grand]
+            say: "If {monster:1373} ever comes into town while I am here, I will hold the street until every visitor is safe, and then I will see about fighting it!"
+          - voices: [courteous]
+            say: "If {monster:1373} is ever sighted in town, I would ask everyone to leave first and worry about loot later. I will stay at the back until you are clear."
+          - voices: [gloomy]
+            say: "If {monster:1373} turns up while I'm in town, I won't be leaving on my feet."
+          - voices: [mean]
+            say: "Going after {monster:1373} alone is about the stupidest plan anyone could make down here."
+          - voices: [arrogant]
+            say: "{monster:1373} is no fight for a party of visitors carrying town potions."
+
+  # West of town lies the Valley of Gyoll, nif_fild02, which the welcome board says no solo adventurer should stay in
+  # (rA npc/other/bulletin_boards.txt:380-382); Bloody Murderer (level 72) and Loli Ruri (level 71, Dark 4) live there
+  # (rA npc/pre-re/mobs/fields/niflheim.txt:29-45; pre-re mob_db). Holy is strong against Dark (combat.md, elements).
+  - id: niflheim.town.gyoll
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [niflheim] }
+    beats:
+      - who: a
+        say:
+          - "The Valley of Gyoll is just west of town, and it's no place to hunt on your own. {monster:1507} and {monster:1505} both wander around out there."
+          - voices: [blunt]
+            say: "Look, nobody should go into the Valley of Gyoll without a Priest and someone who can hold {monster:1507}. It hits far too hard for anything less."
+          - voices: [devoted]
+            say: "Nobody should go into the Valley of Gyoll alone. If I hear that someone has, I will go after them."
+          - voices: [precise]
+            say: "{monster:1505} in the Valley of Gyoll is level 71 and Dark, so anything Holy you own is worth bringing. Plain weapons take a long time on it."
+          - voices: [direct]
+            say: "Don't go into the Valley of Gyoll alone. {monster:1507} lives there."
+          - voices: [cutting]
+            say: "{monster:1507} in Gyoll hits far too hard for the experience it gives."
+          - voices: [mercenary]
+            say: "I'll hunt the Valley of Gyoll with anyone who pays for my potions."
+
+  # The pub (door 189,211), where the dead enjoy themselves (rA pre-re/guides/guides_niflheim.txt, the Roaming Man on
+  # the pub). Inside, the Undead Chicken and the Undead Familiar bite whoever talks to them, for 5% of their HP (rA
+  # npc/cities/niflheim.txt:73-110: percentheal -5). Not an inn (towns.yaml; sheets-batch4-final.md).
+  - id: niflheim.town.pub
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [niflheim] }
+    beats:
+      - who: a
+        say:
+          - "A word of warning about the pub here: the chicken inside bites anyone who talks to it, and so does the little familiar standing next to it."
+          - voices: [hearty]
+            say: "Who's coming for a drink with the dead? They're having a better time in that pub than most of us living ones! Just keep that chicken away from me."
+          - voices: [ominous]
+            say: "The chicken in the pub bites, you know! It was eaten once, so now it's returning the favour. Do go in and say hello."
+          - voices: [polite-contempt]
+            say: "The pub here is lovely, though I would not speak to the chicken. It bites its guests."
+          - voices: [sarcastic]
+            say: "A drink in the pub sounds lovely, as long as the chicken doesn't bite me first."
+          - voices: [indifferent]
+            say: "The dead drink in the pub here, apparently. I haven't been in myself."
+
+  # Niflheim's Tool Dealer sells Pumpkin, Jack o' Pumpkin, Tree Root, Antelope Horn, Pet Food, Poisonous Powder, Single
+  # Cell and Memento, and no potions (rA npc/merchants/shops.txt:228).
+  - id: niflheim.town.tool-shop
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [niflheim] }
+    beats:
+      - who: a
+        say:
+          - "The tool shop here doesn't sell a single potion, only odd things like {item:934}, so whatever you need, bring it with you."
+          - voices: [teasing]
+            say: "Who wants to guess what the tool shop here sells instead of potions? Go on. Pumpkins and {item:1062}, believe it or not."
+          - voices: [easy]
+            say: "Somebody should open a potion stand in {town}, since the tool shop doesn't sell any. I'd do it myself, but that sounds like a lot of standing around."
+          - voices: [direct]
+            say: "The tool shop here sells no potions. Bring your own."
+          - voices: [arrogant]
+            say: "A tool shop with no potions is a poor arrangement, even for {town}."
+          - voices: [mean]
+            say: "Whoever comes down here without potions can try drinking a {item:934}."
+
+  # The Roaming Man, a living man who fell into Umbala's tree and has been stuck here for years, stands at 107,156 by
+  # the west road, and knows the town's buildings (rA pre-re/guides/guides_niflheim.txt:19-40). Not named.
+  - id: niflheim.town.lost-man
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [niflheim] }
+    beats:
+      - who: a
+        say:
+          - "There's a living man by the west road who fell into Umbala's tree years ago and still hasn't found his way out. He knows where every building in town is, at least."
+          - voices: [gentle]
+            say: "I hope someone stops to talk to the lost man by the west road. He's been stuck in {town} for years, and I think he's terribly lonely."
+          - voices: [caretaker]
+            say: "If anyone passes the lost man by the west road, ask him if he's eaten, please. Years down here can't be good for anybody."
+          - voices: [polite-contempt]
+            say: "The poor lost man by the west road has been here for years. Some visitors seem keen to join him."
+          - voices: [cutting]
+            say: "The lost man by the west road knows this town better than its dead, and still can't leave."
+          - voices: [sarcastic]
+            say: "After all these years, the lost man by the west road must simply love {town}."
+          - voices: [gloomy]
+            say: "That poor man by the west road never found his way out. I wouldn't either."
+
+  # Plank bridges over dark still water on the west road (towns.yaml, niflheim: bridge at 78,155 and 105,175, seen in
+  # the test world). The water is not a river (sheets-batch4-final.md).
+  - id: niflheim.town.bridges
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [niflheim] }
+      place.features: { all: [bridge] }
+    beats:
+      - who: a
+        say:
+          - "The plank bridges on the west road make me nervous. The water under them is so dark that I can't see a thing in it."
+          - voices: [shy]
+            say: "Um, does anyone else hurry over the bridges on the west road? I keep thinking something is going to reach up out of the water..."
+          - voices: [easy]
+            say: "I take the west road bridges nice and slowly. If something's going to climb out of that water, I'd prefer not to run straight into it."
+          - voices: [indifferent]
+            say: "The bridges on the west road are fine. I just don't look down."
+          - voices: [cold-certain]
+            say: "Cross the bridges on the west road without stopping, and keep your weapon out."
+
+  # Adventurers went missing seeking treasure past Umbala's tree; the king sent troops after them, and the few who came
+  # back were badly shaken (lore.md, Niflheim and King Tristan III, from IW Niflheim, sure).
+  - id: niflheim.town.kings-troops
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [niflheim] }
+    beats:
+      - who: a
+        say:
+          - "Did you know the king once sent soldiers after the adventurers who went missing past Umbala's tree? Hardly any came back, and those who did were never the same."
+          - voices: [proud]
+            say: "I will not be one of the people who went past Umbala's tree and never came back. I came prepared, and I intend to leave the same way."
+          - voices: [ominous]
+            say: "The king sent soldiers down here after the missing adventurers, and only a few came back! I do wonder where the rest went. Somewhere nearby, probably."
+          - voices: [cold-certain]
+            say: "The king sent soldiers into Umbala's tree once. Few of them came back."
+          - voices: [cutting]
+            say: "The king lost most of a troop down here, and visitors still treat it as sightseeing."
+          - voices: [arrogant]
+            say: "Sending ordinary soldiers into Umbala's tree was a mistake anyone could have predicted."
+
+  # ---- In the Town Square, by the Kafra ----
+
+  # Niflheim's Kafra stammers her whole welcome (rA npc/kafras/functions_kafras.txt, F_Kafra welcome 1; kafras.txt:592).
+  - id: niflheim.square.kafra-welcome
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [niflheim] }
+      place.here: { all: [kafra] }
+    beats:
+      - who: a
+        say:
+          - "This Kafra stammers her way through every word of her welcome. I still thank her properly, it can't be an easy job down here."
+          - voices: [gentle]
+            say: "I don't mind how long this Kafra takes to say welcome. I think she's doing her best, and I'd like to be patient with her."
+          - voices: [courteous]
+            say: "I make a point of waiting until this Kafra has finished her welcome. It takes her a little while, and I would hate to interrupt her."
+          - voices: [shy]
+            say: "Um, I never know where to look while this Kafra says welcome. Is it rude to smile at her? It feels ruder not to..."
+          - voices: [vain]
+            say: "This Kafra takes a whole minute to say welcome and never once mentions how nice I look. You'd think the dead would appreciate a little effort!"
+          - voices: [sarcastic]
+            say: "Such a warm welcome from this Kafra. I'd still like to reach the storage part sooner."
+          - voices: [polite-contempt]
+            say: "Do let this Kafra finish her welcome, however long it takes. She has clearly practised."
+          - voices: [mean]
+            say: "Whoever chats with this Kafra while she stammers is holding everyone up."
+
+  # The Kafra here offers storage only (F_Kafra menu 2: "Use Storage", "Cancel"), at 150 zeny a time, the dearest of any
+  # town's (rA npc/kafras/kafras.txt:592; server/bots/errands.mjs, save: false). No save point in Niflheim.
+  - id: niflheim.square.storage-only
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [niflheim] }
+      place.here: { all: [kafra] }
+    beats:
+      - who: a
+        say:
+          - "This Kafra does storage and nothing else, at a hundred and fifty zeny a time. There's no saving here, so if you die, you go back to wherever you saved last."
+          - neutral: true
+            say: "This Kafra keeps storage only, a hundred and fifty zeny a time. There's no saving here."
+          - voices: [precise]
+            say: "Storage with this Kafra is a hundred and fifty zeny a visit, so I open it once and take out everything I'll need at the same time."
+          - voices: [mercenary]
+            say: "This Kafra gets a hundred and fifty a visit. I'd undercut her if I could."
+          - voices: [direct]
+            say: "Storage here costs a hundred and fifty zeny. You can't save here."
+          - voices: [cutting]
+            say: "A hundred and fifty zeny for storage, and she still can't set a save point."
+          - voices: [gloomy]
+            say: "No saving with this Kafra. If I die here, I start somewhere far away."
+
+  # The welcome board at 200,191, just north of the Kafra, welcomes visitors to the City of the Dead, suggests the witch's
+  # house as the sight to see, then says monsters spawn inside the town (rA npc/other/bulletin_boards.txt:362-376).
+  - id: niflheim.square.welcome-board
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [niflheim] }
+      place.district: { any: [Town Square] }
+    beats:
+      - who: a
+        say:
+          - "Has anyone read the board just north of the Kafra? It welcomes visitors to the City of the Dead and recommends the witch's house as something to see."
+          - voices: [eager]
+            say: "Did anyone else read the welcome board north of the square? It says the witch's house is the place to visit! Should we go? Is she nice?"
+          - voices: [ominous]
+            say: "The board north of the Kafra says the witch's house is the sight to see in {town}. It also says monsters walk around inside the town, so do pace yourselves!"
+          - voices: [polite-contempt]
+            say: "How hospitable of the dead, to put up a board that suggests a call on the witch."
+          - voices: [cutting]
+            say: "The welcome board north of here suggests the witch's house before it mentions the monsters."
+          - voices: [arrogant]
+            say: "That board north of here is far too cheerful for the City of the Dead."
+          - voices: [sarcastic]
+            say: "A welcome board for the City of the Dead. I'm sure the visitors come flooding in."
+
+  # Monsters spawn anywhere on the town map (rA npc/pre-re/mobs/fields/niflheim.txt:51-55), so one can wander into the
+  # square by the Kafra.
+  - id: niflheim.square.wanderers
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [niflheim] }
+      place.district: { any: [Town Square] }
+    beats:
+      - who: a
+        say:
+          - "Keep an eye out even here by the Kafra. Monsters turn up all over {town}, and every so often a {monster:1508} wanders right into the square."
+          - voices: [devoted]
+            say: "If something wanders into the square while anyone is at the Kafra, I will see to it. Nobody needs to stop what they are doing."
+          - voices: [cold-certain]
+            say: "Monsters wander into this square. Keep your weapon in your hand."
+          - voices: [mean]
+            say: "When a {monster:1509} wanders in, don't anyone hide behind me. Fight it yourselves."
+          - voices: [direct]
+            say: "Watch the square. {monster:1509} wanders in from the streets sometimes."
+          - voices: [indifferent]
+            say: "Now and then something wanders in here. I just step round it."
+          - voices: [gloomy]
+            say: "A {monster:1504} will wander in here eventually. I'm keeping my back to the Kafra."
+
+  # The fork's crowd stands in the Town Square round the Kafra: the living gather where the service is.
+  - id: niflheim.square.living-crowd
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [niflheim] }
+      place.district: { any: [Town Square] }
+    beats:
+      - who: a
+        say:
+          - "The Kafra here is the one place in {town} the living seem to gather. Out in the streets it's only the dead and the monsters for company."
+          - voices: [gentle]
+            say: "It's nice to find another living person by the Kafra here. {town} feels a little easier with someone to talk to, doesn't it?"
+          - voices: [easy]
+            say: "Staying right here by the Kafra for the whole visit seems sensible to me. The dead can come to us, and someone else can deal with them."
+          - voices: [indifferent]
+            say: "Everyone living ends up by this Kafra. I'm just here for storage."
+          - voices: [mercenary]
+            say: "I'm buying Gyoll loot here by the Kafra, if anyone has some to sell."
+          - voices: [polite-contempt]
+            say: "How brave the living are, gathering by this Kafra rather than on the road to Gyoll."
+          - voices: [mean]
+            say: "Visitors who hide by the Kafra the whole time should have stayed in Umbala."
+
+  # The only way out on foot is the west exit (18,151) to the Valley of Gyoll (rA npc/warps/cities/niflheim.txt:22),
+  # far west of the square, along the west road and over its bridges (towns.yaml).
+  - id: niflheim.square.west-road
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [niflheim] }
+      place.district: { any: [Town Square] }
+      place.features: { all: [bridge] }
+    beats:
+      - who: a
+        say:
+          - "I'm walking out the west way after this, over the bridges and into the Valley of Gyoll. It's a long road from the square, if anyone wants to come along."
+          - voices: [courteous]
+            say: "If anyone is leaving by the west road, I would be glad of the company over the bridges. It is a long way from the square, and I would feel better with someone beside me."
+          - voices: [verdict]
+            say: "...If you're coming west with me, keep up on the bridges. I won't stop on them."
+          - voices: [direct]
+            say: "I'm going west to Gyoll after this, over the bridges. You can come."
+          - voices: [mercenary]
+            say: "I'll take anyone west over the bridges to Gyoll. Five hundred zeny, paid now."
+          - voices: [cold-certain]
+            say: "I leave west over the bridges when I finish here. I will not wait."
+          - voices: [arrogant]
+            say: "The west road out is long, and visitors who stop on its bridges make it longer."
+
+  # ---- Two bots talking ----
+
+  # The Deviruchi who grants divorces, in a house in Niflheim (nif_in 190,112), for 2,500,000 zeny (rA
+  # npc/other/divorce.txt:27,162-199; player-culture.md, sure). Nobody says they are or were married.
+  - id: niflheim.exchange.divorce
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [niflheim] }
+    beats:
+      - who: a
+        say:
+          - neutral: true
+            say: "Is it true people come all the way to {town} to get divorced?"
+      - who: b
+        wait: 3
+        say:
+          - "So I've heard. There's a Deviruchi in one of the houses here who does it, for two and a half million zeny, which seems like a lot to pay a Deviruchi."
+          - voices: [teasing]
+            say: "Apparently a Deviruchi here charges two and a half million zeny for it. I'd love to see the face of whoever actually hands that over."
+          - voices: [ominous]
+            say: "It's true! A Deviruchi does it, and he says the vow only lasts until death, which is easy to arrange down here."
+          - voices: [mercenary]
+            say: "The Deviruchi asks two and a half million, which is steep even for me."
+          - voices: [sarcastic]
+            say: "Of course, and the Deviruchi who does it only asks two and a half million zeny."
+          - voices: [cutting]
+            say: "Yes, for two and a half million, which says how badly some people want out."
+          - voices: [indifferent]
+            say: "A Deviruchi here does it, I think. I never asked about the price."
+
+  # Gigantia, one of the dead by the pub (195,211), stops anyone passing in a Majestic Goat, Unicorn Horn or Deviruchi
+  # Hat to say the horn is crooked and must be worn straight, since the Lord of Death is always looking (rA
+  # npc/cities/niflheim.txt:38-70). Nobody says what they are wearing.
+  - id: niflheim.exchange.horns
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [niflheim] }
+    beats:
+      - who: a
+        say:
+          - neutral: true
+            say: "Is it true one of the dead by the pub stops anyone who walks past wearing horns?"
+      - who: b
+        wait: 3
+        say:
+          - "That's what I heard. Walk past in a {item:2256} and they'll call you over, just to tell you your horn is on crooked."
+          - voices: [teasing]
+            say: "So I hear! Somebody ought to walk past in a {item:5038} and find out. I'll stand well back and watch, of course."
+          - voices: [ominous]
+            say: "Yes! They straighten your horn and remind you that {monster:1373} is always watching. Very thoughtful of them, really."
+          - voices: [vain]
+            say: "I quite approve of that! Finally someone in {town} who notices how people look, which is more than I can say for the rest of you."
+          - voices: [sarcastic]
+            say: "The dead have strong opinions about straight horns, I see. Good to know they keep busy."
+          - voices: [cutting]
+            say: "Everyone wearing them, and by the sound of it that's a lot of visitors."
+          - voices: [gloomy]
+            say: "It's true. They also tell you {monster:1373} is watching, which doesn't help."
+          - voices: [direct]
+            say: "They do, and they'll say your horn is crooked."
+          - voices: [indifferent]
+            say: "Apparently, something about keeping your horn straight. I never cared enough to check."
+
+  # Niflheim's ruler is the Queen of the Dead, Loki and Angrboda's last child, given Niflheim by Odin, ruling from a
+  # castle called Hell; she is not named (lore.md, Niflheim and Hel, from rA quests/the_sign_quest.txt:9300-9330, sure).
+  - id: niflheim.exchange.queen
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [niflheim] }
+    beats:
+      - who: a
+        say:
+          - neutral: true
+            say: "Does this place actually have a ruler, or do the dead just look after themselves?"
+      - who: b
+        wait: 3
+        say:
+          - "There's a queen, from what I've heard. People say she's Loki's daughter, and that Odin gave her this place to rule."
+          - voices: [precise]
+            say: "A queen, in the old stories: Loki's daughter, given Niflheim by Odin. Her home is called Hell, if you can believe it."
+          - voices: [grand]
+            say: "A queen, no less, and Loki's own daughter! Odin himself gave her {town} to rule, and I mean to learn everything I can about her before I leave."
+          - voices: [gloomy]
+            say: "A queen, people say, Loki's daughter. I'd prefer never to meet her."
+          - voices: [indifferent]
+            say: "A queen, I think, Loki's daughter or something. I don't follow that sort of thing."
+          - voices: [cutting]
+            say: "A queen, Loki's daughter, which is the first thing anyone learns about {town}."
+          - voices: [polite-contempt]
+            say: "A queen, of course. Loki's daughter. I had assumed everyone who came down here knew that."
+
+  # Why visitors come: the Valley of Gyoll's hunting (bulletin_boards.txt:380-382; mobs/fields/niflheim.txt) and the
+  # monsters in the streets. b's answers are plans and opinions, not deeds.
+  - id: niflheim.exchange.why-here
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [niflheim] }
+    beats:
+      - who: a
+        say:
+          - neutral: true
+            say: "What brings you all the way down to {town}, anyway?"
+      - who: b
+        wait: 3
+        say:
+          - "The Valley of Gyoll, mostly. The hunting's good if there's a Priest along, and I wanted to see the town once while I was this far down."
+          - voices: [hearty]
+            say: "Training, buddy! Monsters right in the streets, so I don't even have to walk to a field. What more could anyone want?"
+          - voices: [gentle]
+            say: "I wanted to see it for myself, I think. I'd heard so much about it, and I hoped it might be a little less sad than people said."
+          - voices: [mercenary]
+            say: "Work, if anyone's paying. Gyoll's drops sell well, too."
+          - voices: [indifferent]
+            say: "There's a card I want in the Valley of Gyoll. That's all, really."
+          - voices: [sarcastic]
+            say: "The lovely scenery, obviously. Who wouldn't want a holiday among the dead?"
+          - voices: [gloomy]
+            say: "Gyoll, for the hunting. I don't expect to enjoy any of it."
+      - who: a
+        wait: 3
+        say:
+          - neutral: true
+            say: "Fair enough. I'm heading back to the Kafra, then."
