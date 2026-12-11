@@ -1061,6 +1061,7 @@ export function decideHomunculus(ctx) {
  * Returns an action object, or `undefined` when nothing urgent is needed (caller handles formation/follow/loot/idle).
  */
 export function decideAction(ctx) {
+  if (ctx.job.whileHidden) { const turn = ctx.job.whileHidden(ctx, { hasStatus, decideSurvival }); if (turn) return turn } // Bifrost fork: a hidden Stalker comes out of hiding before the potion his survival step wants, which rAthena refuses while hidden (fork/classes/fight.mjs).
   const survival = decideSurvival(ctx)
   if (survival) return survival
   // Stone, frozen, stunned or asleep: rAthena takes no skill, attack or step until it wears off (NoCast, NoAttack
@@ -1087,6 +1088,7 @@ export function decideAction(ctx) {
     const target=pickTarget(ctx,mobs,allies)
     return target ? moveIntoRange(ctx,target.position,1) ?? {type:"attack",targetId:target.id} : undefined
   }
+  if (ctx.job.fight) return ctx.job.fight(ctx, allies, mobs, { canCast, hasStatus, findItem, pickTarget, moveIntoRange, decideMelee, decideUtility, decideSurvival, afterCastDelays }) // Bifrost fork: Whitesmith, Stalker, Clown and Gypsy builds carry their own fight (fork/classes/fight.mjs).
   switch (ctx.job.archetype) {
     case "support": {
       // A solo questing priest must eventually fight its quarry. The party support routine only

@@ -50,6 +50,10 @@ const probes = Object.fromEntries((/** @type {const} */ (["gone", "broken", "inn
   const run = without(mode, [path.join("scripts", "fork", "removal-probe.mjs"), savedFile])
   return [mode, run]
 }))
+// The same probe with the fork present and its more-classes switch off (no settings file is read in a probe).
+const present = spawnSync(process.execPath, [path.join("scripts", "fork", "removal-probe.mjs"), savedFile], {
+  cwd: root, encoding: "utf8", maxBuffer: 1 << 28, windowsHide: true, env: { ...process.env, NODE_TEST_CONTEXT: undefined },
+})
 rmSync(scratch, { recursive: true, force: true })
 const removed = JSON.parse(probes.gone.stdout || "{}")
 
@@ -141,4 +145,20 @@ test("his type check never reaches the fork's files, so deleting them cannot bre
   const files = run.stdout.split(/\r?\n/).map(line => line.replaceAll("\\", "/"))
   assert.ok(files.some(file => file.endsWith("/server/bots/world.mjs")), "his list is checked")
   assert.deepEqual(files.filter(file => file.includes("/server/fork/") || file.includes("/scripts/fork/")), [])
+})
+
+test("more classes (phase A): with the fork present and its switch off, his jobs, line-up and decisions are his own", () => {
+  assert.equal(present.status, 0, present.stderr)
+  const withFork = JSON.parse(present.stdout)
+  assert.equal(removed.jobs.length, 22)
+  assert.deepEqual(withFork.jobs, removed.jobs)
+  assert.deepEqual(withFork.battlegroundGroups, removed.battlegroundGroups)
+  assert.deepEqual(withFork.decisions, removed.decisions)
+  assert.ok(removed.decisions.every((/** @type {any[]} */ [, action]) => action), "every job decides something in the probe's fight")
+})
+
+test("more classes (phase A): without the fork, a Whitesmith saved in his roster as a Blacksmith is provisioned with his own class ids", () => {
+  const his = new Set(removed.jobs.map((/** @type {[string, number]} */ [, id]) => id))
+  assert.deepEqual(removed.provisionedClasses, [10], "the Blacksmith's class, 10, not the Whitesmith's 4011")
+  assert.ok(removed.provisionedClasses.every((/** @type {number} */ id) => his.has(id)))
 })

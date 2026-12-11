@@ -227,6 +227,7 @@ export async function runBots({
   const llm = createLlmResponder({ getConfig: () => llmConfig })
   const saved = customRoster ? [] : JSON.parse(await readFile(file, "utf8").catch(() => "[]"))
   const roster = customRoster ?? (battleground ? planBattlegroundRoster(count, saved, battleground.tier) : planRoster(count, saved))
+  if (!customRoster) await import(new URL("./fork/classes/index.mjs", import.meta.url).href).then(classes => classes.playAs({ roster, root, database, battleground, log })).catch(error => { if (error?.code !== "ERR_MODULE_NOT_FOUND" || error.url !== new URL("./fork/classes/index.mjs", import.meta.url).href) log(`Bifrost fork: more classes are off (${error?.message ?? error})`) }) // Bifrost fork: Whitesmith, Stalker, Clown and Gypsy bots are laid over the planned roster while the fork's switch is on; his roster file keeps his classes (fork/classes/index.mjs).
   const save = customRoster ? async () => {} : async () => {
     // Saved bots the roster no longer uses are kept, so their accounts are found again if it grows.
     const all = [...roster, ...saved.filter(old => !roster.some(bot => bot.username === old.username))]
@@ -453,6 +454,7 @@ export async function runBots({
       }
       const loadoutSql = batchLoadoutStatements(loadouts)
       if (loadoutSql) database(loadoutSql, root)
+      await import(new URL("./fork/classes/index.mjs", import.meta.url).href).then(classes => classes.afterLoadout({ loadouts, root, database, battleground, log })).catch(error => { if (error?.code !== "ERR_MODULE_NOT_FOUND" || error.url !== new URL("./fork/classes/index.mjs", import.meta.url).href) log(`Bifrost fork: more classes are off (${error?.message ?? error})`) }) // Bifrost fork: a Whitesmith's cart load, in a database call of its own (fork/classes/index.mjs).
       await save()
       log(`Prepared ${loadouts.length} bot(s) (${creates.length} created, ${updates.length} upgraded).`)
     }
@@ -1039,6 +1041,7 @@ export async function runBots({
 
     #event(event) {
       const now = Date.now()
+      if (event.type === "turn" && this.units.has(event.id)) Object.assign(this.units.get(event.id), { direction: event.direction, turnedAt: now }); else if (event.type === "stop" && event.position && this.units.get(event.id)?.walk && distance(this.units.get(event.id).walk.from, event.position) >= 1) Object.assign(this.units.get(event.id), { direction: facingDirection(this.units.get(event.id).walk.from, event.position), turnedAt: now }) // Bifrost fork: which way a unit faces after it turned, or stopped a walk (before the stop clears the walk), for a Stalker's Back Stab (fork/classes/fight.mjs).
       if (telemetry && activeHunt) this.#trace(event, now)
       switch (event.type) {
         case "map":
@@ -1343,6 +1346,7 @@ export async function runBots({
             opt1: event.opt1, opt2: event.opt2,
             // A player's guild, for telling friend from foe in the War of Emperium (bots/siege.mjs).
             guildId: event.guildId ?? this.units.get(event.id)?.guildId,
+            direction: event.direction ?? this.units.get(event.id)?.direction, // Bifrost fork: which way a standing unit faces, for a Stalker's Back Stab (fork/classes/fight.mjs).
           })
           // A unit that comes into sight walking is on its way from `from` to `to`.
           if (event.from && event.to && (event.from.x !== event.to.x || event.from.y !== event.to.y)) unit.walk = { from: event.from, to: event.to, at: now, speed: event.speed }
@@ -2342,6 +2346,7 @@ export async function runBots({
         throw error
       })
       this.#setGrid(this.map, await sharedMapGrids.get(this.map))
+      if (this.job.cart) for (const wait of [3000, 20000]) setTimeout(() => !stopping && !this.session.idle && this.session.whisper("npc:BifrostBotWorld", "cart"), wait) // Bifrost fork: a Whitesmith asks the owner's cart NPC for its pushcart once it stands in the map; a whisper sent as it arrives went unheard (fork/classes/builds.mjs `cart`).
       if (!quiet) log(`${plan.name} the ${plan.job} is in ${this.map} at ${this.position.x},${this.position.y} (${plan.role}/${this.job.archetype}).`)
     }
 
@@ -2882,6 +2887,7 @@ export async function runBots({
         forceHeal: now < this.forceHealUntil,
         forceRes: now < this.forceResUntil,
         forceSp: now < this.forceSpUntil,
+        zeny: this.zeny, // Bifrost fork: a Whitesmith keeps a zeny reserve (fork/classes/fight.mjs).
         // A hunting quest (bots/quests.mjs): monsters it forbids, and while its hunt is on, the one it counts.
         spare: this.spared.size ? this.spared : undefined,
         quarry: ["quest", "adventure"].includes(this.errand?.kind) && this.errand.stage === "hunt" ? this.errand.quarry : undefined,

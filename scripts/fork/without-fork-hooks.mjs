@@ -2,13 +2,16 @@
 // Bifrost fork: the module-resolution hook behind scripts/fork/without-fork.mjs. In "gone" mode every module under
 // server/fork/ or scripts/fork/ cannot be found, as if both folders were deleted. In "broken" mode only the fork's
 // entry (server/fork/upstream.mjs) is replaced by a module that throws while it loads, as a fork with a fault would.
-// In "inner" mode the entry is there but every other file of the fork is missing, as in a fork deleted in part.
+// In "inner" mode the entries are there but every other file of the fork is missing, as in a fork deleted in part.
 import path from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..")
 const folders = [path.join(root, "server", "fork"), path.join(root, "scripts", "fork")].map(folder => pathToFileURL(folder).href.toLowerCase() + "/")
 const entry = pathToFileURL(path.join(root, "server", "fork", "upstream.mjs")).href.toLowerCase()
+// The entries "inner" mode keeps: the fork's own (upstream.mjs) and the bot classes' (classes/index.mjs), which
+// server/bots.mjs imports on marked lines of their own.
+const entries = [entry, ...[["classes", "index.mjs"]].map(parts => pathToFileURL(path.join(root, "server", "fork", ...parts)).href.toLowerCase())]
 const broken = `data:text/javascript,${encodeURIComponent('throw new Error("a broken fork (the removal test)")')}`
 // The removal test's own files stay reachable: `node --test` loads the hook again in each test file's process, and
 // the probe is what runs under it (it imports only the owner's modules).
@@ -22,7 +25,7 @@ const own = ["without-fork.mjs", "without-fork-hooks.mjs", "removal-probe.mjs"].
 function check(mode, resolved) {
   const url = resolved.url.toLowerCase()
   if (mode === "broken") return url === entry ? { url: broken, shortCircuit: true } : resolved
-  if (folders.some(folder => url.startsWith(folder)) && !own.includes(url) && !(mode === "inner" && url === entry)) {
+  if (folders.some(folder => url.startsWith(folder)) && !own.includes(url) && !(mode === "inner" && entries.includes(url))) {
     const error = /** @type {Error & { code?: string, url?: string }} */ (new Error(`Cannot find module '${resolved.url}': the fork's folders are removed (scripts/fork/without-fork.mjs)`))
     error.code = "ERR_MODULE_NOT_FOUND"
     error.url = resolved.url

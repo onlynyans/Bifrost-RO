@@ -15,6 +15,7 @@ const cities = await load("../../server/bots/cities.mjs")
 const scale = await load("../../server/bots/scale.mjs")
 const translations = await load("../../server/locale/item-translations.mjs")
 const items = await load("../../server/locale/items.mjs")
+const combat = await load("../../server/bots/combat.mjs")
 // The rest of what `npm start` and the bot process load, so a module that cannot load without the fork shows here.
 await load("../../server/bots.mjs")
 await load("../../server/admin.mjs")
@@ -26,7 +27,29 @@ const saved = savedFile ? JSON.parse(readFileSync(savedFile, "utf8")) : []
 // An item his table translates (1864, line 0), installed once in English and once lost to a missing font.
 const table = Buffer.from('tbl = { [1864] = { identifiedDescriptionName = { "Installed English" } }, [1865] = { identifiedDescriptionName = { "?? ??? 5% ??." } } }')
 
+// More classes (phase A): the decision of each of his jobs in one fight (a Golem beside it, a party with a Lord
+// Knight), so the removal test can compare it with the fork present and its switch off.
+const decisions = builds.jobs.map((/** @type {any} */ job) => {
+  const ctx = {
+    now: 1000000, map: "prt_fild08", grid: { width: 40, height: 40, cells: new Uint8Array(1600).fill(1) }, job, anchor: { x: 20, y: 20 }, stance: "balanced",
+    self: { accountId: 100, name: "Bot", jobId: job.id, position: { x: 20, y: 20 }, hp: 9000, maxHp: 9000, sp: 600, maxSp: 600, dead: false, opt1: 0, opt2: 0, spirits: 5 },
+    party: { name: "Party", members: new Map([[100, { accountId: 100, name: "Bot", job: job.id, online: true, x: 20, y: 20, hp: 9000, maxHp: 9000 }], [200, { accountId: 200, name: "Hero", job: 4008, online: true, leader: true, x: 19, y: 20, hp: 9000, maxHp: 9000 }]]) },
+    units: new Map([[5000, { id: 5000, kind: 5, job: 1040, position: { x: 21, y: 20 }, maxHp: 5000, dead: false }]]),
+    inventory: new Map([[1, { index: 1, id: 1750, count: 500 }]]), learnedSkills: new Map(builds.buildSkills(job)),
+    statuses: new Map(), cooldowns: new Map(), aggroTargets: new Map(), zeny: 5000000,
+  }
+  const action = combat.decideAction(ctx)
+  return [job.name, action ? { type: action.type, skill: action.skill, targetId: action.targetId } : null]
+})
+// A Whitesmith the fork set up, saved in his roster as a Blacksmith: his provisioning writes his own class ids only.
+const smith = saved.find((/** @type {any} */ bot) => bot.job === "Blacksmith")
+const provisioned = smith ? builds.batchCharacterStatements([], [{ bot: builds.planRoster(saved.length, saved).find((/** @type {any} */ bot) => bot.username === smith.username), charId: 1 }]) : ""
+
 process.stdout.write(JSON.stringify({
+  jobs: builds.jobs.map((/** @type {any} */ job) => [job.name, job.id]),
+  battlegroundGroups: builds.battlegroundGroups,
+  decisions,
+  provisionedClasses: [...provisioned.matchAll(/class=(\d+)/g)].map(match => Number(match[1])),
   homeLayout: world.homeLayout,
   botNames: world.botNames,
   townZones: world.townZones,

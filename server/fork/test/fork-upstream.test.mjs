@@ -65,6 +65,16 @@ test("the owner's files reach the fork only by a dynamic import on a line marked
   assert.ok(hooked >= 12, `found ${hooked} hooks`)
 })
 
+test("every import of the fork in server/bots.mjs handles its rejection on the same line", () => {
+  const lines = readFileSync(path.join(root, "server", "bots.mjs"), "utf8").split(/\r?\n/).filter(line => /import\([^)]*\/fork\//.test(line))
+  assert.ok(lines.length >= 4, `found ${lines.length}`)
+  for (const line of lines) {
+    const code = line.split(" // Bifrost fork:")[0]
+    // A .catch( or a two-argument .then(: one whose first argument closes and a second follows.
+    assert.ok(/\.catch\(/.test(code) || /\.then\([^()]*(?:\([^()]*\)[^()]*)*,\s*(?:\(\)|\w+|\([^)]*\))\s*=>/.test(code), `no rejection handler: ${code.trim()}`)
+  }
+})
+
 test("every hook the owner's files call is one the entry has", () => {
   const files = ["server", "scripts"].flatMap(folder => hisFiles(path.join(root, folder)))
   const called = new Set()
