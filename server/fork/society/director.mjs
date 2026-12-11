@@ -71,12 +71,14 @@ const forgetAfter = 20 * 60000
  * @property {() => number} wallNow
  * @property {number} hearingMargin  cells past hearing that still count as listening (swap.mjs)
  * @property {() => number} [random]
+ * @property {(username: string) => boolean} [answering]  Being understood's (spec 02): a bot answering a player is not
+ *   free until 5 seconds after its last line
  */
 
 const cells = (/** @type {Cell} */ one, /** @type {Cell} */ other) => Math.max(Math.abs(one.x - other.x), Math.abs(one.y - other.y))
 
 /** @param {DirectorDeps} deps */
-export function createDirector({ observer, stage, state, heard, log, fits, playNow, wallNow, hearingMargin, random = Math.random }) {
+export function createDirector({ observer, stage, state, heard, log, fits, playNow, wallNow, hearingMargin, random = Math.random, answering = () => false }) {
   /** @type {Map<string, Ears>} */
   const ears = new Map()
   /** When each bot last said a fork line outside an exchange, or ended one, in play time. @type {Map<string, number>} */
@@ -116,7 +118,7 @@ export function createDirector({ observer, stage, state, heard, log, fits, playN
   }
 
   /** Whether a bot may be given a line now: free, not in the middle of one, and past its 40 seconds. @param {Stand} who @param {number} now */
-  const ready = (who, now) => who.free && !stage.speaking(who.username) && now - (lastFork.get(who.username) ?? -Infinity) >= forkGap
+  const ready = (who, now) => who.free && !stage.speaking(who.username) && !answering(who.username) && now - (lastFork.get(who.username) ?? -Infinity) >= forkGap
 
   /**
    * One moment for one due listener: the moment, the speaker, the partner, the card.

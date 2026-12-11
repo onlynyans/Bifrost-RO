@@ -95,7 +95,7 @@ test("play time: each step adds the wall time passed, at most 10 seconds, and ne
 })
 
 test("settings: the spec's defaults, with Town talk off, when the file is missing", () => {
-  assert.deepEqual(settingsDefaults, { townTalk: false, fixedGapSeconds: 0, noRepeatMinutes: 60, exchangeShare: 0.25, playUnreviewed: false, logDays: 7, logMegabytes: 200, siegeSchedule: "tuesday 18-21, tuesday 21-23, thursday 18-21, thursday 21-23, saturday 16-18, saturday 21-23", siegeTimeZone: "UTC", struck: [] })
+  assert.deepEqual(settingsDefaults, { townTalk: false, fixedGapSeconds: 0, noRepeatMinutes: 60, exchangeShare: 0.25, playUnreviewed: false, logDays: 7, logMegabytes: 200, siegeSchedule: "tuesday 18-21, tuesday 21-23, thursday 18-21, thursday 21-23, saturday 16-18, saturday 21-23", siegeTimeZone: "UTC", struck: [], understood: { on: false, crowd: true, requestsPer10Minutes: 6, perMinute: 10, perHour: 60, spReserve: 0.25, hint: true, playUnreviewed: false } })
   const settings = createSettings()
   assert.deepEqual(settings.get(), settingsDefaults)
   assert.equal(settings.read(undefined), true)

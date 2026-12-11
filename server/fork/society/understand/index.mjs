@@ -1,0 +1,474 @@
+// @ts-check
+// Bifrost fork, living world (spec 02, phase 2b): Being understood in the bot process. The observer puts
+// `understand` on every bot it wraps, and the three marked lines in his chat handlers call it; it comes here as
+// plain data (observe.mjs `Heard`). This module decides whether the slice takes the message: it claims a public or
+// party message once for every bot that heard it, reads it with the matcher, chooses the bot that answers, checks
+// everything that could stop the answer (the per-player budget, the flood rule, the public map cap, a fight, the
+// bot being signed in), builds the line then, and says it after a typing delay through a performer of its own.
+// When it takes a message every bot that heard it skips his reply, and the line is always said; when it doesn't, his
+// code runs as before. A buff request is answered with `answer.buff.notNow` until phase 2c casts, never handed back
+// to his code, whose reply would promise a cast. Off by default; switched off, every call answers false at once.
+//
+// It keeps a fault counter of its own (20 in 10 minutes switch Being understood off, never Town talk), loads its own
+// content unit (content.mjs) and reads the install's tables the layer read once. It must not reach into bots: the
+// observer and the performer do.
+import { districtAt } from "../facts.mjs"
+import { chooseAnswer, composeAnswer } from "./answer.mjs"
+import { createClaims } from "./claims.mjs"
+import { lexiconFrom, loadUnderstandContent, unitStamp, understandDir } from "./content.mjs"
+import { gameWords, installNames } from "./install.mjs"
+import { createMatcher, youIs } from "./match.mjs"
+import { createRoutes } from "./places.mjs"
+import { installNamesOutsideSlots, voiceNames } from "./schema.mjs"
+
+/** The slice switches itself off after this many errors within this long (spec 02, "Faults"). */
+export const faultLimit = 20
+export const faultWindow = 10 * 60000
+/** Public chat reaches his handler from this far, and a crowd answer's asker must still stand within it (cells). */
+export const hearingReach = 7
+/** "You" means the one bot within this many cells of the speaker, with no other player there (spec 02). */
+export const youReach = 3
+/** The typing delay before an answer, ms: from the first, growing with the line's length up to the last. */
+export const typingLeast = 1000
+export const typingMost = 2500
+/** Between the messages of one answer, ms, as Town talk spaces a thought's messages. */
+export const messageGap = 1400
+/** A bot answering is not free for the director until this long after its last line, ms (spec 02). */
+export const answeringFor = 5000
+/**
+ * An answer's listener in Town talk's heard memory, by character name: a whisper carries no account id, so the
+ * answers keep keys of their own beside Town talk's (pace.mjs `listenerKey`). @param {string} name
+ */
+export const listenerOf = name => `answer:${name}`
+/** The jobs that hear "ar" as Adrenaline Rush when whispered (rAthena's job ids: Blacksmith, Whitesmith, Baby Blacksmith). */
+const smithJobs = new Set([10, 4011, 4033])
+
+/**
+ * @typedef {import("../observe.mjs").Heard} Heard
+ * @typedef {import("./match.mjs").Understood} Understood
+ * @typedef {object} Deps
+ * @property {any} observer  the layer's observer (observe.mjs)
+ * @property {ReturnType<typeof import("../perform.mjs").createPerformer>} performer  the slice's own, whose faults are counted here
+ * @property {{ speaking(username: string): boolean, endFor(username: string, reason: string): boolean }} stage
+ * @property {{ note(line: import("../log.mjs").Line): void }} talk
+ * @property {{ heardAt(listener: string, card: string): number | undefined, record(listener: string, card: string, now: number): void }} heard
+ * @property {() => import("./settings.mjs").Understood} settings
+ * @property {() => number} window  the no-repeat window, ms (Town talk's setting)
+ * @property {() => boolean} held  whether this process holds the society's files
+ * @property {() => { llm: boolean, warper?: { enabled?: boolean, mode?: string } }} admin  his AI and Warper settings now (the start hook's getter)
+ * @property {Map<string, readonly any[]>} [travelGraph]  his live travel graph
+ * @property {() => import("../facts.mjs").Places | undefined} places  Town talk's places, for the districts
+ * @property {Set<string>} names  every roster bot's character name
+ * @property {() => number} wall
+ * @property {() => number} playNow
+ * @property {() => number} [random]
+ * @property {(work: () => void, ms: number) => (() => void)} schedule  runs work later, caught by the caller
+ * @property {(message: string) => void} tell  one line to the host's log
+ * @property {string} [contentDir]
+ */
+
+/** @param {Deps} deps */
+export function createUnderstanding(deps) {
+  const { observer, performer, stage, talk, heard, settings, held, admin, names, wall, playNow, schedule, tell } = deps
+  const random = deps.random ?? Math.random
+  const dir = deps.contentDir ?? understandDir
+  const claims = createClaims()
+
+  // The content unit and the matcher built from it and the install's tables.
+  /** @type {import("./content.mjs").Unit | undefined} */
+  let unit
+  let stamp = ""
+  /** @type {import("./install.mjs").Tables | undefined} */
+  let tables
+  /** @type {ReturnType<typeof createMatcher> | undefined} */
+  let matcher
+  /** @type {ReturnType<typeof installNames> | undefined} */
+  let installed
+  /** @type {ReturnType<typeof createRoutes> | undefined} */
+  let routes
+  /** @type {Map<string, import("./schema.mjs").AnswerCard[]>} */
+  let playable = new Map()
+  /** @type {{ file: string, where: string, message: string }[]} */
+  let nameProblems = []
+
+  // Faults: the slice's own count, which can switch Being understood off and never Town talk.
+  /** @type {number[]} */
+  let recent = []
+  const errors = { total: 0, last: /** @type {{ at: number, where: string, message: string } | undefined} */ (undefined) }
+  /** @type {{ at: number, reason: string, on: boolean } | undefined} */
+  let switchedOff
+  /** @param {string} where @param {unknown} error */
+  const fault = (where, error) => {
+    const now = wall()
+    const message = error instanceof Error ? error.message : String(error)
+    errors.total++
+    errors.last = { at: now, where, message }
+    recent = [...recent.filter(at => now - at <= faultWindow), now]
+    if (switchedOff || recent.length < faultLimit) return
+    switchedOff = { at: now, reason: `${faultLimit} errors in ${faultWindow / 60000} minutes, the last in ${where}: ${message}`, on: settings().on }
+    tell(`Being understood switched itself off after ${switchedOff.reason}. Bots answer as before. Change its switch in the settings to try again.`)
+  }
+
+  /** Bots answering, until when (wall clock): the director leaves them alone meanwhile. @type {Map<string, number>} */
+  const answering = new Map()
+  /** Timers of lines still to be said, so a stop can end them. @type {Set<() => void>} */
+  const timers = new Set()
+  const tally = {
+    understood: 0, taken: 0, said: 0, lost: 0, fallbacks: 0, hints: 0, busy: 0, toldYou: 0,
+    /** Why messages were left to his code. @type {Record<string, number>} */
+    declined: {},
+    /** What was understood, by intent. @type {Record<string, number>} */
+    intents: {},
+  }
+  /** @param {string} why */
+  const decline = why => {
+    tally.declined[why] = (tally.declined[why] ?? 0) + 1
+    return false
+  }
+
+  /** Builds the matcher, when the unit's tables and the install's tables are both there. */
+  function rebuild() {
+    if (!unit?.tables) return
+    installed = tables ? installNames(tables) : undefined
+    const words = tables ? gameWords(tables, unit.tables.properNouns) : new Set()
+    matcher = createMatcher(lexiconFrom(unit.tables, installed?.map), { roster: names, gameWords: words })
+    routes = deps.travelGraph && installed ? createRoutes(deps.travelGraph, installed) : undefined
+    // A card that names an install name outside a slot is refused here, on the host, where the tables are (spec 02).
+    nameProblems = tables ? installNamesOutsideSlots([...unit.cards.values()], [...tables.items.values()].map(item => item.name).concat([...tables.skills.values()], [...tables.jobs.values()], [...tables.monsters.values()], [...tables.maps.values()])) : []
+    const refused = new Set(nameProblems.map(problem => problem.where.replace(/^card /, "")))
+    playable = new Map([...unit.byMoment].map(([moment, cards]) => [moment, cards.filter(card => !refused.has(card.id))]))
+    for (const problem of nameProblems.slice(0, 10)) tell(`Being understood: ${problem.file}: ${problem.where}: ${problem.message}`)
+  }
+
+  /**
+   * Everything an answer is built from, for one bot (answer.mjs `Scene`).
+   * @param {any} self  the observer's answer view
+   * @param {Heard} heardAs
+   * @returns {import("./answer.mjs").Scene | undefined}
+   */
+  function sceneOf(self, heardAs) {
+    if (!unit?.tables || !installed) return undefined
+    const helpers = unit.tables.places.helpers
+    const warperSeen = observer.npcsSeen(self.map, helpers.find(row => row.id === "warper")?.shows ?? [])
+    const mode = admin().warper?.mode === "towns_only" ? "towns_only" : "all"
+    return {
+      asker: { name: heardAs.from.name, accountId: heardAs.from.accountId, cell: heardAs.channel === "public" ? heardAs.from.at : undefined },
+      self, size: self.size, roster: names, names: installed, tables: unit.tables, routes,
+      towns: new Set(Object.keys(unit.tables.places.towns)),
+      districtAt: (map, cell) => {
+        const places = deps.places()
+        return places ? districtAt(places, map, cell) : undefined
+      },
+      seen: (helper, map) => observer.npcsSeen(map, helpers.find(row => row.id === helper)?.shows ?? []),
+      routing: warperSeen.length ? { warper: { position: warperSeen[0], mode } } : undefined,
+    }
+  }
+
+  /**
+   * The answer for one bot to one message, built now, or undefined when none fits.
+   * @param {string} username
+   * @param {Heard} heardAs
+   * @param {Understood | undefined} reading  undefined for the short lines (`moment` says which)
+   * @param {string} [moment]
+   */
+  function build(username, heardAs, reading, moment) {
+    const self = observer.answerView(username)
+    if (!self || !unit) return undefined
+    const s = settings()
+    const scene = sceneOf(self, heardAs)
+    if (!scene) return undefined
+    const composed = moment ? { moment, facts: {}, slots: { asker: heardAs.from.name } } : reading && composeAnswer(reading, scene)
+    if (!composed) return undefined
+    const answer = chooseAnswer(playable, {
+      ...composed, voices: self.voices, listener: listenerOf(heardAs.from.name), heard, now: playNow(), window: deps.window(), playUnreviewed: s.playUnreviewed, random,
+    })
+    return answer ? { answer, self, moment: composed.moment } : undefined
+  }
+
+  /**
+   * Says an answer after the typing delay: the line was built at claim time. Before it is said the bot is checked
+   * again (signed in, on the same map; for a crowd answer, the asker still in hearing, else the next bot answers).
+   * A line that fails to send is followed once by the bot's short fallback line, built now as well.
+   * @param {{ answer: NonNullable<ReturnType<typeof chooseAnswer>>, self: any, moment: string }} built
+   * @param {Heard} heardAs
+   * @param {string} username
+   * @param {{ intent: string, crowd: boolean, next?: () => ReturnType<typeof build> & { username: string } | undefined }} how
+   */
+  function say(built, heardAs, username, how) {
+    const fallback = build(username, heardAs, undefined, "answer.fallback")?.answer.messages[0]
+    const map = built.self.map
+    const messages = built.answer.messages
+    const length = messages.join(" ").length
+    const delay = Math.min(typingMost, typingLeast + length * 10)
+    answering.set(username, wall() + delay + messages.length * messageGap + answeringFor)
+    let fellBack = false
+    /** @param {number} index @param {string} who @param {typeof built} line */
+    const step = (index, who, line) => {
+      let cancel = () => {}
+      cancel = schedule(() => {
+        timers.delete(cancel)
+        const here = observer.stand(who, wall())
+        if (!here || here.map !== map) {
+          tally.lost++
+          return
+        }
+        // A crowd answer whose asker walked out of hearing passes to the next bot near them (spec 02).
+        if (index === 0 && how.crowd && heardAs.channel === "public" && heardAs.from.id !== undefined && !observer.within(who, heardAs.from.id, hearingReach)) {
+          const next = how.next?.()
+          if (next) step(0, next.username, next)
+          else tally.lost++
+          return
+        }
+        const text = line.answer.messages[index]
+        const before = errors.total
+        let sent = false
+        if (heardAs.channel === "whisper") sent = performer.whisper(who, heardAs.from.name, text)
+        else if (heardAs.channel === "party") sent = performer.partySay(who, text)
+        else {
+          if (index === 0 && heardAs.from.at) performer.face(who, heardAs.from.at)
+          sent = performer.say(who, text)
+        }
+        if (!sent && errors.total > before && !fellBack && fallback) {
+          // His send threw: the short fallback line instead, once (spec 02, "A pending line is always sent").
+          fellBack = true
+          tally.fallbacks++
+          if (heardAs.channel === "whisper") sent = performer.whisper(who, heardAs.from.name, fallback)
+          else if (heardAs.channel === "party") sent = performer.partySay(who, fallback)
+          else sent = performer.say(who, fallback)
+          if (!sent) tally.lost++
+          return
+        }
+        if (!sent) {
+          tally.lost++
+          return
+        }
+        tally.said++
+        if (index === 0) heard.record(listenerOf(heardAs.from.name), line.answer.card.id, playNow())
+        talk.note({
+          at: wall(), play: playNow(), map, x: here.at?.x, y: here.at?.y, username: who, name: line.self.name, kind: "answer",
+          moment: line.moment, card: line.answer.card.id, part: line.answer.messages.length > 1 ? index : undefined, intent: how.intent, channel: heardAs.channel,
+          // The bot's own line, with the asker's name taken out: no player's name or words are kept (spec 02, rule 8).
+          text: heardAs.from.name ? text.split(heardAs.from.name).join("a player") : text, heard: 1,
+        })
+        answering.set(who, wall() + (line.answer.messages.length - index - 1) * messageGap + answeringFor)
+        if (index + 1 < line.answer.messages.length) step(index + 1, who, line)
+      }, index === 0 ? delay : messageGap)
+      timers.add(cancel)
+    }
+    step(0, username, built)
+  }
+
+  /**
+   * Takes a message for one bot: every check that could stop the answer first, then the line, then the claim's
+   * bookkeeping. False leaves the message to his code.
+   * @param {Heard} heardAs
+   * @param {Understood | undefined} reading
+   * @param {string} username  the bot that answers
+   * @param {{ moment?: string, crowd: boolean, next?: () => ReturnType<typeof build> & { username: string } | undefined }} how
+   */
+  function take(heardAs, reading, username, how) {
+    const s = settings()
+    const now = wall()
+    const player = heardAs.from.name
+    const question = reading ? `${reading.intent}|${reading.ask}|${reading.place}|${reading.from}|${reading.buffs.join(",")}` : how.moment ?? ""
+    const flood = claims.flood(player, username, question, now)
+    if (flood === "wait") return decline("flood")
+    if (flood === "quiet") return decline("repeated")
+    const built = flood === "toldYou" ? build(username, heardAs, undefined, "answer.toldYou") : build(username, heardAs, reading, how.moment)
+    if (!built) return decline("noLine")
+    if (claims.room(player, now, s) < built.answer.messages.length) return decline("budget")
+    if (heardAs.channel === "public" && !claims.mapFree(heardAs.map, now)) return decline("mapCap")
+    // Claimed: every line counts against the player's budget, by character name (spec 02).
+    claims.spend(player, now, built.answer.messages.length)
+    claims.answered(player, username, question, now, flood === "toldYou")
+    if (heardAs.channel === "public") claims.mapUsed(heardAs.map, now)
+    if (flood === "toldYou") tally.toldYou++
+    // A bot in the middle of a thought or an exchange ends it first (spec 02, "Every path that takes a message").
+    if (stage.speaking(username)) stage.endFor(username, "answering")
+    tally.taken++
+    const intent = reading?.intent ?? how.moment ?? ""
+    tally.intents[intent] = (tally.intents[intent] ?? 0) + 1
+    say(built, heardAs, username, { intent, crowd: how.crowd, next: how.next })
+    return true
+  }
+
+  /**
+   * A whisper: the bot whispered answers, and takes no shared claim (spec 02, "In memory only").
+   * @param {Heard} heardAs
+   */
+  function whispered(heardAs) {
+    const self = observer.answerView(heardAs.username)
+    const reading = /** @type {ReturnType<typeof createMatcher>} */ (matcher).understand(heardAs.text, {
+      channel: "whisper", self: heardAs.name, hearing: [heardAs.name], smith: smithJobs.has(self?.jobId),
+    })
+    if (!reading.understood) {
+      // The whisper hint, when his code would say nothing: his AI off, no memory greeting and no social reply.
+      const s = settings()
+      if (!s.hint || admin().llm || !heardAs.silent || reading.reason === "addressed to another bot") return decline(reading.reason)
+      if (!claims.hintFree(heardAs.from.name, heardAs.username, wall())) return decline("hintRecently")
+      const taken = take(heardAs, undefined, heardAs.username, { moment: "answer.hint", crowd: false })
+      if (taken) {
+        claims.hintUsed(heardAs.from.name, heardAs.username, wall())
+        tally.hints++
+      }
+      return taken
+    }
+    tally.understood++
+    // Whispered in a fight: a short busy line at once, in its voice (spec 02).
+    if (heardAs.fighting) {
+      const taken = take(heardAs, undefined, heardAs.username, { moment: "answer.busy", crowd: false })
+      if (taken) tally.busy++
+      return taken
+    }
+    return take(heardAs, reading, heardAs.username, { crowd: false })
+  }
+
+  /**
+   * A public or party message, decided once by the first bot that hears it.
+   * @param {Heard} heardAs
+   */
+  function decide(heardAs) {
+    const s = settings()
+    if (heardAs.channel === "public") {
+      const at = heardAs.from.at
+      if (!at) return decline("noSpeakerCell")
+      const near = observer.around(heardAs.map, at, hearingReach)
+      const reading = /** @type {ReturnType<typeof createMatcher>} */ (matcher).understand(heardAs.text, { channel: "public", hearing: near.bots.map((/** @type {any} */ one) => one.name) })
+      if (!reading.understood) return decline(reading.reason)
+      /** @type {any[]} */
+      let candidates
+      if (reading.addressedTo) candidates = near.bots.filter((/** @type {any} */ one) => one.name === reading.addressedTo)
+      else if (reading.you) {
+        const close = observer.around(heardAs.map, at, youReach)
+        const others = close.players.filter((/** @type {any} */ player) => player.name !== heardAs.from.name).length
+        const who = youIs(reading, { channel: "public", near: { bots: close.bots.map((/** @type {any} */ one) => one.name), players: others } })
+        candidates = close.bots.filter((/** @type {any} */ one) => one.name === who)
+      } else {
+        if (!s.crowd) return decline("crowdOff")
+        // The crowd: one bot answers, the nearest that is free and not in the middle of a script.
+        const away = (/** @type {any} */ one) => Math.hypot(one.at.x - at.x, one.at.y - at.y)
+        candidates = near.bots.filter((/** @type {any} */ one) => !stage.speaking(one.username)).sort((a, b) => Number(b.free) - Number(a.free) || away(a) - away(b))
+      }
+      // In a fight, a public question is left to his code (spec 02).
+      candidates = candidates.filter(one => !one.fighting)
+      if (!candidates.length) return decline("noAnswerer")
+      const crowd = !reading.addressedTo && !reading.you
+      const rest = candidates.slice(1)
+      const next = () => {
+        for (let candidate = rest.shift(); candidate; candidate = rest.shift()) {
+          if (heardAs.from.id === undefined || !observer.within(candidate.username, heardAs.from.id, hearingReach)) continue
+          const built = build(candidate.username, heardAs, reading)
+          if (built) return { ...built, username: candidate.username }
+        }
+        return undefined
+      }
+      tally.understood++
+      return take(heardAs, reading, candidates[0].username, { crowd, next })
+    }
+    // Party chat: an addressed bot in the party, the one bot when one player is with it, or for a place or a buff,
+    // the bot that heard it first.
+    const party = heardAs.party
+    if (!party) return decline("noParty")
+    const reading = /** @type {ReturnType<typeof createMatcher>} */ (matcher).understand(heardAs.text, { channel: "party", hearing: party.bots })
+    if (!reading.understood) return decline(reading.reason)
+    const who = reading.addressedTo ?? (reading.you ? youIs(reading, { channel: "party", party: { bots: party.bots, players: party.players } }) : heardAs.name)
+    const username = who ? observer.usernameOf(who) : undefined
+    if (!username) return decline("noAnswerer")
+    const self = observer.answerView(username)
+    if (!self) return decline("noAnswerer")
+    tally.understood++
+    return take(heardAs, reading, username, { crowd: false })
+  }
+
+  return {
+    /**
+     * The observer's ear: whether the slice takes this message. Never throws.
+     * @param {Heard} heardAs
+     */
+    hear(heardAs) {
+      const s = settings()
+      if (!s.on || switchedOff || !held() || !matcher || !unit) return false
+      if (!heardAs.from.name || names.has(heardAs.from.name)) return false
+      try {
+        if (heardAs.channel === "whisper") return whispered(heardAs)
+        // One decision per message, however many bots heard it: the first takes a pending claim before matching,
+        // so a matcher that throws is counted once, and the others read what it decided (spec 02, "Faults").
+        const key = heardAs.channel === "public" ? `public|${heardAs.map}|${heardAs.from.name}|${heardAs.text}` : `party|${heardAs.party?.name}|${heardAs.from.name}|${heardAs.text}`
+        const { first, claim } = claims.claim(key, wall())
+        if (!first) return claim.state === "taken"
+        try {
+          const taken = decide(heardAs)
+          claim.state = taken ? "taken" : "declined"
+          return taken
+        } catch (error) {
+          claim.state = "failed"
+          throw error
+        }
+      } catch (error) {
+        fault(`a ${heardAs.channel} message`, error)
+        return false
+      }
+    },
+    /** Whether a bot is answering a player now, for the director (spec 02). @param {string} username */
+    answering(username) {
+      const until = answering.get(username)
+      if (until === undefined) return false
+      if (until > wall()) return true
+      answering.delete(username)
+      return false
+    },
+    /** Takes the install's tables the layer read. @param {import("./install.mjs").Tables} read */
+    install(read) {
+      tables = read
+      rebuild()
+    },
+    /** Loads the unit when its files changed; a refused table keeps the last good unit (spec 02, "Content"). */
+    async load() {
+      const now = await unitStamp(dir)
+      if (now === stamp) return
+      stamp = now
+      const loaded = await loadUnderstandContent(dir, { voices: voiceNames })
+      for (const problem of loaded.errors.slice(0, 5)) tell(`Being understood: ${problem.file}: ${problem.where}: ${problem.message}`)
+      if (!loaded.tables && unit?.tables) {
+        tell("Being understood: its tables were refused, so the last good ones stay")
+        unit = { ...loaded, tables: unit.tables }
+      } else unit = loaded
+      rebuild()
+    },
+    /** Forgets what is past its time: every 10 seconds. */
+    prune() {
+      const now = wall()
+      claims.prune(now)
+      for (const [username, until] of answering) if (until <= now) answering.delete(username)
+    },
+    /** The settings changed: the host changing the switch after the slice switched itself off is the sign to try again. */
+    settingsChanged() {
+      if (switchedOff && settings().on !== switchedOff.on) {
+        switchedOff = undefined
+        recent = []
+      }
+    },
+    /** What live.json and the admin page show. */
+    status() {
+      const s = settings()
+      const cards = unit ? [...unit.cards.values()] : []
+      return {
+        mode: switchedOff ? "switchedOff" : s.on ? "on" : "off",
+        switchedOff: switchedOff ? { at: switchedOff.at, reason: switchedOff.reason } : null,
+        content: {
+          cards: cards.length, reviewed: cards.filter(card => card.reviewed && !card.retired).length, tables: Boolean(unit?.tables), matcher: Boolean(matcher),
+          refused: unit?.refused ?? [], errors: (unit?.errors ?? []).slice(0, 20).map(problem => `${problem.file}: ${problem.where}: ${problem.message}`),
+          coverage: (unit?.coverage ?? []).map(problem => `${problem.where}: ${problem.message}`), names: nameProblems.slice(0, 20).map(problem => `${problem.where}: ${problem.message}`),
+        },
+        tally: structuredClone(tally), errors: { ...errors, recent: recent.length }, claims: claims.sizes(), answering: answering.size,
+      }
+    },
+    /** Counts an error as the slice's own entry points do. */
+    fault,
+    /** Ends the lines still waiting to be said: the layer is stopping. */
+    stop() {
+      for (const cancel of timers) cancel()
+      timers.clear()
+    },
+  }
+}
