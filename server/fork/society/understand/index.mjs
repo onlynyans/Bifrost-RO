@@ -65,6 +65,8 @@ const smithJobs = new Set([10, 4011, 4033])
  * @property {(work: () => void, ms: number) => (() => void)} schedule  runs work later, caught by the caller
  * @property {(message: string) => void} tell  one line to the host's log
  * @property {string} [contentDir]
+ * @typedef {{ answer: NonNullable<ReturnType<typeof chooseAnswer>>, self: any, moment: string, username: string, heardAs: Heard }} Handed
+ *   a crowd answer handed to the next bot, with the asker where they stand now
  */
 
 /** @param {Deps} deps */
@@ -170,9 +172,10 @@ export function createUnderstanding(deps) {
    * @param {Heard} heardAs
    * @param {Understood | undefined} reading  undefined for the short lines (`moment` says which)
    * @param {string} [moment]
+   * @param {any} [view]  the bot's answer view, when the caller has it already
    */
-  function build(username, heardAs, reading, moment) {
-    const self = observer.answerView(username)
+  function build(username, heardAs, reading, moment, view) {
+    const self = view ?? observer.answerView(username)
     if (!self || !unit) return undefined
     const s = settings()
     const scene = sceneOf(self, heardAs)
@@ -195,7 +198,7 @@ export function createUnderstanding(deps) {
    * @param {{ intent: string, crowd: boolean, next?: () => ReturnType<typeof build> & { username: string } | undefined }} how
    */
   function say(built, heardAs, username, how) {
-    const fallback = build(username, heardAs, undefined, "answer.fallback")?.answer.messages[0]
+    const fallback = build(username, heardAs, undefined, "answer.fallback", built.self)?.answer.messages[0]
     const map = built.self.map
     const messages = built.answer.messages
     const length = messages.join(" ").length
@@ -381,14 +384,36 @@ export function createUnderstanding(deps) {
     return take(heardAs, reading, username, { crowd: false })
   }
 
+  /** Whether the slice listens now: on, not switched off by its faults, holding the files, and loaded. */
+  const listening = () => Boolean(settings().on && !switchedOff && held() && matcher && unit)
+
+  /**
+   * Runs one of the slice's own jobs, counting a failure on its own fault counter, never Town talk's (the review
+   * of 2b). Never throws.
+   * @template T
+   * @param {string} where
+   * @param {() => T} work
+   * @param {T} [otherwise]  what a failed job gives back
+   * @returns {T | undefined}
+   */
+  const guarded = (where, work, otherwise) => {
+    try {
+      return work()
+    } catch (error) {
+      fault(where, error)
+      return otherwise
+    }
+  }
+
   return {
+    /** Whether the slice listens now; the observer asks before it turns a chat event into data. */
+    listening: () => guarded("the switch", listening, false) ?? false,
     /**
      * The observer's ear: whether the slice takes this message. Never throws.
      * @param {Heard} heardAs
      */
     hear(heardAs) {
-      const s = settings()
-      if (!s.on || switchedOff || !held() || !matcher || !unit) return false
+      if (!listening()) return false
       if (!heardAs.from.name || names.has(heardAs.from.name)) return false
       try {
         if (heardAs.channel === "whisper") return whispered(heardAs)
@@ -421,48 +446,48 @@ export function createUnderstanding(deps) {
     /** Takes the install's tables the layer read. @param {import("./install.mjs").Tables} read */
     install(read) {
       tables = read
-      rebuild()
+      guarded("its install tables", rebuild)
     },
-    /** Loads the unit when its files changed; a refused table keeps the last good unit (spec 02, "Content"). */
+    /**
+     * Loads the unit when its files changed; a refused table keeps the last good unit (spec 02, "Content"). The
+     * files' stamp is kept only once a load has gone through, so a failed one is tried again. Never throws.
+     */
     async load() {
-      const now = await unitStamp(dir)
-      if (now === stamp) return
-      stamp = now
-      const loaded = await loadUnderstandContent(dir, { voices: voiceNames })
-      for (const problem of loaded.errors.slice(0, 5)) tell(`Being understood: ${problem.file}: ${problem.where}: ${problem.message}`)
-      if (!loaded.tables && unit?.tables) {
-        tell("Being understood: its tables were refused, so the last good ones stay")
-        unit = { ...loaded, tables: unit.tables }
-      } else unit = loaded
-      rebuild()
+      try {
+        const now = await unitStamp(dir)
+        if (now === stamp) return
+        const loaded = await loadUnderstandContent(dir, { voices: voiceNames })
+        for (const problem of loaded.errors.slice(0, 5)) tell(`Being understood: ${problem.file}: ${problem.where}: ${problem.message}`)
+        if (!loaded.tables && unit?.tables) {
+          tell("Being understood: its tables were refused, so the last good ones stay")
+          unit = { ...loaded, tables: unit.tables }
+        } else unit = loaded
+        rebuild()
+        stamp = now
+      } catch (error) {
+        fault("loading its content", error)
+      }
     },
     /** Forgets what is past its time: every 10 seconds. */
     prune() {
-      const now = wall()
-      claims.prune(now)
-      for (const [username, until] of answering) if (until <= now) answering.delete(username)
+      guarded("pruning", () => {
+        const now = wall()
+        claims.prune(now)
+        for (const [username, until] of answering) if (until <= now) answering.delete(username)
+      })
     },
     /** The settings changed: the host changing the switch after the slice switched itself off is the sign to try again. */
     settingsChanged() {
-      if (switchedOff && settings().on !== switchedOff.on) {
-        switchedOff = undefined
-        recent = []
-      }
+      guarded("its settings", () => {
+        if (switchedOff && settings().on !== switchedOff.on) {
+          switchedOff = undefined
+          recent = []
+        }
+      })
     },
-    /** What live.json and the admin page show. */
+    /** What live.json and the admin page show; on a failure, the counts it could still read. */
     status() {
-      const s = settings()
-      const cards = unit ? [...unit.cards.values()] : []
-      return {
-        mode: switchedOff ? "switchedOff" : s.on ? "on" : "off",
-        switchedOff: switchedOff ? { at: switchedOff.at, reason: switchedOff.reason } : null,
-        content: {
-          cards: cards.length, reviewed: cards.filter(card => card.reviewed && !card.retired).length, tables: Boolean(unit?.tables), matcher: Boolean(matcher),
-          refused: unit?.refused ?? [], errors: (unit?.errors ?? []).slice(0, 20).map(problem => `${problem.file}: ${problem.where}: ${problem.message}`),
-          coverage: (unit?.coverage ?? []).map(problem => `${problem.where}: ${problem.message}`), names: nameProblems.slice(0, 20).map(problem => `${problem.where}: ${problem.message}`),
-        },
-        tally: structuredClone(tally), errors: { ...errors, recent: recent.length }, claims: claims.sizes(), answering: answering.size,
-      }
+      return guarded("its status", status, /** @type {any} */ ({ mode: "unknown", errors: { ...errors, recent: recent.length } }))
     },
     /** Counts an error as the slice's own entry points do. */
     fault,
@@ -471,5 +496,21 @@ export function createUnderstanding(deps) {
       for (const cancel of timers) cancel()
       timers.clear()
     },
+  }
+
+  /** What live.json and the admin page show. */
+  function status() {
+    const s = settings()
+    const cards = unit ? [...unit.cards.values()] : []
+    return {
+      mode: switchedOff ? "switchedOff" : s.on ? "on" : "off",
+      switchedOff: switchedOff ? { at: switchedOff.at, reason: switchedOff.reason } : null,
+      content: {
+        cards: cards.length, reviewed: cards.filter(card => card.reviewed && !card.retired).length, tables: Boolean(unit?.tables), matcher: Boolean(matcher),
+        refused: unit?.refused ?? [], errors: (unit?.errors ?? []).slice(0, 20).map(problem => `${problem.file}: ${problem.where}: ${problem.message}`),
+        coverage: (unit?.coverage ?? []).map(problem => `${problem.where}: ${problem.message}`), names: nameProblems.slice(0, 20).map(problem => `${problem.where}: ${problem.message}`),
+      },
+      tally: structuredClone(tally), errors: { ...errors, recent: recent.length }, claims: claims.sizes(), answering: answering.size,
+    }
   }
 }
