@@ -8,10 +8,12 @@
 // not read files or a clock: index.mjs passes the file's text every 5 seconds. The War of Emperium's weekly
 // schedule is rAthena's unless the host gives another (siege.mjs).
 import { knownZone, parseSchedule, rathenaSchedule } from "./siege.mjs"
+import { checkUnderstood, understoodDefaults } from "./understand/settings.mjs"
 
 /**
  * @typedef {{ townTalk: boolean, fixedGapSeconds: number, noRepeatMinutes: number, exchangeShare: number, playUnreviewed: boolean,
- *   logDays: number, logMegabytes: number, siegeSchedule: string, siegeTimeZone: string, struck: string[] }} Settings
+ *   logDays: number, logMegabytes: number, siegeSchedule: string, siegeTimeZone: string, struck: string[],
+ *   understood: import("./understand/settings.mjs").Understood }} Settings  `understood`: Being understood's own (spec 02)
  */
 
 /** The most card ids the struck list keeps; a list longer than any content is a mistake, and the rest is left out. */
@@ -45,6 +47,8 @@ export const settingsDefaults = Object.freeze({
   siegeTimeZone: "UTC",
   /** The ids of cards the host struck: they are never chosen, and a struck card stops playing at once. */
   struck: Object.freeze([]),
+  /** Being understood's settings (spec 02), checked by understand/settings.mjs; off by default. */
+  understood: understoodDefaults,
 })
 
 /** What each number may be: lowest, highest, and whether it is whole. A fixed gap may also be 0, for "match". */
@@ -63,7 +67,7 @@ const ranges = /** @type {const} */ ({
  */
 export function checkSettings(raw) {
   /** @type {Settings} */
-  const settings = { ...settingsDefaults, struck: [] }
+  const settings = { ...settingsDefaults, struck: [], understood: { ...understoodDefaults } }
   /** @type {string[]} */
   const problems = []
   if (raw === undefined) return { settings, problems }
@@ -84,6 +88,10 @@ export function checkSettings(raw) {
       const read = parseSchedule(value)
       if ("windows" in read) settings.siegeSchedule = /** @type {string} */ (value).trim()
       else problems.push(`${read.problem}; using rAthena's`)
+    } else if (key === "understood") {
+      const checked = checkUnderstood(value)
+      settings.understood = checked.settings
+      problems.push(...checked.problems)
     } else if (key === "siegeTimeZone") {
       if (knownZone(value)) settings.siegeTimeZone = /** @type {string} */ (value)
       else problems.push(`siegeTimeZone is a time zone such as UTC or Asia/Manila; using ${settingsDefaults.siegeTimeZone}`)
@@ -104,7 +112,7 @@ export function checkSettings(raw) {
  */
 export function createSettings() {
   /** @type {Settings} */
-  let current = { ...settingsDefaults, struck: [] }
+  let current = { ...settingsDefaults, struck: [], understood: { ...understoodDefaults } }
   /** @type {string[]} */
   let found = []
   let lastText = /** @type {string | undefined | null} */ (null)

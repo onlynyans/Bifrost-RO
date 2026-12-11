@@ -9,6 +9,10 @@
 // routine (`#soloTick` in server/bots.mjs) waits while that time lies ahead. Because it is a time and never a flag,
 // a hold ends by itself, 12 seconds after it was set at the latest, whatever becomes of the layer.
 //
+// Being understood (spec 02) speaks through it too: an answer is whispered with his session's `whisper`, said in a
+// party with his `partySay`, or said aloud through the captured `say`; that slice makes a performer of its own, so
+// its faults are counted apart from Town talk's.
+//
 // It must not decide anything: who speaks, what and when is the director's (director.mjs, play.mjs). It reads
 // nothing but what it needs to act, keeps no bot past a call except the listeners it was asked to set, and lets no
 // error out into his code: every function here catches, reports and answers false.
@@ -87,6 +91,19 @@ export function createPerformer({ actor, names, fault = () => {} }) {
      * @param {string} text
      */
     say: (username, text) => through(username, "say", (bot, say) => void say.call(bot, text)),
+    /**
+     * Whispers one message from the bot to a player, through his session (Being understood, spec 02).
+     * @param {string} username
+     * @param {string} to  the player's character name
+     * @param {string} text
+     */
+    whisper: (username, to, text) => through(username, "whisper", bot => void bot.session.whisper(to, text)),
+    /**
+     * Says one message in the bot's party chat, through his own `partySay` (Being understood, spec 02).
+     * @param {string} username
+     * @param {string} text
+     */
+    partySay: (username, text) => through(username, "partySay", bot => void bot.partySay(text)),
     /**
      * Turns the bot to face a cell, as his `#face` does; standing on that cell, it keeps its direction.
      * @param {string} username

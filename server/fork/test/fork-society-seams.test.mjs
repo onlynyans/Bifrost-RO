@@ -79,13 +79,14 @@ test("his functions the layer calls are still exported and behave as it expects"
   assert.throws(() => chatMessage("Ann", "x".repeat(201 - "Ann : ".length)), "his chat packet refuses a line past its limit, which is how the layer knows a line fits")
 })
 
-test("the hook: one marked statement in runBots, right after his world worker is created", () => {
+test("the start hook: one marked statement in runBots, right after his world worker is created, silent when the fork is gone", () => {
   const hooks = source.split("\n").filter(line => line.includes("fork/society/"))
   assert.equal(hooks.length, 1, "the layer is loaded in one place")
   const [hook] = hooks
   const before = source.split("\n")[source.split("\n").indexOf(hook) - 1]
   assert.match(before, /^ {2}const worldWorker = !battleground \? await createWorldWorker\(/, "right after his world worker")
-  assert.match(hook, /^ {2}if \(worldWorker && !customRoster\) import\("\.\/fork\/society\/index\.mjs"\)\.then\(society => society\.start\(\{ bots, humanMaps, names, root, log \}\)\)\.catch\(/, "only with a world worker and his own roster, by a dynamic import, with what the layer needs")
+  assert.match(hook, /^ {2}if \(worldWorker && !customRoster\) import\("\.\/fork\/society\/index\.mjs"\)\.then\(society => society\.start\(\{ bots, humanMaps, names, root, log, travelGraph, admin: \(\) => \(\{ llm: llmConfig\.enabled, warper: warperConfig \}\) \}\)\)\.catch\(/, "only with a world worker and his own roster, by a dynamic import, with what the layer needs: Being understood's travel graph and a getter for his AI and Warper settings (spec 02)")
+  assert.match(hook, /error\?\.code !== "ERR_MODULE_NOT_FOUND" \|\| error\.url !== new URL\("\.\/fork\/society\/index\.mjs", import\.meta\.url\)\.href\) log\(/, "silent when the layer's entry itself is gone, as the newer hooks are")
   assert.match(hook, /\/\/ Bifrost fork: /, "marked, so git grep finds it")
   assert.ok(!/^import .*fork\/society/m.test(source), "no import line at the top")
   for (const shared of ["const bots = []", "const humanMaps = new Set()", "const names = new Set(roster.map(bot => bot.name))"]) assert.ok(source.includes(shared), `runBots still has ${shared}`)

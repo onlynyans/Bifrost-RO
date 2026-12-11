@@ -1,0 +1,111 @@
+// @ts-check
+// Being understood (spec 02, "The hooks" and "Seam tests"): the three marked lines in his chat handlers, and what of
+// his code the slice relies on. Each hook is one statement, marked, that calls an optional property only the fork's
+// observer sets, so with the fork's folders gone the call gives undefined and his handler runs as his; each sits
+// after the guards the spec names. The seams: the events as his decoder gives them, the party invite and hiring
+// conditions the party answer works out again, the travel graph rebuilt in place, his social reply and memory
+// greeting the whisper hint asks, and his session's whisper and party speech the performer uses.
+import assert from "node:assert/strict"
+import { readdirSync, readFileSync } from "node:fs"
+import path from "node:path"
+import test from "node:test"
+import { socialReply } from "../../bots/social.mjs"
+import { memoryGreeting } from "../../world/life.mjs"
+
+const root = path.resolve(import.meta.dirname, "../../..")
+const source = readFileSync(path.join(root, "server", "bots.mjs"), "utf8")
+const lines = source.split("\n")
+/** The body of one of his methods, from its first line to the next method at the same depth. @param {string} name */
+function method(name) {
+  const start = lines.findIndex(line => line.startsWith(`    ${name}(`))
+  assert.ok(start >= 0, `${name} is still a method of his Bot`)
+  const end = lines.findIndex((line, index) => index > start && /^ {4}(?:#|async |get |set )?[A-Za-z_#][\w]*\(.*\) \{$/.test(line))
+  return lines.slice(start, end)
+}
+
+test("three hooks, one in each chat handler: each one marked statement that fails open", () => {
+  const hooks = lines.filter(line => line.includes("this.understand"))
+  assert.equal(hooks.length, 3, "whisper, public and party chat")
+  for (const hook of hooks) {
+    assert.match(hook, /^ {6}if \(this\.understand\?\.\("(?:whisper|public|party)", event(?:, speaker)?\)\) return \/\/ Bifrost fork: Being understood \(spec 02\) /)
+    assert.equal(hook.split(" // Bifrost fork:")[0].split(";").length, 1, "one statement")
+  }
+  // Only the fork's observer sets the property: no file of his does, so without the fork it is never there.
+  const his = ["server", "scripts", "client"].flatMap(folder => filesIn(path.join(root, folder))).filter(file => !file.includes(`${path.sep}fork${path.sep}`))
+  for (const file of his) assert.ok(!/\.understand\s*=[^=]/.test(readFileSync(file, "utf8")), `${path.relative(root, file)} sets understand`)
+  assert.match(readFileSync(path.join(root, "server", "fork", "society", "observe.mjs"), "utf8"), /bot\.understand = notes\.understand/)
+})
+
+/** Every .mjs file under a folder. @param {string} folder @returns {string[]} */
+function filesIn(folder) {
+  return readdirSync(folder, { withFileTypes: true }).flatMap(entry => {
+    const location = path.join(folder, entry.name)
+    if (entry.isDirectory()) return entry.name === "node_modules" ? [] : filesIn(location)
+    return entry.name.endsWith(".mjs") ? [location] : []
+  })
+}
+
+test("the whisper hook sits after his party leader's commands and his help reply, before his fallback", () => {
+  const body = method("#onWhisper")
+  const at = body.findIndex(line => line.includes("this.understand"))
+  assert.ok(at > body.findIndex(line => line.includes("this.#handleCommand(cmd, event.from, true)")), "after the leader's commands")
+  assert.ok(at > body.findIndex(line => line.includes("lines.helpReply")), "after his help reply")
+  assert.ok(at < body.findIndex(line => line.includes("const fallback")), "before his fallback")
+  assert.ok(body.findIndex(line => line.includes("names.has(event.from)")) < at, "after his roster-bot guard")
+})
+
+test("the public hook sits after his speaker and distance guards, before his 35% roll", () => {
+  const body = method("#onPublicChat")
+  const at = body.findIndex(line => line.includes("this.understand"))
+  assert.equal(at, body.findIndex(line => line.includes("distance(this.position, speaker.position) > 7")) + 1, "right after his 7-cell guard")
+  assert.ok(at < body.findIndex(line => line.includes("this.random() > 0.35")), "before his roll")
+  // A bot in a party with a player never reaches his handler, so it never answers the crowd (spec 02).
+  assert.ok(source.includes("if (!event.self && !this.#withParty()) this.#onPublicChat(event)"))
+})
+
+test("the party hook sits after his leader's commands, before his AI", () => {
+  const body = method("#onPartyChat")
+  const at = body.findIndex(line => line.includes("this.understand"))
+  assert.ok(at > body.findIndex(line => line.includes("this.#handleCommand(cmd, sender?.name)")))
+  assert.equal(at, body.findIndex(line => line.includes("if (!llmConfig.enabled) return")) - 1, "right before his AI check")
+})
+
+test("the patch surface in server/bots.mjs: three hook lines and the changed start line", () => {
+  const marked = lines.filter(line => line.includes("Being understood (spec 02)"))
+  assert.equal(marked.length, 4)
+  assert.equal(marked.filter(line => line.includes("society.start(")).length, 1)
+})
+
+test("the events as his decoder gives them: a whisper's name and text, public chat's unit, party chat's account", () => {
+  const decoder = readFileSync(path.join(root, "client", "map-events.mjs"), "utf8")
+  assert.match(decoder, /return \{ type: "whisper", from: text\(bytes, 8, 32\), text: text\(bytes, 33\) \}/)
+  assert.match(decoder, /return \{ type: "chat", id: data\.getUint32\(4, true\), text: text\(bytes, 8\) \}/)
+  assert.match(decoder, /return \{ type: "partyChat", accountId: data\.getUint32\(4, true\), text: text\(bytes, 8\) \}/)
+})
+
+test("the party answer's conditions are his: a battleground bot refuses, a party led by an online player is kept, a hirer's rule", () => {
+  const invite = method("#onPartyInvite").join("\n")
+  assert.match(invite, /if \(this\.plan\.role === "battleground"\) \{\s*this\.session\.partyReply\(event\.partyId, false\)/)
+  assert.match(invite, /if \(leader && leader\.online && !names\.has\(leader\.name\)\) \{\s*this\.session\.partyReply\(event\.partyId, false\)/)
+  const pulse = method("worldPulse").join("\n")
+  assert.match(pulse, /if\(companion\?\.benched && this\.party/, "a benched companion leaves a party")
+  assert.match(pulse, /companion\?\.owner && actualLeader && !names\.has\(actualLeader\.name\) && actualLeader\.accountId!==companion\.owner\.accountId/, "a hired one leaves a party its hirer doesn't lead")
+  const leader = method("#partyLeader").join("\n")
+  assert.match(leader, /members\.find\(m => m\.leader && !names\.has\(m\.name\)\)\s*\?\? members\.find\(m => !names\.has\(m\.name\) && m\.online\)\s*\?\? members\.find\(m => m\.leader\)/)
+})
+
+test("his travel graph is rebuilt in place when the map mods change, so the graph the slice holds stays the live one", () => {
+  const at = lines.findIndex(line => line.includes("const updateTopology = mods => {"))
+  const body = lines.slice(at, at + 14).join("\n")
+  assert.match(body, /travelGraph\.clear\(\)\s*for\(const \[key,value\] of graph\)travelGraph\.set\(key,value\)/)
+  assert.ok(source.includes("const travelGraph = buildTravelGraph(worldWarps)"))
+})
+
+test("his social reply and memory greeting, which the whisper hint asks, and his session's whisper and party speech", () => {
+  assert.equal(socialReply("the weather is strange today", "Mira", "Priest", () => 0), undefined)
+  assert.ok(socialReply("hello", "Mira", "Priest", () => 0))
+  assert.equal(memoryGreeting({ memories: [] }, "Tester"), undefined)
+  assert.match(method("#onWhisper").join("\n"), /const fallback = \(\) => \(this\.life && memoryGreeting\(this\.life, event\.from\)\) \|\| socialReply\(event\.text, this\.plan\.name, this\.plan\.job, this\.random\)/)
+  assert.ok(lines.some(line => line.startsWith("    partySay(text) {")))
+  assert.ok(source.includes("this.session.whisper(event.from, "), "his session still whispers")
+})
