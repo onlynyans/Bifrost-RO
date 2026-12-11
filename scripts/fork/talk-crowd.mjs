@@ -14,6 +14,7 @@ import { kafras, toolDealers } from "../../server/bots/errands.mjs"
 import { huntZones } from "../../server/bots/world.mjs"
 import { createLife } from "../../server/world/life.mjs"
 import { featuresNamed } from "../../server/fork/society/facts.mjs"
+import { forkAreas } from "../../server/fork/towns.mjs"
 
 /** The listeners' spots (spec 01, "The harness"): where players gather, and a town without a fountain. */
 export const spots = Object.freeze([
@@ -144,8 +145,9 @@ export function rawSheets(contentDir) {
  * @param {string} words  the line's own words, slots left out
  * @param {string} map
  * @param {{ x: number, y: number }} at
+ * @param {Record<string, boolean>} [world]  the War of Emperium's facts when the line was said (siege.mjs `siegeAt`)
  */
-export function outOfPlace(sheets, card, words, map, at) {
+export function outOfPlace(sheets, card, words, map, at, world = {}) {
   const town = (/** @type {string} */ name) => {
     const sheet = name in sheets ? sheets[name] ?? {} : undefined
     if (!sheet) return undefined
@@ -159,7 +161,8 @@ export function outOfPlace(sheets, card, words, map, at) {
   const here = town(map)
   const near = new Set([...(here?.everywhere ?? []), ...(here?.cells ?? []).filter(cell => Math.hypot(cell.x - at.x, cell.y - at.y) <= cell.radius).map(cell => cell.id)])
   const anywhere = new Set([...(here?.everywhere ?? []), ...(here?.cells ?? []).map(cell => cell.id)])
-  const covering = (cityDistricts[map] ?? []).filter(district => Math.hypot(district.x - at.x, district.y - at.y) <= district.radius)
+  // His districts and the fork's names for the parts his leave out (server/fork/towns.mjs `forkAreas`).
+  const covering = [...(cityDistricts[map] ?? []), ...(forkAreas[map] ?? [])].filter(district => Math.hypot(district.x - at.x, district.y - at.y) <= district.radius)
     .sort((first, second) => Math.hypot(first.x - at.x, first.y - at.y) - Math.hypot(second.x - at.x, second.y - at.y))[0]
   for (const condition of card.place) {
     /** @type {any} */
@@ -167,6 +170,7 @@ export function outOfPlace(sheets, card, words, map, at) {
       "place.town": here ? [map] : [], "place.inTown": Boolean(here), "place.here": [...near], "place.features": [...anywhere],
       "place.district": covering ? [covering.name] : [], "place.districtKind": covering ? [covering.kind] : [],
       "place.tags": here?.sheet.tags, "place.weather": here?.sheet.weather === undefined ? undefined : [here.sheet.weather],
+      ...world,
     }[condition.fact]
     const met = value === undefined ? false
       : !("values" in condition) ? value === condition.value
