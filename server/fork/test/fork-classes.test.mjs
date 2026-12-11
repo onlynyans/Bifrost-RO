@@ -4,7 +4,7 @@
 // his files. Spec: living-world "More bot classes, phase A", revision 2.
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
-import { mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync } from "node:fs"
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync } from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import test from "node:test"
@@ -246,6 +246,30 @@ test("nothing changes when the characters' classes cannot be read or the record 
     assert.equal(jobs.length, 22)
     assert.match(said.join("\n"), /could not be read \(database down\)[\s\S]*could not be saved/)
   } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test("the record is written only when it changes: a start with the switch off and nobody to record leaves no file", async () => {
+  const dir = tempRoot()
+  const owners = jobs.length
+  const file = path.join(dir, ".bifrost", "world", "classes", "bots.json")
+  try {
+    const roster = savedRoster(60)
+    const again = roster.map(plan => ({ ...plan }))
+    await playAs({ roster, root: dir, database: fakeDatabase(setUpAsPlanned(roster)).database, log: () => {} })
+    assert.equal(existsSync(file), false, "off, nobody to record")
+    writeSwitch(dir, true)
+    await playAs({ roster, root: dir, database: fakeDatabase(setUpAsPlanned(roster)).database, log: () => {} })
+    const written = readFileSync(file, "utf8")
+    assert.ok(Object.keys(JSON.parse(written).bots).length > 0)
+    // Mark the file with a trailing space (still valid JSON): a start that changes nothing must leave it as it is.
+    const marked = `${written} `
+    writeFileSync(file, marked)
+    await playAs({ roster: again, root: dir, database: fakeDatabase(setUpAsPlanned(again)).database, log: () => {} })
+    assert.equal(readFileSync(file, "utf8"), marked, "on again, same choice")
+  } finally {
+    jobs.splice(owners)
     rmSync(dir, { recursive: true, force: true })
   }
 })

@@ -64,6 +64,18 @@ export function readRecord(/** @type {string} */ root, /** @type {boolean} */ ba
 }
 
 /**
+ * Whether two records say the same, whatever order their bots are in. An unreadable record (undefined) is never the
+ * same, so it is written again.
+ * @param {ClassRecord | undefined} a
+ * @param {ClassRecord} b
+ */
+function sameRecord(a, b) {
+  if (!a || a.version !== b.version) return false
+  const names = Object.keys(b.bots)
+  return Object.keys(a.bots).length === names.length && names.every(name => a.bots[name]?.playsAs === b.bots[name].playsAs)
+}
+
+/**
  * Who plays as a new class, from the roster and the record (pure). In the world: within each parent class, the bots at
  * Level 70 or above, in the top half of the class by level (then by account), keeping every bot chosen before while it
  * still plays the parent class (the lead's rule, 2026-12-10). In the battleground crew: the second Dancer and the
@@ -240,7 +252,8 @@ export async function playAs({ roster, root, database, battleground, log = conso
   const overlay = planOverlay(roster, record, { on, classOf, battleground: inBattle })
   for (const note of overlay.notes) log(note)
   try {
-    writeJson(recordFile(root, inBattle), overlay.record)
+    // Written only when it changes, so a start with the switch off and nobody to record leaves no file behind.
+    if (!sameRecord(record, overlay.record)) writeJson(recordFile(root, inBattle), overlay.record)
   } catch (error) {
     log(`Bifrost fork: more classes change nothing this start, as the fork's class record could not be saved (${error instanceof Error ? error.message : error})`)
     return
