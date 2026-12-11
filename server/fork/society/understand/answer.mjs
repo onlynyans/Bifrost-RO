@@ -1,0 +1,285 @@
+// @ts-check
+// Bifrost fork, living world (spec 02, "Slots and moments" and "How a card is chosen"): from a reading and the bot's
+// plain views to the moment, facts and slots an answer is built from, then picks an answer card and fills it. Among
+// the cards that fit (the moment, their needs, slots that can be filled), cards for the bot's own voice are
+// preferred over any-voice cards, and then those with the most needs; among those, one is picked at random, skipping a card this player heard within the
+// no-repeat window while another fits. A card is never refused for want of a fresh one: if every fitting card was
+// heard recently, the least recently heard is said, because an answer must come. A filled message longer than the
+// chat allows is split at a sentence end, into at most three messages. Facts, slots, the clock and the random
+// function are passed in; it must not reach into bots, read files or read a clock.
+import { lineLimit, messagesMost } from "../lines.mjs"
+import { partOfTown, placeFacts } from "./places.mjs"
+import { gearFacts, goingFacts, joinAnd, keepsWhereaboutsPrivate, levelFacts, partyAnswer } from "./truth.mjs"
+
+/**
+ * @typedef {import("./schema.mjs").AnswerCard} AnswerCard
+ * @typedef {object} Ask
+ * @property {string} moment
+ * @property {Record<string, string | boolean | undefined>} facts  answer facts (schema.mjs `answerFacts`)
+ * @property {Record<string, string | null | undefined>} slots  slot fills; undefined or null can't be filled
+ * @property {string} [voice]  the bot's voice id, once phase 1e names one
+ * @property {string} listener  the player's character name, as heard memory keys a listener
+ * @property {{ heardAt(listener: string, card: string): number | undefined }} [heard]  Town talk's heard memory
+ * @property {number} now
+ * @property {number} window  the no-repeat window, ms
+ * @property {boolean} [playUnreviewed]  whether cards the host hasn't read may play
+ * @property {() => number} random
+ */
+
+/**
+ * Whether a card's needs hold.
+ * @param {AnswerCard} card
+ * @param {Ask} ask
+ */
+function needsHold(card, ask) {
+  for (const need of card.needs) {
+    if (need.op === "is") {
+      const value = Object.hasOwn(ask.slots, need.fact) ? ask.slots[need.fact] : ask.facts[need.fact]
+      const present = need.fact in ask.slots ? value !== undefined && value !== null && value !== "" : value === true
+      if (present !== need.value) return false
+      continue
+    }
+    const value = ask.facts[need.fact]
+    const has = typeof value === "string" && need.values.includes(value)
+    if (need.op === "none" ? has : !has) return false
+  }
+  return true
+}
+
+/**
+ * A message filled, or undefined when a slot can't be.
+ * @param {import("./schema.mjs").Message} message
+ * @param {Record<string, string | null | undefined>} slots
+ */
+function fillMessage(message, slots) {
+  let text = ""
+  for (const part of message.parts) {
+    if ("text" in part) {
+      text += part.text
+      continue
+    }
+    const value = slots[part.slot]
+    if (value === undefined || value === null || value === "") return undefined
+    text += value
+  }
+  return text
+}
+
+/**
+ * Splits a message longer than the chat allows at sentence ends, packing sentences into as few messages as fit.
+ * Undefined when one sentence alone is too long.
+ * @param {string} text
+ */
+export function splitMessage(text) {
+  if (text.length <= lineLimit) return [text]
+  const sentences = text.match(/[^.!?]+[.!?]+(?=\s|$)|[^.!?]+$/g)?.map(sentence => sentence.trim()).filter(Boolean) ?? [text]
+  /** @type {string[]} */
+  const out = []
+  for (const sentence of sentences) {
+    if (sentence.length > lineLimit) return undefined
+    const last = out.at(-1)
+    if (last !== undefined && last.length + 1 + sentence.length <= lineLimit) out[out.length - 1] = `${last} ${sentence}`
+    else out.push(sentence)
+  }
+  return out
+}
+
+/**
+ * A variant filled into chat messages, or undefined when it can't be filled or won't fit in three.
+ * @param {import("./schema.mjs").Variant} variant
+ * @param {Record<string, string | null | undefined>} slots
+ */
+export function fillVariant(variant, slots) {
+  /** @type {string[]} */
+  const out = []
+  for (const message of variant) {
+    const text = fillMessage(message, slots)
+    if (text === undefined) return undefined
+    const pieces = splitMessage(text)
+    if (!pieces) return undefined
+    out.push(...pieces)
+  }
+  return out.length <= messagesMost ? out : undefined
+}
+
+/**
+ * The variants of a card's beat that fill.
+ * @param {AnswerCard} card
+ * @param {Record<string, string | null | undefined>} slots
+ */
+function fillable(card, slots) {
+  /** @type {string[][]} */
+  const found = []
+  for (const variant of card.beats[0]?.say ?? []) {
+    const messages = fillVariant(variant, slots)
+    if (messages) found.push(messages)
+  }
+  return found
+}
+
+/**
+ * Picks and fills an answer card, or undefined when none fits (the caller then has no line, and must not have
+ * claimed the message: spec 02, "Every path that takes a message ends in a line").
+ * @param {ReadonlyMap<string, readonly AnswerCard[]>} byMoment  the unit's playable cards (content.mjs)
+ * @param {Ask} ask
+ * @returns {{ card: AnswerCard, messages: string[], emote?: string } | undefined}
+ */
+export function chooseAnswer(byMoment, ask) {
+  /** @type {{ card: AnswerCard, variants: string[][], heardAt: number | undefined }[]} */
+  const own = []
+  /** @type {typeof own} */
+  const any = []
+  for (const card of byMoment.get(ask.moment) ?? []) {
+    if (card.retired || (!card.reviewed && !ask.playUnreviewed)) continue
+    if (card.voice !== "any" && card.voice !== ask.voice) continue
+    if (!needsHold(card, ask)) continue
+    const variants = fillable(card, ask.slots)
+    if (!variants.length) continue
+    const entry = { card, variants, heardAt: ask.heard?.heardAt(ask.listener, card.id) }
+    ;(card.voice === "any" ? any : own).push(entry)
+  }
+  const preferred = own.length ? own : any
+  if (!preferred.length) return undefined
+  // The cards with the most needs met come first, as Town talk weighs a card by its needs (spec 01): a fuller
+  // answer ("you'll need job level 40 as a Mage") is said when its facts are there, the shorter one only when not.
+  const most = Math.max(...preferred.map(entry => entry.card.needs.length))
+  const fitting = preferred.filter(entry => entry.card.needs.length === most)
+  const fresh = fitting.filter(entry => entry.heardAt === undefined || ask.now - entry.heardAt >= ask.window)
+  const chosen = fresh.length
+    ? fresh[Math.floor(ask.random() * fresh.length)]
+    : fitting.reduce((oldest, entry) => ((entry.heardAt ?? 0) < (oldest.heardAt ?? 0) ? entry : oldest))
+  return { card: chosen.card, messages: chosen.variants[Math.floor(ask.random() * chosen.variants.length)], emote: chosen.card.beats[0]?.emote }
+}
+
+/**
+ * Everything an answer is built from, as plain views (the observer builds them in phase 2b).
+ * @typedef {object} Scene
+ * @property {{ name: string, accountId?: number, cell?: import("./places.mjs").Cell }} asker  `cell`: where the bot sees them, if it does
+ * @property {object} self  the bot answering, as plain values
+ * @property {string} self.map
+ * @property {import("./places.mjs").Cell} self.position
+ * @property {number} self.level
+ * @property {number} self.jobId  the server's job id (`look.job`)
+ * @property {number} [self.jobLevel]
+ * @property {readonly import("./truth.mjs").Worn[]} [self.equipped]  undefined until the inventory arrives
+ * @property {ReadonlyMap<number, number>} [self.skills]  undefined until the skill list arrives
+ * @property {import("./truth.mjs").PartyView} self.party
+ * @property {import("./truth.mjs").GoingView} self.going
+ * @property {{ width: number, height: number }} [size]  the bot's map grid
+ * @property {(map: string, cell: import("./places.mjs").Cell) => string | undefined} [districtAt]
+ * @property {(helper: string, map: string) => readonly import("./places.mjs").Cell[]} [seen]
+ * @property {{ warper?: { position: import("./places.mjs").Cell, mode: "all" | "towns_only" } }} [routing]
+ * @property {{ has(name: string): boolean }} roster  every bot's name
+ * @property {ReturnType<typeof import("./install.mjs").installNames>} names
+ * @property {import("./content.mjs").Tables} tables
+ * @property {ReturnType<typeof import("./places.mjs").createRoutes>} [routes]
+ * @property {ReadonlySet<string>} [towns]  the town maps, for "where are you"
+ * @typedef {{ moment: string, facts: Ask["facts"], slots: Ask["slots"] }} Composed
+ */
+
+/**
+ * The moment, facts and slots for answering a reading, from the bot's real state at this moment (spec 02, "Truth").
+ * Undefined when a fact the answer needs is not known yet (the inventory or the skill list not in after sign-in),
+ * so the message passes to his code. Buff requests get `answer.buff.notNow` until phase 2c casts.
+ * @param {import("./match.mjs").Understood} reading
+ * @param {Scene} scene
+ * @returns {Composed | undefined}
+ */
+export function composeAnswer(reading, scene) {
+  const { self: me, names } = scene
+  /** @type {Ask["slots"]} */
+  const slots = { asker: scene.asker.name }
+  /** @type {Ask["facts"]} */
+  const facts = { "ask.crowd": reading.crowd }
+  switch (reading.intent) {
+    case "gear": {
+      const gear = gearFacts(me.equipped, names)
+      if (!gear) return undefined
+      const part = reading.ask ?? "unspecified"
+      const slot = part === "accessory" ? "accessories" : part === "unspecified" || part === "all" ? "weapon" : part
+      // A part whose item has no name on this install is passed to his code (spec 02, "Truth").
+      if (gear[slot] === undefined) return undefined
+      for (const [key, value] of Object.entries(gear)) slots[`gear.${key}`] = value
+      return { moment: "answer.gear", facts: { ...facts, "ask.part": part }, slots }
+    }
+    case "level": {
+      const level = levelFacts(me, names)
+      return { moment: "answer.level", facts: { ...facts, "ask.what": reading.ask ?? "level", "level.trans": level.trans }, slots: { ...slots, level: level.level, job: level.job, jobLevel: level.jobLevel } }
+    }
+    case "bot":
+      return { moment: "answer.bot", facts: { ...facts, "ask.polarity": reading.ask === "human" || reading.ask === "either" ? reading.ask : "bot" }, slots }
+    case "party": {
+      const answer = partyAnswer(me.party, scene.roster, scene.asker)
+      if (answer === "hired") return { moment: "answer.party.hired", facts, slots }
+      if (answer === "inParty" || answer === "battleground") return { moment: "answer.party.no", facts: { ...facts, "party.answer": answer }, slots }
+      if (reading.follow && answer === "yes") return { moment: "answer.party.follow", facts: { ...facts, "ask.follow": true }, slots }
+      return { moment: "answer.party", facts: { ...facts, "party.answer": answer, "ask.follow": reading.follow }, slots }
+    }
+    case "going": {
+      if (keepsWhereaboutsPrivate(me.party, scene.roster, scene.asker)) return { moment: "answer.withSomeone", facts, slots }
+      if (reading.ask === "here") {
+        const town = scene.towns?.has(me.map) ? names.map(me.map) : undefined
+        const where = town ? scene.districtAt?.(me.map, me.position) ?? (scene.size ? partOfTown(me.position, scene.size) : undefined) : undefined
+        return { moment: "answer.here", facts, slots: { ...slots, "here.town": town ?? names.map(me.map), "here.where": where } }
+      }
+      const going = goingFacts(me.going, names)
+      return {
+        moment: "answer.going", facts: { ...facts, "ask.what": reading.ask ?? "going", "going.kind": going.kind },
+        slots: { ...slots, "going.place": going.place, "going.giver": going.giver, "going.monster": going.monster, "going.map": going.map },
+      }
+    }
+    case "where": {
+      if (!reading.place) return undefined
+      const from = reading.from?.slice("town:".length)
+      const elsewhere = from !== undefined && from !== me.map
+      const place = placeFacts(reading.place, {
+        map: elsewhere ? from : me.map, origin: elsewhere ? undefined : scene.asker.cell ?? me.position,
+        fromPlayer: !elsewhere && Boolean(scene.asker.cell), size: elsewhere ? undefined : scene.size,
+        districtAt: scene.districtAt, seen: scene.seen, routing: elsewhere ? undefined : scene.routing,
+      }, { places: scene.tables.places, names, routes: scene.routes })
+      if (place.kind === "unknown") return { moment: "answer.unknown", facts, slots }
+      const type = reading.place.includes(":") ? reading.place.split(":")[0] : scene.tables.places.helpers.some(row => row.id === reading.place) ? "helper" : "service"
+      return {
+        moment: "answer.where",
+        facts: {
+          ...facts, "place.kind": place.kind, "place.type": type, "place.fromPlayer": !elsewhere && Boolean(scene.asker.cell),
+          "route.kind": place.routeKind, "route.arrives": place.routeArrives, "route.fromHere": !elsewhere,
+        },
+        slots: {
+          ...slots, "place.name": place.name, "place.direction": place.direction, "place.distance": place.distance,
+          "place.where": place.where, "place.town": place.town, "place.others": place.others, "place.needs": place.needs,
+          "route.first": place.routeFirst, "route.to": place.routeTo,
+        },
+      }
+    }
+    case "hasBuff": {
+      if (!me.skills) return undefined
+      const skills = me.skills
+      const asked = scene.tables.buffs.filter(buff => reading.buffs.includes(buff.id))
+      if (asked.length === 1) {
+        const name = names.skill(asked[0].skill)
+        if (!name) return undefined
+        return { moment: "answer.hasBuff", facts: { ...facts, "hasBuff.has": (skills.get(asked[0].skill) ?? 0) > 0 }, slots: { ...slots, "buff.name": name } }
+      }
+      // "Do you have any buffs?": the ones it has that reach a player outside its party. Several asked: the ones it
+      // has, and the ones it lacks by name, never "any buffs" when it has others (the lead's review of 2a).
+      const pool = asked.length ? asked : scene.tables.buffs.filter(buff => buff.anyone)
+      const had = pool.filter(buff => (skills.get(buff.skill) ?? 0) > 0).map(buff => names.skill(buff.skill))
+      const lacked = asked.filter(buff => !((skills.get(buff.skill) ?? 0) > 0)).map(buff => names.skill(buff.skill))
+      if (had.some(name => !name) || lacked.some(name => !name)) return undefined
+      return {
+        moment: "answer.hasBuff", facts: { ...facts, "hasBuff.has": had.length > 0 },
+        slots: {
+          ...slots, "buff.list": had.length ? joinAnd(/** @type {string[]} */ (had)) : undefined,
+          "buff.missing": lacked.length ? joinAnd(/** @type {string[]} */ (lacked)) : undefined,
+        },
+      }
+    }
+    case "buff":
+      // Until phase 2c a recognised buff request is answered here, without casting, and never handed to his code,
+      // whose reply would promise a cast (spec 02, "Can I have a buff?").
+      return { moment: "answer.buff.notNow", facts, slots }
+    default:
+      return undefined
+  }
+}

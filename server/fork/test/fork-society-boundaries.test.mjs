@@ -1,6 +1,8 @@
 // The fork's living world: how its modules are shaped (CONVENTIONS, "How code is shaped"). Only observe.mjs and
 // perform.mjs may reach into a bot or its session, so the rest of the engine runs on plain data and is testable
-// without a server; and the engine never imports render code (spec 01: weather comes from the fact sheets).
+// without a server; and the engine never imports render code (spec 01: weather comes from the fact sheets). The
+// engine is every module under society/, Being understood's understand/ (and Being noticed's notice/, when it comes)
+// included (spec 02, "The checks"); the harnesses are scripts/fork's talk-*.mjs and understand-*.mjs.
 import assert from "node:assert/strict"
 import { readdirSync, readFileSync } from "node:fs"
 import path from "node:path"
@@ -9,6 +11,8 @@ import test from "node:test"
 const root = path.resolve(import.meta.dirname, "../../..")
 const society = path.join(root, "server", "fork", "society")
 const touchers = new Set(["observe.mjs", "perform.mjs"])
+/** A module's path under society/, with forward slashes. @param {string} file */
+const under = file => path.relative(society, file).split(path.sep).join("/")
 
 /** Every .mjs file under `directory`. @param {string} directory @returns {string[]} */
 function modules(directory) {
@@ -20,13 +24,20 @@ function modules(directory) {
 }
 
 const engine = modules(society)
-const harness = readdirSync(path.join(root, "scripts", "fork")).filter(name => /^talk-.*\.mjs$/.test(name)).map(name => path.join(root, "scripts", "fork", name))
+const harness = readdirSync(path.join(root, "scripts", "fork")).filter(name => /^(talk|understand)-.*\.mjs$/.test(name)).map(name => path.join(root, "scripts", "fork", name))
+
+test("the engine takes in Being understood's modules and its harness", () => {
+  for (const name of ["normalize.mjs", "match.mjs", "truth.mjs", "places.mjs", "answer.mjs", "content.mjs", "schema.mjs", "install.mjs"]) {
+    assert.ok(engine.some(file => under(file) === `understand/${name}`), `understand/${name}`)
+  }
+  assert.ok(harness.some(file => path.basename(file) === "understand-harness.mjs"))
+})
 
 test("no fork module but observe.mjs and perform.mjs mentions bot. or session.", () => {
   assert.ok(engine.length >= 6 && harness.length >= 1, "the modules are found")
   const reaching = /\b(?:bot|session)\??\.[A-Za-z_$#]/
   for (const file of [...engine, ...harness]) {
-    if (touchers.has(path.basename(file))) continue
+    if (touchers.has(under(file))) continue
     const lines = readFileSync(file, "utf8").split(/\r?\n/)
     lines.forEach((line, index) => assert.ok(!reaching.test(line), `${path.relative(root, file)}:${index + 1} reaches into a bot: ${line.trim()}`))
   }
@@ -42,10 +53,10 @@ test("the engine never imports render code, and every module says what it is for
   }
 })
 
-test("only the store, the content loader, the install's names and the start-up module touch files", () => {
-  const readers = new Set(["store.mjs", "cards.mjs", "install.mjs", "index.mjs"])
+test("only the store, the content loaders, the install's names and the start-up module touch files", () => {
+  const readers = new Set(["store.mjs", "cards.mjs", "install.mjs", "index.mjs", "understand/content.mjs", "understand/install.mjs"])
   for (const file of engine) {
-    if (readers.has(path.basename(file))) continue
+    if (readers.has(under(file))) continue
     assert.ok(!/from\s+["']node:(fs|fs\/promises|child_process|net)["']/.test(readFileSync(file, "utf8")), `${path.relative(root, file)} reads or writes files`)
   }
   const store = readFileSync(path.join(society, "store.mjs"), "utf8")
