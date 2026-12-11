@@ -251,3 +251,15 @@ test("are you a bot asks; you are a bot says; naming both a bot and a person get
   assert.equal(got(whisper("are you real or a bot")).ask, "either")
   assert.equal(got(whisper("are you a bot")).ask, "bot")
 })
+
+test("review 7: who hears a public line is asked only when the line names a bot", () => {
+  const never = () => {
+    throw new Error("the hearing list was asked for")
+  }
+  assert.equal(matcher.understand("Tester : nice weather today", { channel: "public", hearing: never }).understood, false)
+  assert.equal(matcher.understand("Tester : where is the kafra", { channel: "public", hearing: never }).understood, true)
+  let asked = 0
+  const reading = matcher.understand("Tester : Juno, what level are you", { channel: "public", hearing: () => (asked++, near) })
+  assert.ok(reading.understood && reading.addressedTo === "Juno")
+  assert.equal(asked, 1)
+})

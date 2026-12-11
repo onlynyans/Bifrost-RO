@@ -81,6 +81,13 @@ export function createObserver({ bots, humanMaps, names, castOf }) {
   let hear
   /** Where the slice's own errors go. @type {(where: string, error: unknown) => void} */
   let hearFault = () => {}
+  /** Whether the slice listens now: read before a chat event is turned into data, so a switch that is off costs nothing. */
+  let listening = () => false
+  /**
+   * NPC sightings by map and shown names, kept 10 seconds: NPCs stand still, and an answer asks on every reply
+   * (spec 02, "the small per-map sightings list"). @type {Map<string, { at: number, cells: Cell[] }>}
+   */
+  const sightings = new Map()
   /** The wrapped bots by account name, for the director's and the performer's questions about one bot. @type {Map<string, any>} */
   const byUsername = new Map()
   /** How many of `bots` were looked at; the list only grows. */
@@ -156,7 +163,7 @@ export function createObserver({ bots, humanMaps, names, castOf }) {
    */
   const understandFor = bot => (/** @type {any} */ channel, /** @type {any} */ event, /** @type {any} */ speaker) => {
     try {
-      if (!hear) return false
+      if (!hear || !listening()) return false
       return hear(heardOf(bot, channel, event, speaker)) === true
     } catch (error) {
       try {
@@ -318,10 +325,12 @@ export function createObserver({ bots, humanMaps, names, castOf }) {
      * Gives Being understood its ear (spec 02): what the `understand` property of every wrapped bot asks.
      * @param {(heard: Heard) => boolean} ear
      * @param {(where: string, error: unknown) => void} fault  the slice's own fault counter
+     * @param {() => boolean} [on]  whether the slice listens now, asked before anything else
      */
-    listen(ear, fault) {
+    listen(ear, fault, on = () => true) {
       hear = ear
       hearFault = fault
+      listening = on
     },
     /**
      * The wrapped bots on a map within `reach` cells of a cell, by his Euclidean `distance`, that reach his public
@@ -403,6 +412,10 @@ export function createObserver({ bots, humanMaps, names, castOf }) {
      * @returns {Cell[]}
      */
     npcsSeen(map, shown) {
+      const key = `${map}|${shown.join("|")}`
+      const now = Date.now()
+      const kept = sightings.get(key)
+      if (kept && now - kept.at < 10000) return kept.cells
       /** @type {Map<string, Cell>} */
       const found = new Map()
       for (const [bot] of wrapped) {
@@ -415,7 +428,34 @@ export function createObserver({ bots, humanMaps, names, castOf }) {
         }
         if (found.size) break
       }
-      return [...found.values()]
+      const cells = [...found.values()]
+      if (sightings.size > 500) sightings.clear()
+      sightings.set(key, { at: now, cells })
+      return cells
+    },
+    /**
+     * Where a player a bot sees stands now, or undefined when the bot is gone or no longer sees them: a crowd
+     * answer handed to the next bot is measured from here (the review of 2b).
+     * @param {string} username
+     * @param {number} unitId
+     * @returns {Cell | undefined}
+     */
+    cellOfUnit(username, unitId) {
+      const bot = byUsername.get(username)
+      if (!bot || bot.session?.idle) return undefined
+      const unit = bot.units?.get(unitId)
+      const cell = unit?.position ?? unit?.to
+      return cell ? { x: cell.x, y: cell.y } : undefined
+    },
+    /** Whether a bot is in a fight now (spec 02, "Which bots act"). @param {string} username */
+    fightingNow(username) {
+      const bot = byUsername.get(username)
+      return Boolean(bot && fighting(bot, Date.now()))
+    },
+    /** A bot's job id, for the matcher's smith rule, without building its whole answer view. @param {string} username */
+    jobIdOf(username) {
+      const bot = byUsername.get(username)
+      return bot ? (bot.look?.job ?? bot.job?.id) : undefined
     },
     /**
      * Whether a player stands within `reach` of a bot now, by his `distance`, and where: for a crowd answer's check

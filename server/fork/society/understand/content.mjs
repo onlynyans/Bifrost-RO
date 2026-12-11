@@ -92,7 +92,9 @@ export async function loadUnderstandContent(dir = understandDir, context = {}) {
   }
   const answers = await readdir(path.join(dir, "answers")).catch(() => [])
   for (const name of answers.filter(file => file.endsWith(".yaml")).sort()) {
-    files.push({ name: `answers/${name}`, text: await readFile(path.join(dir, "answers", name), "utf8") })
+    // A file removed between the listing and the read is skipped, as if it was never listed (the review of 2b).
+    const text = await readFile(path.join(dir, "answers", name), "utf8").catch(() => undefined)
+    if (text !== undefined) files.push({ name: `answers/${name}`, text })
   }
   return checkUnderstandContent(files, context)
 }
