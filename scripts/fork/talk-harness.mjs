@@ -79,6 +79,22 @@ const justArrived = 30000
  * @property {string} [contentDir]
  */
 
+/**
+ * The median of the quietest of ten runs of consecutive timed choices. Other work on the machine (`node --test` runs
+ * every test file at once, and CI has few cores) only ever adds time, and it comes and goes, so the quietest run's
+ * median is the code's own typical cost.
+ * @param {number[]} timings  in the order they were taken, microseconds
+ */
+export function quietMedian(timings) {
+  const size = Math.max(1, Math.floor(timings.length / 10))
+  let quietest = Infinity
+  for (let from = 0; from + size <= timings.length; from += size) {
+    const run = timings.slice(from, from + size).sort((one, other) => one - other)
+    quietest = Math.min(quietest, run[Math.floor(run.length / 2)])
+  }
+  return Number.isFinite(quietest) ? quietest : 0
+}
+
 /** @param {HarnessOptions} [options] */
 export async function runHarness({ bots = 600, hours = 2, seed = 1, areaSize = 14, window = paceDefaults.window, checkWindow = window, fixedGap, exchangeShare = 0.25, hold = true, struck = [], targetPerHour = 60, contentDir = liveContent } = {}) {
   const content = await loadContent(outsideBifrost(contentDir))
@@ -423,7 +439,7 @@ function reportOf(options, content, stats, ran) {
       neverChosen: playable.filter(card => !stats.chosen.has(card.id)).map(card => card.id),
       overChosen: playable.filter(card => (stats.chosen.get(card.id) ?? 0) > 3 * average).map(card => card.id),
     },
-    choosing: { calls: timings.length, meanMicros: timings.reduce((sum, value) => sum + value, 0) / (timings.length || 1), medianMicros: at(0.5), p99Micros: at(0.99) },
+    choosing: { calls: timings.length, meanMicros: timings.reduce((sum, value) => sum + value, 0) / (timings.length || 1), medianMicros: at(0.5), p99Micros: at(0.99), quietMedianMicros: quietMedian(stats.timings) },
     exchanges: { ...exchanges, cutOffShare: exchanges.cutOff / (exchanges.started || 1) },
     solos,
     holds,
