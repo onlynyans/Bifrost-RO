@@ -23,7 +23,7 @@ cards:
   - id: town.plans.glast-heim
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a:
         speaker.family: { none: [acolyte] }
@@ -47,7 +47,7 @@ cards:
   - id: town.plans.where-to-level
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     beats:
@@ -70,7 +70,7 @@ cards:
   - id: town.plans.nearby-monster
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     beats:
@@ -88,7 +88,7 @@ cards:
   - id: town.plans.after-this
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.voice: { none: [direct, verdict, arrogant, polite-contempt, cutting, mean] } }
     beats:
@@ -109,7 +109,7 @@ cards:
   - id: town.plans.party-wanted
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.voice: { none: [polite-contempt, cutting, vain, indifferent] } }
     beats:
@@ -136,7 +136,7 @@ cards:
   - id: town.plans.rest-day
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     beats:
@@ -161,7 +161,7 @@ cards:
   - id: town.trade.safe-limit
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     beats:
@@ -185,7 +185,7 @@ cards:
   - id: town.trade.storage-fee
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -207,7 +207,7 @@ cards:
   - id: town.trade.kafra-points
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -226,7 +226,7 @@ cards:
   - id: town.trade.zeny-gone
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     beats:
@@ -245,7 +245,7 @@ cards:
   - id: town.trade.selling-loot
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.family: { none: [merchant] } }
     beats:
@@ -260,7 +260,7 @@ cards:
   - id: town.trade.jellopy
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.carries: { all: [909] } }
     beats:
@@ -275,7 +275,7 @@ cards:
   - id: town.trade.apples
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.carries: { all: [512] } }
     beats:
@@ -290,7 +290,7 @@ cards:
   - id: town.offer.white-potions
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a:
         speaker.carries: { all: [504] }
@@ -309,7 +309,7 @@ cards:
   - id: town.offer.butterfly-wing
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.carries: { all: [602] } }
     needs:
@@ -324,7 +324,7 @@ cards:
   - id: town.offer.fly-wings
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.carries: { all: [601] } }
     beats:
@@ -337,7 +337,7 @@ cards:
   - id: town.offer.berry
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.carries: { all: [607] } }
     beats:
@@ -352,7 +352,7 @@ cards:
   - id: town.kafra.save-here
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -372,7 +372,7 @@ cards:
   - id: town.kafra.list
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     beats:
@@ -389,7 +389,7 @@ cards:
   - id: town.kafra.storage-full
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     beats:
@@ -408,7 +408,7 @@ cards:
   - id: town.kafra.teleport
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -430,7 +430,7 @@ cards:
   - id: town.town.lost
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a:
         speaker.role: { any: [wanderer] }
@@ -449,7 +449,7 @@ cards:
   - id: town.people.priest-along
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.family: { none: [acolyte] } }
     beats:
@@ -464,7 +464,7 @@ cards:
   - id: town.people.waiting
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.sitting: true }
     beats:
@@ -481,7 +481,7 @@ cards:
   - id: town.people.leaders
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     beats:
@@ -504,7 +504,7 @@ cards:
   - id: town.people.even-share
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     beats:
@@ -525,7 +525,7 @@ cards:
   - id: town.people.kill-steal
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     beats:
@@ -546,7 +546,7 @@ cards:
   - id: town.people.mvp-damage
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     beats:
@@ -565,7 +565,7 @@ cards:
   - id: town.people.pets
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.voice: { none: [cold-certain, cutting] } }
     beats:
@@ -588,7 +588,7 @@ cards:
   - id: town.rebirth.saving
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a:
         speaker.reborn: false
@@ -605,7 +605,7 @@ cards:
   - id: town.rebirth.done
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.reborn: true }
     beats:
@@ -623,7 +623,7 @@ cards:
   - id: town.siege.next
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     beats:
@@ -646,7 +646,7 @@ cards:
   - id: town.siege.today
     tier: contextual
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -663,7 +663,7 @@ cards:
   - id: town.siege.on
     tier: contextual
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -678,7 +678,7 @@ cards:
   - id: town.siege.yesterday
     tier: contextual
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -693,7 +693,7 @@ cards:
   - id: town.siege.last
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     beats:
@@ -712,7 +712,7 @@ cards:
   - id: town.recent.died
     tier: contextual
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.recent: { any: [died] } }
     beats:
@@ -735,7 +735,7 @@ cards:
   - id: town.recent.quest-done
     tier: contextual
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.recent: { any: [questDone] } }
     beats:
@@ -768,7 +768,7 @@ cards:
   - id: town.recent.traded
     tier: contextual
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.recent: { any: [traded] } }
     beats:
@@ -787,7 +787,7 @@ cards:
   - id: town.sitting.one-hour
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.sitting: true }
     beats:
@@ -802,7 +802,7 @@ cards:
   - id: town.sitting.watching
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.sitting: true }
     beats:
@@ -817,7 +817,7 @@ cards:
   - id: town.town.busy-day
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     beats:
@@ -834,7 +834,7 @@ cards:
   - id: town.town.favourite
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.voice: { none: [indifferent, cold-certain, cutting] }, speaker.recent: { none: [firstVisit] } }
     beats:
@@ -853,7 +853,7 @@ cards:
   - id: town.town.home
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.recent: { none: [firstVisit] } }
     beats:
@@ -870,7 +870,7 @@ cards:
   - id: town.town.directions
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.voice: { none: [shy, mean, cutting, cold-certain, arrogant] }, speaker.recent: { none: [firstVisit] } }
     needs:
@@ -896,7 +896,7 @@ cards:
   - id: town.food.eaten
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     beats:
@@ -915,7 +915,7 @@ cards:
   - id: town.food.potions-taste
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     beats:
@@ -934,7 +934,7 @@ cards:
   - id: town.habit.fly-wing-luck
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     beats:
@@ -951,7 +951,7 @@ cards:
   - id: town.habit.card-hunt
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     beats:
@@ -972,7 +972,7 @@ cards:
   - id: town.habit.old-gear
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     beats:
@@ -989,7 +989,7 @@ cards:
   - id: town.habit.potion-count
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     beats:
@@ -1010,7 +1010,7 @@ cards:
   - id: town.habit.weight
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     beats:
@@ -1027,7 +1027,7 @@ cards:
   - id: town.habit.early-start
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     beats:
@@ -1042,7 +1042,7 @@ cards:
   - id: town.habit.remembering
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.voice: { none: [mean, cold-certain, indifferent] } }
     beats:
@@ -1061,7 +1061,7 @@ cards:
   - id: town.habit.blue-potions
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -1078,7 +1078,7 @@ cards:
   - id: town.habit.wrong-way
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.voice: { none: [cold-certain, arrogant] } }
     needs:
@@ -1095,7 +1095,7 @@ cards:
   - id: town.town.calling-out
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.voice: { any: [vain, grand, teasing, hearty, eager] } }
     beats:

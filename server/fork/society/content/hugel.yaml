@@ -27,7 +27,7 @@ cards:
   - id: hugel.town.races
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -55,7 +55,7 @@ cards:
   - id: hugel.town.airship
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -85,7 +85,7 @@ cards:
   - id: hugel.town.odin-boat
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -113,7 +113,7 @@ cards:
   - id: hugel.town.randgris
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -143,7 +143,7 @@ cards:
   - id: hugel.town.old-folks
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -169,7 +169,7 @@ cards:
   - id: hugel.town.beach-tree
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -199,7 +199,7 @@ cards:
   - id: hugel.town.mastela
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -227,7 +227,7 @@ cards:
   - id: hugel.town.firecrackers
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -260,7 +260,7 @@ cards:
   - id: hugel.town.abyss-column
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -288,7 +288,7 @@ cards:
   - id: hugel.town.armor-shop
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -315,7 +315,7 @@ cards:
   - id: hugel.town.south-field
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -342,7 +342,7 @@ cards:
   - id: hugel.town.hunter-guild
     tier: contextual
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Hunter, Sniper] } }
     needs:
@@ -372,7 +372,7 @@ cards:
   - id: hugel.square.notice
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -400,7 +400,7 @@ cards:
   - id: hugel.square.collector
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -425,7 +425,7 @@ cards:
   - id: hugel.square.noble
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -454,7 +454,7 @@ cards:
   - id: hugel.square.stream
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -485,7 +485,7 @@ cards:
   - id: hugel.square.tool-shop
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -513,7 +513,7 @@ cards:
   - id: hugel.square.red-bottle
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -540,7 +540,7 @@ cards:
   - id: hugel.square.busy
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -571,7 +571,7 @@ cards:
   - id: hugel.exchange.bingo
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -614,7 +614,7 @@ cards:
   - id: hugel.exchange.hunter-greeting
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -662,7 +662,7 @@ cards:
   - id: hugel.exchange.cow
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -703,7 +703,7 @@ cards:
   - id: hugel.exchange.barrel
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }

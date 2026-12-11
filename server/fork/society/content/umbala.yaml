@@ -23,7 +23,7 @@ cards:
   - id: umbala.town.language
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -62,7 +62,7 @@ cards:
   - id: umbala.town.masks
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -90,7 +90,7 @@ cards:
   - id: umbala.town.bungee
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -122,7 +122,7 @@ cards:
   - id: umbala.town.tree-shooters
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -151,7 +151,7 @@ cards:
   - id: umbala.town.tree-golems
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -180,7 +180,7 @@ cards:
   - id: umbala.town.niflheim
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -211,7 +211,7 @@ cards:
   - id: umbala.town.comodo-road
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -243,7 +243,7 @@ cards:
   - id: umbala.town.weapon-shop
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -270,7 +270,7 @@ cards:
   - id: umbala.town.tool-shop
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -303,7 +303,7 @@ cards:
   - id: umbala.town.shaman
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -330,7 +330,7 @@ cards:
   - id: umbala.town.gryphon
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -359,7 +359,7 @@ cards:
   - id: umbala.town.north-bridge
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -386,7 +386,7 @@ cards:
   - id: umbala.square.kafra-trunk
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -415,7 +415,7 @@ cards:
   - id: umbala.square.joker
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -441,7 +441,7 @@ cards:
   - id: umbala.square.flowers
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -467,7 +467,7 @@ cards:
   - id: umbala.square.roof
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -492,7 +492,7 @@ cards:
   - id: umbala.square.shouts
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -520,7 +520,7 @@ cards:
   - id: umbala.exchange.bungee
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -558,7 +558,7 @@ cards:
   - id: umbala.exchange.utan
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -596,7 +596,7 @@ cards:
   - id: umbala.exchange.leaf
     tier: contextual
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7, speaker.job: { any: [Priest, High Priest] } }
@@ -630,7 +630,7 @@ cards:
   - id: umbala.exchange.tree-trip
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }

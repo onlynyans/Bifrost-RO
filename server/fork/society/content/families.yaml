@@ -36,7 +36,7 @@ cards:
   - id: family.swordman.knight-test
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Knight, Lord Knight] } }
     beats:
@@ -51,7 +51,7 @@ cards:
   - id: family.swordman.devotion
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Crusader, Paladin] } }
     beats:
@@ -68,7 +68,7 @@ cards:
   - id: family.swordman.front
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.family: { any: [swordman] } }
     beats:
@@ -103,7 +103,7 @@ cards:
   - id: family.swordman.two-hand
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Knight, Lord Knight] } }
     beats:
@@ -118,7 +118,7 @@ cards:
   - id: family.swordman.grand-cross
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Crusader, Paladin] } }
     beats:
@@ -135,7 +135,7 @@ cards:
   - id: family.mage.blue-gems
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a:
         speaker.job: { any: [Wizard, High Wizard] }
@@ -169,7 +169,7 @@ cards:
   - id: family.mage.geffen-tower
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.family: { any: [mage] } }
     beats:
@@ -204,7 +204,7 @@ cards:
   - id: family.mage.sage-free-cast
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Sage, Professor] } }
     beats:
@@ -219,7 +219,7 @@ cards:
   - id: family.mage.yellow-gems
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a:
         speaker.job: { any: [Sage, Professor] }
@@ -236,7 +236,7 @@ cards:
   - id: family.mage.glass
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Wizard, High Wizard] } }
     beats:
@@ -257,7 +257,7 @@ cards:
   - id: family.archer.double-strafe
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Hunter, Sniper] } }
     beats:
@@ -282,7 +282,7 @@ cards:
   - id: family.archer.sniper
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Sniper] } }
     beats:
@@ -297,7 +297,7 @@ cards:
   - id: family.archer.arrows
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Hunter, Sniper] } }
     beats:
@@ -320,7 +320,7 @@ cards:
   - id: family.archer.ensemble
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Bard, Dancer, Clown, Gypsy] } }
     beats:
@@ -341,7 +341,7 @@ cards:
   - id: family.archer.songs
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Bard, Dancer, Clown, Gypsy] } }
     beats:
@@ -368,7 +368,7 @@ cards:
   - id: family.archer.dancer-test
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Dancer, Gypsy] } }
     beats:
@@ -383,7 +383,7 @@ cards:
   - id: family.acolyte.blessing-offer
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a:
         speaker.job: { any: [Priest, High Priest] }
@@ -404,7 +404,7 @@ cards:
   - id: family.acolyte.sanctuary
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Priest, High Priest] } }
     beats:
@@ -423,7 +423,7 @@ cards:
   - id: family.acolyte.resurrection
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Priest, High Priest] } }
     beats:
@@ -446,7 +446,7 @@ cards:
   - id: family.acolyte.spheres
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Monk, Champion] } }
     beats:
@@ -469,7 +469,7 @@ cards:
   - id: family.acolyte.asura
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Monk, Champion] } }
     beats:
@@ -492,7 +492,7 @@ cards:
   - id: family.acolyte.healing-tired
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Priest, High Priest] } }
     beats:
@@ -511,7 +511,7 @@ cards:
   - id: family.merchant.adrenaline
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Blacksmith, Whitesmith] } }
     beats:
@@ -526,7 +526,7 @@ cards:
   - id: family.merchant.mammonite
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Blacksmith, Whitesmith, Alchemist, Creator] } }
     beats:
@@ -559,7 +559,7 @@ cards:
   - id: family.merchant.chemical-protection
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Alchemist, Creator] } }
     beats:
@@ -574,7 +574,7 @@ cards:
   - id: family.merchant.hammer-fall
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Blacksmith, Whitesmith] } }
     beats:
@@ -587,7 +587,7 @@ cards:
   - id: family.merchant.homunculus
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Alchemist, Creator] } }
     beats:
@@ -602,7 +602,7 @@ cards:
   - id: family.merchant.potions
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Alchemist, Creator] } }
     beats:
@@ -619,7 +619,7 @@ cards:
   - id: family.thief.katar
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Assassin, Assassin Cross] } }
     beats:
@@ -634,7 +634,7 @@ cards:
   - id: family.thief.cloaking
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Assassin, Assassin Cross] } }
     beats:
@@ -647,7 +647,7 @@ cards:
   - id: family.thief.edp
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Assassin Cross] } }
     beats:
@@ -660,7 +660,7 @@ cards:
   - id: family.thief.back-stab
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Rogue, Stalker] } }
     beats:
@@ -675,7 +675,7 @@ cards:
   - id: family.thief.intimidate
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Rogue, Stalker] } }
     beats:
@@ -688,7 +688,7 @@ cards:
   - id: family.thief.test
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.family: { any: [thief] } }
     beats:
