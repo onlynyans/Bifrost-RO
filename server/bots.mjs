@@ -238,6 +238,7 @@ export async function runBots({
   const companions = !battleground && saved.length ? (await worldStore(root).read()).companions : undefined
   const roster = customRoster ?? (battleground ? planBattlegroundRoster(count, saved, battleground.tier) : planRoster(count, saved, companions))
   const rosterUsers = new Set(roster.map(bot => bot.username))
+  if (!customRoster) await import(new URL("./fork/zeny.mjs", import.meta.url).href).then(zeny => zeny.refill({ roster, root, database, log })).catch(error => { if (error?.code !== "ERR_MODULE_NOT_FOUND" || error.url !== new URL("./fork/zeny.mjs", import.meta.url).href) log(`Bifrost fork: the zeny refill is off (${error?.message ?? error})`) }) // Bifrost fork: every bot signed out gets its zeny back to 5,000,000 at each start while the fork's switch is on (fork/zeny.mjs).
   const save = customRoster ? async () => {} : async () => {
     // Saved bots the roster no longer uses are kept, so their accounts are found again if it grows.
     const all = [...roster, ...saved.filter(old => !rosterUsers.has(old.username))]
