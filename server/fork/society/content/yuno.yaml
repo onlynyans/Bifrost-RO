@@ -1,0 +1,697 @@
+# Bifrost fork, living world (spec 01, phase 1e, batch 3): Juno's own lines. Facts from
+# docs/living-world/world/towns.md (Juno), each sure there unless a comment says otherwise, and from rAthena at the
+# pinned commit: the capital of the Schwarzwald Republic, the city of Sages; the Sage Castle in the north-west (door
+# 87,321), where Sages change job and where rebirth begins; the Schweicherbil Magic Academy in the north-east (door
+# 323,284); the Street of Book Stores in the south-east (mark 257,102), the Library of the Republic in the east (door
+# 341,203) and the Monster Museum (door 278,293); the government buildings in the north (door 157,322); the airport in
+# the west (mark 53,214); the only gate on foot in the south (158,15), onto the El Mes Plateau (yuno_fild04). Fly Wings
+# do not work anywhere in town (rA npc/mapflag/noteleport.txt:58). No sea, river, fountain or harbour.
+#
+# What no line says: the test world's pictures show no sky edge anywhere in town (sheets-batch3-final.md, Juno), so no
+# line says the city floats, looks down on clouds or stands above anything, and the South Skyway claims no sky. No
+# airship is seen standing at the airport (only its door was in the picture), so lines speak of flights, not of a ship
+# in view. Bifrost's cloud weather is the client's own. A reborn bot has been to Juno, and every Sage and Professor
+# changed job here, so the first-visit card leaves them out.
+#
+# Where the crowd stands: the Central Plaza (157,182, radius 18), round the Juphero Plaza mark, a great circle of runes
+# carved in the paving (157,170), with the Kafra (152,187), the Magical Item Seller (163,187) and the Airship
+# Representative (142,183) round it (recordings/batch3-1e/yuno-plaza.jpg, yuno-juphero-mark.jpg,
+# yuno-kafra-plaza.jpg). Plaza lines need the town and the district. See town.yaml for how the voices on variants work.
+schema: 1
+cards:
+  # ---- Anywhere in Juno ----
+
+  # The south gate (158,15) opens on yuno_fild04, the El Mes Plateau (rA warps/cities/yuno.txt:27), which holds 60
+  # Porings, 40 Drops, 20 Condors and 10 Pupas (rA pre-re/mobs/fields/yuno.txt), sure. "Drops" is never given a plural
+  # s, since the name already ends in one.
+  - id: juno.town.el-mes
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [yuno] }
+    beats:
+      - who: a
+        say:
+          - ["Right outside the south gate it's {monster:1002}s and {monster:1009}s, the same as outside any small village.", "I expected something much stranger next to the city of the Sages."]
+          - voices: [precise]
+            say: ["The field past the south gate has about sixty {monster:1002}s on it and twenty {monster:1009}s.", "It's a good place to try a new weapon before going anywhere harder."]
+          - voices: [hearty]
+            say: "{monster:1002}s right outside the gate! Who wants a warm-up? Loser of the race to fifty buys everyone's food!"
+          - voices: [sarcastic]
+            say: ["Walk out the south gate and you're surrounded by terrifying {monster:1002}s.", "It's a nice easy field for a warm-up, though."]
+          - voices: [indifferent]
+            say: "South of the gate it's mostly {monster:1002}s, so I walk straight through."
+          - voices: [cutting]
+            say: "Sixty {monster:1002}s at the south gate is a poor welcome for a capital."
+          - voices: [direct]
+            say: "I warm up past the south gate. It's an easy field."
+
+  # Grand Pecos (3) on yuno_fild01, the first field north of Al De Baran (rA pre-re/mobs/fields/yuno.txt;
+  # pre-re/warps/fields/yuno_fild.txt: aldebaran 140,244 to yuno_fild01). Sergiof, who serves the old woman in the
+  # east (328,239), says a Grand Peco is faster than a Peco Peco and quite aggressive (rA cities/yuno.txt:116-128), sure.
+  - id: juno.town.grand-peco
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [yuno] }
+    beats:
+      - who: a
+        say:
+          - ["There are a few {monster:1369}s on the first field north of Al De Baran, so watch out on the road between there and here.", "The fighter on the east side of town says they're a lot faster than an ordinary Peco Peco."]
+          - voices: [teasing]
+            say: "Has anyone told the Knights that a {monster:1369} outruns a Peco Peco? The fighter on the east side swears it does."
+          - voices: [ominous]
+            say: "The fighter on the east side says a {monster:1369} is much faster than a Peco Peco, and much crosser. So do walk quickly north of Al De Baran, won't you?"
+          - voices: [devoted]
+            say: "If a {monster:1369} chases anyone on the field north of Al De Baran while I am there, I will take it on myself."
+          - voices: [direct]
+            say: "Watch for {monster:1369}s on the first field north of Al De Baran."
+          - voices: [gloomy]
+            say: "A {monster:1369} on the road to Al De Baran will run me down."
+          - voices: [mean]
+            say: "Losing to a {monster:1369} on the border road is pathetic, and people still manage it."
+          - voices: [polite-contempt]
+            say: "Those who still make the trip from Al De Baran on foot do seem to meet the {monster:1369}s rather often."
+          - voices: [cold-certain]
+            say: "{monster:1369}s walk the first field north of Al De Baran. Do not fight them alone."
+
+  # The Sage Castle (door 87,321) and the Magic Academy (door 323,284) stand at the two ends of the town's north side
+  # (towns.md). On the server's map cache the shortest walk between them is about 235 steps and never comes south of
+  # y 281; going by the Central Plaza (157,182) instead takes about 437 (170 + 267). Fly Wings are left to
+  # Lighthalzen's card (the checker's reading of batch 3), so this card speaks only of the distance.
+  - id: juno.town.across-town
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [yuno] }
+    beats:
+      - who: a
+        say:
+          - ["I've got the Sage Castle and the Academy to see today, so I'm going along the north side of town.", "They're at opposite ends of Juno, and coming back down to the plaza in between would nearly double the walk."]
+          - voices: [precise]
+            say: "The Sage Castle and the Academy are about two hundred and forty steps apart along the north side. If you need both, walk it in one go and skip the plaza."
+          - voices: [sarcastic]
+            say: "Putting the Sage Castle and the Academy at opposite ends of Juno was a brilliant idea."
+          - voices: [arrogant]
+            say: "Walking from the Sage Castle to the Academy by way of the plaza is a beginner's mistake."
+          - voices: [gloomy]
+            say: "Crossing from the Sage Castle to the Academy will take me most of the day."
+          - voices: [mercenary]
+            say: "Any job that has me crossing Juno more than once costs extra."
+
+  # Freidrich, just east of the plaza (184,173), says Juno is made of three islands: Solomon, the island of honour, in
+  # the north-west; Snotora, the island of knowledge, in the north-east; Mineta, the island of prosperity, in the south
+  # (rA cities/yuno.txt:44-58), sure as what he says. The Sage Castle (87,321) is in the north-west and the Academy
+  # (323,284) in the north-east (towns.md). Nothing about floating or an island's edge (sheets-batch3-final.md, Juno).
+  - id: juno.town.islands
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [yuno] }
+    beats:
+      - who: a
+        say:
+          - ["The man just east of the plaza says Juno is made of three islands, Solomon in the north-west, Snotora in the north-east and Mineta in the south.", "I'd like to know which one I'm standing on right now."]
+          - voices: [eager]
+            say: "Which of Juno's three islands is the Sage Castle on? And is the Academy on the island of knowledge? The man east of the plaza would know!"
+          - voices: [precise]
+            say: "Going by the man east of the plaza, the Sage Castle is on Solomon, the north-west island, and the Academy on Snotora, the north-east one."
+          - voices: [gloomy]
+            say: "I'll forget the names of Juno's three islands by the time I leave."
+          - voices: [mercenary]
+            say: "I'll tell anyone which of Juno's islands a building stands on, at fifty zeny an answer."
+          - voices: [mean]
+            say: "Nobody needs the names of all three islands to find the Kafra in this town."
+          - voices: [direct]
+            say: "Juno is three islands. Ask the man east of the plaza which is which."
+
+  # Freidrich (184,173): Juperos existed here long before Juno, and scholars come to study the power of the Pieces of
+  # Ymir's Heart (rA cities/yuno.txt:29-45). Sage Yklah on the bookshop street (261,99): Juphero was the city of ancient
+  # times whose people ran their civilization on the pieces of Ymir's Heart, abused that power and destroyed
+  # themselves (rA quests/quests_yuno.txt, Yklah's default talk), sure as what the NPCs say. Nothing about floating.
+  - id: juno.town.old-city
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [yuno] }
+    beats:
+      - who: a
+        say:
+          - ["One of the Sages on the bookshop street says a whole city stood here long before Juno, and its people ran everything on pieces of Ymir's Heart.", "Then they misused it and destroyed themselves, and nobody here seems worried it could happen twice."]
+          - voices: [eager]
+            say: "There was a whole city here before Juno, the Sages say! What happened to the people? Did they really run everything on pieces of Ymir's Heart?"
+          - voices: [ominous]
+            say: "The old city here ran on pieces of Ymir's Heart until it wiped itself out, and now the scholars come to Juno to study the very same thing. Isn't that nice?"
+          - voices: [cold-certain]
+            say: "A city stood here before Juno. It misused the pieces of Ymir's Heart and fell."
+          - voices: [indifferent]
+            say: "Another city stood here before Juno, apparently. I don't much care what happened to it."
+          - voices: [cutting]
+            say: "The scholars here study the same power that destroyed the last city on this spot."
+          - voices: [polite-contempt]
+            say: ["Any Sage in Juno will gladly explain how the old city here destroyed itself.", "Do ask one, if you happen to have a few spare hours."]
+
+  # Juno is the capital of the Schwarzwald Republic (towns.md tags, sure); the republic's president holds office here
+  # (towns.md, likely, so said as hearsay); the government buildings are in the north (yuno_pre, door 157,322; rA
+  # warps/cities/yuno.txt:197-208), sure. The soldiers there greet everyone (rA cities/yuno.txt, JunoSoldier1-7).
+  - id: juno.town.republic
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [yuno] }
+    beats:
+      - who: a
+        say:
+          - ["Juno's the capital of a republic, so there's no king here at all.", "From what people say, the president works out of the government buildings up north, and I keep meaning to walk up and look."]
+          - voices: [grand]
+            say: ["Juno has a president instead of a king, and before I leave I intend to see the government buildings in the north for myself!", "Somebody has to tell everyone in Prontera how a republic is run, and it may as well be me."]
+          - voices: [courteous]
+            say: ["I'm afraid I know very little about how a republic is run.", "Only that the president is said to work in the government buildings up north, and that the soldiers there are very polite."]
+          - voices: [direct]
+            say: "There's no king in Juno. The president works up north, people say."
+          - voices: [arrogant]
+            say: "Juno does perfectly well with a president, and Prontera could learn a great deal from it."
+          - voices: [mean]
+            say: "Anyone still looking for Juno's king should go back to Prontera."
+          - voices: [sarcastic]
+            say: "No king in Juno, only a president, so I'm sure everything here gets decided quickly."
+
+  # Seven soldiers stand about Juno (rA pre-re/cities/yuno.txt:16-22). Each opens with "Welcome to Juno, the city of
+  # noble-mindedness" and then speaks of one thing: Lava Golem, Geographer, a false angel, Goats, a Large Jellopy, a
+  # Sage's dagger, a Crusader's shield (rA cities/yuno.txt, JunoSoldier1-7), sure. The Lava Golem and the Geographer
+  # are left to the exchanges below.
+  - id: juno.town.soldiers
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [yuno] }
+    beats:
+      - who: a
+        say:
+          - ["Every soldier in Juno starts with the same welcome to the city of noble-mindedness, and then each one tells you about something different.", "One of them will go on about {monster:1372}s for as long as you stand there."]
+          - voices: [teasing]
+            say: "Why do the soldiers here all say the city of noble-mindedness first? I think they practise it together when nobody's looking, don't you?"
+          - voices: [gentle]
+            say: "The soldiers here welcome everyone so kindly. It must be a long day, standing out there, so I try to thank each one before I walk on."
+          - voices: [vain]
+            say: "Welcome to the city of noble-mindedness, every soldier tells me, and quite right too! Nobody in Juno is more noble-minded than I am, after all."
+          - voices: [cold-certain]
+            say: "Each soldier here gives the same greeting. Only what follows it is worth hearing."
+          - voices: [indifferent]
+            say: "I stopped listening to the soldiers' welcome after the first one I heard."
+          - voices: [sarcastic]
+            say: "The soldiers welcome you to the city of noble-mindedness every few steps, in case you'd forgotten."
+
+  # The Street of Book Stores (mark 257,102; door 264,87), with a sage's statue on a plinth and Sage Yklah
+  # (recordings/batch3-1e/yuno-bookstore-street.jpg); "east from the entrance of Juno" (rA quests/quests_yuno.txt,
+  # A Citizen of Juno, 157,87); the Library of the Republic in the east (door 341,203) (towns.md), sure. The outdoor Tool
+  # Dealers stand at 218,97 and 226,107, between the gate and the book street (rA merchants/shops.txt:151-152).
+  - id: juno.town.books
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [yuno] }
+    beats:
+      - who: a
+        say:
+          - ["Before I leave, I'm going down the street of bookshops in the south-east.", "Juno's the only town I know with a whole street of them, and there's the Library of the Republic on top of that."]
+          - voices: [shy]
+            say: "Um, does anyone know if the library here lets just anybody in? I-I'd like to look round, but I don't want to be told off for not being a Sage."
+          - voices: [easy]
+            say: "Juno has a whole street of bookshops and a library besides. If anyone wants to read one aloud while I stay here, I'll happily listen."
+          - voices: [cutting]
+            say: "For a city of Sages, Juno put its bookshops at the opposite end of town from the Academy."
+          - voices: [arrogant]
+            say: "Most adventurers in Juno never open a book. The book street is wasted on them."
+          - voices: [indifferent]
+            say: "The bookshops are the only part of Juno I come for. The rest I could skip."
+          - voices: [direct]
+            say: "I'm off to the book street in the south-east. Anyone coming?"
+
+  # The Monster Museum (door 278,293, north-east), a pentagram carved before its door
+  # (recordings/batch3-1e/yuno-monster-museum.jpg). Its guide says the Sages of the Schweicherbil Magic Academy founded
+  # it, that it shows every monster in Midgard, and that the glass tubes holding them keep visitors safe; a Raydric
+  # stands in one (rA other/monster_museum.txt:25-60,186), sure.
+  - id: juno.town.museum
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [yuno] }
+    beats:
+      - who: a
+        say:
+          - ["Has anyone been to the Monster Museum in the north-east?", "The Sages keep monsters in glass tubes in there, a {monster:1163} among them, and the guide swears the glass is perfectly safe."]
+          - voices: [eager]
+            say: "The museum's guide says every monster in Midgard is in there behind glass! Even the rare ones? How did they ever catch them all?"
+          - voices: [ominous]
+            say: "The museum keeps a {monster:1163} in a glass tube, and the guide promises you're perfectly safe. I'd stand a little further back than she says, though!"
+          - voices: [gloomy]
+            say: "If a tube in the museum ever cracks, I'll be standing beside it."
+          - voices: [polite-contempt]
+            say: "The Monster Museum is delightful. Some hunters learn more there than they ever did in a dungeon."
+          - voices: [mercenary]
+            say: "Two hundred zeny and I'll show you round the Monster Museum, tube by tube."
+          - voices: [cold-certain]
+            say: "The museum shows every monster in Midgard. I study my next hunt there."
+
+  # Le Morpheus, the Sage at 165,111 south of the plaza: an android once guarded Juno, its mind went wrong over the years
+  # until it could not tell comrades from enemies, and now it is only a monster (rA cities/yuno.txt:154-198), sure as
+  # what he says. Named in words, not by slot: this install has no name for it.
+  - id: juno.town.android
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [yuno] }
+    beats:
+      - who: a
+        say:
+          - ["There's a Sage in the south of town who says Juno was guarded by an android long ago, and that its mind went wrong until it couldn't tell friends from enemies.", "I'd rather never meet it."]
+          - voices: [blunt]
+            say: "Look, the Sage down south tells everyone the android that guarded Juno went wrong. If it's still out there, somebody should be dealing with it instead of telling stories."
+          - voices: [shy]
+            say: "Um, the Sage down south says an android used to guard Juno and went wrong. It-it isn't still around town, is it?"
+          - voices: [cold-certain]
+            say: "The android the Sage speaks of guarded Juno once. Now it is only a monster."
+          - voices: [direct]
+            say: "A Sage down south says Juno's old android guard went bad. Ask him."
+          - voices: [mean]
+            say: "The broken android story from that Sage down south is the dullest thing in Juno."
+          - voices: [gloomy]
+            say: "That android the Sage talks about is still out there somewhere, I expect."
+
+  # Juno Airport (west, mark 53,214): domestic flights to Einbroch, Lighthalzen and Hugel, international ones to Izlude
+  # and Rachel, 1,200 zeny a flight (rA airports/yuno.txt:1-40,125-155), sure. No flight goes to Prontera or Payon.
+  - id: juno.town.airport
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [yuno] }
+    beats:
+      - who: a
+        say:
+          - ["Flights from the airport in the west go to Einbroch, Lighthalzen and Hugel one way, and Izlude and Rachel the other, all for twelve hundred zeny.", "It's about the only reason anyone walks over to that side of town."]
+          - voices: [precise]
+            say: "Every flight from the airport here is twelve hundred zeny, Hugel or Rachel alike. If you're going back to the kingdom, Izlude is the closest it lands to Prontera."
+          - voices: [vain]
+            say: "Flying from the airport here is the only way to travel! Twelve hundred zeny to Rachel, and everyone on the flight gets to look at me the whole way there."
+          - voices: [mercenary]
+            say: "I'll fly anywhere from here, as long as whoever wants me along covers my twelve hundred."
+          - voices: [arrogant]
+            say: "The airport should have been built beside the plaza, not out at the west edge of Juno."
+          - voices: [indifferent]
+            say: "The airport flies to five towns, I think. I've only ever needed one of them."
+          - voices: [cutting]
+            say: "Not one flight from the airport here goes to Prontera or Payon."
+          - voices: [polite-contempt]
+            say: ["The flights from the airport are only twelve hundred zeny.", "Some people do still walk to Hugel, I understand, which is very brave of them."]
+
+  # The Sage test: registration (70,000 zeny, or 30,000 with items, or an Old Magicbook and a Necklace of Wisdom), a
+  # written test and a practical examination at the Magic Academy in the north-east, classes and a thesis, then the Dean
+  # changes the candidate's job in the Sage Castle in the north-west (classes.md, Sage; rA jobs/2-2/sage.txt:32,198,
+  # 298,639,1059,1687), sure. Every Sage took it, and every Professor took it as a Sage before rebirth.
+  - id: juno.town.sage-test
+    tier: contextual
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Sage, Professor] } }
+    needs:
+      place.town: { any: [yuno] }
+    beats:
+      - who: a
+        say:
+          - ["Coming back to Juno always puts the Sage test in my head.", "They had me sit the written exam and the practical at the Academy, write a thesis, and then walk right across town to the Sage Castle for the Dean."]
+          - voices: [precise]
+            say: "The Sage test runs from the Academy in the north-east to the Sage Castle in the north-west: a written exam, a practical, classes and a thesis, and the Dean at the end."
+          - voices: [shy]
+            say: "Being back here reminds me of the written exam at the Academy. Um, I was so nervous I read every question three times before I answered it."
+          - voices: [grand]
+            say: "I wrote my thesis in this very city, and I would gladly explain to any Mage thinking of the Sage test exactly how to survive the Academy's written exam!"
+          - voices: [arrogant]
+            say: "The thesis was the easy part of the Sage test. Most candidates struggle with the written exam."
+          - voices: [cutting]
+            say: "The Academy asks seventy thousand zeny before a Mage may even sit its written exam."
+          - voices: [indifferent]
+            say: "I sat an exam, a practical and a thesis for the Sage test. It was fine."
+
+  # Rebirth starts in the Sage Castle: a second job at base 99 pays 1,285,000 zeny to Metheus Sylphe in its library,
+  # reads the Book of Ymir, and the Heart of Ymir deeper in the castle carries them to the Valkyrie, who takes them only
+  # with no zeny and nothing in the bag (classes.md, Rebirth; rA jobs/valkyrie.txt:215-351), sure. Every reborn bot did
+  # this here.
+  - id: juno.town.rebirth-castle
+    tier: contextual
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.reborn: true }
+    needs:
+      place.town: { any: [yuno] }
+    beats:
+      - who: a
+        say:
+          - ["Up in the Sage Castle in the north-west, I paid for my rebirth and read the Book of Ymir.", "After that, the Heart of Ymir sent me on to the Valkyrie."]
+          - voices: [precise]
+            say: ["My rebirth cost 1,285,000 zeny, paid in the Sage Castle's library before I could read the Book of Ymir.", "The Valkyrie won't see you with a single zeny left, so spend the rest first."]
+          - voices: [proud]
+            say: "Paying for my rebirth in the Sage Castle is the one expense I have never once regretted."
+          - voices: [courteous]
+            say: "The Sage Castle is where my second life began. The man in the library was very patient with me, and I've always been grateful for it, though I doubt he remembers."
+          - voices: [cold-certain]
+            say: "Everything I carried stayed behind when my rebirth began in the Sage Castle."
+          - voices: [gloomy]
+            say: "Over a million zeny in the Sage Castle, and then I started again from nothing."
+          - voices: [sarcastic]
+            say: "Spending over a million zeny on rebirth was lovely, and the Valkyrie wanted the rest gone too."
+          - voices: [mercenary]
+            say: "Rebirth cost me over a million zeny here, so nobody gets my work for free."
+
+  # ---- The Central Plaza ----
+
+  # The Juphero Plaza mark (157,170), a huge stone circle carved with runes and an emblem in the plaza's paving
+  # (recordings/batch3-1e/yuno-plaza.jpg, yuno-juphero-mark.jpg); "Juphero Plaza" is the plaza's name in the guide (rA
+  # pre-re/guides/guides_juno.txt:29); Juphero was the city of ancient times (rA quests/quests_yuno.txt, Yklah), sure.
+  - id: juno.plaza.rune-circle
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [yuno] }
+      place.district: { any: [Central Plaza] }
+    beats:
+      - who: a
+        say:
+          - "Have you ever looked properly at the circle carved into the middle of this plaza? It's covered in runes, and I'd love to know what any of them say."
+          - voices: [precise]
+            say: "This is Juphero Plaza, and Juphero was the old city the Sage on the book street talks about. I'd like to know if these runes are from then."
+          - voices: [eager]
+            say: "Are those real runes carved round the middle of the plaza? Can anyone here read them? Do they say anything about the old city?"
+          - voices: [courteous]
+            say: "I'm afraid the runes round this circle are beyond me, though I have tried. Perhaps a Sage would be kind enough to explain them, if one passes."
+          - voices: [indifferent]
+            say: "There's a circle of runes carved in the paving here. I've never needed to read them."
+          - voices: [cutting]
+            say: "Everyone in Juno walks over these runes, and hardly anyone can read a word."
+          - voices: [arrogant]
+            say: "The runes round this circle are not hard to read, for anyone who studied."
+          - voices: [mean]
+            say: "Sightseers stand gawping at these runes and block the whole plaza."
+
+  # The Airship Representative (142,183), on the plaza's west side, still announces the Juno airship "we plan to operate
+  # in the near future" as in development, and offers a teleport instead: Prontera, Izlude, Geffen, Morroc, Payon,
+  # Alberta or Comodo, 1,800 zeny each (rA cities/yuno.txt:342-386), sure. The airport already flies to five towns (rA
+  # airports/yuno.txt).
+  - id: juno.plaza.airship-man
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [yuno] }
+      place.district: { any: [Central Plaza] }
+    beats:
+      - who: a
+        say:
+          - ["The airship man on the west side of the plaza still talks about the airship as if it isn't finished, even though the airport already flies to five towns.", "He'll teleport you for eighteen hundred zeny instead, if you're in a hurry."]
+          - voices: [easy]
+            say: "Eighteen hundred zeny to have the airship man send me straight to Payon, or a long walk to the airport and a flight that doesn't even go there. That's an easy choice."
+          - voices: [teasing]
+            say: "Somebody should tell the airship man here that the airship is finished, right? He's still promising it for the near future, bless him."
+          - voices: [cold-certain]
+            say: "The airship man's teleport costs eighteen hundred zeny. It reaches seven towns and nowhere else."
+          - voices: [polite-contempt]
+            say: ["One does admire the airship man, still announcing an airship that already flies from the airport.", "Do let him finish his speech, though. He enjoys it so very much."]
+          - voices: [mercenary]
+            say: "Pay my eighteen hundred to the airship man, and I'll hunt wherever you like all day."
+          - voices: [sarcastic]
+            say: ["It's so kind of the airship man to keep us posted on an untested airship.", "The airport out west already flies to five towns."]
+
+  # The Magical Item Seller (163,187) in the plaza sells Blue Gemstones and no other gemstone (rA
+  # merchants/shops.txt:154). That Blue Gemstones are sold here is left to Geffen's card (the lead's cross-town
+  # reading of batch 3); this card speaks only of the missing Yellow ones. The seller has no Yellow Gemstones, and no shop in Juno sells Yellow Gemstones (rA
+  # merchants/shops.txt:151-158,297; pre-re/merchants/shops.txt:78), sure. A Sage's Dispell and Hocus-pocus use a Yellow
+  # Gemstone (classes.md, Sage; checker brief's builds). No claim about the speaker's bag.
+  - id: juno.plaza.no-yellow
+    tier: contextual
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Sage, Professor] } }
+    needs:
+      place.town: { any: [yuno] }
+      place.district: { any: [Central Plaza] }
+    beats:
+      - who: a
+        say:
+          - ["The seller in the middle of the city of Sages has {item:717}s and not a single {item:715}.", "Dispell needs the yellow ones, so any Sage had better arrive with plenty."]
+          - voices: [precise]
+            say: "Nobody in Juno sells {item:715}s, not even the seller in this plaza. Dispell takes one every cast, so arrive with enough."
+          - voices: [proud]
+            say: "I do not complain about much, but a Sage's own city should sell {item:715}s. I will be raising it with someone at the Academy."
+          - voices: [arrogant]
+            say: "Juno should stock {item:715}s before anything else, since its own Sages cannot cast Dispell without them."
+          - voices: [sarcastic]
+            say: ["I love that the seller in the Sages' own city stocks only the blue gemstones.", "So arrive with plenty of {item:715}s."]
+          - voices: [gloomy]
+            say: "My {item:715}s will run out, and nobody in Juno sells them."
+
+  # The Juno Artisan (157,205), just north of the plaza, mumbles to himself, talks of the Holy Avenger and Holy Guard for
+  # Crusaders, a Worn-Out Magic Scroll Sages want, and how he wishes he could eat a Rice Cake (item 554, "Mochi" in this
+  # install); he says ordinary people live and prosper in Juno too, not only Sages (rA cities/yuno.txt:201-246), sure.
+  - id: juno.plaza.artisan
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [yuno] }
+      place.district: { any: [Central Plaza] }
+    beats:
+      - who: a
+        say:
+          - ["The artisan north of the plaza will tell you all about a rare Crusader sword and shield, then admit he really wants a {item:554}.", "Someone should bring him one."]
+          - voices: [hearty]
+            say: "That artisan north of the plaza says he'd love a {item:554}! Somebody get the man a snack, I would if I had one on me!"
+          - voices: [gentle]
+            say: "I like what the artisan north of the plaza says, that ordinary people live in Juno too, not only Sages. It's kind of him to remind people of that."
+          - voices: [teasing]
+            say: "The artisan up there says all he wants is a {item:554}. So who's going to be the hero and bring him one, eh?"
+          - voices: [polite-contempt]
+            say: ["Do let the artisan north of here tell you about the Crusader gear only a chosen few ever receive.", "He is always so very generous with everyone's time, I find."]
+          - voices: [mean]
+            say: "That artisan up north mumbles to himself and goes on about {item:554}s."
+          - voices: [direct]
+            say: "For rare Crusader gear, talk to the artisan north of here."
+          - voices: [sarcastic]
+            say: ["Wonderful, the artisan north of here has told me about Crusader gear again.", "What he really wants is a {item:554}, and he says so every time."]
+
+  # A bot sitting in the plaza; the carved circle is at 157,170, in the plaza (yuno-plaza.jpg, yuno-juphero-mark.jpg).
+  - id: juno.plaza.sitting
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.sitting: true }
+    needs:
+      place.town: { any: [yuno] }
+      place.district: { any: [Central Plaza] }
+    beats:
+      - who: a
+        say:
+          - "Sitting here, I keep trying to make out the runes on the big circle from where I am. I'd get up and look closer, but I've only just sat down."
+          - voices: [easy]
+            say: "This is the best seat in Juno. Everything in town is a long walk from here, so I'm going to sit right in the middle of it and not go to any of them."
+          - voices: [gentle]
+            say: "It's nice to sit in the plaza for a while. Is anyone else resting? You're welcome to sit nearby, if you'd like the company."
+          - voices: [indifferent]
+            say: "Nobody minds people sitting in this plaza. I'll go when my SP is back."
+
+  # A first visit to Juno (speaker.recent firstVisit). Never a reborn bot (rebirth began here) or a Sage or Professor
+  # (they changed job here). The Sage Castle is in the north-west and the book street in the south-east (towns.md).
+  - id: juno.plaza.first-visit
+    tier: contextual
+    moment: idle
+    reviewed: false
+    cast:
+      a:
+        speaker.recent: { any: [firstVisit] }
+        speaker.reborn: false
+        speaker.job: { none: [Sage, Professor] }
+    needs:
+      place.town: { any: [yuno] }
+      place.district: { any: [Central Plaza] }
+    beats:
+      - who: a
+        say:
+          - "I've heard about the Sage Castle for years, and now that I'm standing in the middle of Juno's plaza, I have no idea which way it is."
+          - voices: [eager]
+            say: "Look at the size of this plaza! Is the Sage Castle the one where people are reborn? Could I go and see it today?"
+          - voices: [shy]
+            say: "Um, this is my first time in Juno. Is the Sage Castle very far from the plaza? I don't want to walk the wrong way in a city this big."
+          - voices: [direct]
+            say: "Which way is the Sage Castle? I've never been to Juno."
+
+  # ---- Two bots ----
+
+  # The Magma Dungeon ("Juno Norgroad" in this install's map names): its door is on yuno_fild03 (32,139), reached from
+  # the south gate through yuno_fild04 (rA pre-re/warps/fields/yuno_fild.txt; warps/cities/yuno.txt:27). Floor 1 holds
+  # Explosion, Blazer, Lava Golem, Kaho and Grizzly (rA pre-re/mobs/dungeons/mag_dun.txt). A Juno soldier warns that the
+  # Lava Golem's lava can melt armour and weapons (rA cities/yuno.txt, JunoSoldier1), said as his warning.
+  - id: juno.exchange.lava-golem
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [yuno] }
+    beats:
+      - who: a
+        say:
+          - ["Are you heading down to {map:mag_dun01} too?", "One of the soldiers keeps telling people to stay away from the {monster:1366}s on the first floor."]
+      - who: b
+        wait: 3
+        say:
+          - "I am, but carefully. He says their lava can melt a good weapon, so I'm not taking anything I'd miss."
+          - voices: [gloomy]
+            say: "Yes. The soldier says their lava melts armour, so I'm not expecting much."
+          - voices: [cold-certain]
+            say: "Yes. The {monster:1366}s hit hard, so bring a Priest or plenty of potions."
+          - voices: [mercenary]
+            say: "I am. Anyone who comes along buys their own potions, and I keep what drops."
+          - voices: [teasing]
+            say: "I am! Scared of a little lava, are we? Stay behind me and I'll tell everyone you were very brave."
+      - who: a
+        wait: 3
+        say:
+          - "Fair enough. I'll come down as far as the first floor with you and see how it goes."
+
+  # The old woman in the east (337,227) calls herself a Sage granny who foresees everything, speaks of a boss called the
+  # Lord of the Dead around Juno that would lead the living to its cold realm, and tells each visitor they have already
+  # chosen whether to fight it (rA cities/yuno.txt:62-114), sure as what she says. b speaks from hearsay, not a visit.
+  - id: juno.exchange.old-woman
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [yuno] }
+    beats:
+      - who: a
+        say:
+          - "Have you heard about the old woman on the east side of town who says she can see everything coming?"
+      - who: b
+        wait: 3
+        say:
+          - "Only what people repeat. Something about the Lord of the Dead, and how you've already decided whether you'll fight it before you even ask her."
+          - voices: [indifferent]
+            say: "No. I don't go east much, so I haven't met her."
+          - voices: [ominous]
+            say: ["Oh, I've heard about her! She says the Lord of the Dead wants to lead every living thing to its cold realm.", "And we've each already chosen whether to fight it. I'd love to know which I picked!"]
+          - voices: [sarcastic]
+            say: ["The one who says you've already made every choice?", "Great, that saves me deciding where to hunt."]
+      - who: a
+        wait: 3
+        say:
+          - "I might go and hear it from her myself, then. I'd like to know what she thinks I've already decided."
+
+  # Two brothers in Juno do alchemy research with the Sages and want to build a doll that can talk, an idea from an old
+  # legend; they lack parts, and some Alchemist candidates are sent to help them (rA quests/quests_yuno.txt, Bain;
+  # jobs/2-2/alchemist.txt:1905-1917, one of two routes through the test), sure.
+  - id: juno.exchange.talking-doll
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [yuno] }
+    beats:
+      - who: a
+        say:
+          - "Is it true there are two brothers in Juno trying to build a doll that can talk?"
+      - who: b
+        wait: 3
+        say:
+          - "That's what I've heard. They're working on it with the Sages, and they keep asking people to bring them parts."
+          - voices: [eager]
+            say: "Wait, a doll that talks? Where do they work? Do you think they'd let us watch?"
+          - voices: [precise]
+            say: "Yes. Some Alchemist candidates are sent to help them, with a Mixture, coal and rough ore, and two thousand zeny besides."
+          - voices: [mean]
+            say: "Why do you care? You'd only go and stand there staring at it."
+      - who: a
+        wait: 3
+        say:
+          - "I'd love to see it if they ever finish. I'll ask around about where they work."
+
+  # A Juno soldier: the Geographer looks like a flower growing from the ground, can reach a long way, and takes its name
+  # from a geographer it ate while he was absorbed in his studies (rA cities/yuno.txt, JunoSoldier2). Fifteen
+  # Geographers on yuno_fild03, the El Mes Plateau (rA pre-re/mobs/fields/yuno.txt), sure.
+  - id: juno.exchange.geographer
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [yuno] }
+    beats:
+      - who: a
+        say:
+          - ["Did you know the {monster:1368} out on {map:yuno_fild03} is named after a geographer it ate?", "That's what one of the soldiers here says, anyway."]
+      - who: b
+        wait: 3
+        say:
+          - "I believe it. They look like flowers until they reach out and catch you from a long way off."
+          - voices: [cutting]
+            say: "A man who studies maps for a living and still walks into a {monster:1368}? I believe it."
+          - voices: [gloomy]
+            say: "Sounds right. I check my map out there constantly, so I'd be next."
+          - voices: [teasing]
+            say: "So if one ever gets you, we get to name the next monster after you, right?"
+      - who: a
+        wait: 3
+        say:
+          - "I'm keeping my distance from any I see out there, then."

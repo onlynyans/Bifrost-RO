@@ -1,0 +1,704 @@
+# Bifrost fork, living world (spec 01, phase 1e, batch 3): Veins' own lines. Facts from
+# docs/living-world/world/towns.md (Veins), the sheet in towns.yaml and its reviewer's notes (sheets-batch3-final.md),
+# and rAthena at the pinned commit (paths under npc/), each sure unless a comment says otherwise: a canyon town in the
+# desert of southern Arunafeltz, near the volcano Thor, whose people pray to Freya (pre-re/guides/guides_veins.txt;
+# cities/veins.txt); sand everywhere and plank bridges over the canyon's drops (seen in the test world, 2026-12-11);
+# no Kafra at all, only a Cool Event Corp. man by the square whose one teleport goes to Rachel for 2,200 zeny
+# (kafras/cool_event_corp.txt:198-202); the inn whose door is in the canyon wall behind plank bridges; the tool shop
+# up a plank bridge north of the square, where the Tool Dealer stands beside a fruit seller and a Blue Gemstone seller
+# (merchants/shops.txt:287-289; server/bots/errands.mjs); the tavern and the weapon shop on the west side; the
+# cargo-only airship dock in the north-east; Thor Volcano three fields out, and Atroce on two fields of the road north
+# to Rachel (pre-re/mobs/dungeons/thor_v.txt, pre-re/mobs/fields/veins.txt, pre-re/warps/fields/veins_fild.txt).
+#
+# The crowd stands in the Town Square (216,123, radius 16), on sand, with the Cool Event Corp. man (208,128), the post
+# box (218,123), the young man who offers directions (221,120) and the soap maker (227,127) round it. A line there needs
+# the Town Square district. Never: a Kafra or Kafra storage, a fountain, well or water in the square (the square stone
+# structure south of the crowd is not settled, so no line names it), a river or water to the west, the sea, a passenger
+# airship, a way into Thor Volcano by its main gate, heat or any weather, or Bifrost's own district names (the client never
+# shows them, so no line says "South Street"). Atroce (1785), Ifrit (1832) and Kasa (1833) now fill from the install, so
+# lines name them with {monster:ID} slots; no line gives Atroce's or Ifrit's respawn time, which Hugel's Randgris card keeps.
+# See town.yaml for how the voices on variants work.
+schema: 1
+cards:
+  # ---- Anywhere in Veins ----
+
+  # A man by a withered tree north of the square says it shows the town is short on water, and another says people
+  # here cherish water (cities/veins.txt:230-237, 278-285). Sand everywhere (towns.yaml, veins: everywhere: [sand]).
+  - id: veins.town.water
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [veins] }
+      place.features: { all: [sand] }
+    beats:
+      - who: a
+        say:
+          - "Everyone in {town} talks about water as if it were worth more than zeny. Spend a day out in this sand and you start to see their point."
+          - voices: [gentle]
+            say: "There's a man here who points to a withered tree to show how short {town} is on water. I hope the people here have enough to get by."
+          - voices: [hearty]
+            say: "Out in all this sand you learn to love a cup of plain water! I'd swap a whole plate of meat for one right now, and I'm not even joking."
+          - voices: [cold-certain]
+            say: "Water is scarce in {town}. Nobody here wastes it, and neither will I."
+          - voices: [indifferent]
+            say: "People here worry about water a lot. It doesn't really bother me."
+          - voices: [mean]
+            say: "Visitors moan about the dry ground here as if nobody warned them it's a desert."
+          - voices: [polite-contempt]
+            say: "{town} chose to settle somewhere with almost no water nearby. I do admire that sort of courage."
+          - voices: [sarcastic]
+            say: "I'm amazed a town built on sand ran short of water. I'll drink less here, then."
+
+  # Two townsfolk call cacti the most beautiful plants in the desert, and one has heard of a cactus that roams the
+  # desert making loud noises and can't believe it (cities/veins.txt:19-39, 138-151). Muka is a cactus (a Plant that
+  # drops Cactus Needles, db/pre-re/mob_db.yml), seventy of them on ve_fild01 (pre-re/mobs/fields/veins.txt).
+  - id: veins.town.cactus
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [veins] }
+    beats:
+      - who: a
+        say:
+          - "A cactus lover here has heard there's a cactus that walks about making noise, and he doesn't believe a word of it. Somebody should show him {monster:1055}."
+          - voices: [eager]
+            say: "A cactus out on the fields that walks around! Is that {monster:1055}? Does it really make that much noise?"
+          - voices: [teasing]
+            say: "Somebody should tell the cactus man at the south end about {monster:1055}. I bet he'd still call it beautiful, wouldn't he?"
+          - voices: [arrogant]
+            say: "The man here who doubts walking cacti has plainly never left {town}."
+          - voices: [direct]
+            say: "The walking cactus people talk about is {monster:1055}, out on the fields."
+          - voices: [shy]
+            say: "I think cacti are pretty too, like the man at the south end says. Just, um, not the ones out on the fields that walk at you..."
+
+  # Thor Volcano is entered from ve_fild03, reached from the fields past the north gate (warps/dungeons/thor_v.txt;
+  # pre-re/warps/fields/veins_fild.txt), three fields out. Floor 1 holds Magmaring, Fire Imp and Kasa; almost all of
+  # its monsters are Fire (Kasa and Salamander Fire 3 and boss-class, Fire Imp Fire 3, Magmaring Fire 2), and Knockers
+  # (Earth) fill floor 2 (pre-re/mobs/dungeons/thor_v.txt; db/pre-re/mob_db.yml). A level-76 spot (server/bots/world.mjs).
+  # Nothing says how the main entrance is; the sheet's notes say never to claim it can be used.
+  - id: veins.town.thor-volcano
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [veins] }
+    beats:
+      - who: a
+        say:
+          - "Thor Volcano is three fields out from {town}, and nearly everything inside it is fire. If anyone has a water weapon lying in storage, this is the place for it."
+          - voices: [caretaker]
+            say: "If any of you are going to Thor Volcano, take something against fire. Nearly everything down there burns, and I'd like to see you come back up."
+          - voices: [precise]
+            say: "The first floor of Thor Volcano is nearly all fire, but the second is mostly {monster:1838}, which is earth. Take a weapon for each."
+          - voices: [ominous]
+            say: "Thor Volcano is lovely and warm! Everything in it is made of fire, so if you go in with the wrong weapon you come out a little cooked, ha ha."
+          - voices: [cold-certain]
+            say: "Take a water weapon into Thor Volcano, or do not go in at all."
+          - voices: [gloomy]
+            say: "Everything in Thor Volcano burns. I'll last one floor, maybe two."
+          - voices: [mercenary]
+            say: "Thor Volcano costs more in potions than it pays, unless somebody's paying me to go in."
+
+  # Atroce, a level-82 boss, walks ve_fild01 (back 3 hours after it dies, plus up to 10 minutes) and ve_fild02 (back
+  # 6 hours) (pre-re/mobs/fields/veins.txt). Both lie on the road north to Rachel: ve_fild04 leads to ve_fild01, then
+  # ve_fild02, whose north edge opens on Rachel (pre-re/warps/fields/veins_fild.txt).
+  - id: veins.town.atroce
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [veins] }
+    beats:
+      - who: a
+        say:
+          - ["{monster:1785} walks two of the fields on the road between here and Rachel.", "I'm not crossing those alone, so I'm waiting for some company before I head that way."]
+          - voices: [precise]
+            say: "There are two {monster:1785}s on the road to Rachel, one on each of the last two fields before the city, and both are level eighty-two."
+          - voices: [blunt]
+            say: "I won't walk the road to Rachel on my own, not with {monster:1785} out there. It hits far too hard for one person, and I'm not too proud to say so."
+          - voices: [hearty]
+            say: "{monster:1785} on the road to Rachel! Now that's a fight worth the walk. Anyone want to come and see how hard it hits?"
+          - voices: [arrogant]
+            say: "People take plain weapons to {monster:1785}, when it is Dark and calls for a Holy one."
+          - voices: [cutting]
+            say: "{monster:1785} is level eighty-two, and people still walk the Rachel road alone past it."
+          - voices: [mean]
+            say: "If you hear {monster:1785} on the Rachel road, don't come running to me."
+          - voices: [mercenary]
+            say: "Bring a Priest, and I'll take on {monster:1785} for sixty percent of the drops."
+
+  # The guide sends anyone who wants to make friends with the townspeople for a drink at the tavern to the west
+  # (pre-re/guides/guides_veins.txt; door 148,220). Inside, one man says Veins is famous for its strong liquor and
+  # another can't stand up straight (cities/veins.txt, ve_in 242,124 and 318,121).
+  - id: veins.town.tavern
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [veins] }
+    beats:
+      - who: a
+        say:
+          - "The people who actually live in {town} all seem to drink at the tavern on the west side. Fair warning, the drinks there are far stronger than they look."
+          - voices: [easy]
+            say: "The west tavern pours the strongest drinks I've heard of, so I'm saving it for after hunting. No sense falling over in front of a {monster:1037}."
+          - voices: [gentle]
+            say: "I'd like to go to the tavern and meet some of the people who live here. I'll ask for something mild, though, I don't think I'm made for their liquor."
+          - voices: [devoted]
+            say: "I do not drink. At the west tavern, I would keep watch over whoever does."
+          - voices: [indifferent]
+            say: "The tavern's on the west side. I don't drink, so I've never been in."
+          - voices: [mercenary]
+            say: "Buy me a drink at the west tavern, and I'll say which field {monster:1785} is on."
+
+  # The temple in the north is always crowded with followers of Freya (pre-re/guides/guides_veins.txt); old townsfolk
+  # praise her in every second sentence, and one prays that her enemies are driven mad before they die (cities/
+  # veins.txt:121-134, 314-327, 443-465); a townsman and a child say the temple looks strange and scary from outside
+  # (cities/veins.txt:209-226). Arunafeltz serves Freya and Rune-Midgarts Odin, and the two faiths distrust each other
+  # (lore.md, "Safe").
+  - id: veins.town.freya
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [veins] }
+    beats:
+      - who: a
+        say:
+          - "Half the old folk in {town} finish what they're saying with a word of praise for Freya. I think it's rather nice, even if it isn't my own faith."
+          - voices: [courteous]
+            say: "The temple in the north is crowded with Freya's followers, I'm told. I should like to see it, though I'd keep to the back, since it isn't my faith."
+          - voices: [grand]
+            say: "Before I leave {town} I shall pay my respects at Freya's temple, because I am a guest here and I mean to behave like one!"
+          - voices: [ominous]
+            say: "One of the old men here prays to Freya that her enemies go mad before they die. He was very sweet about it, too!"
+          - voices: [polite-contempt]
+            say: "Freya's temple looks rather strange from the outside, people say. One hopes the inside makes up for it."
+          - voices: [gloomy]
+            say: "Nobody here prays to Odin, and sooner or later someone will notice that I do."
+          - voices: [direct]
+            say: "The temple's up north and it's packed. I'm not going in."
+          - voices: [indifferent]
+            say: "I don't go to the temple. I'm here for Thor Volcano."
+
+  # A man on the east side tells strangers, as a secret, that the temple will open one day and a giant robot of Freya
+  # will launch, with lightning from its horns and fists it fires off (cities/veins.txt:392-415). A rumour from a
+  # townsman, said as one.
+  - id: veins.town.robot
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [veins] }
+    beats:
+      - who: a
+        say:
+          - "There's a man on the east side who tells everybody, as a great secret, that a giant robot of Freya will come out of the temple one day. Nobody's believed him yet."
+          - voices: [teasing]
+            say: "Has anyone else been let in on the big secret about Freya's robot? Lightning out of its horns, apparently. Who wants to bet it's real?"
+          - voices: [shy]
+            say: "Does anyone else feel a bit nervous walking past the temple after hearing about the robot? I-I know it's only something that one man says..."
+          - voices: [sarcastic]
+            say: "Oh yes, Freya's giant robot is a closely kept secret, told to every passing stranger."
+          - voices: [arrogant]
+            say: "Freya's temple has no robot inside it, whatever the man on the east side whispers."
+          - voices: [mean]
+            say: "If one more person tells me about Freya's robot, I'm leaving town."
+
+  # An old man on the west side (121,199) worries that the old outnumber the young in Veins and the young
+  # leave for livelier towns; a child in the north asks travellers what other places look like and is told Freya
+  # wouldn't like it (cities/veins.txt:259-274, 479-495).
+  - id: veins.town.old-folk
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [veins] }
+    beats:
+      - who: a
+        say:
+          - "An old man on the west side worries {town} is turning into a town of old folk, since the young keep leaving for livelier places. I can see why it bothers him."
+          - voices: [gentle]
+            say: "The old man on the west side worries that the young are all leaving {town}. I hope some of them come back to visit him."
+          - voices: [verdict]
+            say: "...The old man on the west side is right about the young. He only wishes they could see what he loves about {town}."
+          - voices: [cold-certain]
+            say: "The old already outnumber the young in {town}. That will not change soon."
+          - voices: [polite-contempt]
+            say: "One does sympathise with the old man on the west side; {town} offers the young so very much."
+          - voices: [gloomy]
+            say: "In a few years {town} will be all old folk, now the young keep leaving."
+          - voices: [indifferent]
+            say: "People say the young keep leaving {town}. I'm only passing through myself."
+          - voices: [cutting]
+            say: "The young leave {town} because there is nothing here for them to do."
+
+  # Camels stand on the west side (68-81,215-227, quests/quests_veins.txt:4743-4774). A man in the east says the airy
+  # clothes made here are sewn from something to do with camels and won't say what (cities/veins.txt:373-388).
+  - id: veins.town.camels
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [veins] }
+    beats:
+      - who: a
+        say:
+          - "Camels stand about on the west side of {town}. A man here says the airy clothes everyone wears come from them somehow, but he won't say how."
+          - voices: [eager]
+            say: "Has anyone been over to see the camels on the west side? Can you get close to them? Do they mind people looking?"
+          - voices: [vain]
+            say: "The clothes they make in {town} come from camels somehow, and I'd look wonderful in them. Now someone just has to tell me where they're sold!"
+          - voices: [easy]
+            say: "I could watch the camels on the west side for hours. They don't do anything at all, which is exactly the kind of company I like."
+          - voices: [direct]
+            say: "I'm going to see the camels on the west side. Anyone coming?"
+          - voices: [mercenary]
+            say: "Anyone who wants the camels' secret can pay me a hundred zeny for it."
+
+  # The airship dock in the north-east (273,285) takes cargo only; the guide says so (pre-re/guides/guides_veins.txt),
+  # and no passenger line stops here (towns.md, Not here). The sheet's picture shows no ship at the dock.
+  - id: veins.town.airship-cargo
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [veins] }
+    beats:
+      - who: a
+        say:
+          - "The airship landing in the north-east of {town} only takes cargo, not people. I'd love to know what they send out of here, and where it all goes."
+          - voices: [eager]
+            say: "What do they load onto the airships in the north-east? Is it the soap? Does anyone know where they fly to?"
+          - voices: [easy]
+            say: "{town} has its own airship landing, and it only takes cargo. I'd ride home in a crate quite happily if it saved me the walk."
+          - voices: [cold-certain]
+            say: "The airships in the north-east carry cargo only. Nobody flies out of {town}."
+          - voices: [arrogant]
+            say: "The north-east landing is a cargo stop, not an airport for visitors to wait at."
+          - voices: [indifferent]
+            say: "The airships here only take cargo. I wasn't planning to fly anyway."
+          - voices: [cutting]
+            say: "Even the town guide has to tell visitors that the north-east airships carry nothing but cargo."
+
+  # The Geological Research Institute on the second floor of the weapon shop on the west side (door 150,179; pre-re/
+  # guides/guides_veins.txt). A townsman outside it (159,171) says the geologist upstairs might be a quack, since all he
+  # does is drink (quests/quests_veins.txt:5579-5595); the geologist sends people to take Thor Volcano's temperature
+  # (5597-5800). The weapon shop's own wares are left out: the useless-weapon-shop jab is batch 4's.
+  - id: veins.town.weapon-shop
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [veins] }
+    beats:
+      - who: a
+        say:
+          - "There's a geologist with an office above the weapon shop on the west side. A man outside says all he does is drink, so I'm curious what he actually studies."
+          - voices: [precise]
+            say: "The Geological Research Institute is upstairs from the weapon shop on the west side. I'd like to ask them how far down Thor Volcano goes."
+          - voices: [grand]
+            say: "Above the weapon shop is an institute that studies the ground under {town}! I mean to visit before I go into Thor Volcano, so I know what I'm walking on."
+          - voices: [blunt]
+            say: ["Why does the geologist above the weapon shop send other people to take Thor Volcano's temperature?", "The man outside says all he does is drink, so he's got the time to go himself."]
+          - voices: [cutting]
+            say: "The geologist upstairs from the weapon shop does more drinking than studying, the locals say."
+          - voices: [mean]
+            say: "That drunk who calls himself a geologist above the weapon shop is a joke."
+
+  # The inn's door is in the canyon wall, reached by two plank bridges with rope rails (towns.yaml: inn 122,272 and
+  # bridge 128,263; recordings/batch3-1e/veins-inn.jpg); it has a third door further south on a plank walkway
+  # (127,235, warps/cities/veins.txt:29-30).
+  - id: veins.town.inn
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [veins] }
+      place.features: { all: [inn, bridge] }
+    beats:
+      - who: a
+        say:
+          - "I like that the inn in {town} has its door right in the canyon wall. You cross two plank bridges to reach it, which makes it feel safe somehow."
+          - voices: [courteous]
+            say: "If anyone needs a bed, the inn is up in the north-west, over the plank bridges. I'm told the keeper looks after travellers very well."
+          - voices: [teasing]
+            say: "Who'll race me across the plank bridges to the inn? Loser buys the first drink at the tavern."
+          - voices: [proud]
+            say: "I do not need the inn's beds. But the door cut into the canyon wall, past those plank bridges, is the finest entrance in {town}."
+          - voices: [polite-contempt]
+            say: "The inn sits behind two plank bridges, a charming test for any guest walking back from the tavern."
+
+  # ---- In the Town Square ----
+
+  # The Cool Event Corp. man stands by the square (208,128): Veins has no Kafra, and his one teleport goes to Rachel,
+  # for 2,200 zeny (kafras/cool_event_corp.txt:69-91, 198-202). On foot it is at least four fields: the field past the
+  # north gate sends you to ve_fild04 or ve_fild05, then ve_fild01, ve_fild02 and Rachel (pre-re/warps/fields/
+  # veins_fild.txt), past Atroce's two fields.
+  - id: veins.square.rachel
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [veins] }
+      place.district: { any: [Town Square] }
+    beats:
+      - who: a
+        say:
+          - "The Cool Event Corp. man here only sends people one place, Rachel, and he wants twenty-two hundred zeny for it. I keep weighing that against four fields of walking."
+          - voices: [precise]
+            say: "Twenty-two hundred zeny to Rachel with the Cool Event Corp. man, or four fields on foot. Six, if the field past the north gate sends you the long way round."
+          - voices: [easy]
+            say: "If twenty-two hundred zeny gets me out of four fields of walking to Rachel, I'll pay it. Somebody else can tell me what the walk was like."
+          - voices: [devoted]
+            say: "Please pay the twenty-two hundred zeny for the teleport to Rachel, rather than walk past {monster:1785} alone."
+          - voices: [polite-contempt]
+            say: "The Cool Event Corp. gentleman is very proud of his one destination. I do hope Rachel is worth it."
+          - voices: [gloomy]
+            say: "Walking to Rachel saves the fare, but {monster:1785} will find me on the way."
+          - voices: [indifferent]
+            say: "The Cool Event man only sends people to Rachel. That suits me fine."
+          - voices: [sarcastic]
+            say: "Twenty-two hundred zeny for one teleport to Rachel sounds like a bargain. I'm walking, though."
+          - voices: [mercenary]
+            say: "The Cool Event man gets twenty-two hundred zeny a trip. I'd like his job."
+
+  # The post box stands in the square (218,123) and charges 130 zeny before it opens (other/mail.txt:1-15, 139).
+  - id: veins.square.post-box
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [veins] }
+      place.district: { any: [Town Square] }
+    beats:
+      - who: a
+        say:
+          - "The post box right here in the square wants a hundred and thirty zeny before it'll even open. I'd write a lot more letters if it didn't."
+          - voices: [gentle]
+            say: "I'd like to send a letter from the post box here, but I never know what to say in them. Does anyone else find that hard?"
+          - voices: [shy]
+            say: "Um, does the post box here really cost a hundred and thirty zeny? I only wanted to send a short note, that's all..."
+          - voices: [mean]
+            say: "That post box wants a hundred and thirty zeny just to open. Who pays that?"
+          - voices: [cutting]
+            say: "The post box charges a hundred and thirty zeny, and most letters aren't worth it."
+          - voices: [direct]
+            say: "The post box here costs a hundred and thirty zeny to use."
+          - voices: [mercenary]
+            say: "A hundred and thirty zeny to open a post box is the best racket in {town}."
+
+  # A woman by the square (227,127), the soap maker of the town's soap quest, tells anyone who isn't on her errand
+  # that she's still setting up shop and isn't ready to sell yet (quests/quests_veins.txt:4072-4394). Veins is known
+  # for its soap (towns.md, likely).
+  - id: veins.square.soap-maker
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [veins] }
+      place.district: { any: [Town Square] }
+    beats:
+      - who: a
+        say:
+          - "The soap maker by the square says she's still setting up shop whenever anyone asks. {town}'s meant to be known for its soap, so I'd like to buy some one day."
+          - voices: [vain]
+            say: "Of course I want the soap {town} is famous for, my skin deserves nothing less. But the soap maker here is forever still setting up shop!"
+          - voices: [teasing]
+            say: "How long do you think the soap maker here has been 'still setting up'? I'd bet a whole week at least, wouldn't you?"
+          - voices: [courteous]
+            say: "The lady by the square is still setting up her soap shop, I'm afraid. I'm sure it will be worth the wait when she opens."
+          - voices: [polite-contempt]
+            say: "The soap maker is still setting up her shop, I see. Perhaps one should come back next year."
+          - voices: [cold-certain]
+            say: "The soap maker sells nothing to strangers. Do not wait for her."
+          - voices: [indifferent]
+            say: "I don't need soap. The soap maker can take as long as she likes."
+          - voices: [arrogant]
+            say: "The soap maker says she's still setting up shop. I'd have opened long ago."
+
+  # A young man born and raised here stands by the square (221,120) and offers to help anyone find their way; told no
+  # thanks, he sobs "You don't need me at all?" (quests/quests_veins.txt:5051-5066).
+  - id: veins.square.young-man
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [veins] }
+      place.district: { any: [Town Square] }
+    beats:
+      - who: a
+        say:
+          - "The young man by the square offers everyone directions, and he looks ready to cry if you say no thanks. Now I just think of something to ask him."
+          - voices: [gentle]
+            say: "I hear the young man here gets so upset when people don't need directions. I think I'll go and ask him something, even if I already know the way."
+          - voices: [caretaker]
+            say: "Please don't turn down the young man by the square too quickly, any of you. He only wants to be useful, so ask him one thing and thank him for it."
+          - voices: [sarcastic]
+            say: "Nothing like being offered directions and then feeling guilty for knowing the way."
+          - voices: [mean]
+            say: "The young man here offering directions needs to stop sniffling about it."
+          - voices: [gloomy]
+            say: "Somebody's going to turn that young man down again, and he'll take it badly."
+          - voices: [direct]
+            say: "Need directions? The young man by the square will be glad to help."
+
+  # The tool shop's door (230,166) is up a plank bridge with chain rails, north of the square (towns.yaml: bridge
+  # 229,161; recordings/batch3-1e/veins-tool-shop.jpg); inside, the Tool Dealer stands beside a fruit seller (Apples and
+  # Bananas) and a Magical Item Seller with Blue Gemstones (merchants/shops.txt:287-289; server/bots/errands.mjs).
+  - id: veins.square.tool-shop
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [veins] }
+      place.district: { any: [Town Square] }
+      place.features: { all: [bridge] }
+    beats:
+      - who: a
+        say:
+          - ["Next stop for me is the tool shop up the plank bridge.", "There's a fruit seller inside with {item:513}s, of all things, out here in a canyon."]
+          - voices: [precise]
+            say: "The tool shop north of here has three sellers through one door at the top of the bridge: the Tool Dealer, a fruit seller, and one for rods and robes."
+          - voices: [eager]
+            say: "Did anyone know the tool shop up the bridge sells {item:513}s? Where do they even grow bananas out here?"
+          - voices: [arrogant]
+            say: "Selling {item:513}s beside rods up the bridge is no way to run a tool shop."
+          - voices: [cutting]
+            say: "The tool shop is up a plank bridge, a long way from where anyone gathers."
+          - voices: [direct]
+            say: "Does anyone need anything from the tool shop over the bridge? I'm heading up."
+
+  # The south exit (143,25) is far south-west of the square, nowhere near the district Bifrost calls South Street
+  # (198,67), a name the client never shows, so no line says it (warps/cities/veins.txt; towns.md, "South Gate does not hold"). It opens on ve_fild07: seventy Side Winders, thirty
+  # Stapos and Ragglers (pre-re/mobs/fields/veins.txt).
+  - id: veins.square.south-gate
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [veins] }
+      place.district: { any: [Town Square] }
+    beats:
+      - who: a
+        say:
+          - "I'm off out the south gate after {monster:1037}s. It's way off in the south-west corner, a long walk from the square, so I'll be a while."
+          - voices: [devoted]
+            say: "Whoever hunts past the south gate today, I will be on the same field. If the {monster:1037}s close in round you, call out and I will come."
+          - voices: [hearty]
+            say: "Seventy {monster:1037}s on one field past the south gate! That's my whole day sorted, ha ha. Who's coming?"
+          - voices: [cold-certain]
+            say: "I leave by the south gate within the hour, to hunt {monster:1037}s."
+          - voices: [gloomy]
+            say: "The {monster:1037}s past the south gate never thin out. It'll take all day."
+          - voices: [mean]
+            say: "Stay out of my way past the south gate. I'm clearing {monster:1037}s."
+          - voices: [indifferent]
+            say: "I'm going out the south gate. The {monster:1037}s there are easy enough."
+          - voices: [sarcastic]
+            say: "The south gate is conveniently tucked away in the far south-west corner. I'm walking there anyway."
+
+  # A first visit (speaker.recent firstVisit): sand underfoot in the middle of a canyon town (towns.yaml, sand).
+  - id: veins.square.first-visit
+    tier: contextual
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.recent: { any: [firstVisit] } }
+    needs:
+      place.town: { any: [veins] }
+      place.district: { any: [Town Square] }
+      place.features: { all: [sand] }
+    beats:
+      - who: a
+        say:
+          - "Sand right in the middle of town, and canyon walls all round it. I'd heard {town} was in a canyon, but I didn't expect it to look like this."
+          - voices: [eager]
+            say: "Canyon walls on every side! Is all of {town} down in the canyon like this? Where's the temple everyone talks about? Which way are the camels?"
+          - voices: [direct]
+            say: "This canyon is new to me, so I'm finding the tool shop first."
+          - voices: [gloomy]
+            say: "These canyon paths all look alike, so I'll be lost in {town} within the hour."
+
+  # ---- Exchanges ----
+
+  # Ifrit (1832), a level-99 Fire 4 boss on Thor Volcano's third floor (pre-re/mobs/dungeons/thor_v.txt:68; combat.md,
+  # MVPs); a Water weapon does 200% against Fire 4 and a neutral one 100% (db/pre-re/attr_fix.yml). Its respawn time is
+  # left out: the MVP timer is Hugel's Randgris card's subject. What it does to a party is said as rumour.
+  - id: veins.exchange.ifrit
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [veins] }
+    beats:
+      - who: a
+        say:
+          - neutral: true
+            say: "Has anyone fought {monster:1832} down on the third floor of Thor Volcano?"
+      - who: b
+        wait: 3
+        say:
+          - "Not me. People say it's a level ninety-nine fire spirit that can burn through a whole party before their Priest catches up."
+          - voices: [precise]
+            say: "Never, but it's level ninety-nine and Fire, so a Water weapon hits it twice as hard as a plain one."
+          - voices: [ominous]
+            say: "Oh, I do hope someone has! It's a level ninety-nine fire spirit, and I'd love to hear how quickly it went for their Priest."
+          - voices: [cold-certain]
+            say: "{monster:1832} burns any party that comes without Water weapons."
+          - voices: [gloomy]
+            say: "If I ever did, it would burn me down in a few hits."
+          - voices: [indifferent]
+            say: "No, and I'm not interested in fighting {monster:1832}."
+          - voices: [mercenary]
+            say: "Not for free. Pay me well enough and I'd go down there with a Water weapon."
+
+  # The field past the north gate (ve_fild06) sends you on to ve_fild04 or ve_fild05 at random, one in two (pre-re/
+  # warps/fields/veins_fild.txt, ve_fild6-2: rand(2)).
+  - id: veins.exchange.north-field
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [veins] }
+    beats:
+      - who: a
+        say:
+          - neutral: true
+            say: "Does the field past the north gate always send you on to the same place?"
+      - who: b
+        wait: 3
+        say:
+          - "Not for me. It sends you on to one of two fields, and as far as I can tell it just picks one. I've stopped trying to plan around it."
+          - voices: [precise]
+            say: "It picks one of two fields, about half the time each. Plan your route for both."
+          - voices: [easy]
+            say: "No idea, I just keep walking until I recognise something. It all ends up somewhere eventually."
+          - voices: [sarcastic]
+            say: "It's completely predictable, of course. No, it picks one of two fields at random."
+          - voices: [direct]
+            say: "No. It picks one of two fields at random."
+          - voices: [cutting]
+            say: "It picks one of two fields, which anyone would notice after crossing it twice."
+      - who: a
+        wait: 3
+        say:
+          - neutral: true
+            say: "Good to know. I'll stop trying to work it out, then."
+
+  # Arunafeltz serves Freya and Rune-Midgarts Odin, and the two faiths distrust each other (lore.md, "Safe"); a man in
+  # the cell under Veins says he was locked up for not believing in Freya (cities/veins.txt, ve_in 119,386).
+  - id: veins.exchange.odin
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [veins] }
+    beats:
+      - who: a
+        say:
+          - neutral: true
+            say: "Do the people here mind visitors who pray to Odin?"
+      - who: b
+        wait: 3
+        say:
+          - "Not that I've noticed, as long as you're polite about Freya. Then again, there's a man in a cell here who says he was locked up for not believing in her."
+          - voices: [ominous]
+            say: "Oh, they're lovely about it! There's only the one man in the cell, and he says that's just for not believing in Freya."
+          - voices: [gentle]
+            say: "I don't think they mind, as long as we're respectful. I bow my head when someone here prays, it seems the least I can do."
+          - voices: [cold-certain]
+            say: "They mind. Keep your prayers to yourself while you are in {town}."
+          - voices: [indifferent]
+            say: "I've never asked. Nobody's said anything to me about it."
+          - voices: [polite-contempt]
+            say: "Not at all, provided one keeps very quiet and stays well out of their temple."
+          - voices: [direct]
+            say: "Some do. Don't argue about it and you'll be fine."
+
+  # The soap maker by the square (quests/quests_veins.txt:4072-4394) asks that nobody learn what goes into her soap,
+  # since people wouldn't buy it if they knew; a man in the east hints the town's fabric comes from camels (cities/
+  # veins.txt:373-388). What is in the soap is said only as rumour.
+  - id: veins.exchange.soap
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [veins] }
+    beats:
+      - who: a
+        say:
+          - neutral: true
+            say: "Does anyone know what the soap in {town} is made from?"
+      - who: b
+        wait: 3
+        say:
+          - "The soap maker won't tell anyone. People reckon it has something to do with the camels, and I'd rather not find out for certain."
+          - voices: [teasing]
+            say: "Camels, I'd bet. Do you still want to wash your face with it?"
+          - voices: [vain]
+            say: "I don't care what's in it, as long as it does for my skin everything people say it does!"
+          - voices: [sarcastic]
+            say: "Something lovely, I'm sure, since she refuses to tell a soul."
+          - voices: [mean]
+            say: "Ask the soap maker yourself, I'm not your guide."
+          - voices: [indifferent]
+            say: "No idea. I've never needed any."
+          - voices: [mercenary]
+            say: "Nobody knows, and I wouldn't tell you for free if I did."
+      - who: a
+        wait: 3
+        say:
+          - neutral: true
+            say: "I'll just not ask, then."

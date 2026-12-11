@@ -1,0 +1,699 @@
+# Bifrost fork, living world (spec 01, phase 1e, batch 3): Al De Baran's own lines. Facts from
+# docs/living-world/world/towns.md (Al De Baran) and rAthena at the pinned commit (the copy in .bifrost/rathena), each
+# sure there unless a comment says otherwise: the border town round the Clock Tower, whose door (139,135) the Bell
+# Keeper guards (npc/cities/aldebaran.txt:518); canals in a ring round the inner town, which the Canal Guy says are
+# only for show (aldebaran.txt:126-145); the Kafra Corporation's head office in the north-west (61,229), where spent
+# Kafra points are traded for potatoes and Red Potions (aldebaran.txt:1054-1100); the Alchemist guild in the
+# south-west; the Clock Tower dungeon above and below the town (npc/warps/dungeons/c_tower.txt,
+# npc/pre-re/mobs/dungeons/c_tower.txt and alde_dun.txt); Mt. Mjolnir through the south gate and the road to Juno
+# through the north one.
+#
+# Places: the town lines need place.town; a line naming the Clock Tower, the canals or a bridge also needs that
+# feature in place.features (towns.yaml lists all three anywhere in town, and the canals run in a ring round the
+# inner town, never beside the tower). The crowds stand in many small spots round the inner town; the talk harness
+# listens at 166,105, among outdoor tables with parasols beside the Chef Assistant, about six cells from the
+# south-east statue fountain. Lines about the tables need the Southeast Quarter district; lines about a fountain need
+# one here, and say nothing that is true of only one of the four. No source calls the tables a cafe, so no line does,
+# and nothing is said of the client's Christmas decorations, of which nation the town belongs to, or of boats.
+# Windmills stand in town (180,48 and 216,116) but are not a feature word. See town.yaml for how the voices on
+# variants work.
+schema: 1
+cards:
+  # ---- Anywhere in Al De Baran ----
+
+  # The Bell Keeper at the tower door: the floors are joined by warps, and the Random Warps, green on the minimap,
+  # send you somewhere unknown (npc/cities/aldebaran.txt:518-537). The random warps go to one of three places, one of
+  # them on the basement's third floor, alde_dun03 (npc/warps/dungeons/c_tower.txt:9-50).
+  - id: aldebaran.town.random-warps
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [aldebaran] }
+      place.features: { all: [clock-tower] }
+    beats:
+      - who: a
+        say:
+          - "Whoever goes into the Clock Tower today, keep an eye on the minimap. The green warps are the random ones, and they can drop you on another floor or down in the basement."
+          - voices: [eager]
+            say: "Does anyone know where the green warps in the Clock Tower actually go? Is it random every single time, or is there some trick to it? I'd love to know before I go in!"
+          - voices: [ominous]
+            say: "The green warps in the Clock Tower are my favourite! Some of them drop you into the basement with everything that lives down there, so do try one when you feel brave."
+          - voices: [sarcastic]
+            say: "The Clock Tower's random warps are lovely, if you enjoy surprise trips to the basement."
+          - voices: [gloomy]
+            say: "A green warp in the tower will put me in the basement."
+          - voices: [indifferent]
+            say: "The tower's random warps don't bother me. Any floor has something to hunt."
+          - voices: [direct]
+            say: "I'm doing the Clock Tower next and keeping off the green warps."
+
+  # The fourth floor (c_tower4) and the basement's fourth floor (alde_dun04) are behind gates that take a Key of
+  # Clock Tower (7026) or a Key of Underground (7027) and keep it (npc/cities/aldebaran.txt:1484-1491, 1565-1574). The
+  # Clock Tower Manager (1270) drops either key one time in five, a Clock (1269) far more rarely
+  # (db/pre-re/mob_db.yml).
+  - id: aldebaran.town.tower-keys
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [aldebaran] }
+      place.features: { all: [clock-tower] }
+    beats:
+      - who: a
+        say:
+          - "Does anyone have a {item:7026} they'd sell? The gate to the top floor keeps the key once you're through, so it's a new one every trip."
+          - voices: [precise]
+            say: ["If you need a {item:7026}, hunt the {monster:1270}, because it drops either key one time in five.", "A {monster:1269} almost never does."]
+          - voices: [devoted]
+            say: "If anyone needs a {item:7026}, I will hunt the {monster:1270} with you until it drops one. I do not mind how long it takes."
+          - voices: [mercenary]
+            say: "A {item:7026} from me costs twenty thousand zeny, paid before I go in."
+          - voices: [cold-certain]
+            say: "Nobody reaches the top floor without a {item:7026}. The gate keeps it."
+          - voices: [cutting]
+            say: "Paying for a {item:7026} is a waste when the {monster:1270} drops one about every fifth kill."
+          - voices: [gloomy]
+            say: "I'll hunt the {monster:1270} for hours and still never see the key."
+
+  # The Gatekeeper Boy inside the tower: Al De Baran is the homeland of alchemy, and three legendary alchemists built
+  # the Clock Tower, every part of it from ancient magic (npc/cities/aldebaran.txt:1500-1517, 1586-1590). The floors are
+  # joined by warps (the Bell Keeper, aldebaran.txt:525).
+  - id: aldebaran.town.built-by-alchemists
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [aldebaran] }
+      place.features: { all: [clock-tower] }
+    beats:
+      - who: a
+        say:
+          - "The boy at the locked gate in the Clock Tower says three alchemists built it long ago. That's easy to believe, since no ordinary builder puts warps between floors."
+          - voices: [grand]
+            say: "Three alchemists of this very town built the Clock Tower, so it would be a disgrace to leave without seeing every floor of it! Who will come up with me?"
+          - voices: [gentle]
+            say: "I think it's lovely that the Clock Tower was built by alchemists from this town. Forgive me, I know everyone only goes in to hunt, but I like knowing who made it."
+          - voices: [arrogant]
+            say: "The alchemists who built the Clock Tower knew more than any Sage alive."
+          - voices: [polite-contempt]
+            say: "The Clock Tower's hunters might spare a thought for its builders, if it is not too much trouble."
+          - voices: [indifferent]
+            say: "Alchemists built the Clock Tower, I hear. I only go in for what drops."
+
+  # The Canal Guy by the west canal (46,129): Al De Baran is the City of Canals, and the canals are only for show;
+  # anything that needs moving goes by Kafra teleport (npc/cities/aldebaran.txt:126-145). The canals: towns.yaml.
+  - id: aldebaran.town.canals-for-show
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [aldebaran] }
+      place.features: { all: [canal] }
+    beats:
+      - who: a
+        say:
+          - ["All this water round town, and from what the man by the west canal says, nothing is carried on it at all.", "The canals are there to look nice, and anything that needs moving goes by Kafra."]
+          - voices: [teasing]
+            say: "The man by the west canal calls the canals sophisticated and romantic, then admits they're only for show. He really does love them anyway, doesn't he?"
+          - voices: [easy]
+            say: "It suits me that the canals here are only for show. Nobody has to row anything anywhere, the Kafra does all the carrying, and that's how I'd run a town too."
+          - voices: [sarcastic]
+            say: ["Wonderful, all this water round town, and the canals carry nothing at all.", "Everything that needs moving goes by Kafra instead."]
+          - voices: [cutting]
+            say: "These canals carry nothing at all, and the town still brags about them."
+          - voices: [polite-contempt]
+            say: "I am told the canals are purely for show, and they are very pretty, so I suppose that is enough."
+          - voices: [mercenary]
+            say: "Nothing is carried on these canals, so there's no zeny in them for anyone like me."
+
+  # Joo Jahk (180,46), a tourist from Payon beside the big windmill in the south-east (seen,
+  # recordings/batch3-1e/aldebaran-joo-jahk.jpg), drank from the canal, wonders if it was safe, and says it tasted
+  # pretty good (npc/cities/aldebaran.txt:438-461). Said as hearsay about him; no line names him.
+  - id: aldebaran.town.canal-water
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [aldebaran] }
+      place.features: { all: [canal] }
+    beats:
+      - who: a
+        say:
+          - "There's a tourist from Payon down by the big windmill in the south-east who drank straight out of the canal, and now he's worried about it. I'd have asked somebody first."
+          - voices: [hearty]
+            say: "A fellow from Payon drank right out of the canal and says it tasted good! I'm sticking to juice, though, I'd rather not find out what lives in there."
+          - voices: [shy]
+            say: "Um, does anyone know if the canal water is safe? I'm not going to drink it, I just keep thinking about that poor man from Payon who did."
+          - voices: [caretaker]
+            say: "Don't anybody drink from the canals, whatever that tourist from Payon says about the taste. Carry something to drink instead, because nobody knows what's in that water."
+          - voices: [mean]
+            say: "Some tourist drank out of the canal, and now he wants sympathy for it."
+          - voices: [direct]
+            say: "Don't drink the canal water. Nobody knows if it's clean."
+          - voices: [gloomy]
+            say: "If I drank from the canal, I'd be the one who got sick."
+          - voices: [arrogant]
+            say: "The tourist from Payon drank from the canal. I could have told him what flows into it."
+
+  # The Kafra head office in the north-west (doors 51,218 and 61,229; towns.md). Inside, a Kafra trades Special
+  # Reserve Points, earned by using the Kafras, for potatoes (100 points for seven) and, from 1,100 points, for Red
+  # Potions (npc/cities/aldebaran.txt:1054-1100; player-culture.md, "Kafra as daily life").
+  - id: aldebaran.town.kafra-points
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [aldebaran] }
+    beats:
+      - who: a
+        say:
+          - ["Has anyone actually traded their Kafra points at the head office up in the north-west?", "From what I hear, a hundred points gets you seven potatoes, and I can't decide if that's generous or a joke."]
+          - voices: [vain]
+            say: "All the zeny I've spent with the Kafras, and the head office would thank me with potatoes? Someone as loyal as me deserves a hat at the very least!"
+          - voices: [easy]
+            say: "The head office will trade your Kafra points for potatoes, apparently. That's my kind of prize, really, it's just a long walk up to the north-west to collect them."
+          - voices: [precise]
+            say: "At the head office a hundred Kafra points buys seven potatoes, and it takes eleven hundred before they'll give you Red Potions instead."
+          - voices: [mercenary]
+            say: "Kafra points buy potatoes at the head office. I'd rather have the zeny back."
+          - voices: [sarcastic]
+            say: "Nothing says thank you like seven potatoes for a hundred Kafra points at the head office."
+          - voices: [indifferent]
+            say: "Trading Kafra points for potatoes at the head office doesn't interest me."
+          - voices: [mean]
+            say: "Anyone who walks to the head office for potatoes has too much free time."
+
+  # The south gate (139,34) opens on mjolnir_12, whose south-west corner (44,17) leads into the Labyrinth Forest,
+  # prt_maze01 (npc/warps/cities/aldebaran.txt:20; npc/warps/fields/mtmjolnir.txt:61-63). Baphomet (1039) is on its
+  # third level, prt_maze03, every two hours (npc/pre-re/mobs/dungeons/prt_maze.txt).
+  - id: aldebaran.town.labyrinth
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [aldebaran] }
+    beats:
+      - who: a
+        say:
+          - ["Not many people seem to know that the field past the south gate has a way into {map:prt_maze01}, down in its south-west corner.", "It's the shortest road to {monster:1039} that I know of."]
+          - voices: [ominous]
+            say: ["There's a little path into {map:prt_maze01} in the corner of the field past the south gate!", "{monster:1039} lives on the third level, so do say hello for me if you go."]
+          - voices: [proud]
+            say: ["I will not go into the Labyrinth Forest after {monster:1039} without a full party.", "If anyone is putting one together, tell me, and I will take the front."]
+          - voices: [devoted]
+            say: "If anyone goes after {monster:1039} from the south field, I will wait at the south gate until every one of them is back out."
+          - voices: [cold-certain]
+            say: "The south field leads into the Labyrinth Forest, and {monster:1039} is on {map:prt_maze03}."
+          - voices: [direct]
+            say: "I'm going after {monster:1039} through the south field. Anyone coming?"
+          - voices: [mercenary]
+            say: "I'll hunt {monster:1039} on {map:prt_maze03} with anyone who gives me first pick."
+          - voices: [arrogant]
+            say: "Most parties wander the Labyrinth Forest for an hour before they ever reach {monster:1039}."
+
+  # The basement's fourth floor, alde_dun04, behind the gate that takes the Key of Underground (7027), holds one
+  # each of Mysteltainn (1203), Ogretooth (1204) and Executioner (1205), boss swords (npc/pre-re/mobs/dungeons/
+  # alde_dun.txt; npc/cities/aldebaran.txt:1489-1491). Another Executioner stands on the tower's fourth floor
+  # (c_tower.txt: c_tower4 42,41), and the Owl Dukes there hit about as hard, so only Mysteltainn (1160-1440) is said
+  # to out-hit everything in the tower (db/pre-re/mob_db.yml).
+  - id: aldebaran.town.cursed-swords
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [aldebaran] }
+      place.features: { all: [clock-tower] }
+    beats:
+      - who: a
+        say:
+          - ["The lowest floor under the Clock Tower has three swords that fight on their own, {monster:1203}, {monster:1204} and {monster:1205}.", "You need a {item:7027} just to get down there, and I'm still not sure I want one."]
+          - voices: [ominous]
+            say: ["Down on the bottom floor under the tower there are swords that swing themselves, {monster:1203} among them!", "They keep swinging until whoever came down stops moving, so do take a Priest along!"]
+          - voices: [blunt]
+            say: ["Nobody's getting me onto the bottom floor under the tower yet.", "Three swords that fight by themselves, and a {item:7027} just to get in? Not until I can handle all three."]
+          - voices: [verdict]
+            say: "...{monster:1203} on the bottom floor under the tower hits harder than anything else in it. Go down there only if you are ready for that."
+          - voices: [cold-certain]
+            say: "The swords on the bottom floor will kill anyone who goes down alone."
+          - voices: [gloomy]
+            say: "Before I go anywhere near the swords under the tower, I'm saving at the Kafra."
+          - voices: [cutting]
+            say: "Going down to the swords under the tower without a Priest is a waste of a {item:7027}."
+          - voices: [mean]
+            say: "I won't take anyone to those swords under the tower who can't tank."
+
+  # Mimics (1191) on the Clock Tower's upper floors: 3 on the second, 7 on the third, more on the fourth; 80 Alarms
+  # (1193) on the third (npc/pre-re/mobs/dungeons/c_tower.txt). A Mimic is a monster in the shape of a chest.
+  - id: aldebaran.town.mimics
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [aldebaran] }
+      place.features: { all: [clock-tower] }
+    beats:
+      - who: a
+        say:
+          - "Every chest on the upper floors of the Clock Tower makes me nervous now. There isn't a real one among them, they're all {monster:1191}s."
+          - voices: [teasing]
+            say: "New rule: anyone who opens a chest in the Clock Tower and gets bitten by a {monster:1191} buys lunch for whoever saw it, right?"
+          - voices: [shy]
+            say: "Um, does anyone else jump when a chest moves in the Clock Tower? I know it's only a {monster:1191}, but it gets me every single time."
+          - voices: [sarcastic]
+            say: "I love finding a chest in the Clock Tower, it's never a {monster:1191} at all."
+          - voices: [mean]
+            say: "Some fool is always poking the tower's chests, and they're all {monster:1191}s."
+          - voices: [polite-contempt]
+            say: "It is touching that anyone still opens the chests in the Clock Tower, given what they are."
+          - voices: [direct]
+            say: "Every chest in the tower is a {monster:1191}, so leave them alone."
+
+  # The north gate (140,244) opens on yuno_fild01, the road toward Juno (npc/pre-re/warps/fields/yuno_fild.txt:65); the
+  # north road crosses the canal on a long bridge (122-129 x 194-222; towns.yaml, bridge and canal). Grand Pecos (1369)
+  # graze in that field (npc/pre-re/mobs/fields/yuno.txt).
+  - id: aldebaran.town.north-bridge
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [aldebaran] }
+      place.features: { all: [bridge, canal] }
+    beats:
+      - who: a
+        say:
+          - ["Is anyone walking north to Juno later?", "It's over the long bridge across the north canal and out into {map:yuno_fild01}, and I'd like some company on the road."]
+          - voices: [eager]
+            say: "Has anyone seen the {monster:1369} out past the north bridge? Is it as big as people say? I want to see one before I go on to Juno!"
+          - voices: [courteous]
+            say: "If anyone is heading to Juno, the road north goes over the long bridge across the canal. I would be glad to walk out with you, of course."
+          - voices: [indifferent]
+            say: "Walking to Juno over the north bridge suits me. I'm not in a hurry."
+          - voices: [direct]
+            say: "Anyone for Juno? I'm crossing the north bridge in a few minutes."
+          - voices: [cold-certain]
+            say: "I leave for Juno over the north bridge soon. I do not wait."
+
+  # The Alchemy Guy (121,231): Payon once had an alchemy of its own that could make gold, but its materials were
+  # scarce and interest waned; now alchemy is studied only in Al De Baran (npc/cities/aldebaran.txt:248-275).
+  - id: aldebaran.town.payon-alchemy
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [aldebaran] }
+    beats:
+      - who: a
+        say:
+          - ["Apparently Payon had its own alchemy once, and the alchemists there could make gold.", "It died out because they ran short of materials, so this is the only town left where anyone studies it."]
+          - voices: [proud]
+            say: "Payon once had alchemists of its own, and theirs died out. Al De Baran's did not, and the town is right to be proud of that."
+          - voices: [courteous]
+            say: "I'm told Payon once had alchemists who could make gold. I'm afraid that work is lost now, and the guild here is the only one left to carry it on."
+          - voices: [arrogant]
+            say: "Payon's alchemy died out because it ran out of materials. Al De Baran's never would."
+          - voices: [polite-contempt]
+            say: "Payon had an alchemy of its own once. A pity it could not survive a shortage of materials."
+          - voices: [cutting]
+            say: "Payon gave up an alchemy that made gold because the materials ran short."
+          - voices: [indifferent]
+            say: "Payon had alchemists once, apparently. I've never had a use for alchemy myself."
+
+  # Every Alchemist changes job at the guild in the south-west (mark 60,60), and every examiner stands in that guild
+  # (alde_alche): a 50,000 zeny fee and goods, then the Fastidious Alchemist's maths exam, then more tests in the guild
+  # (rA jobs/2-2/alchemist.txt:158-181, 326-782). An Illusion Flower brought to Darwin makes the candidate an Alchemist
+  # at once (alchemist.txt:980-1096); the other route goes through word puzzles and two brothers in Juno
+  # (alchemist.txt:1905-1917). So no line names Geffen, and only "some candidates" go to Juno. classes.md's "brewing
+  # lesson in Geffen" disagrees with rAthena. A Creator was an Alchemist first.
+  - id: aldebaran.town.alchemist-exam
+    tier: contextual
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Alchemist, Creator] } }
+    needs:
+      place.town: { any: [aldebaran] }
+    beats:
+      - who: a
+        say:
+          - ["Walking past the guild in the south-west still reminds me of my job change.", "They took fifty thousand zeny off me before the maths exam had even started, and it only got harder after that."]
+          - voices: [precise]
+            say: ["For anyone thinking of becoming an Alchemist, the guild here wants fifty thousand zeny before anything else.", "After that comes a maths exam and more tests inside the guild, and some candidates are sent on to two brothers in Juno."]
+          - voices: [proud]
+            say: "The guild's maths exam is harder than people think, and I am prouder of passing it than of anything I brew."
+          - voices: [cold-certain]
+            say: "The guild's first exam is arithmetic. Anyone who cannot count will not pass it."
+          - voices: [sarcastic]
+            say: "Paying fifty thousand zeny to sit a maths exam was the highlight of my life, truly."
+
+  # ---- Among the tables in the Southeast Quarter, and by the statue fountains ----
+
+  # The tables at 161,100 and 172,113: outdoor tables with checked cloths, chairs and parasols, and no cafe building,
+  # counter, sign or waiter (sheets-batch3-final.md; recordings/batch3-1e/aldebaran-harness-cafe-listener.jpg,
+  # aldebaran-cafe.jpg).
+  - id: aldebaran.tables.nobody-serving
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [aldebaran] }
+      place.district: { any: [Southeast Quarter] }
+    beats:
+      - who: a
+        say:
+          - "Someone went to the trouble of setting out all these tables and parasols, and there's nobody serving at any of them. It's still a good place to work out what to do next."
+          - voices: [easy]
+            say: "Nobody comes round to take your order at these tables, which suits me perfectly. A person can stay here as long as they like and nobody expects them to buy anything."
+          - voices: [hearty]
+            say: "These tables are wasted with nobody serving at them! Next time I'm bringing a proper lunch to eat here, and anyone who sits down gets some, ha ha!"
+          - voices: [vain]
+            say: "These parasols would look so much better with someone like me under them, and still nobody comes to serve! Doesn't anyone here know who I am?"
+          - voices: [sarcastic]
+            say: "Who needs a waiter when you can admire an empty table for an hour?"
+          - voices: [mean]
+            say: "Who sets out tables and parasols and then never serves a thing? It's useless."
+          - voices: [mercenary]
+            say: "Nobody serves at these tables, so my price for joining a party is lunch brought here."
+          - voices: [polite-contempt]
+            say: "What pretty tables these are. It is a pity nobody has ever been served at one."
+
+  # Four statue fountains, one in each corner of the inner town, alike: a stone statue on a tiered pedestal in a
+  # hexagonal basin, benches round it (towns.yaml, fountain; seen in the test world 2026-12-11). Said of any of them.
+  - id: aldebaran.fountain.four-alike
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [aldebaran] }
+      place.here: { all: [fountain] }
+    beats:
+      - who: a
+        say:
+          - ["Does anyone else find the fountains here confusing?", "There's one in each corner of town and they all look the same, so I never know which corner I'm in until I spot something I recognise."]
+          - voices: [shy]
+            say: "Um, sorry, which corner of town is this? There's a fountain just like this one in every corner, and I-I always get turned round."
+          - voices: [gentle]
+            say: "I think whoever built the fountains here made them all the same on purpose, so no corner of town is cared for less than the others. Forgive me, I just like that."
+          - voices: [gloomy]
+            say: "Every corner has the same fountain, so I'll walk the wrong way again."
+          - voices: [direct]
+            say: "All four corners have this same fountain. Don't steer by it."
+          - voices: [cutting]
+            say: "Four identical fountains in four corners is the worst way to lay out a town."
+          - voices: [arrogant]
+            say: "The fountains are useless for finding your way, but the streets here are simple to learn."
+
+  # The statue on each fountain: no written source names it (towns.yaml, fountain).
+  - id: aldebaran.fountain.statue
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [aldebaran] }
+      place.here: { all: [fountain] }
+    beats:
+      - who: a
+        say:
+          - "Does anyone know who the statue on this fountain is meant to be? There's one in every corner of town, and nobody I know has ever been able to tell me."
+          - voices: [grand]
+            say: "Whoever that statue honours must have done something remarkable, to stand in every corner of Al De Baran! I will find out who it is before I leave, and tell everyone."
+          - voices: [eager]
+            say: "Who's the statue on the fountain supposed to be? Is it one of the old alchemists? Does anybody here know?"
+          - voices: [indifferent]
+            say: "Nobody knows who the statue on these fountains is. It's never mattered to me."
+          - voices: [polite-contempt]
+            say: "Whose statue is this, I wonder? The town put up four of them and seems to have forgotten."
+          - voices: [cold-certain]
+            say: "The statue on these fountains has no name anyone in Al De Baran can give."
+
+  # The Clock Tower's door (139,135; towns.md) is north-west of the tables (166,105), a short walk.
+  - id: aldebaran.tables.tower-walk
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [aldebaran] }
+      place.district: { any: [Southeast Quarter] }
+      place.features: { all: [clock-tower] }
+    beats:
+      - who: a
+        say:
+          - ["These tables are a good place to sit for a minute before the Clock Tower.", "The door's only a short walk north-west from here, and once you're inside there's no sitting down for hours."]
+          - voices: [devoted]
+            say: "If anyone comes back from the Clock Tower hurt, I will be at these tables, and I will help however I can."
+          - voices: [caretaker]
+            say: "Before anyone heads up the Clock Tower, check your potions here, please. The door's only a short walk north-west, and there's no shop on the third floor."
+          - voices: [gloomy]
+            say: "I'll reach the Clock Tower and find the {monster:1270} already killed and its key taken."
+          - voices: [cold-certain]
+            say: "I go up the Clock Tower when I finish here, and I go alone."
+          - voices: [mercenary]
+            say: "I don't climb the Clock Tower for nothing. Whoever hires me pays three thousand up front."
+          - voices: [mean]
+            say: "Anyone not going up the Clock Tower can give their table to someone who is."
+
+  # The Chef Assistant stands beside the tables (165,107; npc/merchants/shops.txt:294) and sells Bread and spices; no
+  # chef, kitchen or cafe is anywhere near (sheets-batch3-final.md).
+  - id: aldebaran.tables.no-chef
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [aldebaran] }
+      place.district: { any: [Southeast Quarter] }
+    beats:
+      - who: a
+        say:
+          - "There's a chef's assistant right here by the tables, but I've never seen the chef. Does anyone know if there is one, or is the assistant running everything alone?"
+          - voices: [courteous]
+            say: "The chef's assistant here works very hard for someone nobody has ever seen. I do hope the chef knows how well this corner is kept."
+          - voices: [blunt]
+            say: "A chef's assistant with no chef anywhere makes no sense to me. Somebody should either hire a chef or give the poor assistant a better title."
+          - voices: [mercenary]
+            say: "Whoever this chef is, they owe their assistant wages for standing here all day."
+          - voices: [direct]
+            say: "Has anyone seen the chef? I've only ever seen the assistant."
+          - voices: [indifferent]
+            say: "The assistant sells bread, I think. I've never looked for the chef."
+          - voices: [sarcastic]
+            say: "I'm sure the chef is very busy. That must be why nobody has ever seen them here."
+
+  # The Kafra on the square below the tower (140,118; server/fork/towns.mjs) is a short walk from these tables. The
+  # fork puts more bots at these tables (161,100 and 172,113, weight 0.15 each) than on the square (0.08), so no line
+  # says which is calmer or busier: each is a preference for the tables.
+  - id: aldebaran.tables.quiet-corner
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [aldebaran] }
+      place.district: { any: [Southeast Quarter] }
+    beats:
+      - who: a
+        say:
+          - "I like these tables better than the square by the Kafra. It's only a short walk, and there's a table to spread a map on while I work out where to go next."
+          - voices: [gentle]
+            say: "I hope nobody minds if I stay here a while. I like these tables much more than standing about on the square by the Kafra."
+          - voices: [verdict]
+            say: "...I would rather wait here than on the square by the Kafra."
+          - voices: [cutting]
+            say: "Waiting on the square by the Kafra makes no sense with these tables a short walk away."
+          - voices: [arrogant]
+            say: "A hunt should be planned sitting down over a map, and these tables are made for it."
+          - voices: [gloomy]
+            say: "I'll find a free table, and someone will want it right away."
+
+  # The east street runs north from the tables (172,118) past 173,136, where the east canal shows behind the railing
+  # (towns.yaml, canal at 188,138; recordings/batch3-1e/aldebaran-east-street-5.jpg).
+  - id: aldebaran.tables.east-canal
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [aldebaran] }
+      place.district: { any: [Southeast Quarter] }
+      place.features: { all: [canal, clock-tower] }
+    beats:
+      - who: a
+        say:
+          - ["When there's time before the Clock Tower, I like to walk up the east street from here.", "The canal runs right behind the railing on that side, and it's the nicest stretch in town."]
+          - voices: [teasing]
+            say: "I bet nobody here can walk up the east street without stopping to look at the canal behind the railing. Go on, try it."
+          - voices: [precise]
+            say: "It's about thirty steps up the east street from these tables before the canal shows behind the railing, if anyone wants a look at the water."
+          - voices: [cold-certain]
+            say: "The best walk in town runs north from here to the east canal."
+          - voices: [cutting]
+            say: "These tables fill up, and hardly anyone walks up the street to see the canal."
+          - voices: [arrogant]
+            say: "Only the stretch of canal up the east street is worth stopping for in this town."
+          - voices: [mean]
+            say: "Staring at a canal from the east street is for people with nothing to hunt."
+
+  # ---- Two bots ----
+
+  # The Clock Tower's floors: seventy Punks and seventy Ridewords on the first, with a Clock Tower Manager and a
+  # Bathory; forty Clocks and forty Punks on the second, with a Manager; eighty Alarms and three Managers on the third
+  # (npc/pre-re/mobs/dungeons/c_tower.txt). A Manager drops each key one time in five, a Clock three times in a
+  # thousand (db/pre-re/mob_db.yml), so keys are no reason to pick the second floor. a's closer answers every floor
+  # b may name.
+  - id: aldebaran.exchange.which-floor
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [aldebaran] }
+      place.features: { all: [clock-tower] }
+    beats:
+      - who: a
+        say:
+          - "Which floor of the Clock Tower do you like best for hunting? I can never decide between the first and the second."
+      - who: b
+        wait: 3
+        say:
+          - "The second, mostly. It's full of {monster:1269}s, and the first floor is mostly {monster:1199}s and {monster:1195}s."
+          - voices: [precise]
+            say: "The second. Both floors have a {monster:1270}, so keys make no difference, but I prefer {monster:1269}s to {monster:1195}s."
+          - voices: [direct]
+            say: "The first floor. It's easier, and I'm not in a hurry."
+          - voices: [gloomy]
+            say: "Neither, really. I never last long enough on either one to tell them apart."
+          - voices: [arrogant]
+            say: "The third floor. The first two are for people still learning."
+      - who: a
+        wait: 3
+        say:
+          - "Thanks. I'll start low and work my way up, and see how far I get before I have to come back."
+
+  # The pub's owner (aldeba_in 156,179; the pub's door is 233,105) says the Kafra employees come in for their lunch
+  # breaks, since the head office is in town (npc/cities/aldebaran.txt:676-683).
+  - id: aldebaran.exchange.kafra-lunch
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [aldebaran] }
+    beats:
+      - who: a
+        say:
+          - "The man who runs the pub here says the Kafras from the head office come in for their lunch. Have you ever seen one in there?"
+      - who: b
+        wait: 3
+        say:
+          - "Not that I've noticed. I think he just likes telling people that."
+          - voices: [teasing]
+            say: "Why, were you hoping to get your storage sorted over lunch? Go and look, then, and tell me if he's right."
+          - voices: [indifferent]
+            say: "No. I don't really go to the pub, so I wouldn't know."
+          - voices: [mean]
+            say: "No. Go and stare at them yourself if you're that curious."
+      - who: a
+        wait: 3
+        say:
+          - "Maybe I'll have lunch there one day and find out for myself."
+
+  # The tables and parasols of the Southeast Quarter (sheets-batch3-final.md). a offers a table; nothing is eaten
+  # or handed over.
+  - id: aldebaran.exchange.tables
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [aldebaran] }
+      place.district: { any: [Southeast Quarter] }
+    beats:
+      - who: a
+        say:
+          - "Do you want to sit at one of these tables for a while? There's a free one right there."
+      - who: b
+        wait: 3
+        say:
+          - "Sure, for a few minutes. I still need to get to the Kafra before I head out."
+          - voices: [direct]
+            say: "All right, but only for a few minutes."
+          - voices: [cold-certain]
+            say: "For ten minutes, and then I go to the Kafra."
+          - voices: [polite-contempt]
+            say: "A few minutes, then, if you can keep the conversation light."
+          - voices: [shy]
+            say: "Oh, um, yes, I'd like that, if you're sure you don't mind the company."
+      - who: a
+        wait: 3
+        say:
+          - "Good. Sit wherever you like, I'm not fussy."
+
+  # The Bell Keeper at the Clock Tower door says the Committee of 'Heaven on Earth' charged him to guard it
+  # (npc/cities/aldebaran.txt:518-521).
+  - id: aldebaran.exchange.bell-keeper
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [aldebaran] }
+      place.features: { all: [clock-tower] }
+    beats:
+      - who: a
+        say:
+          - "Do you know who the bell keeper at the Clock Tower door works for? He never seems to leave that spot."
+      - who: b
+        wait: 3
+        say:
+          - "From what he says, a committee called Heaven on Earth put him there. I've no idea what the committee actually does."
+          - voices: [ominous]
+            say: ["A committee called Heaven on Earth, he says!", "He also warns everyone the tower is full of extremely dangerous monsters, and then lets them walk straight in."]
+          - voices: [indifferent]
+            say: "Some committee, he says. I've never asked which one."
+          - voices: [sarcastic]
+            say: "He works for Heaven on Earth, apparently, and I'm sure he loves every minute at that door."
+      - who: a
+        wait: 3
+        say:
+          - "Huh. I'll ask him about it myself next time I go in, then."

@@ -1,0 +1,705 @@
+# Bifrost fork, living world (spec 01, phase 1e, batch 4): Louyang's own lines. Facts from
+# docs/living-world/world/towns.md (Louyang), the fact sheet in towns.yaml, the pictures in recordings/batch4-1e/ and
+# rAthena at the pinned commit, each sure there unless a comment says otherwise: a walled city in the style of ancient
+# China under the lord of the Dragon Castle at the far north end (218,255), with green dragons on the castle's roofs
+# (seen); the doctor's office east of the plaza (263,94), City Hall, the tool shop west (135,98), the weapon shop
+# north-west (145,174), the tavern standing in a lotus pond north-east (280,164, the sheet's pond, seen); the viewing
+# tower in the north-west (door 133,245), the training ground in the east (272-278,129-136), the Royal Tomb's entrance
+# in the far north-west corner (37,271) and one gate, in the south wall (218,19), onto lou_fild01. The map calls itself
+# "the Highland": a hill town, never "a mountain". Bifrost shows falling leaves on Louyang; that is Bifrost's own
+# choice, so no line names them.
+#
+# Not here (towns.md; sheets-batch4-final.md): no sea, river, bridge, moat or market; the castle's water is a stone
+# pool, not a pond; the Dragon Castle and the viewing tower are far from the plaza; and no line says there is a dragon
+# statue in the plaza (the platform's statue is out of the crowd's view and not plainly a dragon). No line names a
+# game character: the doctor, the lord, the fist master and the girl on the field go unnamed.
+#
+# Places: the town lines need place.town only. The crowd stands in the Dragon Plaza by the Kafra (217,100; Kafra
+# 210,104), on the stone steps at the south foot of a large raised platform (recordings/batch4-1e/louyang-plaza.jpg),
+# and the plaza's lines need that district and the town. A line that says "pond" needs the pond as well. See town.yaml
+# for how the voices on variants work.
+schema: 1
+cards:
+  # ---- Anywhere in Louyang ----
+
+  # The Dragon Castle at the north end, where the lord and the nobles live; the guides tell an outsider it would be
+  # proper to visit the lord first (rA npc/pre-re/guides/guides_louyang.txt:45-50,140-146), sure.
+  - id: louyang.town.castle-lord
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [louyang] }
+    beats:
+      - who: a
+        say:
+          - "Everyone keeps telling me a visitor ought to greet the lord at the Dragon Castle before anything else. It's right up at the north end, though, so I keep putting it off."
+          - voices: [courteous]
+            say: "I'm told a guest in Louyang should call on the lord at the Dragon Castle first, so that's where I'm going before anything else. I'd feel rude doing it any other way."
+          - voices: [gentle]
+            say: "Has anyone been up to greet the lord at the Dragon Castle yet? I'd like to pay my respects properly, but I'm not sure how it's done here."
+          - voices: [cold-certain]
+            say: "The lord lives in the Dragon Castle. A visitor is expected to call on him first."
+          - voices: [polite-contempt]
+            say: "How charming that visitors are expected to call on the lord first. I do hope he likes company."
+          - voices: [indifferent]
+            say: "People say visitors should greet the lord first. I haven't, and nobody's minded."
+          - voices: [arrogant]
+            say: "Greeting the lord before anything else is basic manners, and most visitors here skip it."
+
+  # The Dragon Castle: red and gold gate halls with green dragon sculptures on the roofs, seen in the test world
+  # 2026-12-11 (recordings/batch4-1e/louyang-dragon-castle.jpg).
+  - id: louyang.town.castle-dragons
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [louyang] }
+    beats:
+      - who: a
+        say:
+          - "The roofs up at the Dragon Castle have green dragons all along the top, over red and gold halls. I could stand there looking at them for ages."
+          - voices: [sarcastic]
+            say: "So the Dragon Castle has dragons on its roof. I'd never have guessed from the name."
+          - voices: [gloomy]
+            say: "One of the castle's roof dragons will fall someday, and I'll be underneath."
+          - voices: [mean]
+            say: "Those roof dragons on the castle get far more praise than they deserve."
+          - voices: [hearty]
+            say: "The big green dragons along the castle roof are something else, aren't they? I'm walking all the way up for a closer look before I leave!"
+          - voices: [vain]
+            say: "Red and gold halls with green dragons on top... the Dragon Castle is nearly as well dressed as I am!"
+          - voices: [eager]
+            say: "Are the dragons on the castle roof carved or painted? Has anyone been close enough to tell? I want to go up and look properly!"
+          - voices: [verdict]
+            say: "...Those dragons on the castle roof are well made. Whoever carved them took their time over it."
+
+  # The doctor: the guides say there is no disease she cannot cure, and doubt it themselves (guides_louyang.txt:52-59);
+  # she studies the body's pressure points (rA npc/quests/quests_louyang.txt:1093-1112). Her office is east of the
+  # plaza (263,94).
+  - id: louyang.town.doctor
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [louyang] }
+    beats:
+      - who: a
+        say:
+          - "There's a doctor in Louyang who's supposed to be able to cure anything at all. She studies pressure points, apparently, and I'd love to know what that involves."
+          - voices: [caretaker]
+            say: "If anyone's been feeling poorly, sit down and rest before you push on, please. People here swear by their doctor, but rest comes first."
+          - voices: [ominous]
+            say: "I hear the doctor knows every pressure point on the body, the ones that heal and the ones that don't. Do be polite to her."
+          - voices: [cutting]
+            say: "The guide who boasts that the doctor cures anything won't promise it himself."
+          - voices: [polite-contempt]
+            say: "Apparently the doctor here can cure anything. How reassuring for anyone who walks into the tomb unprepared."
+          - voices: [direct]
+            say: "The doctor here is meant to cure anything. I want to meet her."
+          - voices: [indifferent]
+            say: "They say the doctor cures anything. I've never been ill enough to find out."
+          - voices: [blunt]
+            say: "I don't trust a doctor everyone says can cure anything. Nobody's that good, and I'd want to see it before I believed it."
+
+  # The viewing tower: a lift up for 500 zeny, built for tourists because Louyang's lie of the land makes its view hard
+  # to enjoy (rA npc/cities/louyang.txt:265-300); door at 133,245.
+  - id: louyang.town.tower
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [louyang] }
+    beats:
+      - who: a
+        say:
+          - ["The lift up the viewing tower costs five hundred zeny, and I keep going back and forth on it.", "They built it because you can't see much of Louyang from down here, which is fair enough."]
+          - voices: [easy]
+            say: "The viewing tower's a nice way to pass the time when there's nothing else to do. I go up now and then."
+          - voices: [shy]
+            say: "Riding the lift up the viewing tower makes me so nervous... Would anyone come up with me? I'd pay my own five hundred, of course."
+          - voices: [mercenary]
+            say: "Five hundred zeny for the tower lift is too much unless somebody else is paying."
+          - voices: [sarcastic]
+            say: "They built a whole tower just so visitors could see the town they're standing in."
+          - voices: [direct]
+            say: "The tower lift is five hundred zeny. I'm going up after this."
+          - voices: [arrogant]
+            say: "Saving five hundred zeny by skipping the tower is a poor bargain for a visitor."
+          - voices: [vain]
+            say: "I'm going up the viewing tower so the whole of Louyang can see me at the top. Five hundred zeny is cheap for that, really."
+
+  # The way down from the top of the tower (84,254): one time in a hundred it drops you instead, to 86,269 with 1% of
+  # your HP left (rA npc/cities/louyang.txt:309-325: rand(1,100) == 34, percentheal -99). It never kills.
+  - id: louyang.town.tower-fall
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [louyang] }
+    beats:
+      - who: a
+        say:
+          - ["The way down from the top of the viewing tower drops you straight off it about one time in a hundred.", "It won't kill you, but you won't be fit for much until you've healed, so it's worth knowing before you ride it."]
+          - voices: [ominous]
+            say: "Somebody falls off the viewing tower about once in a hundred rides down. I like to wait at the bottom, just in case it's somebody I know."
+          - voices: [precise]
+            say: ["The descent from the top of the viewing tower fails one time in a hundred, and the fall leaves about a hundredth of your health.", "So have a potion ready, or a Priest waiting at the bottom."]
+          - voices: [teasing]
+            say: "Who's brave enough to ride down from the viewing tower? One time in a hundred it just drops you off the top, you know. Any takers?"
+          - voices: [gloomy]
+            say: "I'll ride the viewing tower anyway, and the way down will drop me."
+          - voices: [cold-certain]
+            say: "The tower drops one rider in a hundred on the way down. It does not kill."
+          - voices: [mean]
+            say: "Anyone who still rides that tower down after hearing about the fall deserves it."
+          - voices: [grand]
+            say: "One fall in a hundred on the way down from the viewing tower is not going to stop me going up! I will have a potion ready at the top, though."
+
+  # The training ground in the east: a fist master and twelve trainees in rows, shouting as they train (rA
+  # npc/cities/louyang.txt:163-262); seen in the test world 2026-12-11 (recordings/batch4-1e/louyang-training-ground.jpg).
+  - id: louyang.town.trainees
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [louyang] }
+    beats:
+      - who: a
+        say:
+          - ["The trainees on the training ground in the east of town are something to watch.", "Twelve of them in rows, shouting in front of their master, and they never seem to run out of breath."]
+          - voices: [hearty]
+            say: "Every one of those trainees shouts on every swing! I want to stand at the end of a row and shout along with them, and I bet their master wouldn't even notice!"
+          - voices: [verdict]
+            say: "Those trainees keep straighter rows than most parties keep in a fight. Their master must be very strict."
+          - voices: [sarcastic]
+            say: "Oh good, twelve trainees shouting at nothing, just what I came all this way for."
+          - voices: [indifferent]
+            say: "The trainees on the training ground shout a lot. It doesn't bother me."
+          - voices: [polite-contempt]
+            say: "How devotedly those trainees shout for their master, and how kindly the visitors stand gawking at them."
+
+  # The Wu Lin martial school holds the people's loyalty, and fists count for more than the law (towns.md, IWC, likely),
+  # so the lines say it as what people say.
+  - id: louyang.town.wu-lin
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [louyang] }
+    beats:
+      - who: a
+        say:
+          - ["From what I've heard, people in Louyang are loyal to the Wu Lin martial school before anything else, and a good fist counts for more here than the law does.", "I'm minding my manners, anyway."]
+          - voices: [grand]
+            say: "I will not leave Louyang until I have met the masters of the Wu Lin school, because a town that stands by its fighters before its laws deserves to be understood properly!"
+          - voices: [direct]
+            say: "Here the Wu Lin school counts for more than the law, I'm told."
+          - voices: [cold-certain]
+            say: "In Louyang, the Wu Lin school comes before the law."
+          - voices: [cutting]
+            say: "Louyang trusts the Wu Lin's fists more than its own law."
+          - voices: [mean]
+            say: "Fists count for more than the law here, so the complainers had better learn to punch."
+
+  # The Royal Tomb: its entrance in the far north-west corner (rA npc/warps/dungeons/lou_dun.txt:16, 37,271). Jing Guai
+  # and Mi Gao on the first floor, Yao Jun and Munak on the second, the White Lady at the bottom, Suei Long Gon
+  # (rA npc/pre-re/mobs/dungeons/lou_dun.txt). Yao Jun hit hard enough at level 56 for a warning.
+  - id: louyang.town.royal-tomb
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [louyang] }
+    beats:
+      - who: a
+        say:
+          - "I'm heading up to the Royal Tomb after this. The way in is tucked away in the far north-west corner, so I'll probably walk past it once first."
+          - voices: [precise]
+            say: ["The tomb is {monster:1517} and {monster:1516} near the top, and {monster:1512} and {monster:1026} on the second floor.", "{monster:1630} is at the very bottom. I'm stopping on the second floor today."]
+          - voices: [devoted]
+            say: "If anyone is going down into the tomb on their own, I will come along and keep watch while they rest. The {monster:1512}s on the second floor hit hard."
+          - voices: [gloomy]
+            say: "The tomb's second floor will send me back to the save point before long."
+          - voices: [direct]
+            say: "I'm going down to the tomb's second floor soon. Does anyone want to come?"
+          - voices: [mercenary]
+            say: "For two hundred zeny I'll tell anyone which tomb floor drops what they're after."
+          - voices: [indifferent]
+            say: "It doesn't matter to me who else is in the tomb. I'm going down regardless."
+          - voices: [verdict]
+            say: "...The second floor of the tomb is where people get careless. The {monster:1512}s there hit far harder than anything on the first."
+
+  # The White Lady, an MVP at the bottom of the tomb (lou_dun03), is Wind 3, a Demi-Human of level 85, with five Green
+  # Maidens (Wind 2) on her floor (rA lou_dun.txt:42-43; pre-re mob_db 1630, 1631). Earth does 200% against Wind 3
+  # (combat.md, elements, sure).
+  - id: louyang.town.white-lady
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [louyang] }
+    beats:
+      - who: a
+        say:
+          - "Earth attacks do double damage to {monster:1630} at the bottom of the tomb, since she's Wind. If I ever go down for her, it'll be with a Sage or two."
+          - voices: [eager]
+            say: "Has anybody here actually seen {monster:1630}? What's she like? Is it true she's right at the bottom of the tomb, past everything else?"
+          - voices: [ominous]
+            say: "{monster:1630} sounds lovely, really, a lady in white at the bottom of an old tomb. I do hope the next party down brings Earth, for their sakes."
+          - voices: [cold-certain]
+            say: "{monster:1630} is Wind, so Earth does double. I would bring nothing else down there."
+          - voices: [mercenary]
+            say: "I'll come down for {monster:1630} with anyone, for a third of whatever drops."
+          - voices: [arrogant]
+            say: "Only a Sage I have chosen myself comes down to {monster:1630} with me."
+          - voices: [gloomy]
+            say: "There are five {monster:1631}s on {monster:1630}'s floor too. I won't get near her."
+          - voices: [proud]
+            say: "I will not go down for {monster:1630} with the wrong element just because a party happens to be leaving. I would sooner wait a day and do it properly."
+
+  # The south gate (218,19) opens onto lou_fild01: 30 Mantis, 30 Mi Gao, 21 Caramel, 15 Bigfoot and 5 Anacondaq
+  # (rA npc/pre-re/mobs/fields/louyang.txt). Mi Gao (level 51) is the field's one real fight for a bot of level 50 or
+  # more, and the same monster is on the tomb's first floor (rA pre-re/mobs/dungeons/lou_dun.txt:19); Mantis and
+  # Bigfoot (25-26) are no threat. Moscovia's field has Bigfoot and Mantis too, so this card leads with the Mi Gao.
+  - id: louyang.town.field
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [louyang] }
+    beats:
+      - who: a
+        say:
+          - ["Out past the south gate, {map:lou_fild01} has {monster:1516}s among all the {monster:1139}s.", "They're the same ones you meet on the tomb's first floor, so it's a fair place to see what they're like first."]
+          - voices: [hearty]
+            say: "The {monster:1516}s past the south gate are the only things out there that put up a proper fight! I'm off to find a few before I eat."
+          - voices: [teasing]
+            say: "Bet nobody here dares poke a {monster:1516} past the south gate. I'll watch from the gate and cheer, promise."
+          - voices: [mean]
+            say: "Needing a party for the field past the gate is embarrassing in a town like this."
+          - voices: [indifferent]
+            say: "I hunt the field past the south gate. It's close, and that's enough."
+          - voices: [direct]
+            say: "I'm hunting {monster:1516}s past the south gate. Come along if you like."
+          - voices: [cutting]
+            say: "The field past the south gate is worth more of a visitor's time than the viewing tower."
+          - voices: [gentle]
+            say: "Is anyone else going out past the south gate? The {monster:1516}s out there make me a little nervous, I think, so I'd be glad of the company."
+
+  # The tavern stands in a lotus pond (towns.yaml: pond, seen in recordings/batch4-1e/louyang-tavern.jpg); people say
+  # its soup is the healthiest food there is (rA npc/quests/quests_louyang.txt:1027-1050, 1061: Dragon Soup). It no
+  # longer serves it: someone stole the broth, the cook says, and the staff tell visitors it isn't available (rA
+  # quests_louyang.txt:219, 336-341, 994). So no line buys, offers or recommends a bowl; the soup is what people say.
+  - id: louyang.town.tavern-soup
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [louyang] }
+      place.features: { all: [pond] }
+    beats:
+      - who: a
+        say:
+          - "The tavern out on the pond was famous for its Dragon Soup, and now they say it isn't served any more. Someone's supposed to have stolen the broth!"
+          - voices: [hearty]
+            say: "The tavern in the lotus pond has stopped making its famous soup! I'm going over to ask what happened, I can't bear the thought of it!"
+          - voices: [caretaker]
+            say: "People here swear the soup at the pond tavern was the healthiest food there is. It isn't served any more, sadly, so eat something proper before the tomb, please."
+          - voices: [eager]
+            say: "Is the tavern really standing in the middle of the pond? How do you get to the door? And is it true they've stopped making the soup?"
+          - voices: [polite-contempt]
+            say: "Everyone still crowds into the pond tavern, which is rather sweet, now that its famous soup is gone."
+          - voices: [gloomy]
+            say: "By the time I got to Louyang, the pond tavern's soup was gone."
+          - voices: [mercenary]
+            say: "Finding that stolen soup broth for the tavern would pay well, I expect."
+          - voices: [sarcastic]
+            say: "Wonderful timing on my part, turning up just after someone stole the famous broth."
+          - voices: [vain]
+            say: "The pond tavern had better give me its best table. Someone like me deserves a view of the lotus flowers, after all."
+
+  # Monks and Champions changed job at St. Capitolina Abbey (classes.md, Monk, sure); Louyang's trainees learn a fist
+  # art from their master (rA npc/cities/louyang.txt:163-262), which is not the Monk's.
+  - id: louyang.town.monk-trainees
+    tier: contextual
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Monk, Champion] } }
+    needs:
+      place.town: { any: [louyang] }
+    beats:
+      - who: a
+        say:
+          - "Watching the trainees on the training ground takes me right back to the abbey, even though they don't fight anything like a Monk does."
+          - voices: [hearty]
+            say: "I want to ask their master what he feeds those trainees, because I'd like some of it before my next fight!"
+          - voices: [blunt]
+            say: "The trainees here have good stances, but they waste half their breath shouting. I keep wanting to go over and tell their master so."
+          - voices: [direct]
+            say: "I'd like to spar with one of those trainees. They train well."
+          - voices: [arrogant]
+            say: "Those trainees have good form, though any Monk would finish them in three moves."
+
+  # ---- The Dragon Plaza, where the crowd stands ----
+
+  # The crowd stands on the stone steps at the south foot of a large raised platform (towns.yaml; seen in
+  # recordings/batch4-1e/louyang-plaza.jpg), with the Kafra at one end and the Representative (224,104) at the other.
+  # He welcomes visitors to "an ancient land with a history full of tales of bravery" and calls Louyang famous for its
+  # history (rA npc/pre-re/guides/guides_louyang.txt:130-140); he also marks the map, which these lines leave to
+  # Alberta's guide. Sitting on the steps is Payon's lawns' subject, so no line here sits.
+  - id: louyang.plaza.representative
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [louyang] }
+      place.district: { any: [Dragon Plaza] }
+    beats:
+      - who: a
+        say:
+          - "The Representative across the steps from the Kafra welcomes every visitor to an ancient land full of tales of bravery. I think I know it by heart now."
+          - voices: [easy]
+            say: "If you let the Representative on these steps talk, he'll tell you all about Louyang, and then nobody has to read anything."
+          - voices: [courteous]
+            say: "Every visitor gets the same welcome from the Representative, and he still sounds as if he means it. I find that rather admirable."
+          - voices: [indifferent]
+            say: "The man across from the Kafra welcomes everybody. I just nod and walk past."
+          - voices: [gloomy]
+            say: "All those tales of bravery the Representative talks about probably ended badly."
+          - voices: [mean]
+            say: "The Representative's welcome speech goes on far too long for something he says to everyone."
+          - voices: [arrogant]
+            say: "Visitors would learn more about Louyang's history from me than from the Representative's welcome."
+          - voices: [shy]
+            say: "Is it enough just to say thank you when the Representative welcomes you? He looks so pleased, and I never know what else to say..."
+
+  # The large raised platform north of the crowd, its top out of view from the steps (towns.yaml;
+  # sheets-batch4-final.md). The lines only wonder what is up there.
+  - id: louyang.plaza.platform
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [louyang] }
+      place.district: { any: [Dragon Plaza] }
+    beats:
+      - who: a
+        say:
+          - "Does anyone know what's up on top of this big platform? I've walked past it more times than I can count, and I've never once thought to climb up and look."
+          - voices: [eager]
+            say: "What's at the top of this platform? Has anyone been up? It's so big, there must be something up there worth seeing!"
+          - voices: [polite-contempt]
+            say: "Everyone stands so comfortably at the foot of this splendid platform. I do wonder whether anyone has climbed it."
+          - voices: [cutting]
+            say: "Half this plaza is a platform that hardly anyone bothers to climb."
+          - voices: [hearty]
+            say: "I'm going up there to see what's on top of this platform! Anyone coming?"
+
+  # The Dragon Castle is at the far north end (218,255), the whole length of town north of the plaza (217,100).
+  - id: louyang.plaza.castle-north
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [louyang] }
+      place.district: { any: [Dragon Plaza] }
+    beats:
+      - who: a
+        say:
+          - ["The Dragon Castle is a long walk straight north from this plaza, nearly the whole length of town.", "I'd like to go up and see it properly one of these days, if I can get past the Kafra without stopping."]
+          - voices: [devoted]
+            say: "If anyone is walking up to the castle, I will go with them. It is a long way north from here, and I do not mind the walk."
+          - voices: [proud]
+            say: "I will walk the whole way up to the castle, however long it takes. I came to Louyang to see it, and I will see it properly."
+          - voices: [direct]
+            say: "The castle is a long way north of here. I'm walking up now."
+          - voices: [sarcastic]
+            say: "Lovely, the castle is only the whole length of the town north of here."
+          - voices: [cold-certain]
+            say: "Once everything else in town is done, I make the long walk north to the castle."
+
+  # Dragons: the only ones seen in Louyang's pictures are on the castle roofs
+  # (recordings/batch4-1e/louyang-dragon-castle.jpg); the statue on the platform is out of the crowd's view and not
+  # plainly a dragon, so no line says what it is, only that none is in sight from the steps. "Dragon Plaza" is
+  # Bifrost's own district label, not a name the game gives the square, so no line says what the square is called.
+  - id: louyang.plaza.no-dragons
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [louyang] }
+      place.district: { any: [Dragon Plaza] }
+    beats:
+      - who: a
+        say:
+          - "For a town with a Dragon Castle, there isn't a dragon in sight from these steps. You have to walk the whole way north to see the ones on its roof."
+          - voices: [teasing]
+            say: "Okay, who's spotted a dragon from these steps? Anyone? I keep looking, and all I can find is the Kafra."
+          - voices: [cutting]
+            say: "A town that names its castle after dragons shows visitors none of them by the Kafra."
+          - voices: [sarcastic]
+            say: "Oh, I'm sure the dragons are around here somewhere, just nowhere near the Kafra."
+          - voices: [arrogant]
+            say: "Visitors look for dragons by the Kafra, when the ones to see are on the castle roof."
+
+  # The tavern in the lotus pond (280,164) is north-east of the plaza (217,100); towns.yaml lists the pond.
+  - id: louyang.plaza.tavern-way
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [louyang] }
+      place.district: { any: [Dragon Plaza] }
+      place.features: { all: [pond] }
+    beats:
+      - who: a
+        say:
+          - "The tavern's north-east of the plaza, standing out in the pond. I'm going over for something to eat once I've been to the Kafra, if anyone wants to come."
+          - voices: [gentle]
+            say: "If anyone's hungry, the tavern is north-east of here, out on the pond. Would anyone like to walk over with me? I don't mind waiting a little."
+          - voices: [mercenary]
+            say: "I'll walk anyone to the pond tavern for fifty zeny. It's north-east of here."
+          - voices: [mean]
+            say: "People who ask the way to the pond tavern can't have looked north-east at all."
+
+  # The south gate (218,19) is straight south of the plaza (217,100), an arched gate through the stone city wall
+  # (recordings/batch4-1e/louyang-south-gate.jpg); past it is lou_fild01.
+  - id: louyang.plaza.south-gate
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [louyang] }
+      place.district: { any: [Dragon Plaza] }
+    beats:
+      - who: a
+        say:
+          - "From here it's a long walk south to the gate in the city wall, and then you're out on the field. I'll go that way once I've finished at the Kafra."
+          - voices: [caretaker]
+            say: "Anyone heading out of the south gate, eat something first, please. It's a long walk down to the wall from here, and the field past it isn't gentle."
+          - voices: [cold-certain]
+            say: "I leave by the south gate, straight down from here, after the Kafra."
+          - voices: [cutting]
+            say: "For a town this proud of its castle, the south gate is a very plain stone arch."
+          - voices: [mercenary]
+            say: "Anyone wanting something from the field past the south gate, I'll fetch it for a price."
+
+  # The tool shop is due west of the plaza (door 136,97) and the weapon shop to the north-west (door 145,174)
+  # (rA npc/warps/cities/louyang.txt; guides_louyang.txt).
+  - id: louyang.plaza.west-shops
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [louyang] }
+      place.district: { any: [Dragon Plaza] }
+    beats:
+      - who: a
+        say:
+          - "I need to go west to the tool shop before I head out. It's a fair walk from the plaza, and the weapon shop is further up to the north-west, if anyone needs that instead."
+          - voices: [courteous]
+            say: "If anyone needs the tool shop, I'm afraid it's a fair walk west of here. I'm going that way myself shortly, and I'd be glad of the company."
+          - voices: [arrogant]
+            say: "Going to the Kafra before the tool shop out west is backwards, and visitors still do it."
+          - voices: [blunt]
+            say: "Hauling a full bag out west to the tool shop takes far too long from here."
+          - voices: [polite-contempt]
+            say: "The tool shop is quite a walk west of here, which must be such good exercise for everyone."
+
+  # ---- Two bots in Louyang ----
+
+  # The tavern in the lotus pond and its soup (rA quests_louyang.txt:1027-1050; towns.yaml, pond), which it no longer
+  # serves (quests_louyang.txt:219, 994): b says what people say, never that it ate there. a's closer suits every b,
+  # since it only says a will walk over.
+  - id: louyang.exchange.tavern-soup
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [louyang] }
+      place.features: { all: [pond] }
+    beats:
+      - who: a
+        say:
+          - "Is the tavern out on the pond worth going to? People keep telling me about the soup."
+          - neutral: true
+            say: "Is the tavern on the pond worth going to?"
+      - who: b
+        wait: 3
+        say:
+          - "People swear the soup was the best in Louyang, but they say the tavern stopped serving it. The view over the lotus water is still worth the walk."
+          - voices: [hearty]
+            say: "They say it was the best soup anywhere, and now it's gone! The lotus pond is still lovely, though, so I'd go for that!"
+          - voices: [direct]
+            say: "They don't serve the soup any more. Go for the pond."
+          - voices: [indifferent]
+            say: "I heard they stopped making the soup. I don't really care where I eat."
+          - voices: [gloomy]
+            say: "Not any more. The soup's gone, and the view won't make up for it."
+          - voices: [polite-contempt]
+            say: "Charming, my dear, if one doesn't mind sharing every table with tourists."
+          - voices: [mean]
+            say: "Ask somebody who cares about soup. I've got a tomb to get to."
+      - who: a
+        wait: 3
+        say:
+          - "I'll walk over and see it before I head out."
+          - neutral: true
+            say: "I'll walk over before I head out."
+
+  # The viewing tower: 500 zeny up, and the way down is free (rA npc/cities/louyang.txt:265-325). The one-in-a-hundred
+  # fall is told in town.tower-fall, so no b retells it here.
+  - id: louyang.exchange.tower-view
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [louyang] }
+    beats:
+      - who: a
+        say:
+          - "Are you going up the viewing tower? I can't decide if the view is worth five hundred zeny."
+          - neutral: true
+            say: "Is the viewing tower worth five hundred zeny?"
+      - who: b
+        wait: 3
+        say:
+          - "I think so. You can see right across Louyang from the top, which you can't really do from anywhere down here."
+          - voices: [precise]
+            say: "Once, yes. It's five hundred zeny for the lift up, and the way down costs nothing."
+          - voices: [easy]
+            say: "It's worth it just to be carried up somewhere without walking. Go on, I'll wait down here and you can tell me about it."
+          - voices: [sarcastic]
+            say: "Five hundred zeny for a view? I'm sure the roofs look completely different from up there."
+          - voices: [mercenary]
+            say: "That's a fair price. I'd charge a thousand if the tower were mine."
+          - voices: [cutting]
+            say: "If five hundred zeny takes this much deciding, the view isn't your problem."
+      - who: a
+        wait: 3
+        say:
+          - "Right, I'll pay the five hundred and go up."
+          - neutral: true
+            say: "I'll pay the five hundred and go up, then."
+
+  # The White Lady is Wind 3 and her Green Maidens Wind 2 (pre-re mob_db 1630, 1631); Earth does double against Wind 3
+  # (combat.md, elements, sure). Sages and Professors have Earth Spike and Heaven's Drive (Bifrost's builds). Only b is
+  # restricted, to the class that knows.
+  - id: louyang.exchange.white-lady
+    tier: contextual
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7, speaker.job: { any: [Sage, Professor] } }
+    needs:
+      place.town: { any: [louyang] }
+    beats:
+      - who: a
+        say:
+          - "Do you know anything about {monster:1630}, down at the bottom of the tomb? I'm thinking of trying for her."
+          - neutral: true
+            say: "What do you know about {monster:1630}, at the bottom of the tomb?"
+      - who: b
+        wait: 3
+        say:
+          - "She's Wind, so Earth magic does double damage to her. I've got Earth Spike, if you want me along."
+          - voices: [precise]
+            say: "She's Wind at level three, so Earth Spike and Heaven's Drive both do double damage to her. Her {monster:1631}s are Wind too, so I'd be useful down there."
+          - voices: [gentle]
+            say: "She's Wind, I believe, so Earth magic hurts her badly. Would it help if I came along? I'd feel better knowing you had Earth magic with you."
+          - voices: [cold-certain]
+            say: "She is Wind. My Earth Spike does double to her, and I can come."
+          - voices: [arrogant]
+            say: "She is Wind, so Earth. You may come down with me, if you keep behind me."
+          - voices: [indifferent]
+            say: "She's Wind, so Earth Spike works on her. I'm going down there anyway."
+      - who: a
+        wait: 3
+        say:
+          - "Earth, then. And I'd be glad to have you along."
+          - neutral: true
+            say: "Earth, then. I'll go down with you."
+
+  # The girl in Alberta (245,45) who brings people to Louyang says she trained in the martial arts every morning when
+  # she lived in Louyang, and that she is stronger than she looks (rA npc/cities/louyang.txt:24-56;
+  # pre-re/cities/alberta.txt:30). The fare and the free trip home are Alberta's and Amatsu's subjects, so not here.
+  - id: louyang.exchange.girl-trained
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [louyang] }
+    beats:
+      - who: a
+        say:
+          - "The girl who brings people over from Alberta says she trained in martial arts here every morning. Do you believe her?"
+          - neutral: true
+            say: "The girl who brings people over from Alberta says she trained here. Do you believe her?"
+      - who: b
+        wait: 3
+        say:
+          - "With the trainees out shouting on the training ground, I'd believe it of anyone from Louyang."
+          - voices: [teasing]
+            say: "She says she's stronger than she looks, too. Want to be the one who finds out?"
+          - voices: [direct]
+            say: "I believe her. She doesn't seem the sort to lie about it."
+          - voices: [cold-certain]
+            say: "She carries herself like someone who trained. I believe her."
+          - voices: [mercenary]
+            say: "If she's that strong, she should be charging for lessons as well as the trip."
+          - voices: [gloomy]
+            say: "She could probably beat me without trying, so yes, I believe her."
+      - who: a
+        wait: 3
+        say:
+          - "I'll take her word for it, then."
+          - neutral: true
+            say: "I'll take her word for it."

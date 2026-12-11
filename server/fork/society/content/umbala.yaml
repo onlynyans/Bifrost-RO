@@ -1,0 +1,664 @@
+# Bifrost fork, living world (spec 01, phase 1e, batch 4): Umbala's own lines. Facts from
+# docs/living-world/world/towns.md (Umbala) and rAthena at the pinned commit (the copy in .bifrost/rathena), each sure
+# there unless a comment says otherwise: the Utan tribe's jungle village of plank platforms built round huge tree
+# trunks (seen in the test world, recordings/batch4-1e/umbala-square.jpg, umbala-kafra.jpg); the Utans wear masks and
+# speak their own language, which only their chief speaks besides ours (npc/quests/quests_umbala.txt); the bungee jump,
+# their coming-of-age rite, which sends one jumper in six to Niflheim (npc/cities/umbala.txt:1023-1040); the giant
+# tree to the north, whose dungeon leads on to Niflheim (npc/pre-re/warps/cities/yggdrasil.txt). No job change here,
+# no sea, no river (the water under the north path is still, with lily pads), only one Kafra. Bifrost shows rain on
+# Umbala, but that is Bifrost's own choice, so no line names it.
+#
+# Places: the town lines need place.town only; the one about the rope bridge on the north path needs the bridge feature
+# (towns.yaml). The crowd stands on the platform by the Kafra, round 97,153, in the Village Square district, so the
+# square's lines need that district. No line names the chief's house as near the square (it is far to the north-west,
+# 68,253), and no line names the Kafra's teleports or where saving here puts you. See town.yaml for how the voices on
+# variants work.
+schema: 1
+cards:
+  # ---- Anywhere in Umbala ----
+
+  # The Utans speak their own language; only the chief speaks ours (npc/pre-re/guides/guides_umbala.txt; the chief,
+  # npc/quests/quests_umbala.txt:44-110). He teaches it to a visitor he thinks ready, for 10 Oil Paper, 5 Slick Paper, a
+  # Squid Ink and a Feather of Birds (quests_umbala.txt:240-268). Said as plans and opinions, never as a lesson taken.
+  - id: umbala.town.language
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [umbala] }
+    beats:
+      - who: a
+        say:
+          - "Hardly anyone here speaks a word of our language except the chief. He'll teach Utan to a visitor he likes, but he wants paper, ink and a feather first."
+          - voices: [cold-certain]
+            say: "Only the chief here speaks our language. Everyone else answers in Utan."
+          - voices: [indifferent]
+            say: "The Utans don't speak our language. I only talk to the Kafra anyway."
+          - voices: [sarcastic]
+            say: "How lovely, a whole village to chat with, and only the chief understands a word I say."
+          - voices: [direct]
+            say: "I'm going to see the chief, since nobody else here speaks our language."
+          - voices: [polite-contempt]
+            say: "The chief speaks our language beautifully, which is more than most visitors manage with his."
+          - voices: [arrogant]
+            say: "Learning Utan from the chief is not difficult, provided one brings the paper he asks for."
+          - voices: [cutting]
+            say: "Few visitors will walk all the way to the chief's house for a lesson in Utan."
+          - voices: [mean]
+            say: "Visitors who shout at the Utans in our language embarrass the rest of us."
+          - voices: [gloomy]
+            say: "Utan is beyond me. I can't even remember which paper the chief wants."
+          - voices: [mercenary]
+            say: "I'll gather the chief's paper and ink for anyone who wants lessons. Two thousand zeny."
+          - voices: [gentle]
+            say: "Has anyone learned Utan from the chief? I'd like to, I think. It feels rude to stay here and not be able to say hello to anybody."
+          - voices: [eager]
+            say: "Does the chief really teach Utan? Does he want paper and ink for it? Does anybody know where you even get Oil Paper?"
+
+  # Utans wear masks so that nobody can read their faces, and hold that how people are treated shouldn't depend on how
+  # they look (the chief, npc/quests/quests_umbala.txt:118-126). Some villagers still fear outsiders and hide (the same).
+  - id: umbala.town.masks
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [umbala] }
+    beats:
+      - who: a
+        say:
+          - "From what the chief says, the Utans wear their masks so nobody can read their faces. I like the idea, though it makes it hard to tell if anyone here is glad to see me."
+          - voices: [polite-contempt]
+            say: "How sensible of the Utans to wear masks. They can listen to a visitor's stories without looking bored."
+          - voices: [cutting]
+            say: "Visitors keep guessing what the Utans think of them, which is exactly what the masks prevent."
+          - voices: [mean]
+            say: "Visitors gawk at the Utans' masks like they've never seen a hat before."
+          - voices: [courteous]
+            say: "The Utans wear masks so that nobody is treated by how they look, as I understand it. I'm afraid that's rather better manners than we keep at home."
+          - voices: [shy]
+            say: "Um, is it strange that the masks make me less nervous? If I can't see anyone's face, I can't tell when I've said something wrong."
+          - voices: [teasing]
+            say: "Do you think the Utans laugh at us behind those masks? I would, if I had one. Nobody would ever know, right?"
+
+  # The bungee jump (umbala 140,197), the Utans' rite of becoming an adult (Utan Man#1, npc/cities/umbala.txt:567-586).
+  # The script: a third of jumps take all the jumper's HP, a third half of it, and one in six drops the jumper into a
+  # house in Niflheim with 1% HP (npc/cities/umbala.txt:1023-1040).
+  - id: umbala.town.bungee
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [umbala] }
+    beats:
+      - who: a
+        say:
+          - "The Utans jump off the bungee tower to prove they're grown up. One jump in six lands you in a house in Niflheim, so I'll leave that ceremony to them."
+          - voices: [cold-certain]
+            say: "One bungee jump in six ends in Niflheim. I do not jump."
+          - voices: [sarcastic]
+            say: "Jumping off a tower to show you're an adult sounds perfectly sensible to me."
+          - voices: [gloomy]
+            say: "No bungee jump for me. With my luck I'd come down in Niflheim."
+          - voices: [mercenary]
+            say: "I'll do the bungee jump for anyone who wants to watch. A thousand zeny first."
+          - voices: [hearty]
+            say: "The Utans prove they're grown up with a bungee jump, and I love it! Those kids must be tough as nails, and I'd shake every one of their hands."
+          - voices: [eager]
+            say: "Has anyone here actually done the bungee jump? Is it true some people end up in Niflheim? How do they even get back?"
+          - voices: [caretaker]
+            say: "Please don't try the bungee jump on a whim. Most of the jumps hurt badly, and some leave you in Niflheim with almost no HP at all."
+          - voices: [ominous]
+            say: "Oh, the bungee jump is such fun to watch! Most jumpers get badly hurt, and once in a while one wakes up in Niflheim instead. Shall we go and see who's next?"
+
+  # The giant tree's dungeon, entered at 106,285 north of town (npc/pre-re/warps/cities/yggdrasil.txt:17). Its first
+  # floor (um_dun01) holds 70 Stone Shooters with Wootan Fighters and Shooters (npc/pre-re/mobs/dungeons/um_dun.txt);
+  # a Stone Shooter is a level 42 plant of Fire 3 (db/pre-re/mob_db.yml 1495), so water hits it hard.
+  - id: umbala.town.tree-shooters
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [umbala] }
+    beats:
+      - who: a
+        say:
+          - "The first floor inside the giant tree is packed with {monster:1495}s, dozens of them. They're fire, so bring something water to fight them with."
+          - voices: [cold-certain]
+            say: "Inside the tree, the first floor belongs to the {monster:1495}s. Use water against them."
+          - voices: [indifferent]
+            say: "The first floor of the tree is all {monster:1495}s. I don't mind hunting them."
+          - voices: [arrogant]
+            say: "Hunting {monster:1495}s on the tree's first floor is beneath anyone over level sixty."
+          - voices: [mean]
+            say: "Wizards in the tree keep casting at whatever someone else is already fighting."
+          - voices: [mercenary]
+            say: "I'll clear {monster:1495}s on the tree's first floor with anyone, for a thousand zeny."
+          - voices: [precise]
+            say: "The tree's first floor holds about seventy {monster:1495}s. They're level forty-two and fire, so a water weapon takes them down far faster."
+          - voices: [blunt]
+            say: "Nobody should walk into that tree without a water weapon. The {monster:1495}s are fire, and hitting them with anything else takes forever."
+
+  # The tree's second floor (um_dun02) is Wooden Golems (level 51, 9,200 HP) with Drillers and Wootan Shooters, and a
+  # tangle of warps that lead round the same floor (npc/pre-re/mobs/dungeons/um_dun.txt; npc/warps/dungeons/um_dun.txt).
+  - id: umbala.town.tree-golems
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [umbala] }
+    beats:
+      - who: a
+        say:
+          - "Past the tree's first floor it's all {monster:1497}s, and the warps there keep sending me in circles. I need someone who actually knows the way."
+          - voices: [sarcastic]
+            say: "The tree's second floor is all warps and {monster:1497}s, which I find terribly restful."
+          - voices: [cutting]
+            say: "The warps on the tree's second floor waste more time than its {monster:1497}s do."
+          - voices: [gloomy]
+            say: "The tree's second floor will have me lost within ten minutes."
+          - voices: [mercenary]
+            say: "I'll lead anyone through the tree's warp maze for two thousand zeny."
+          - voices: [proud]
+            say: "I can find my own way through the warps on the second floor. I simply prefer someone else to hold the {monster:1497}s off while I work it out."
+          - voices: [teasing]
+            say: "Who here can get through the tree's second floor without taking the same warp twice? I'd love to watch somebody try."
+          - voices: [easy]
+            say: "The {monster:1497}s on the second floor have so much HP. Why fight them myself when I can let someone braver go first and follow along behind?"
+
+  # Umbala is the gateway to Niflheim: through the giant tree, out by the Hvergelmir passage into Niflheim's fields
+  # (towns.md, sure; npc/pre-re/warps/cities/yggdrasil.txt:17-21).
+  - id: umbala.town.niflheim
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [umbala] }
+    beats:
+      - who: a
+        say:
+          - "It still feels odd that the road to Niflheim on foot starts right here. You go in through the giant tree and keep walking, and eventually you're in the land of the dead."
+          - voices: [cold-certain]
+            say: "On foot, the way to Niflheim runs through the tree. I leave within the hour."
+          - voices: [arrogant]
+            say: "Visitors talk about reaching Niflheim as if it were difficult. It is mostly walking."
+          - voices: [gloomy]
+            say: "I'm going through the tree to Niflheim later, and I already dread it."
+          - voices: [direct]
+            say: "Who's going through the tree to Niflheim? I'll come along."
+          - voices: [devoted]
+            say: "I am going through the tree to Niflheim later, and I will keep watch at the rear for anyone who comes."
+          - voices: [grand]
+            say: "This little village stands at the very door of the land of the dead, and hardly anyone back home has heard of it! I am going to tell every traveller I meet."
+          - voices: [ominous]
+            say: "Do let me know if you go through the tree to Niflheim. I like to know where to start looking for people who don't come back on time."
+          - voices: [proud]
+            say: "I am going through the tree to Niflheim, and I will go alone. I have no wish to spend an hour waiting for a party."
+
+  # From Comodo the road is Papuchicha Forest (cmd_fild01), Kalala Swamp (um_fild03), Hoomga Forest (um_fild02) and
+  # Hoomga Jungle (um_fild04), then Umbala's south gate (npc/warps/fields/umbala_fild.txt).
+  - id: umbala.town.comodo-road
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [umbala] }
+    beats:
+      - who: a
+        say:
+          - "I'm walking to Comodo after this, which is four maps of forest and swamp with {map:um_fild03} in the middle. Is anyone else heading that way?"
+          - voices: [indifferent]
+            say: "Walking to Comodo takes a while. I don't mind, I've nowhere to be."
+          - voices: [sarcastic]
+            say: "It's only four maps of jungle and swamp to Comodo. I simply can't wait to walk them."
+          - voices: [direct]
+            say: "Anyone walking to Comodo? I'm leaving soon, and it's four maps."
+          - voices: [mercenary]
+            say: "Anyone short of zeny for the road to Comodo can sell me their loot first."
+          - voices: [caretaker]
+            say: "If you're walking out through {map:um_fild03}, eat first and keep your potions handy, because that swamp goes on longer than anyone expects."
+          - voices: [hearty]
+            say: "Walking to Comodo is four whole maps of jungle! Best leg workout in the kingdom, ha ha. Who's coming along?"
+          - voices: [verdict]
+            say: "...{map:um_fild03} is the slow part of the road to Comodo. Don't start it with half your potions gone."
+
+  # The weapon shop (door 125,157) sells a Club, Mace, Smasher, Flail, Morning Star and Chain, and the knuckles Fist,
+  # Finger and Claw, and nothing else (npc/merchants/shops.txt:279); knuckles suit Monks and Priests (db/pre-re
+  # item_db_equip.yml, 1809 Claw: Jobs Monk, Priest). The Utans keep well armed because they have been attacked from
+  # outside many times (npc/pre-re/guides/guides_umbala.txt), said as something heard. A shop that sells only one kind
+  # of weapon is Comodo's subject (comodo.town.instruments), so no line here makes the no-swords point.
+  - id: umbala.town.weapon-shop
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [umbala] }
+    beats:
+      - who: a
+        say:
+          - "The Utans have been attacked from outside more than once, I hear. No wonder their weapon shop is full of maces."
+          - voices: [polite-contempt]
+            say: "The maces in the weapon shop are rather fine, for a village up in the trees."
+          - voices: [cutting]
+            say: "Nobody comes all the way to Umbala to buy a Club, yet the shop sells them."
+          - voices: [mean]
+            say: "Monks gawking at the knuckles in that weapon shop take forever to choose."
+          - voices: [precise]
+            say: "The weapon shop has six kinds of mace and three kinds of knuckle. Priests can wear the knuckles as well as Monks."
+          - voices: [vain]
+            say: "Maces look so clumsy! I came all the way to Umbala and there isn't one thing in that weapon shop that would suit me."
+
+  # The tool shop (door 138,129) sells Apples, Bananas, Carrots, Sweet Potatoes, Pumpkins, Meat, Monster's Feed, Pet
+  # Food, Fly Wings, Butterfly Wings, Concentration and Awakening Potions and the Yggdrasil Leaf (npc/merchants/
+  # shops.txt:278). A tool shop without potions is Niflheim's subject and the Leaf is umbala.exchange.leaf's, so these
+  # lines speak of the food, the wings and the Awakening Potions.
+  - id: umbala.town.tool-shop
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [umbala] }
+    beats:
+      - who: a
+        say:
+          - "The tool shop here is mostly fruit, vegetables and Meat, and both kinds of wing. I stop in for {item:602}s before the jungle."
+          - voices: [polite-contempt]
+            say: "Such a lovely selection of vegetables at the tool shop, for anyone who came to Umbala to shop."
+          - voices: [indifferent]
+            say: "I buy {item:601}s at the tool shop here. Whatever else it sells, I haven't looked."
+          - voices: [sarcastic]
+            say: "A tool shop full of vegetables is exactly what a jungle village needed."
+          - voices: [direct]
+            say: "Buy {item:656}s at the tool shop here before the tree."
+          - voices: [gentle]
+            say: "Did anyone else notice the tool shop sells pet food? I think it's sweet that someone here thought of the pets."
+          - voices: [easy]
+            say: "Meat and bananas from the tool shop are all the planning I need for a day in the jungle."
+          - voices: [verdict]
+            say: "...If you're going into the tree, buy {item:602}s at the tool shop first. Walking out takes longer than you think."
+
+  # The shaman's house in the east (door 220,189), with skulls hung on it (seen, recordings/batch4-1e/umbala-shaman.jpg)
+  # and a skull by the locked door whose empty eye sockets take gemstones that roll back out of its mouth
+  # (npc/quests/quests_umbala.txt:826-930). With the chief's leave she makes rough stones, twenty Snail's Shells for a
+  # Crystal Blue, and one try in ten fails and gives a Garlet (quests_umbala.txt:520-620). The door opens on luck: one
+  # gemstone gives a one-in-four chance, two different ones a three-in-four chance (#Skulldoor, quests_umbala.txt:826-976);
+  # it is the shaman's help, not the door, that needs the chief.
+  - id: umbala.town.shaman
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [umbala] }
+    beats:
+      - who: a
+        say:
+          - "With the chief's leave, the shaman turns twenty {item:946}s into a rough stone, though about one try in ten she fails."
+          - voices: [indifferent]
+            say: "The shaman turns shells into rough stones, I hear. I've no use for either."
+          - voices: [arrogant]
+            say: "The shaman's rough stones are worth the shells only if a Blacksmith is going to use them."
+          - voices: [mean]
+            say: "The skulls on the shaman's hut are friendlier than half the visitors here."
+          - voices: [mercenary]
+            say: "I'll collect twenty {item:946}s for anyone the chief has sent to the shaman. Five hundred zeny."
+          - voices: [ominous]
+            say: "Have you seen the skull by the shaman's door? You put gemstones in its eyes and they roll out of its mouth. I find it rather charming."
+          - voices: [blunt]
+            say: "Getting past the skull at the shaman's door is just luck with the gemstones. Her help is another matter, because she won't give it to anyone the chief hasn't vouched for."
+
+  # One Gryphon (level 72) roams Kalala Swamp (um_fild03), back 58 to 90 minutes after it dies
+  # (npc/pre-re/mobs/fields/umbala.txt: 1259,1,3500000,1900000).
+  - id: umbala.town.gryphon
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [umbala] }
+    beats:
+      - who: a
+        say:
+          - "There's only one {monster:1259} in {map:um_fild03}, so whoever gets there first takes it. Has anyone seen it out there lately?"
+          - voices: [cold-certain]
+            say: "One {monster:1259} lives in {map:um_fild03}, and I intend to be the one who kills it."
+          - voices: [cutting]
+            say: "One {monster:1259} for the whole of {map:um_fild03} is too few for everyone hunting it."
+          - voices: [gloomy]
+            say: "Someone will have killed the swamp's {monster:1259} before I get there."
+          - voices: [mercenary]
+            say: "I'll track down the swamp's {monster:1259} for anyone. Five hundred zeny, up front."
+          - voices: [eager]
+            say: "Is there really a {monster:1259} out in the swamp? Just the one? Has anybody seen it today? I want to at least go and look at it!"
+          - voices: [proud]
+            say: "The swamp's {monster:1259} does not frighten me, and I do not need a party to fight it. I will go when I am ready."
+
+  # The north path (127,267): a rope-and-plank bridge over dark still water with lily pads, seen in the test world
+  # (recordings/batch4-1e/umbala-north-path.jpg; towns.yaml, bridge). The tree's entrance is nearby (106,285). The
+  # bridge is fixed in the game (it doesn't sway), and the card plays anywhere in town, so lines call it the bridge
+  # on the north path rather than one "north of here".
+  - id: umbala.town.north-bridge
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [umbala] }
+      place.features: { all: [bridge] }
+    beats:
+      - who: a
+        say:
+          - "The rope bridge up to the tree is a long way across, with lily pads all over the water below. I count them on the way over to pass the time."
+          - voices: [polite-contempt]
+            say: "The bridge on the north path is quite safe, I'm told. Visitors clinging to its ropes are a delight."
+          - voices: [arrogant]
+            say: "The north path's rope bridge is perfectly sound, yet visitors still creep across it."
+          - voices: [direct]
+            say: "It's safe to cross the bridge on the north path, even if it's long."
+          - voices: [shy]
+            say: "Um, does the rope bridge on the north path bother anyone else? It's so long... sorry, I just like to take my time on it."
+          - voices: [devoted]
+            say: "If anyone is uneasy crossing the rope bridge on the north path, I will walk across beside them. It is not far."
+
+  # ---- The Village Square, the platform by the Kafra ----
+
+  # The Kafra (87,160) stands on a platform built round a huge tree trunk (seen, recordings/batch4-1e/umbala-kafra.jpg).
+  - id: umbala.square.kafra-trunk
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [umbala] }
+      place.district: { any: [Village Square] }
+    beats:
+      - who: a
+        say:
+          - "The Kafra here works with her back to the big tree trunk the platform is built round. Whenever I'm waiting for her, I end up staring up it."
+          - voices: [cold-certain]
+            say: "I see the Kafra by the trunk first, and then I go into the tree."
+          - voices: [arrogant]
+            say: "Building the Kafra's platform round the trunk was the only sensible choice here."
+          - voices: [direct]
+            say: "I'm heading to the Kafra by the big trunk, then out to the jungle."
+          - voices: [courteous]
+            say: "I'm afraid I've grown fond of this Kafra. She stands by that great trunk all day, where hardly anyone speaks her language, and stays perfectly polite."
+          - voices: [devoted]
+            say: "I will wait here while anyone who needs the Kafra goes first. There is no hurry for me."
+
+  # (umbala.square.chef, on the Chef Assistant's spice and grain, is retired to the held file: who cooks is Alberta's
+  # subject.)
+
+  # The Utan who stands by the Kafra (92,159) mocks visitors in Utan, thinking they can't follow, and tells jokes to
+  # those who can, laughing at them himself (npc/cities/umbala.txt:631-826). Said as what people say of him.
+  - id: umbala.square.joker
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [umbala] }
+      place.district: { any: [Village Square] }
+    beats:
+      - who: a
+        say:
+          - "The Utan by the Kafra tells jokes all day long. People who understand Utan say they're awful, and that he laughs at every one of them himself."
+          - voices: [polite-contempt]
+            say: "I'm told the Utan by the Kafra tells jokes. How fortunate that so few of us speak Utan."
+          - voices: [arrogant]
+            say: "From what I hear, the Utan beside the Kafra is not nearly as funny as he thinks."
+          - voices: [mean]
+            say: "The Utan next to the Kafra laughs at visitors. Can't say I blame him."
+          - voices: [teasing]
+            say: "Has anybody worked out what the Utan who stands by the Kafra laughs at all day? I think it's us. Who wants to go and ask the chief what he's saying?"
+
+  # (umbala.square.edge, on the drop from the platform's edge, is retired to the held file: the edge is Kunlun's subject.)
+
+  # A box of flowers stands on the square's platform beside the chef's assistant (seen,
+  # recordings/batch4-1e/umbala-square.jpg); the chief's platforms have flower pots too (umbala-chief.jpg).
+  - id: umbala.square.flowers
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [umbala] }
+      place.district: { any: [Village Square] }
+    beats:
+      - who: a
+        say:
+          - "Somebody here keeps flowers in a box on the platform. It's a small thing, but in the middle of all this jungle it's nice to see something planted on purpose."
+          - voices: [indifferent]
+            say: "There's a box of flowers by the chef's assistant. I hadn't noticed it before."
+          - voices: [direct]
+            say: "Someone looks after those flowers by the chef. I'd like to know who."
+          - voices: [gentle]
+            say: "Do you think the Utans grow those flowers for anyone in particular? I like to think so. They look so carefully kept."
+          - voices: [shy]
+            say: "The flowers in that box by the chef's assistant are really pretty. Um, I hope nobody minds if I stand near them for a bit."
+          - voices: [easy]
+            say: "There's a box of flowers to lean on and nobody asking me to hunt anything. I could stay on this platform all day, really."
+
+  # A round thatched roof with a pattern of leaves woven into it stands beside the Kafra's platform (seen,
+  # recordings/batch4-1e/umbala-kafra.jpg).
+  - id: umbala.square.roof
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [umbala] }
+      place.district: { any: [Village Square] }
+    beats:
+      - who: a
+        say:
+          - "The round roof next to the Kafra has a whole pattern of leaves woven into its thatch. I'd love a closer look at how it was done."
+          - voices: [sarcastic]
+            say: "I'm so glad someone spent so many hours weaving leaves into the roof beside the Kafra."
+          - voices: [mean]
+            say: "That roof by the Kafra has more craft in it than any Blacksmith I've met."
+          - voices: [grand]
+            say: "Look at the round roof beside the Kafra, everyone! Every leaf in that pattern was woven by hand, and I intend to find whoever did it and thank them properly!"
+          - voices: [courteous]
+            say: "Whoever wove the leaves into that roof beside the Kafra did beautiful work. I'm afraid I would never have the patience for it myself."
+
+  # When a jump hurts (two jumps in three), the bungee script shouts the jumper's name and cry to the whole of Umbala
+  # (mapannounce, bc_map); a jump that sends the jumper to Niflheim, or does nothing, is silent
+  # (npc/cities/umbala.txt:1023-1040). The tower (140,197) is a good walk from the square.
+  - id: umbala.square.shouts
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [umbala] }
+      place.district: { any: [Village Square] }
+    beats:
+      - who: a
+        say:
+          - "The bungee tower is a good walk away, but you still hear the jumpers yell from here, names and all. When it's quiet a while, I wonder who landed in Niflheim."
+          - voices: [cold-certain]
+            say: "You can hear the bungee jumpers from here. A shout means the jump hurt."
+          - voices: [cutting]
+            say: "Jumping off that tower to look brave gets your name shouted across the whole village."
+          - voices: [gloomy]
+            say: "Sooner or later the whole village will hear my name shouted from that tower."
+          - voices: [precise]
+            say: "Two jumps in three come with a shout the whole village hears, the jumper's name included. The third is quiet, and half of those quiet ones end in Niflheim."
+          - voices: [easy]
+            say: "Listening to the bungee shouts from here suits me fine. Walking all the way over to watch sounds like far too much effort."
+
+  # ---- Exchanges in Umbala ----
+
+  # The bungee jump's odds and its place as the Utans' rite (npc/cities/umbala.txt:567-586, 1023-1040). Both speak of
+  # it as a plan or an opinion; nobody claims a jump.
+  - id: umbala.exchange.bungee
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [umbala] }
+    beats:
+      - who: a
+        say:
+          - "Would you ever try the bungee jump? The Utans do it to show they're grown up, so it can't be that bad, can it?"
+          - neutral: true
+            say: "Would you ever try the bungee jump?"
+      - who: b
+        wait: 3
+        say:
+          - "Not a chance. One jump in six drops you in Niflheim with hardly any HP, and I like knowing where I'm going to land."
+          - voices: [direct]
+            say: "No. One jump in six ends in Niflheim."
+          - voices: [gloomy]
+            say: "No. Two jumps in three hurt, and mine would be one of them."
+          - voices: [sarcastic]
+            say: "Falling off a tower on purpose? Tempting, truly, but no."
+          - voices: [mean]
+            say: "No. Go and jump yourself, if you're so curious about it."
+          - voices: [hearty]
+            say: "Not me, buddy! I'm saving my HP for something I can punch, ha ha!"
+      - who: a
+        wait: 3
+        say:
+          - "Fair enough. I was only curious, I'm not going near it either."
+          - neutral: true
+            say: "Fair enough, I was only curious."
+
+  # Only the chief speaks our language (guides_umbala.txt; npc/quests/quests_umbala.txt:44-110); he teaches Utan for
+  # paper, ink and a feather (quests_umbala.txt:240-268). Every b answer is a no, so a's closing line fits them all.
+  - id: umbala.exchange.utan
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [umbala] }
+    beats:
+      - who: a
+        say:
+          - "Do you understand any of what the Utans say? I can't make out a single word, and they all seem to be having a much better time than me."
+          - neutral: true
+            say: "Do you understand any Utan?"
+      - who: b
+        wait: 3
+        say:
+          - "Not a word. Only the chief speaks our language, and he wants paper, ink and a feather before he'll teach anyone."
+          - voices: [direct]
+            say: "No. The chief teaches it, if you ask."
+          - voices: [indifferent]
+            say: "No, and I don't see much point in learning."
+          - voices: [polite-contempt]
+            say: "None of it, I'm afraid. The Utans seem to manage perfectly well without mine."
+          - voices: [arrogant]
+            say: "No. Only the chief teaches it, and he does not teach just anyone."
+          - voices: [courteous]
+            say: "I'm afraid not. The chief is the only one who teaches it, and I haven't yet found the time to ask him properly."
+      - who: a
+        wait: 3
+        say:
+          - "So it isn't just me, then. That's a relief, at least."
+          - neutral: true
+            say: "So it isn't just me, then."
+
+  # The tool shop's Yggdrasil Leaf, 4,000 zeny (npc/merchants/shops.txt:278; db/pre-re item 610), which brings a fallen
+  # player back. b is a Priest or High Priest, who has Resurrection; a may be anyone and asks about the price.
+  - id: umbala.exchange.leaf
+    tier: contextual
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7, speaker.job: { any: [Priest, High Priest] } }
+    needs:
+      place.town: { any: [umbala] }
+    beats:
+      - who: a
+        say:
+          - "Are the {item:610}s in the tool shop worth four thousand zeny? It seems a lot for one leaf."
+          - neutral: true
+            say: "Are the {item:610}s in the tool shop worth four thousand zeny?"
+      - who: b
+        wait: 3
+        say:
+          - "If there's no Priest in your party, probably. Four thousand is a lot less painful than starting over from wherever you saved."
+          - voices: [mercenary]
+            say: "Not with me around. I'll bring anyone back for two thousand."
+          - voices: [cutting]
+            say: "Four thousand for one leaf is only cheap for someone who dies a lot."
+          - voices: [gentle]
+            say: "I think so, if you hunt without a Priest. I'd feel better knowing you had one, even if it is expensive."
+      - who: a
+        wait: 3
+        say:
+          - "That's fair. I'll think about it a little longer."
+          - neutral: true
+            say: "Fair enough. I'll think about it."
+
+  # Through the giant tree toward Niflheim: Wooden Golems on the second floor (npc/pre-re/mobs/dungeons/um_dun.txt), the
+  # way on to Niflheim (npc/pre-re/warps/cities/yggdrasil.txt). Every b answer agrees, so a's closing line fits them all.
+  - id: umbala.exchange.tree-trip
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [umbala] }
+    beats:
+      - who: a
+        say:
+          - "I'm going through the tree toward Niflheim later. Do you want to come? I don't fancy the second floor on my own."
+          - neutral: true
+            say: "I'm going through the tree toward Niflheim later. Do you want to come?"
+      - who: b
+        wait: 3
+        say:
+          - "Yes, as far as the second floor at least. The {monster:1497}s there are good experience, and if that goes well, maybe further."
+          - voices: [devoted]
+            say: "Yes. I will bring enough potions for both of us."
+          - voices: [mercenary]
+            say: "I'll come for a thousand zeny, and I keep my own drops."
+          - voices: [sarcastic]
+            say: "A trip to the land of the dead sounds lovely. Fine, I'll come."
+          - voices: [gloomy]
+            say: "All right. Niflheim will be every bit as grim as they say."
+          - voices: [direct]
+            say: "Yes. Tell me when you're leaving."
+      - who: a
+        wait: 3
+        say:
+          - "Good. I'll find you once I've been to the Kafra."
+          - neutral: true
+            say: "Good. I'll find you when I'm ready."

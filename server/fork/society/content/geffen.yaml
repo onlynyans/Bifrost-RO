@@ -1,0 +1,678 @@
+# Bifrost fork, living world (spec 01, phase 1e, batch 2): Geffen's own lines. Facts from
+# docs/living-world/world/towns.md (Geffen), each sure there unless a comment says otherwise, and from rAthena at the
+# pinned commit: Geffen Tower in the middle of town, with the Wizard guild at its top and the Geffen Dungeon under it,
+# entered through the tower (npc/warps/dungeons/gef_dun.txt); the fountain south of the tower, said to help seal
+# Geffenia (quests/the_sign_quest.txt); the Magic Academy in the north-west, where Mages change job; the plaza Kafra
+# (120,62) with the guide beside it (118,62) and the bulletin board (124,65), and a second Kafra in the east (203,123);
+# the Tool Shop in the south-west corner (43,85); the forge east of the plaza (182,59), with no refiner in town; the inn
+# (172,174), whose Gate Keeper sends people to the PvP arena; gates north, east and west, and none in the south.
+#
+# Where the crowd stands: the South Plaza (119,59), by the plaza Kafra and the fountain. Plaza lines need the district,
+# the Kafra or the fountain, and always the town, since Lighthalzen has a South Plaza too. A line about Geffen Tower
+# needs place.town, not a feature: the tower is talked about in every town. Nothing is said of what the test world's
+# install shows at the fountain in its season. See town.yaml for how the voices on variants work.
+schema: 1
+cards:
+  # ---- Anywhere in Geffen ----
+
+  # The Geffen Dungeon is entered through the tower: gef_tower 153,28 warps to gef_dun00 (rA warps/dungeons/gef_dun.txt:34).
+  # Its first floor holds 30 Hunter Flies, 25 Poison Spores and 15 Poporings; Ghouls are on the second (40) and the
+  # third (10), none on the first (rA pre-re/mobs/dungeons/gef_dun.txt). The bulletin board says dreadful monsters are rumoured down there.
+  - id: geffen.town.dungeon-under
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [geffen] }
+    beats:
+      - who: a
+        say:
+          - "The dungeon is underneath the tower, which still surprises me. You go in through the same door the Wizards use, and then you just keep going down instead of up."
+          - voices: [precise]
+            say: "The tower door is the way into the dungeon too. Its first floor is mostly {monster:1035}s and {monster:1077}s, so start there if you're new to it."
+          - voices: [ominous]
+            say: "Isn't it cosy, knowing there are forty {monster:1036}s on the second floor right under the tower? And ten more on the floor below them."
+          - voices: [gloomy]
+            say: "The {monster:1036}s on the dungeon's second floor would make short work of me."
+          - voices: [indifferent]
+            say: "The dungeon under the tower has what I'm after, so that's where I'm going."
+          - voices: [cutting]
+            say: "Building the Wizards' tower right on top of a dungeon was a strange choice."
+
+  # Dracula on the dungeon's second floor (gef_dun01, 1 h) and Doppelganger on its third (gef_dun02, 2 h)
+  # (rA pre-re/mobs/dungeons/gef_dun.txt; combat.md, MVPs), sure.
+  - id: geffen.town.mvps-below
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [geffen] }
+    beats:
+      - who: a
+        say:
+          - "Two floors under the tower there's {monster:1389}, and one floor below that, {monster:1046}. I think about that whenever I'm in town."
+          - voices: [teasing]
+            say: "So who here has actually seen {monster:1046} on the third floor under the tower, and who's only heard about it? Go on, I won't tell anyone."
+          - voices: [hearty]
+            say: "Ha, I keep telling myself I'm nearly ready for {monster:1389} under the tower! A bit more training first, and then I'm going down!"
+          - voices: [devoted]
+            say: "If anyone means to go after {monster:1389} under the tower, I will keep the {monster:1036}s off you, so you reach it with your potions still full."
+          - voices: [mercenary]
+            say: "Any party going down for {monster:1046} can have me, as long as the card's mine."
+          - voices: [arrogant]
+            say: "{monster:1389} is no fight for a party that still struggles on the first floor."
+          - voices: [direct]
+            say: "{monster:1389} is two floors under the tower. Don't go down there alone."
+
+  # Geffen's exits are north, east and west; no south exit is scripted (rA warps/cities/geffen.txt:17-20; towns.md,
+  # "Not here"). East leads through gef_fild00 and prt_fild00 toward Prontera; north reaches Mt. Mjolnir in one field
+  # (rA pre-re/warps/fields/geffen_fild.txt).
+  - id: geffen.town.no-south-gate
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [geffen] }
+    beats:
+      - who: a
+        say:
+          - "There's no gate on the south side of Geffen, so from down here you have to walk round. It's the east gate for Prontera and the north one for Mt. Mjolnir."
+          - voices: [courteous]
+            say: "If you are looking for the south gate, I'm afraid Geffen doesn't have one. The east gate is the way to Prontera, and I would be glad to point you toward it."
+          - voices: [sarcastic]
+            say: ["Geffen has no south gate, which makes for a wonderfully long walk round.", "Use the east gate if you're heading to Prontera."]
+          - voices: [direct]
+            say: "There's no south gate here, so use the east one for Prontera."
+          - voices: [mean]
+            say: "No south gate here, which is stupid. You go round by the east for Prontera."
+          - voices: [cold-certain]
+            say: "You leave Geffen by the east, the west or the north. There is no south gate."
+
+  # Glast Heim is reached from the west gate through gef_fild07, gef_fild05 and gef_fild06 (rA
+  # pre-re/warps/fields/geffen_fild.txt; warps/fields/glastheim.txt:19): three fields. "Near Geffen" (lore.md, rA
+  # other/bulletin_boards.txt).
+  - id: geffen.town.glast-heim-road
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [geffen] }
+    beats:
+      - who: a
+        say:
+          - "{map:glast_01} is three fields out past the west gate, which is why so many people stock up in Geffen before they go."
+          - voices: [caretaker]
+            say: "If you're walking to {map:glast_01}, it's three fields past the west gate. Eat something first, because you won't want to stop on the way."
+          - voices: [eager]
+            say: "Is {map:glast_01} really only three fields from the west gate? Has anyone here walked it? What do you pass on the way?"
+          - voices: [polite-contempt]
+            say: "{map:glast_01} is a mere three fields past the west gate, my dear. Do pack accordingly, if you are going."
+          - voices: [gloomy]
+            say: "Three fields past the west gate is {map:glast_01}. I won't last long in there."
+          - voices: [mercenary]
+            say: "{map:glast_01} pays better than anywhere near Geffen, if you get there with potions left."
+
+  # Geffen has no refiner; its smith sells forging gear and purifies ore (combat.md, refining, rA refine.txt), sure.
+  # Prontera has one. The Forge Shop is at 182,59, east of the plaza (towns.md).
+  - id: geffen.town.no-refiner
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [geffen] }
+    beats:
+      - who: a
+        say:
+          - "If you came to Geffen to refine something, you'll have to go elsewhere. The forge east of the plaza sells forging gear and purifies rough ore, but there's no refiner."
+          - voices: [blunt]
+            say: "There's no refiner in Geffen, so don't go asking at the forge. They sell forging gear and purify rough ore there, and that's it."
+          - voices: [precise]
+            say: "The forge here will turn rough ore into the proper kind, but it won't refine anything for you. For that you need Prontera, or another town with a refiner."
+          - voices: [cold-certain]
+            say: "Geffen has no refiner. The forge here will not touch your weapon."
+          - voices: [sarcastic]
+            say: ["Every sword in Geffen must be so relieved that the town has no refiner.", "Anyone who wants a weapon refined has to carry it to another town."]
+          - voices: [indifferent]
+            say: "I don't refine anything, so Geffen having no refiner has never bothered me."
+
+  # The Tool Shop: door 43,85, lower left of the map (towns.md, sure); the plaza Kafra is at 120,62 and the west gate,
+  # the way to Glast Heim, at 26,119 (towns.md; the Glast Heim road card).
+  - id: geffen.town.tool-shop-corner
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [geffen] }
+    beats:
+      - who: a
+        say:
+          - "Why is the Tool Shop tucked away in the south-west corner? It's a good walk from the Kafra, so I buy everything I need in one go."
+          - voices: [easy]
+            say: "The Tool Shop's out near the west gate, so I only stop there on my way out to Glast Heim. Why walk over twice?"
+          - voices: [shy]
+            say: "Sorry, is the Tool Shop the one down in the south-west corner? I just want to be sure before I walk all that way over there."
+          - voices: [mean]
+            say: "The Tool Shop is miles off in the south-west corner, and I'm sick of the walk."
+          - voices: [direct]
+            say: "It's a fair walk to the Tool Shop in the south-west corner."
+          - voices: [arrogant]
+            say: "Any party bound for Glast Heim should stock up at the Tool Shop near the west gate."
+          - voices: [cutting]
+            say: "For a town this size, the Tool Shop is much too far from the Kafra."
+
+  # Blue Gemstones: Geffen's Magical Item Seller sells them (geffen_in 77,173, beside the Tool Dealer at 77,167, inside
+  # the Tool Shop whose door is at 43,85; rA npc/merchants/shops.txt:115-116). In rAthena only Geffen, Juno, Hugel and
+  # Veins sell them (shops.txt:116,132,154,289). They cost 600 zeny (player-culture.md) and are used up by the spells
+  # that need them (combat.md 11), sure.
+  - id: geffen.town.gemstones
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [geffen] }
+    beats:
+      - who: a
+        say:
+          - "Geffen is one of the few towns that sells Blue Gemstones, in the Tool Shop down in the south-west corner. Anyone who uses them should stock up while they're here."
+          - voices: [devoted]
+            say: "If you need Blue Gemstones before a long hunt, I will walk down to the Tool Shop with you."
+          - voices: [teasing]
+            say: "Bet you the Tool Shop sells more Blue Gemstones to Priests than to Wizards, here in the city of magic. Anyone want to take that bet?"
+          - voices: [cutting]
+            say: "Six hundred zeny is far too much for a stone that a single spell uses up."
+          - voices: [direct]
+            say: "Blue Gemstones are sold at the Tool Shop, in the south-west corner."
+          - voices: [cold-certain]
+            say: "Buy your Blue Gemstones in Geffen. Few towns sell them at all."
+          - voices: [mercenary]
+            say: "Anyone with spare Blue Gemstones, I'll pay five hundred apiece, more than any shop gives."
+
+  # PvP arenas are reached through Gate Keepers in the inns of Prontera, Morroc, Geffen, Payon and Alberta, from base
+  # level 31, for 500 zeny (combat.md, PvP, rA pvp), sure: the fighter pays, and nobody is paid (other/pvp.txt:195-203).
+  # Geffen's inn is on the fact sheet (towns.yaml).
+  - id: geffen.town.inn-arena
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [geffen] }
+      place.features: { all: [inn] }
+    beats:
+      - who: a
+        say:
+          - "The Gate Keeper at the inn will let you into the arena for five hundred zeny. Has anyone here actually tried it? I keep wondering what fighting people is like."
+          - voices: [proud]
+            say: "I have no wish to fight people in the arena through the inn. My quarrel is with monsters, not with other adventurers."
+          - voices: [ominous]
+            say: "Five hundred zeny at the inn and they let you hit people as much as you like! I do love that it's allowed in there."
+          - voices: [cold-certain]
+            say: "The arena through the inn costs five hundred zeny. I do not pay to fight people."
+          - voices: [mercenary]
+            say: "If anyone pays my five hundred for the inn's arena, I'll spar with them there."
+          - voices: [gloomy]
+            say: "I won't pay for the arena at the inn. I'd lose in the first minute."
+
+  # Britoniah, Geffen's realm of five castles, is reached through gef_fild13, "a field one west and one south of
+  # Geffen" (war.md, sure). Castles can be entered any time; outside a siege an owned castle's Emperium can't be hurt
+  # (war.md 1, sure). Every weekly siege day includes the first edition's castles (siege.mjs; rA agit_controller.txt).
+  - id: geffen.town.britoniah
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [geffen] }
+    beats:
+      - who: a
+        say:
+          - "Geffen's five guild castles are out in Britoniah, one field west and one south of town. I'd love to see inside one some time when nobody's fighting over it."
+          - voices: [grand]
+            say: "One day I shall walk out to Britoniah and see all five of Geffen's castles with my own eyes, since they are only two fields from here!"
+          - voices: [verdict]
+            say: "Britoniah is one field west and one south of here. Stay out of it on {siege.day} unless you mean to fight."
+          - voices: [cutting]
+            say: "Britoniah's castles are the best sight anywhere near Geffen, the tower included."
+          - voices: [direct]
+            say: "Go and see Britoniah's castles. It's one field west and one south."
+          - voices: [polite-contempt]
+            say: "Do visit Britoniah's castles on a quiet day, when the guilds aren't busy making a mess of them."
+          - voices: [arrogant]
+            say: "Every other castle realm looks plain next to Britoniah, barely two fields from here."
+
+  # The north gate opens on gef_fild04, which leads straight on to Mt. Mjolnir (mjolnir_01) (rA warps/cities/geffen.txt:17;
+  # pre-re/warps/fields/geffen_fild.txt), sure.
+  - id: geffen.town.mjolnir
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [geffen] }
+    beats:
+      - who: a
+        say:
+          - "From the north gate it's one field and you're at the foot of Mt. Mjolnir. I like it up there, the paths wind about and there's more to look at than on flat ground."
+          - voices: [hearty]
+            say: "Mt. Mjolnir's only one field past the north gate, and I run up it whenever I'm in Geffen. Best leg training there is!"
+          - voices: [gentle]
+            say: "I'm going to take the climb up Mt. Mjolnir slowly, and rest at the foot of it first. It's only one field past the north gate, so there's no hurry."
+          - voices: [indifferent]
+            say: "I hunt on Mt. Mjolnir, one field past the north gate. It suits me well enough."
+          - voices: [sarcastic]
+            say: ["Anyone who loves a steep climb is in luck, with Mt. Mjolnir right past the north gate.", "The hunting up there is good, mind you."]
+          - voices: [polite-contempt]
+            say: "The climb up Mt. Mjolnir, just past the north gate, does seem to tax some adventurers terribly."
+
+  # Geffen is built round the tower at its centre (towns.md, "In short", sure). The weapon shop (98,141) is north-west
+  # of the tower door (120,114), the pub (138,138) north-east (towns.md, features). The guide by the Kafra is left to
+  # Alberta's card (the checker's cross-town reading).
+  - id: geffen.town.find-the-tower
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [geffen] }
+    beats:
+      - who: a
+        say:
+          - "If you ever lose your way in Geffen, just look for the tower. The whole town is built round it, and the shops are easy to find once you know which side of it you're on."
+          - voices: [precise]
+            say: "The weapon shop is just north-west of the tower and the pub is north-east of it. If you can see the tower, you're a short walk from either one."
+          - voices: [courteous]
+            say: "If you are lost, I would walk toward the tower, since the town is laid out round it. From there, I believe every shop is a short walk."
+          - voices: [arrogant]
+            say: "No town I know is easier to cross than Geffen, with its tower right in the middle."
+          - voices: [mean]
+            say: "Geffen's built round one big tower, so I've no patience for anyone lost here."
+
+  # A reborn mage: the Valkyrie sends a High Novice to their first job's town, Geffen for a Mage, and the High first job
+  # is taken at the normal guild NPC, the Magic Academy (classes.md, Rebirth; rA jobs/valkyrie.txt:148-197), sure.
+  - id: geffen.town.academy-again
+    tier: contextual
+    moment: idle
+    reviewed: false
+    cast:
+      a:
+        speaker.family: { any: [mage] }
+        speaker.reborn: true
+    needs:
+      place.town: { any: [geffen] }
+    beats:
+      - who: a
+        say:
+          - "After the Valkyrie sent me back to Geffen as a High Novice, I had to walk up to the Magic Academy and ask to be a Mage all over again, which felt very strange."
+          - voices: [proud]
+            say: "The Valkyrie sent me back to Geffen as a High Novice, and I walked into the Academy as if nothing had changed. I would rather not discuss how odd it felt."
+          - voices: [vain]
+            say: "Can you picture me walking into the Magic Academy as a High Novice, after everything I'd done? Everyone must have stared. Well, I looked very good, so of course they did."
+          - voices: [arrogant]
+            say: "Reborn mages come back to the Academy as High Novices, and it is nothing to fuss over."
+          - voices: [gloomy]
+            say: ["Being sent back to Geffen as a High Novice was bad enough.", "Walking into the Academy again was worse than the first time."]
+
+  # The Wizard test: a quiz, then three timed rooms (water, earth, fire) one candidate at a time, at the guild on the
+  # top floor of Geffen Tower (classes.md, Wizard; rA jobs/2-1/wizard.txt:32,451), sure. Every Wizard and High Wizard
+  # passed it.
+  - id: geffen.town.wizard-test
+    tier: contextual
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Wizard, High Wizard] } }
+    needs:
+      place.town: { any: [geffen] }
+    beats:
+      - who: a
+        say:
+          - "The Wizard test is up at the top of this tower, water, earth and fire rooms against the clock, all on your own. I still think the fire room was the worst of them."
+          - voices: [precise]
+            say: "When I took the Wizard test, it was three timed rooms at the top of the tower, water, earth and fire, and one candidate in at a time."
+          - voices: [grand]
+            say: "I passed the Wizard test at the top of this very tower, and I would gladly tell anyone who is about to try it exactly how I got through those timed rooms!"
+          - voices: [shy]
+            say: "Whenever I look up at the tower I remember the Wizard test. I was s-so nervous in those timed rooms, I don't think I breathed once."
+          - voices: [cold-certain]
+            say: "Nobody helped me through the three timed rooms at the top of the tower."
+          - voices: [polite-contempt]
+            say: "The Wizard test's timed rooms were a pleasant little exercise, I found. I understand others take it rather harder."
+
+  # ---- The South Plaza, by the Kafra and the fountain ----
+
+  # The Geffen Kafras teleport to Prontera and Al De Baran for 1,200 zeny and to the Orc Dungeon and Mjolnir Dead Pit
+  # for 1,700 (rA kafras/functions_kafras.txt:632-636), sure.
+  - id: geffen.plaza.kafra-destinations
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [geffen] }
+      place.here: { all: [kafra] }
+    beats:
+      - who: a
+        say:
+          - "This Kafra will teleport you straight to the Orc Dungeon for seventeen hundred zeny. I keep meaning to try it instead of walking all that way."
+          - voices: [precise]
+            say: "From this Kafra it's twelve hundred zeny to Prontera or Al De Baran, and seventeen hundred to the Orc Dungeon or Mjolnir Dead Pit."
+          - voices: [caretaker]
+            say: "If you're going to the Orc Dungeon, let the Kafra teleport you for seventeen hundred zeny. You'll get there with your potions still in your bag, not spent on the road."
+          - voices: [mercenary]
+            say: "Seventeen hundred to the Orc Dungeon from this Kafra. I'll walk you there for fifteen hundred."
+          - voices: [indifferent]
+            say: "The Kafra here sends people to the Orc Dungeon. I walk there instead."
+          - voices: [cold-certain]
+            say: "This Kafra can send you to Mjolnir Dead Pit. Bring enough potions for the way back."
+          - voices: [sarcastic]
+            say: ["Seventeen hundred zeny for a trip to somewhere called Mjolnir Dead Pit? I can hardly wait.", "Walking there only costs you potions, at least."]
+
+  # Storage costs 30 zeny at Geffen's Kafras (rA kafras/kafras.txt:138,153, F_Kafra's fourth argument) and 40 in
+  # Prontera (writer brief; rA kafras.txt), sure.
+  - id: geffen.plaza.storage-price
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [geffen] }
+      place.here: { all: [kafra] }
+    beats:
+      - who: a
+        say:
+          - "Storage is thirty zeny at this Kafra, ten less than in Prontera. It isn't much, but I notice it whenever I come back here."
+          - voices: [gentle]
+            say: "Oh, storage is thirty zeny here instead of forty. Forgive me, I know it's a very small thing, but it made me happy to notice."
+          - voices: [easy]
+            say: "Storage is only thirty zeny here. If I could, I'd leave everything with the Kafra and carry nothing at all."
+          - voices: [polite-contempt]
+            say: "This Kafra asks a mere thirty zeny for storage. Do spend the difference wisely."
+          - voices: [mean]
+            say: "People still moan about thirty zeny for storage here. They're just cheap."
+          - voices: [direct]
+            say: "Storage costs thirty zeny at this Kafra."
+
+  # The fountain helps seal the underground realm of Geffenia (towns.md, "In short", sure: rA quests/the_sign_quest.txt
+  # :12275; IWC Geffen); the bulletin board calls Geffenia a lost city of elven legend (rA other/bulletin_boards.txt:48).
+  # Said as a rumour.
+  - id: geffen.fountain.geffenia
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [geffen] }
+      place.here: { all: [fountain] }
+    beats:
+      - who: a
+        say:
+          - "They say this fountain is part of what keeps Geffenia sealed away under the town. I'm not sure I believe it, but I still don't like standing too close to it."
+          - voices: [ominous]
+            say: "This fountain helps keep Geffenia sealed under the town, apparently. So please don't drop anything in it, I'd hate for something to come up and fetch it!"
+          - voices: [eager]
+            say: "Is it true there's a whole lost city sealed away under this fountain? Has anyone ever seen it? How would you even get down there?"
+          - voices: [courteous]
+            say: "I'm afraid I can't tell you much about Geffenia, only that this fountain is said to help keep it sealed. The Wizards in the tower would know far better than I would."
+          - voices: [gloomy]
+            say: "If whatever's sealed under this fountain ever gets out, Geffen won't stand a chance."
+          - voices: [arrogant]
+            say: "Geffenia is sealed beneath this fountain. I have read enough to be sure of that."
+          - voices: [indifferent]
+            say: "Something's meant to be sealed under this fountain. It doesn't matter to me either way."
+
+  # The plaza Kafra saves at geffen 119,40 (rA kafras/kafras.txt:139), just south of the fountain at 119,48. The east
+  # Kafra saves at 200,124, so the card needs the fountain as well as a Kafra.
+  - id: geffen.plaza.save-by-fountain
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [geffen] }
+      place.here: { all: [kafra, fountain] }
+    beats:
+      - who: a
+        say:
+          - "Save with this Kafra and you'll come back just south of the fountain, which is handy, because the Kafra's just up the plaza when you do."
+          - voices: [devoted]
+            say: "If anyone saves here and falls out there, they will come back by the fountain. I will be standing near it, if they want company."
+          - voices: [direct]
+            say: "Save here and you come back just south of the fountain."
+          - voices: [mean]
+            say: "Anyone who saves here lands by the fountain when they die, right where everyone can see."
+          - voices: [cold-certain]
+            say: "Saving with this Kafra puts you beside the fountain when you fall."
+          - voices: [gloomy]
+            say: "With Glast Heim this close, plenty of people will end up back here."
+          - voices: [polite-contempt]
+            say: "Do save here, my dear, so you wake by the fountain and not somewhere embarrassing."
+
+  # The bulletin board by the plaza Kafra (124,65) still names the Forge as where people become Blacksmiths (rA
+  # other/bulletin_boards.txt:48-54); the Blacksmith guild is in Einbroch (classes.md, Blacksmith; rA
+  # jobs/2-1/blacksmith.txt), sure. The forge is east of the plaza (182,59).
+  - id: geffen.plaza.bulletin-board
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [geffen] }
+      place.district: { any: [South Plaza] }
+    beats:
+      - who: a
+        say:
+          - "The board here still says you can become a Blacksmith at the forge. You can't, the guild is in Einbroch, so I hope nobody walks all the way over there on its word."
+          - voices: [blunt]
+            say: "That board says the forge does the Blacksmith job change. It doesn't, it's in Einbroch, and somebody should fix the board before another Merchant walks there for nothing."
+          - voices: [hearty]
+            say: "The board says you can become a Blacksmith at the forge! I'd love to see the smith's face when a Merchant walks in and asks."
+          - voices: [sarcastic]
+            say: "Read the board here, it's very helpful. It sends would-be Blacksmiths to the wrong town."
+          - voices: [cutting]
+            say: "That board is wrong about the Blacksmith change, and nobody has bothered to correct it."
+
+  # The tower door (120,114) is straight north of the plaza (119,59) (towns.md, features).
+  - id: geffen.plaza.tower-north
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [geffen] }
+      place.district: { any: [South Plaza] }
+    beats:
+      - who: a
+        say:
+          - "If you're going up the tower, just walk north from the plaza and keep going until you reach the door. It's hard to miss."
+          - voices: [verdict]
+            say: "...The tower is straight north of here. The climb is long, but it's worth doing once."
+          - voices: [eager]
+            say: "Is that the tower, right up there to the north? Can anyone just walk in? Is the Wizard guild really all the way at the top?"
+          - voices: [gentle]
+            say: "If anyone's looking for the tower, it's just north of here, I think, straight up from the plaza. I hope that helps a little."
+          - voices: [polite-contempt]
+            say: "The tower is directly north of the plaza. It is quite the only thing in Geffen worth looking at."
+          - voices: [arrogant]
+            say: "Geffen Tower, just north of the plaza, is the finest building in the kingdom."
+          - voices: [indifferent]
+            say: "The tower's north of here. I've no reason to go up it, so I don't."
+
+  # Geffen's second Kafra stands at 203,123 (rA kafras.txt:143; towns.md), near the east gate (217,119). The card needs
+  # the plaza as well, so it is never said at the east Kafra itself.
+  - id: geffen.plaza.other-kafra
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [geffen] }
+      place.district: { any: [South Plaza] }
+      place.here: { all: [kafra] }
+    beats:
+      - who: a
+        say:
+          - "If this Kafra's busy, there's another one over on the east side of town, not far from the east gate. It's worth the walk if you're leaving that way anyway."
+          - voices: [courteous]
+            say: "If this one is busy and you are in a hurry, there is a second Kafra near the east gate. It is a fair walk, but she is just as helpful."
+          - voices: [easy]
+            say: "There's another Kafra by the east gate, but if this one's busy I'd still rather wait here than walk all that way."
+          - voices: [direct]
+            say: "The east gate has a Kafra too, if this one's busy."
+          - voices: [mercenary]
+            say: "Walking over to the east gate Kafra saves nothing, since she charges the same for storage."
+          - voices: [gloomy]
+            say: "When this Kafra's busy, I expect the east gate one is busy too."
+          - voices: [mean]
+            say: "Anyone too impatient for this Kafra can walk to the east gate one."
+          - voices: [sarcastic]
+            say: ["Geffen's second Kafra is conveniently placed all the way over by the east gate.", "It's worth it if you're leaving that way."]
+
+  # ---- Two bots ----
+
+  # Floors of the Geffen Dungeon: Hunter Flies on the first, Jakks and Ghouls (forty each) on the second
+  # (rA pre-re/mobs/dungeons/gef_dun.txt). b may name either floor, so a's closer takes both.
+  - id: geffen.exchange.dungeon-floor
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [geffen] }
+    beats:
+      - who: a
+        say:
+          - "Have you been down under the tower lately? I'm trying to decide which floor I'm ready for."
+      - who: b
+        wait: 3
+        say:
+          - "Only the first floor. The {monster:1035}s are bad enough for me, and I've heard what's further down."
+          - voices: [precise]
+            say: "The second floor, mostly. There are plenty of {monster:1130}s, and they're good experience if you go with a party."
+          - voices: [direct]
+            say: "Not lately. Try the first floor before the others."
+          - voices: [gloomy]
+            say: "Not lately, and I don't plan to. Something down there would get me."
+      - who: a
+        wait: 3
+        say:
+          - "Thanks. I'll start near the top and see how far down I get before I think better of it."
+
+  # Every Mage changes job at the Magic Academy in north-west Geffen (classes.md, Mage; rA pre-re/jobs/1-1/mage.txt), sure.
+  # a is never of the mage family, since every one of those has been inside; the Academy is out of sight of the plaza.
+  - id: geffen.exchange.academy
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: { speaker.family: { none: [mage] } }
+      b:
+        near: a
+        within: 7
+        speaker.family: { any: [mage] }
+    needs:
+      place.town: { any: [geffen] }
+    beats:
+      - who: a
+        say:
+          - "Is the Magic Academy the building up in the north-west of town? I've never had a reason to go inside."
+      - who: b
+        wait: 3
+        say:
+          - "That's the one. Every Mage in the kingdom changes job there, and I was no different."
+          - voices: [proud]
+            say: "It is. I became a Mage there, and I would thank you not to call it just a building."
+          - voices: [indifferent]
+            say: "Yes, that's it. I changed job there, and I haven't been back since."
+          - voices: [arrogant]
+            say: "It is. Every Mage in the kingdom started there, so I would call that a reason."
+      - who: a
+        wait: 3
+        say:
+          - "So that's where it all started for you. I'll have a look at it on my way to the west gate."
+
+  # The Orc Lord walks the Orc Village, Geffen Field 10 (gef_fild10), every two hours (combat.md, MVPs; rA
+  # pre-re/mobs/fields/geffen.txt), sure. Said as a question and hearsay.
+  - id: geffen.exchange.orc-lord
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [geffen] }
+    beats:
+      - who: a
+        say:
+          - "Do you know anyone who's fought the {monster:1190} out in {map:gef_fild10}? I keep hearing about it and never meet anyone who has."
+      - who: b
+        wait: 3
+        say:
+          - "Not personally. What I've heard is that you want a big party and plenty of potions before you even go looking."
+          - voices: [hearty]
+            say: "Not yet, but I'd love to! Get a big party together and count me in, buddy!"
+          - voices: [mean]
+            say: "No, and you'd be the first one flattened, so don't get ideas."
+          - voices: [cutting]
+            say: "No, and I'm not surprised. Most people won't gather the full party it takes."
+      - who: a
+        wait: 3
+        say:
+          - "Then I'll put a proper party together first. I'd like to see it at least once, even from a distance."
+
+  # Britoniah, a field west and a field south of Geffen (war.md), and the siege day slot (spec 01); bots go only as
+  # watchers, since none is in a guild unless a player invites it.
+  - id: geffen.exchange.britoniah-watch
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [geffen] }
+    beats:
+      - who: a
+        say:
+          - "Are you going out to Britoniah on {siege.day} to watch the castles change hands?"
+      - who: b
+        wait: 3
+        say:
+          - "Maybe, if someone comes with me. I'd only watch from the field, though, I don't want to get caught up in it."
+          - voices: [indifferent]
+            say: "No. I don't really care who holds the castles."
+          - voices: [sarcastic]
+            say: "Stand in a field and watch other people fight over castles? What a treat. I'll pass, probably."
+          - voices: [gentle]
+            say: "I might. Would you mind if I came along with you? I think I'd feel safer watching with someone."
+      - who: a
+        wait: 3
+        say:
+          - "All right. I'll be at the west gate before it starts, and anyone's welcome to walk out with me."

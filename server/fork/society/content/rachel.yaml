@@ -1,0 +1,674 @@
+# Bifrost fork, living world (spec 01, phase 1e, batch 3): Rachel's own lines. Facts from
+# docs/living-world/world/towns.md (Rachel), lore.md (Arunafeltz) and war.md, and rAthena at the pinned commit, each
+# sure unless a comment says otherwise: the capital of the Arunafeltz States, where Freya's pope lives in the temple
+# Cheshrumnir at the north end of the road; masked Followers, white-robed priests and High Priests in colours; no
+# Kafra, only the Cool Event Corp. staff by the inn; the weapon and tool shops out by the west gate; three gates, west
+# and east onto the Rachel fields and south onto the Veins field, past which lie the Arunafeltz castles; the Ice Cave
+# four fields north-east; Freya's Spring, a pond in the south-east corner; the temple's festival lottery.
+#
+# The crowd stands in the Central Square (130,110, radius 16): cobbles among old trees, with benches and lamp posts
+# (recordings/batch3-1e/rachel-square.jpg). Rachel has no fountain, and the square has none: the upstream's "Central
+# Fountain" is renamed in server/fork/towns.mjs. The inn (115,146) and the pond (252,52) are listed in towns.yaml but
+# are far from the square, so a line naming either needs the feature in town (place.features), never place.here. The
+# temple is named plainly; "temple" is not a feature word, and "church" must never be used here. No line names an
+# airship (the airport is outside the east gate, on ra_fild12), the sea, sand, a market or a fountain. See town.yaml
+# for how the voices on variants work.
+schema: 1
+cards:
+  # ---- Anywhere in Rachel ----
+
+  # The pope, held to be Freya's mortal incarnation, lives in Cheshrumnir (rA cities/rachel.txt:138-146). She may not
+  # leave Rachel, and she is curious about the world outside (rA quests/quests_rachel.txt:4905-4930; lore.md 6, sure).
+  - id: rachel.town.pope
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [rachel] }
+    beats:
+      - who: a
+        say:
+          - "The pope lives up in the temple and isn't allowed to leave Rachel, ever. The priests say she's curious about the world outside, which seems a little sad to me."
+          - voices: [gentle]
+            say: "The pope up in the temple can never leave Rachel, and I've heard she'd love to know what's out in the world. I hope someone tells her about it now and then."
+          - voices: [cold-certain]
+            say: "The pope will never leave Rachel, and nobody here will question that rule."
+          - voices: [indifferent]
+            say: "Everyone here talks about the pope. I've never seen her, and I don't mind."
+          - voices: [sarcastic]
+            say: "Being worshipped sounds lovely until you learn she can't even leave Rachel."
+          - voices: [polite-contempt]
+            say: "The priests say the pope must never leave Rachel. I am sure she finds their company quite enough."
+
+  # Freya's Followers wear holy masks and garments; the priests wear white robes; the High Priests, who serve the pope
+  # directly, wear colours to show their rank (rA cities/rachel.txt:231-268).
+  - id: rachel.town.masks
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [rachel] }
+    beats:
+      - who: a
+        say:
+          - "It took me a while to work out who's who here. The ones in masks are Freya's Followers, the priests wear white, and the colourful ones are High Priests serving the pope."
+          - voices: [eager]
+            say: "Has anyone ever talked to one of Freya's Followers? I want to know if they take the masks off at home, and how they tell each other apart!"
+          - voices: [shy]
+            say: "Um, the people in masks are Freya's Followers, I think. I keep wanting to say hello to one, and then I lose my nerve, because I can't tell if they're smiling."
+          - voices: [indifferent]
+            say: "Followers wear masks and priests wear white. I only need the tool shop."
+          - voices: [arrogant]
+            say: "Visitors stare at the masks and never notice that the colours mark the High Priests."
+          - voices: [polite-contempt]
+            say: "A Follower kindly explains that their masks may seem a bit peculiar, which spares the staring visitors from asking."
+          - voices: [direct]
+            say: "Are the High Priests here the ones dressed in colour?"
+
+  # No Kafra in Rachel: the Cool Event Corp. staff (109,138), beside the inn (115,149), save and keep storage for 40
+  # zeny, rent Merchants a pushcart, teleport to Veins for 2,200 zeny, and greet everyone with a speech about quality
+  # service (rA kafras/cool_event_corp.txt:23-110,187-192; towns.md, Not here). The bots' own errands don't use them, so
+  # no line claims a bot saves or stores here; the card speaks of what the staff do, not of the missing Kafra (Lutie's).
+  - id: rachel.town.cool-event
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [rachel] }
+      place.features: { all: [inn] }
+    beats:
+      - who: a
+        say:
+          - "The Cool Event Corp. staff by the inn handle saving and storage here, and they'll teleport anyone to Veins for twenty-two hundred zeny. I'm thinking about it."
+          - voices: [courteous]
+            say: "The Cool Event Corp. staff by the inn greet everyone with a whole speech about quality service. I find it rather charming, and I think they mean it."
+          - voices: [blunt]
+            say: "That teleport to Veins costs twenty-two hundred zeny, which is far too much. I'd walk the four fields and keep my zeny."
+          - voices: [mercenary]
+            say: "Forty zeny a storage visit makes Cool Event Corp. a tidy sum, and good for them."
+          - voices: [sarcastic]
+            say: ["Cool Event Corp. promises to surpass every expectation, all from one counter by the inn.", "In the end it's saving and storage, the same as any Kafra."]
+          - voices: [cold-certain]
+            say: "Saving and storage in Rachel go through the Cool Event Corp. staff by the inn."
+          - voices: [polite-contempt]
+            say: "One is so grateful Cool Event Corp. rents pushcarts by the inn, for the Merchants who forgot theirs."
+
+  # Freya is the goddess of love and beauty to her believers, and a man just north of the square (124,132) hopes that
+  # if he prays hard enough she will find him a pretty girlfriend (rA cities/rachel.txt:95-109; lore.md 1, sure).
+  - id: rachel.town.love-prayer
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [rachel] }
+    beats:
+      - who: a
+        say:
+          - "Freya is the goddess of love and beauty here, so there's a man just north of the square who's praying hard for a pretty girlfriend. I hope it works out for him."
+          - voices: [teasing]
+            say: "Since Freya's the goddess of love, the fellow just north of the square is praying for a pretty girlfriend. Should somebody tell him it might take more than praying?"
+          - voices: [vain]
+            say: "Why would anyone pray to Freya for someone pretty when I'm standing right here in Rachel? Some people just don't look around them!"
+          - voices: [sarcastic]
+            say: "Great idea from the man north of the square: pray to Freya and wait for a girlfriend."
+          - voices: [cutting]
+            say: "The man north of the square tells every passing stranger he wants a girlfriend."
+          - voices: [arrogant]
+            say: "Asking Freya for a pretty girlfriend is the least imaginative prayer in Rachel."
+          - voices: [indifferent]
+            say: "Freya's their goddess of love. I've never had anything to ask her."
+          - voices: [polite-contempt]
+            say: "The gentleman north of the square prays for a pretty girlfriend. I do hope Freya is feeling generous."
+
+  # The Ice Cave (ice_dun01) opens off ra_fild01, reached from the east gate through ra_fild12, ra_fild08 and ra_fild04
+  # (rA pre-re/warps/fields/rachel_fild.txt). Siroma, Snowier, Ice Titan and Gazeti there are all Water (rA
+  # pre-re/mobs/dungeons/ice_dun.txt; mob_db). Ktullanux is left out: his spawn was removed for the quest.
+  - id: rachel.town.ice-cave
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [rachel] }
+    beats:
+      - who: a
+        say:
+          - "Is anyone else heading up to {map:ice_dun01} later? It's four fields out from the east gate, and I'd like some company for the walk."
+          - voices: [eager]
+            say: "Has anyone been inside {map:ice_dun01}? Is it really all ice in there? What does a {monster:1776} look like up close?"
+          - voices: [caretaker]
+            say: "Anyone walking up to {map:ice_dun01}, please take more potions than you think you need. It's four fields before you even reach the way in."
+          - voices: [devoted]
+            say: "Tell me before you walk up to {map:ice_dun01}. If you are not back when you said, I will come looking."
+          - voices: [precise]
+            say: "{monster:1776} is Water, like most of what lives in {map:ice_dun01}, so wind attacks do far more there than fire does."
+          - voices: [sarcastic]
+            say: "Four fields of walking before {map:ice_dun01} makes such a lovely warm-up for the ice."
+          - voices: [gloomy]
+            say: "The walk to {map:ice_dun01} is so long I'll be worn out before the first {monster:1776}."
+          - voices: [direct]
+            say: "Who's coming to {map:ice_dun01}? I need a Priest."
+          - voices: [mean]
+            say: "Whoever keeps dying in {map:ice_dun01} should stop going in without wind attacks."
+          - voices: [indifferent]
+            say: "{map:ice_dun01} is where I'm hunting {monster:1776}. The walk doesn't bother me."
+
+  # The weapon shop (42,87) and the tool shop (83,78) are both near the west gate (rA pre-re/guides/guides_rachel.txt);
+  # the tool shop sells Awakening Potions (656) and Concentration Potions (645) (rA merchants/shops.txt:265).
+  - id: rachel.town.west-shops
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [rachel] }
+    beats:
+      - who: a
+        say:
+          - "Both of Rachel's shops are out by the west gate, which I keep forgetting. I'm going anyway, because I want a {item:656}."
+          - voices: [easy]
+            say: "The tool shop is way out by the west gate, which is a long walk for a few potions. If anyone's going anyway, would you bring me back a couple?"
+          - voices: [polite-contempt]
+            say: "Both shops stand right out by the west gate, so considerately placed for visitors who enjoy a walk."
+          - voices: [cutting]
+            say: "Rachel keeps both of its shops by the west gate, a long walk from anywhere useful."
+          - voices: [mercenary]
+            say: "Ten zeny a question, and I'll tell anyone which shop by the west gate sells what."
+          - voices: [arrogant]
+            say: "The west gate's shops are close enough, and visitors make far too much of the walk."
+          - voices: [gloomy]
+            say: "I'll walk to the west gate and forget half of what I needed."
+          - voices: [direct]
+            say: "Does anyone need potions? I'm walking to the tool shop now."
+
+  # Freya's Spring, a pond in the south-east corner (towns.yaml: pond, seen). An old woman beside it loves its peace and
+  # likes to see young couples come and sit there (rA quests/quests_rachel.txt:2406-2499).
+  - id: rachel.town.spring
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [rachel] }
+      place.features: { all: [pond] }
+    beats:
+      - who: a
+        say:
+          - "When I want a quiet hour, I walk down to the pond in the south-east corner. There's an old woman by it who loves seeing young couples come and sit together."
+          - voices: [gentle]
+            say: "The pond in the south-east corner is so peaceful, if anyone needs a rest from the crowds. I think the old woman there would be glad of a little company, too."
+          - voices: [teasing]
+            say: "The old woman by the pond in the south-east loves seeing young couples sit there. Want to bet she asks anyone who comes alone where their sweetheart is?"
+          - voices: [grand]
+            say: "A whole hour beside the pond at Freya's Spring, that is my plan, because even a great adventurer has earned a little peace!"
+          - voices: [cold-certain]
+            say: "Before every long hunt, I sit by the pond in the south-east corner."
+          - voices: [mean]
+            say: "Walking to the far south-east corner to stare at a pond is a waste."
+          - voices: [polite-contempt]
+            say: "The pond in the south-east is wonderfully quiet, I am told, being so very far from everything else."
+          - voices: [sarcastic]
+            say: "A quiet hour by the pond sounds lovely, right after crossing the whole town to get there."
+
+  # A bored priest at the south end (206,30; a woman, by her sprite) orders passers-by to entertain her, calls their
+  # jokes common, and if they offer to do as she likes she tries one of their items on them: a jump to a random spot
+  # in town, or a Speed Up or Slow Down Potion (rA cities/rachel.txt:271-320).
+  - id: rachel.town.bored-priest
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [rachel] }
+    beats:
+      - who: a
+        say:
+          - "I steer clear of the bored priest at the south end of town. Offer to do whatever she wants, and she'll try something out of your bag on you, just to see what happens."
+          - voices: [ominous]
+            say: "Oh, you must meet the bored priest at the south end! Offer to do anything she likes and she'll use one of your potions on you. Some people vanish across town, ha ha!"
+          - voices: [shy]
+            say: "Um, is the priest at the south end really as grumpy as people say? I-I don't think I'd know how to entertain anybody, so I've been walking the long way round."
+          - voices: [blunt]
+            say: "That priest at the south end can find someone else to order around. Demanding entertainment from strangers is just rude, priest or not."
+          - voices: [cutting]
+            say: "The priest at the south end demands a joke and then calls it common."
+          - voices: [mean]
+            say: "Entertaining that priest at the south end is for fools with potions to waste."
+          - voices: [arrogant]
+            say: "The south end's priest calls every joke common, so I don't waste mine on her."
+
+  # The temple is collecting for a festival for Freya: Priestess Nemma takes 50,000 zeny a Lottery Ticket, each traded
+  # for a random item from the temple's storage, until 10,000 tickets are sold (rA quests/quests_rachel.txt:3800-4215).
+  # A young apprentice priestess outside the east gate (ra_fild12 283,208, by the airport) asks visitors to donate (rA
+  # cities/rachel.txt:438-480). Both run while fewer than 10,000 tickets are sold, which on a server this size is always.
+  - id: rachel.town.festival-lottery
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [rachel] }
+    beats:
+      - who: a
+        say:
+          - "The priestess by the airport asks every visitor to give to the temple's festival for Freya. It's fifty thousand zeny a lottery ticket, for a prize picked at random."
+          - voices: [grand]
+            say: "A festival for Freya deserves a generous guest, so I shall give the temple fifty thousand zeny and take my lottery ticket with pride, whatever it wins!"
+          - voices: [teasing]
+            say: "Here's a bet for anyone: the next temple lottery ticket anyone here opens wins something worse than a Jellopy. Who'll take it?"
+          - voices: [mercenary]
+            say: "The temple wants fifty thousand a ticket, more than I'd charge for a day's hunting."
+          - voices: [gloomy]
+            say: "If I paid fifty thousand for a temple ticket, I'd win nothing worth having."
+          - voices: [sarcastic]
+            say: "Paying the temple fifty thousand zeny for a random prize is clearly the smart choice."
+          - voices: [indifferent]
+            say: "The temple sells lottery tickets for its festival. I'm not buying one."
+          - voices: [direct]
+            say: "The temple's lottery costs fifty thousand a ticket. Too much for me."
+          - voices: [cutting]
+            say: "People pay the temple fifty thousand zeny a ticket and call it a donation."
+
+  # The Arunafeltz castles (the realm Valfreyja, War of Emperium 2) are entered from the far end of ve_fild02, the field
+  # past the south gate (rA warps/guildcastles.txt:424; war.md 3-4). Each fort has two Guardian Stones, and the first
+  # barricade can't be broken while either stands (war.md 4, sure; "three lines" of barricades is likely). The second
+  # edition runs on every siege day (server/fork/society/siege.mjs), so {siege.day} holds for these castles.
+  - id: rachel.town.castles
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [rachel] }
+    beats:
+      - who: a
+        say:
+          - "The castles past the south gate each have two Guardian Stones, and the first barricade won't break while either stands. I'd like to know who gets through on {siege.day}."
+          - voices: [precise]
+            say: "Each fort past the south gate has two Guardian Stones. Both have to fall before the first barricade will break, and there are three lines of barricades after that."
+          - voices: [ominous]
+            say: "I do love hearing how many guilds wear themselves out on the Guardian Stones past the south gate. {siege.day} should be lovely!"
+          - voices: [arrogant]
+            say: "The Guardian Stones past the south gate are the easy part, whatever the guilds say."
+          - voices: [cold-certain]
+            say: "The first barricade will not fall while one Guardian Stone stands."
+          - voices: [cutting]
+            say: "Some guilds still hit the first barricade past the south gate before the Guardian Stones."
+          - voices: [mercenary]
+            say: "Any guild going for the castles on {siege.day} can hire me for the Guardian Stones."
+          - voices: [gloomy]
+            say: "Whichever guild holds the castles after {siege.day}, it'll lose them the week after."
+
+  # A gardener stands in the street near the tool shop (65,80; tool shop 83,78) selling Carrots (515), Pumpkins (535)
+  # and Potatoes (516), fifteen zeny each (rA merchants/shops.txt:268; item_db Buy 15).
+  - id: rachel.town.vegetables
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [rachel] }
+    beats:
+      - who: a
+        say:
+          - "The gardener by the tool shop sells vegetables in the street, so I'll grab a {item:535} before I go. I'm tired of potions."
+          - voices: [hearty]
+            say: "That gardener by the tool shop sells the best {item:535} in Rachel! Come on, anyone who's hungry, I'm buying!"
+          - voices: [caretaker]
+            say: "Pick up a {item:516} from the gardener by the tool shop for the walk, please. It's fifteen zeny, and it'll keep you going."
+          - voices: [easy]
+            say: "Buying a {item:516} from the gardener by the tool shop and sitting down to eat it sounds like a much better plan than hunting."
+          - voices: [mean]
+            say: "That gardener blocking the street by the tool shop needs a proper stall."
+          - voices: [mercenary]
+            say: "Fifteen zeny for a {item:535} is the best deal in Rachel. I buy ten."
+          - voices: [indifferent]
+            say: "A {item:516} from the gardener fills me up for the walk. That's all I need."
+
+  # ---- The Central Square, where the crowd stands ----
+
+  # A little Follower girl in the square (127,117) tells visitors that Freya can't be expected to do everything, so
+  # people must work for their own happiness (rA cities/rachel.txt:544-568; sprite 4_f_child).
+  - id: rachel.square.child-follower
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [rachel] }
+      place.district: { any: [Central Square] }
+    beats:
+      - who: a
+        say:
+          - ["Has anyone talked to the little Follower girl here in the square?", "She tells every visitor that Freya can't do everything for us, so we have to work for our own happiness, and she means every word."]
+          - voices: [courteous]
+            say: "The little Follower here in the square explains her faith more clearly than I could explain mine, I must say. Freya helps, she says, but the work is ours."
+          - voices: [teasing]
+            say: "Bet nobody can talk to the little Follower girl here without getting a lesson about Freya. Anyone want to try? I'll watch."
+          - voices: [arrogant]
+            say: "The little Follower here explains Freya's teaching more plainly than the priests in the temple do."
+          - voices: [cutting]
+            say: "The little Follower here gives the same speech to every visitor, word for word."
+          - voices: [mean]
+            say: "If the little Follower starts preaching at you, just walk away like I do."
+          - voices: [direct]
+            say: "That little Follower makes a good point about working for what you want."
+          - voices: [polite-contempt]
+            say: "It is good of the little Follower here to remind grown adventurers that Freya won't do their work for them."
+          - voices: [sarcastic]
+            say: "A lecture on hard work from a child half my height is exactly what I needed."
+
+  # The square is cobbled, with old trees, benches and lamp posts (recordings/batch3-1e/rachel-square.jpg).
+  - id: rachel.square.trees
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [rachel] }
+      place.district: { any: [Central Square] }
+    beats:
+      - who: a
+        say:
+          - "Waiting in this square under the old trees suits me fine. I can watch people go up to the temple and down to the south gate without moving."
+          - voices: [easy]
+            say: "Standing under these old trees is the best thing in Rachel. Someone else can go and see what's happening at the temple and come back and tell me."
+          - voices: [shy]
+            say: "I like waiting here under the old trees. Nobody really notices me, and, um, that's nice for a change."
+          - voices: [vain]
+            say: "These old trees and lamp posts make such a nice backdrop, don't they? I picked this spot to stand in for a reason, you know!"
+          - voices: [gloomy]
+            say: "One of these old trees will drop a branch on me while I'm waiting."
+          - voices: [mean]
+            say: "Anyone dawdling under these trees in the middle of the square should move along."
+          - voices: [direct]
+            say: "I'm waiting under these trees until someone wants to go hunting."
+          - voices: [cold-certain]
+            say: "In Rachel, I wait in this square under the trees and nowhere else."
+          - voices: [indifferent]
+            say: "These old trees are fine. I'll wait here until I feel like moving."
+
+  # The south gate (130,21) lies straight south of the square (130,110), with RACHEL carved over it, and opens onto
+  # Veins Field (ve_fild02) on the way to Veins (rA pre-re/warps/cities/rachel.txt:110;
+  # recordings/batch3-1e/rachel-south-gate.jpg).
+  - id: rachel.square.south-gate
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [rachel] }
+      place.district: { any: [Central Square] }
+    beats:
+      - who: a
+        say:
+          - "From here it's one straight walk south to the gate with RACHEL carved over it, and then you're on the road to Veins. I'm heading that way once I've sat down for a minute."
+          - voices: [hearty]
+            say: "Straight south down this road and you're out the gate! I'm off toward Veins, so anyone who wants to march with me, come on!"
+          - voices: [devoted]
+            say: "If {monster:1785} is out on the field past the south gate, I will tell everyone here before they set off. I would sooner they heard it from me."
+          - voices: [direct]
+            say: "The road south goes straight to the gate. That's my way out to Veins."
+          - voices: [gloomy]
+            say: "It's a straight walk south to the gate. Something will still go wrong."
+          - voices: [mercenary]
+            say: "Whoever walks south with me buys their own potions. I'm not a charity."
+          - voices: [arrogant]
+            say: "With the south gate straight down this road, I'd never pay the teleport to Veins."
+
+  # Cheshrumnir, Freya's temple, stands at the north end of the road (150,249; rA pre-re/guides/guides_rachel.txt);
+  # two guards at its door ask visitors to enter with a pious heart (rA cities/rachel.txt:138-149), seen in the test
+  # world (recordings/batch3-1e/rachel-temple.jpg).
+  - id: rachel.square.temple-road
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [rachel] }
+      place.district: { any: [Central Square] }
+    beats:
+      - who: a
+        say:
+          - "One of these days I'll walk up to the temple at the north end. The guards ask everyone to come in with a pious heart, so I'd like to go when I'm not in a rush."
+          - voices: [courteous]
+            say: "Before I leave Rachel, I'd like to visit the temple at the north end. The guards ask visitors to enter respectfully, and I'd hate to give them any reason to regret it."
+          - voices: [proud]
+            say: "I will walk up to the temple at the north end and enter it properly, as the guards ask. I see no reason to give them less than they ask of me."
+          - voices: [ominous]
+            say: "The guards at the temple ask everyone for a pious heart. I do wonder what they do with the visitors who haven't got one! Shall we walk up and find out?"
+          - voices: [polite-contempt]
+            say: "The guards so politely ask for a pious heart from visitors who mostly come to look around."
+          - voices: [indifferent]
+            say: "The temple's at the north end. I'll go up if I've got time."
+          - voices: [cutting]
+            say: "Two guards at the temple door ask for a pious heart, and neither of them can check."
+
+  # A merchant stands on the road south of the square (138,73) grumbling that business is slow and he might as well
+  # pack up and go home (rA quests/quests_rachel.txt:791-800, his words outside the lost boy quest).
+  - id: rachel.square.idle-merchant
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [rachel] }
+      place.district: { any: [Central Square] }
+    beats:
+      - who: a
+        say:
+          - "The merchant on the road south of the square keeps grumbling that business is slow and he might as well go home. I'd buy something if I knew what he sold."
+          - voices: [hearty]
+            say: "That merchant south of the square looks so glum! Somebody should find out what he sells and buy a pile of it, that'd cheer him up!"
+          - voices: [sarcastic]
+            say: "The merchant south of here must do roaring trade, judging by all his complaining."
+          - voices: [polite-contempt]
+            say: "The merchant south of the square talks of packing up and going home. One hardly likes to stop him."
+          - voices: [indifferent]
+            say: "The merchant south of here says business is slow. I don't need anything."
+          - voices: [mercenary]
+            say: "That merchant south of here needs customers. I'd find him some, for a cut."
+
+  # The inn is just north of the square, beside the guide (inn 115,149, guide 138,146; rA pre-re/guides/guides_rachel.txt;
+  # towns.yaml: inn).
+  - id: rachel.square.inn-north
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [rachel] }
+      place.district: { any: [Central Square] }
+      place.features: { all: [inn] }
+    beats:
+      - who: a
+        say:
+          - "A proper rest at the inn north of the square beats another hour on a bench. That's where I'm going next."
+          - voices: [caretaker]
+            say: "If anyone's been hunting all day, the inn is north of the square, beside the guide. Go and lie down properly, please, these benches don't count."
+          - voices: [direct]
+            say: "The inn's north of here, by the guide. I'm going to rest."
+          - voices: [gloomy]
+            say: "The bed at the inn north of here will be too hard to sleep on."
+          - voices: [cold-certain]
+            say: "I rest at the inn north of this square before I go south."
+          - voices: [cutting]
+            say: "People sit on these benches for an hour rather than walk up to the inn."
+
+  # ---- Exchanges in Rachel ----
+
+  # The Holy Ground beneath the temple is forbidden to every human, the pope included; people were let in once, but no
+  # longer (rA quests/quests_rachel.txt:5050-5062; lore.md 6, sure that the priests say it).
+  - id: rachel.exchange.holy-ground
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [rachel] }
+    beats:
+      - who: a
+        say:
+          - "Is anyone ever allowed down into the Holy Ground under the temple? The priests talk about it as if nobody may go near it."
+          - neutral: true
+            say: "Is anyone allowed into the Holy Ground under the temple?"
+      - who: b
+        wait: 3
+        say:
+          - "Not even the pope, from what they say. People used to be let in a long time ago, but not anymore."
+          - neutral: true
+            say: "Not even the pope may go down there, the priests say."
+          - voices: [eager]
+            say: "Not even the pope! Isn't that amazing? I'd give anything to know what they're keeping down there!"
+          - voices: [devoted]
+            say: "The priests say nobody may enter, not even the pope. If you ever find a way down, I will go with you."
+          - voices: [gloomy]
+            say: "The priests say not even the pope may go in. It won't be anything good."
+          - voices: [polite-contempt]
+            say: "Not even the pope may enter, I am told. It must be wonderful to be shut out so politely."
+          - voices: [direct]
+            say: "The priests say nobody goes in, not even the pope."
+      - who: a
+        wait: 3
+        say:
+          - "Then I'll leave it alone. I only wanted to know."
+          - neutral: true
+            say: "I'll leave it be, then."
+
+  # The Bard on the east side (197,137) sings love songs about the pope, in her own city, until a passer-by tells him
+  # what they think of it (rA cities/rachel.txt:322-348; sprite 1_m_bard).
+  - id: rachel.exchange.bard
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [rachel] }
+    beats:
+      - who: a
+        say:
+          - "Have you heard the Bard on the east side? He's singing love songs about the pope, right here in Rachel."
+          - neutral: true
+            say: "There's a Bard on the east side singing love songs about the pope."
+      - who: b
+        wait: 3
+        say:
+          - "About the pope, in her own city? He's either very brave or he hasn't thought it through."
+          - neutral: true
+            say: "He's singing about the pope? That won't go down well here."
+          - voices: [teasing]
+            say: "Somebody ought to warn him before the guards do. Want to draw straws for who goes?"
+          - voices: [sarcastic]
+            say: "He's singing love songs to the pope in her own city? He must love the guards' company."
+          - voices: [arrogant]
+            say: "A Bard ought to know his audience. That one plainly does not."
+          - voices: [mean]
+            say: "Good. Maybe the guards will drag him off and we'll get some quiet."
+      - who: a
+        wait: 3
+        say:
+          - "Either way, I'm keeping well clear of him, just in case."
+          - neutral: true
+            say: "I'm staying well away from him."
+
+  # A masked man by the tool shop (76,77), called the Rachel Priest, laughs that drinks taste better during work hours
+  # (rA cities/rachel.txt:210-216; sprite 4_m_mask).
+  - id: rachel.exchange.drinking-priest
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [rachel] }
+    beats:
+      - who: a
+        say:
+          - "Is the priest by the tool shop really drinking on duty? He seems awfully pleased with himself about it."
+          - neutral: true
+            say: "Is the priest by the tool shop drinking on duty?"
+      - who: b
+        wait: 3
+        say:
+          - "Looks like it. I suppose even priests need a break, though I wouldn't want the temple to catch me at it."
+          - neutral: true
+            say: "It looks that way. The temple can't be pleased."
+          - voices: [hearty]
+            say: "Ha ha, good for him! I'd join him if I knew where he got it from!"
+          - voices: [polite-contempt]
+            say: "Even the priests of Rachel need a little help with their devotion, it seems."
+          - voices: [gloomy]
+            say: "He'll be caught, and they'll blame the nearest visitor."
+          - voices: [direct]
+            say: "Looks like it, and he isn't hiding it."
+      - who: a
+        wait: 3
+        say:
+          - "Well, it's not my business. I'll buy my potions and leave him to it."
+          - neutral: true
+            say: "I'll leave him to it, then."
+
+  # Rachel's faithful say Freya spent her power on the worst demons in the Thousand Year War and sleeps, and will wake
+  # to lead them to Valhalla (rA quests/quests_rachel.txt:2684-2697; lore.md 1, a belief, said as one). No god walks in
+  # Pre-Renewal (lore.md 1).
+  - id: rachel.exchange.freya-sleeps
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [rachel] }
+    beats:
+      - who: a
+        say:
+          - "The Followers here say Freya isn't gone, only asleep after a war with the demons long ago, and that she'll wake up one day. Do you think they're right?"
+          - neutral: true
+            say: "The Followers say Freya is asleep and will wake one day."
+      - who: b
+        wait: 3
+        say:
+          - "No idea. If she does, I'd like to be somewhere else when it happens, in case she wakes up cross."
+          - neutral: true
+            say: "Maybe. The gods have been quiet for a long time."
+          - voices: [gentle]
+            say: "I hope they're right. It must be a comfort to believe someone is watching over you, even in her sleep."
+          - voices: [cold-certain]
+            say: "Their goddess will wake when she wakes. Until then, the temple keeps its rules."
+          - voices: [indifferent]
+            say: "Maybe. It doesn't change much for me either way."
+          - voices: [gloomy]
+            say: "If she wakes, I doubt it'll be good news for the rest of us."
+      - who: a
+        wait: 3
+        say:
+          - "Whatever she does, I'll mind my manners at the temple while I'm in Rachel."
+          - neutral: true
+            say: "I'll be polite at the temple, then."
