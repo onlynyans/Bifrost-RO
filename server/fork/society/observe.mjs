@@ -46,8 +46,10 @@ import { listenerKey } from "./pace.mjs"
  * @param {any[]} world.bots  his list of signed-in bots, which grows as they join
  * @param {Set<string>} world.humanMaps  the maps with a player on them (his `refreshHumanMaps`)
  * @param {Set<string>} world.names  every roster bot's character name, which tells bots from players
+ * @param {(bot: import("./voices.mjs").Castable) => import("./voices.mjs").Cast | undefined} [world.castOf]  the layer's
+ *   book of voices: a bot's voice as first given, kept for good
  */
-export function createObserver({ bots, humanMaps, names }) {
+export function createObserver({ bots, humanMaps, names, castOf }) {
   /** What the layer keeps about each wrapped bot. @type {Map<any, Notes>} */
   const wrapped = new Map()
   /** The wrapped bots by account name, for the director's and the performer's questions about one bot. @type {Map<string, any>} */
@@ -92,10 +94,32 @@ export function createObserver({ bots, humanMaps, names }) {
    */
   const settled = bot => routineRole(bot.plan.role, bot.map) !== "hunter" && (!bot.plan.home?.map || bot.plan.home.map === bot.map)
 
-  /** A bot's plain view for its speaker facts. @param {any} bot @param {Notes} notes @returns {import("./facts.mjs").SpeakerView} */
+  /**
+   * What a bot carries, for `speaker.carries`: the ids in its bag that it isn't wearing (his `inventory`, filled
+   * from the game's packets). Read only when a card asks, since a bag holds dozens of entries.
+   * @param {any} bot
+   * @returns {Iterable<number> | undefined}
+   */
+  const carriesOf = bot => {
+    const bag = bot.inventory
+    if (!(bag instanceof Map)) return undefined
+    return {
+      *[Symbol.iterator]() {
+        for (const item of bag.values()) if (item && Number.isInteger(item.id) && item.count > 0 && !item.equipped) yield item.id
+      },
+    }
+  }
+
+  /**
+   * A bot's plain view for its speaker facts. The job's id goes with its name: the fork's classes (Whitesmith,
+   * Stalker, Clown, Gypsy) join his `jobs` after facts.mjs has built its table of names, and the family comes from
+   * the id.
+   * @param {any} bot @param {Notes} notes @returns {import("./facts.mjs").SpeakerView}
+   */
   const viewOf = (bot, notes) => ({
-    username: bot.plan.username, job: bot.plan.job, role: bot.plan.role, level: levelOf(bot.plan), sitting: bot.sitting === true, map: bot.map,
-    home: bot.plan.home?.map, life: bot.life, questDoneAt: notes.questDoneAt,
+    username: bot.plan.username, job: bot.plan.job, jobId: bot.job?.id, role: bot.plan.role, level: levelOf(bot.plan), sitting: bot.sitting === true, map: bot.map,
+    home: bot.plan.home?.map, life: bot.life, questDoneAt: notes.questDoneAt, carries: carriesOf(bot),
+    cast: castOf?.({ username: bot.plan.username, job: bot.plan.job, temperament: bot.life?.temperament, aspiration: bot.life?.aspiration }),
   })
 
   /**

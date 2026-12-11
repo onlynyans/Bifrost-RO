@@ -17,7 +17,7 @@ import { performance } from "node:perf_hooks"
 import { chatMessage } from "../../../client/protocol.mjs"
 import { roles } from "../../bots/builds.mjs"
 import { lines } from "../../bots/social.mjs"
-import { checkContent, contentDir as liveContent, describe, loadContent } from "./cards.mjs"
+import { checkContent, contentDir as liveContent, describe, loadContent, nameProblems } from "./cards.mjs"
 import { createClock } from "./clock.mjs"
 import { createDirector, tickEvery } from "./director.mjs"
 import { createFix, hisLines, untaggedLines } from "./fix.mjs"
@@ -30,7 +30,9 @@ import { createPerformer, holdLimit } from "./perform.mjs"
 import { createStage } from "./play.mjs"
 import { areaSizeFrom, createSettings, hearingOf } from "./settings.mjs"
 import { createStore } from "./store.mjs"
+import { parseSchedule, siegeAt } from "./siege.mjs"
 import { createSwap, hearingMargin, speechKinds } from "./swap.mjs"
+import { createVoiceBook } from "./voices.mjs"
 
 /** The layer switches itself off after this many errors within this long (spec 01, "Failing safely"). */
 export const faultLimit = 20
@@ -63,7 +65,9 @@ export const paces = Object.freeze({ bots: 2000, director: tickEvery, live: 3000
 export async function start({ bots, humanMaps, names, root, log = () => {}, contentDir = liveContent, timers = true, wall = Date.now, lockAs, schedule, random = Math.random }) {
   const meter = createMeter()
   const store = createStore(root, lockAs)
-  const observer = createObserver({ bots, humanMaps, names })
+  // Each bot's voice, kept for good once given; loaded from voices.json at start, before any bot is looked at.
+  let voiceBook = createVoiceBook()
+  const observer = createObserver({ bots, humanMaps, names, castOf: bot => voiceBook.castOf(bot) })
   const settings = createSettings()
   const memory = createHeard()
   /** Whether heard memory changed since it was saved. */
@@ -111,6 +115,9 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
   let contentProblems = []
   /** @type {import("./lines.mjs").Names} */
   let install = {}
+  /** Cards whose slots this install's names can't fill as written (nameProblems): shown with the content's warnings. */
+  /** @type {import("./cards.mjs").Problem[]} */
+  let nameWarnings = []
   let fix = createFix({ lines, roles, content })
   let areaSize = areaSizeFrom(undefined)
   const kindOf = speechKinds(lines)
@@ -127,15 +134,33 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
   /** The struck cards as a set, rebuilt when the settings' list changes. */
   let struck = new Set(settings.get().struck)
   let struckFrom = settings.get().struck
+  /**
+   * The War of Emperium now, from the weekly schedule in the settings, on the game server's clock. It moves by the
+   * hour, so the settings job looks every 5 seconds and the state is rebuilt only when it changed.
+   * @returns {{ facts: import("./facts.mjs").WorldFacts, fill: import("./siege.mjs").Siege["fill"] }}
+   */
+  function siegeNow() {
+    // stateNow is reached from fault() itself, so this must never throw: on any fault the siege facts are unknown
+    // and its slots empty, which skips the cards that need them.
+    try {
+      const chosen = settings.get()
+      const read = parseSchedule(chosen.siegeSchedule)
+      return siegeAt("windows" in read ? read.windows : [], chosen.siegeTimeZone, wall())
+    } catch {
+      return { facts: { "siege.on": undefined, "siege.today": undefined, "siege.yesterday": undefined, "siege.endedToday": undefined }, fill: {} }
+    }
+  }
   /** What the wrapper works from right now. @returns {import("./swap.mjs").State} */
   function stateNow() {
     const chosen = settings.get()
     if (chosen.struck !== struckFrom) [struck, struckFrom] = [new Set(chosen.struck), chosen.struck]
     const writing = store.held() && !switchedOff
+    const siege = siegeNow()
     return {
       content, fix, on: writing && chosen.townTalk && contentGood, logging: writing, hearing: hearingOf(areaSize),
       window: chosen.noRepeatMinutes * 60000, fixedGap: chosen.fixedGapSeconds ? chosen.fixedGapSeconds * 1000 : undefined,
       playUnreviewed: chosen.playUnreviewed, struck, exchangeShare: chosen.exchangeShare, names: install,
+      world: siege.facts, siege: siege.fill,
     }
   }
   let current = stateNow()
@@ -208,6 +233,8 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
       fix = createFix({ lines, roles, content })
     })
     install = await loadNames(root, { itemIds: itemsNamed(content.cards.values()), towns: content.places.towns.keys() })
+    nameWarnings = nameProblems(content, install)
+    for (const problem of nameWarnings.slice(0, 20)) tell(`content: ${describe(problem)}`)
     refresh()
   }
 
@@ -217,7 +244,10 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
     const [own, rates] = [await store.readText(store.path("settings.json")), await store.readText(store.adminRates)]
     const changed = settings.read(own)
     const size = areaSizeFrom(rates)
-    if (!changed && size === areaSize) return
+    // The hour turning can start or end a siege, or move the next one's day.
+    const siege = siegeNow()
+    const siegeMoved = JSON.stringify([siege.facts, siege.fill]) !== JSON.stringify([current.world, current.siege])
+    if (!changed && size === areaSize && !siegeMoved) return
     areaSize = size
     for (const problem of settings.problems()) tell(`settings: ${problem}`)
     // The host changing the switch after the layer switched itself off is the sign to try again.
@@ -243,9 +273,11 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
       mode: switchedOff ? "switchedOff" : !store.held() ? "noLock" : current.on ? "on" : "off",
       switchedOff: switchedOff ? { at: switchedOff.at, reason: switchedOff.reason } : null,
       settings: settings.get(), settingsProblems: settings.problems(), areaSize, hearing: current.hearing,
+      // The War of Emperium's facts and slots in force, on the game server's clock.
+      siege: { ...current.world, ...current.siege },
       content: {
         good: contentGood, loadedAt: contentAt, cards: content.cards.size, reviewed, refused: [...new Set(contentProblems.map(problem => problem.file))],
-        errors: contentProblems.slice(0, 50).map(describe), warnings: content.warnings.slice(0, 50).map(describe), untagged: untaggedLines(his, content.upstreamByText),
+        errors: contentProblems.slice(0, 50).map(describe), warnings: [...nameWarnings, ...content.warnings].slice(0, 50).map(describe), untagged: untaggedLines(his, content.upstreamByText),
       },
       bots: { signedIn: bots.length, wrapped: observer.count() },
       players: Object.fromEntries([...players].map(([map, here]) => [map, here.size])),
@@ -260,6 +292,7 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
   const saveHeard = async () => {
     heardChanged = false
     await store.writeJson("heard.json", meter.timedJson("heard", /** @type {any} */ (heard.toJSON())))
+    if (voiceBook.takeChanged()) await store.writeJson("voices.json", voiceBook.toJSON())
   }
   let liveAt = 0
   /** @type {Record<keyof typeof paces, () => unknown>} */
@@ -330,6 +363,7 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
   if (store.held()) {
     clock = createClock(await store.readJson("clock.json"), wall())
     heard.load(await store.readJson("heard.json"))
+    voiceBook = createVoiceBook(await store.readJson("voices.json"))
   }
   refresh()
   await run("settings")

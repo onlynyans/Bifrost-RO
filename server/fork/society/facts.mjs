@@ -3,17 +3,22 @@
 // each is worked out from plain data: a view of a place (a map and a cell) and a view of a speaker (its plan, level
 // and life record). The upstream's values (his jobs, roles, city districts, Kafras, Tool Dealers, temperaments) are
 // read from his exports at run time, never copied; the fork's own tables (class families, features and the words
-// that name them, place tags) live here. It must not reach into bots, read files or read a clock: callers pass
-// plain data and the time.
+// that name them, place tags, the fork's names for parts of towns his districts leave out) live here or in the
+// fork's town layout, and the voices in voices.mjs. It must not reach into bots, read files or read a clock:
+// callers pass plain data and the time.
 import { jobs, roles } from "../../bots/builds.mjs"
 import { cityDistricts } from "../../bots/cities.mjs"
 import { kafras, toolDealers } from "../../bots/errands.mjs"
 import { createLife } from "../../world/life.mjs"
+import { forkAreas } from "../towns.mjs"
+import { castVoice, leaningIds, voices as voiceIds } from "./voices.mjs"
 
 /**
- * Every fact, by name: whose it is (`place` or `speaker`) and what it holds (`one` value, a `set` of values, or
- * `yesno`). A card may use only these; the content checks refuse any other name (spec 01, "Facts").
- * @type {Readonly<Record<string, { scope: "place" | "speaker", kind: "one" | "set" | "yesno" }>>}
+ * Every fact, by name: whose it is (`place`, `speaker`, or `world` for what holds everywhere at once, such as the
+ * War of Emperium) and what it holds (`one` value, a `set` of values, or `yesno`). A card may use only these; the
+ * content checks refuse any other name (spec 01, "Facts"). A card names place and world facts as they are, and
+ * speaker facts with the part they belong to.
+ * @type {Readonly<Record<string, { scope: "place" | "speaker" | "world", kind: "one" | "set" | "yesno" }>>}
  */
 export const factList = Object.freeze({
   "place.town": { scope: "place", kind: "one" },
@@ -32,8 +37,47 @@ export const factList = Object.freeze({
   "speaker.temperament": { scope: "speaker", kind: "one" },
   "speaker.aspiration": { scope: "speaker", kind: "one" },
   "speaker.voice": { scope: "speaker", kind: "one" },
+  "speaker.leaning": { scope: "speaker", kind: "one" },
   "speaker.sitting": { scope: "speaker", kind: "yesno" },
   "speaker.recent": { scope: "speaker", kind: "set" },
+  "speaker.carries": { scope: "speaker", kind: "set" },
+  "speaker.reborn": { scope: "speaker", kind: "yesno" },
+  "siege.on": { scope: "world", kind: "yesno" },
+  "siege.today": { scope: "world", kind: "yesno" },
+  "siege.yesterday": { scope: "world", kind: "yesno" },
+  "siege.endedToday": { scope: "world", kind: "yesno" },
+})
+
+/**
+ * The fork's own classes (bot classes, phase A): they join his `jobs` only in a bot process with their switch on, so
+ * a card may name them wherever its file is checked.
+ */
+export const forkJobNames = Object.freeze(["Whitesmith", "Stalker", "Clown", "Gypsy"])
+
+/** Reborn: the transcendent jobs, High Novice to Gypsy, riding forms included (rAthena's e_job, 4001 to 4022). */
+export const isReborn = (/** @type {number | undefined} */ jobId) => jobId !== undefined && jobId >= 4001 && jobId <= 4022
+
+/**
+ * The towns a bot has certainly been to because of its class: where its first class and its class change job, and
+ * Juno for a reborn bot, whose rebirth begins there (docs/living-world/world/classes.md, "Summary", sure for
+ * Bifrost's server). A first visit to one of them would be false. The Archer guild is in the Archer Village, reached
+ * through Payon; the Thief guild is under the Pyramids, reached through Morroc. Job changes outside any town (the
+ * Monk's abbey, the Assassin's and the Rogue's guilds) add none.
+ * @type {Readonly<Record<string, readonly string[]>>}
+ */
+export const jobTowns = Object.freeze({
+  Knight: ["izlude", "prontera"], Crusader: ["izlude", "prontera"],
+  Wizard: ["geffen"], Sage: ["geffen", "yuno"],
+  Hunter: ["payon", "hugel"], Bard: ["payon", "comodo"], Dancer: ["payon", "comodo"],
+  Priest: ["prontera"], Monk: ["prontera"],
+  Blacksmith: ["alberta", "einbroch"], Alchemist: ["alberta", "aldebaran"],
+  Assassin: ["morocc"], Rogue: ["morocc"],
+  "Lord Knight": ["izlude", "prontera", "yuno"], Paladin: ["izlude", "prontera", "yuno"],
+  "High Wizard": ["geffen", "yuno"], Professor: ["geffen", "yuno"],
+  Sniper: ["payon", "hugel", "yuno"], Clown: ["payon", "comodo", "yuno"], Gypsy: ["payon", "comodo", "yuno"],
+  "High Priest": ["prontera", "yuno"], Champion: ["prontera", "yuno"],
+  Whitesmith: ["alberta", "einbroch", "yuno"], Creator: ["alberta", "aldebaran", "yuno"],
+  "Assassin Cross": ["morocc", "yuno"], Stalker: ["morocc", "yuno"],
 })
 
 /**
@@ -72,6 +116,17 @@ export const features = Object.freeze({
   snow: ["snow", "snowy", "snowfall", "snowman", "snowmen", "snowball", "snowballs", "snowflake", "snowflakes"],
   sand: ["sand", "sands", "sandy", "dune", "dunes", "sandstorm"],
   "clock-tower": ["clock tower", "clocktower"],
+  // Not "sanctuary": Sanctuary is also a Priest's skill, said anywhere. Not "castle": War of Emperium castles are
+  // talked about in every town, so a castle line needs a district or a town instead (phase 1e).
+  church: ["church", "churches", "cathedral", "chapel"],
+  inn: ["inn", "inns"],
+  // Phase 1e, batch 4: each listed only where the test world showed it plainly (towns.yaml names the picture).
+  "christmas-tree": ["christmas tree", "christmas trees"],
+  casino: ["casino", "casinos"],
+  pond: ["pond", "ponds"],
+  moat: ["moat", "moats"],
+  bridge: ["bridge", "bridges"],
+  blossom: ["cherry blossom", "cherry blossoms", "cherry tree", "cherry trees", "blossom", "blossoms"],
   kafra: [],
   "tool-dealer": [],
 })
@@ -80,7 +135,7 @@ const featurePatterns = Object.entries(features)
   .map(([id, words]) => /** @type {const} */ ([id, new RegExp(`\\b(?:${words.map(word => word.replace(/ /g, "\\s+")).join("|")})\\b`, "i")]))
 
 /** Climate and culture a sheet may give a town; phase 1e adds to the list as it fills the sheets. */
-export const placeTags = Object.freeze(["capital", "snowy", "desert", "eastern", "seaside"])
+export const placeTags = Object.freeze(["capital", "snowy", "desert", "eastern", "seaside", "jungle", "dead", "festive", "sky", "industrial", "canyon"])
 
 /**
  * His weather kinds (`weatherForMap` in client/render/weather.mjs), and `none` for a clear town. Named here so the
@@ -103,12 +158,12 @@ export const recentFor = 30 * 60000
 /** How far round a Kafra or a Tool Dealer counts as "here", in cells (spec 01, "Fact sheets"). */
 export const errandRadius = 8
 
-/**
- * The voices lines are written in, named with phase 1e's first batch of lines. None yet, so `speaker.voice` is
- * unknown and no card may need one.
- * @type {readonly string[]}
- */
-export const voices = Object.freeze([])
+/** The 27 voices lines are written in, and the leanings inside ten of them (voices.mjs). */
+export const voices = voiceIds
+export const leanings = leaningIds
+
+/** An item id as a card names one in `speaker.carries`: rAthena's ids are whole numbers. */
+const itemIdPattern = /^[1-9]\d{0,6}$/
 
 /**
  * @typedef {Set<string> | boolean | undefined} FactValue  undefined while the fact is unknown, which meets no need
@@ -117,7 +172,7 @@ export const voices = Object.freeze([])
  * @typedef {{ x: number, y: number }} Cell
  * @typedef {{ id: string, x: number, y: number, radius: number }} Feature
  * @typedef {{ name: string, kind: string, x: number, y: number, radius: number }} District
- * @typedef {{ tags?: string[], weather?: string, everywhere?: string[], features?: Feature[] }} Sheet
+ * @typedef {{ complete?: boolean, tags?: string[], weather?: string, everywhere?: string[], features?: Feature[] }} Sheet
  * @typedef {object} Place
  * @property {string} town  the map id
  * @property {Set<string> | undefined} tags  undefined while the sheet records none
@@ -125,7 +180,8 @@ export const voices = Object.freeze([])
  * @property {Set<string>} everywhere  features true anywhere in the town
  * @property {Feature[]} features  those on the sheet, then the Kafras and Tool Dealer from his errand tables
  * @property {Set<string>} featureIds  every feature anywhere in the town
- * @property {District[]} districts  his, for this town
+ * @property {boolean} complete  whether the whole town was checked, so a card may rest on a feature being absent
+ * @property {District[]} districts  his, for this town, then the fork's names for what his leave out
  * @typedef {{ towns: Map<string, Place> }} Places
  */
 
@@ -196,17 +252,27 @@ export function placesFrom(sheets) {
       everywhere,
       features: all,
       featureIds: new Set([...everywhere, ...all.map(feature => feature.id)]),
-      districts: cityDistricts[town] ?? [],
+      complete: sheet.complete === true,
+      districts: districtsOf(town),
     })
   }
   return { towns }
 }
 
+/**
+ * The districts that name parts of a town: his (with the fork's renames, server/fork/towns.mjs), then the fork's own
+ * names for the parts his leave out, which only Town talk reads.
+ * @param {string} town
+ * @returns {District[]}
+ */
+export const districtsOf = town => [...(cityDistricts[town] ?? []), ...(forkAreas[town] ?? [])]
+
 /** @type {Set<string>} An empty fact, shared: callers never change a fact's set. */
 const nothing = new Set()
 
 /**
- * His district round `at` in `town` (spec 01: by position): the nearest whose circle covers it, if any.
+ * The district round `at` in `town` (spec 01: by position): the nearest whose circle covers it, if any, his or the
+ * fork's.
  * @param {Places} places
  * @param {string} map
  * @param {Cell} at
@@ -229,19 +295,21 @@ const awayFromSquare = (/** @type {Cell} */ point, /** @type {Cell} */ at, /** @
 /**
  * The place facts for a speaker on `map` at `at`; with `reach`, for any cell of the square `reach` cells round
  * `at` instead (a listener's hearing), so `place.here` and the districts are every one that square touches.
- * Outside a town the place facts are known and empty, except tags and weather, which only a sheet knows.
+ * Outside a town the place facts are known and empty, except tags and weather, which only a sheet knows. The world
+ * facts (the War of Emperium's) are the same everywhere and come with the place's; unknown when not given.
  * @param {Places} places
  * @param {string} map
  * @param {Cell} at
  * @param {number} [reach]
+ * @param {WorldFacts} [world]
  * @returns {Facts}
  */
-export function placeFacts(places, map, at, reach = 0) {
+export function placeFacts(places, map, at, reach = 0, world = unknownWorld) {
   const place = places.towns.get(map)
   if (!place) {
     return {
       "place.town": nothing, "place.inTown": false, "place.district": nothing, "place.districtKind": nothing,
-      "place.here": nothing, "place.features": nothing, "place.tags": undefined, "place.weather": undefined,
+      "place.here": nothing, "place.features": nothing, "place.tags": undefined, "place.weather": undefined, ...world,
     }
   }
   const here = new Set(place.everywhere)
@@ -265,8 +333,16 @@ export function placeFacts(places, map, at, reach = 0) {
     "place.features": place.featureIds,
     "place.tags": place.tags,
     "place.weather": place.weather === undefined ? undefined : new Set([place.weather]),
+    ...world,
   }
 }
+
+/**
+ * The world facts: whether a War of Emperium is on, starts later today, or ran yesterday (siege.mjs `siegeAt`).
+ * @typedef {{ "siege.on"?: boolean, "siege.today"?: boolean, "siege.yesterday"?: boolean, "siege.endedToday"?: boolean }} WorldFacts
+ */
+/** @type {WorldFacts} World facts nobody has worked out: unknown, so they meet no need. */
+const unknownWorld = Object.freeze({ "siege.on": undefined, "siege.today": undefined, "siege.yesterday": undefined, "siege.endedToday": undefined })
 
 /**
  * A plain view of a speaker, made by the observer (phase 1b) or the harness. Never a bot object.
@@ -282,6 +358,9 @@ export function placeFacts(places, map, at, reach = 0) {
  * @property {{ temperament?: string, aspiration?: string, memories?: { kind: string, map?: string, at: number }[], visits?: Record<string, number> }} [life]
  *   his life record; undefined until the bot's first world pulse
  * @property {number} [questDoneAt]  when it last handed in or completed a quest, wall clock
+ * @property {Iterable<number>} [carries]  the ids of the items in its bag, worn ones left out; undefined when not known
+ * @property {{ voice: string, leaning?: string }} [cast]  its voice from the layer's book (voices.mjs `createVoiceBook`);
+ *   without it the voice is picked afresh, as the harness and tests do
  */
 
 const jobByName = new Map(jobs.map(job => [job.name, job]))
@@ -294,24 +373,23 @@ export function levelBand(level) {
   return levelBands.find(([low, high]) => /** @type {number} */ (level) >= low && /** @type {number} */ (level) <= high)?.[2]
 }
 
-/** FNV-1a, 32 bits: a fixed hash, so a bot's voice is the same in every run and version. @param {string} text */
-function fnv1a(text) {
-  let hash = 0x811c9dc5
-  for (let index = 0; index < text.length; index++) hash = Math.imul(hash ^ text.charCodeAt(index), 0x01000193) >>> 0
-  return hash
-}
-
-/** A bot's voice, from a hash of its username so it never changes; undefined while no voices are named. @param {string} username */
-export function voiceOf(username) {
-  if (!voices.length || !username) return undefined
-  return voices[fnv1a(`voice:${username.toLowerCase()}`) % voices.length]
+/**
+ * A bot's voice and leaning (voices.mjs): a weighted pick from a hash of its username, by its temperament,
+ * aspiration and class, so it never changes. Undefined until its life record says its temperament and aspiration.
+ * @param {SpeakerView} view
+ */
+export function voiceOf(view) {
+  if (view.cast) return view.cast
+  const job = view.job ?? (view.jobId !== undefined ? jobById.get(view.jobId)?.name : undefined)
+  return castVoice({ username: view.username, job, temperament: view.life?.temperament, aspiration: view.life?.aspiration })
 }
 
 /**
  * What a speaker has just done, from his life memories, which keep wall-clock times. His `quest` memory is written
  * for every quest news line (setting out, giving up, leading a party, handing in), so it can't say a quest was
  * done: `questDone` comes from `questDoneAt`, which the observer sets. A first visit leaves out the bot's home town
- * and the first map it ever recorded, where every bot notes a discovery on its first world pulse.
+ * and the first map it ever recorded, where every bot notes a discovery on its first world pulse, and the towns its
+ * class has been to for its job changes (`jobTowns`).
  * @param {SpeakerView} view
  * @param {number} now  wall clock, ms
  */
@@ -320,11 +398,12 @@ function recentOf(view, now) {
   const fresh = (/** @type {number | undefined} */ at) => typeof at === "number" && now >= at && now - at <= recentFor
   if (fresh(view.questDoneAt)) recent.add("questDone")
   const firstMap = Object.keys(view.life?.visits ?? {})[0]
+  const known = jobTowns[view.job ?? ""] ?? []
   for (const memory of view.life?.memories ?? []) {
     if (!fresh(memory.at)) continue
     if (memory.kind === "died") recent.add("died")
     else if (memory.kind === "trade") recent.add("traded")
-    else if (memory.kind === "discovery" && memory.map === view.map && memory.map !== view.home && memory.map !== firstMap) recent.add("firstVisit")
+    else if (memory.kind === "discovery" && memory.map === view.map && memory.map !== view.home && memory.map !== firstMap && !known.includes(memory.map ?? "")) recent.add("firstVisit")
   }
   return recent
 }
@@ -339,7 +418,9 @@ export function speakerFacts(view, now) {
   const job = view.jobId !== undefined ? jobById.get(view.jobId) : jobByName.get(view.job ?? "")
   const jobId = view.jobId ?? job?.id
   const life = view.life
-  return {
+  const cast = voiceOf(view)
+  /** @type {Facts} */
+  const facts = {
     "speaker.family": one(jobId === undefined ? undefined : familyOfJob.get(jobId)),
     "speaker.job": one(view.job ?? job?.name),
     "speaker.archetype": one(job?.archetype),
@@ -347,10 +428,21 @@ export function speakerFacts(view, now) {
     "speaker.level": one(levelBand(view.level)),
     "speaker.temperament": one(life?.temperament),
     "speaker.aspiration": one(life?.aspiration),
-    "speaker.voice": one(voiceOf(view.username)),
+    "speaker.voice": one(cast?.voice),
+    // A voice without leanings has none, which is known: a card asking for a leaning doesn't fit it.
+    "speaker.leaning": cast ? (cast.leaning ? new Set([cast.leaning]) : nothing) : undefined,
     "speaker.sitting": typeof view.sitting === "boolean" ? view.sitting : undefined,
     "speaker.recent": life ? recentOf(view, now) : undefined,
+    "speaker.reborn": jobId === undefined ? undefined : isReborn(jobId),
   }
+  // What a bot carries is read from its bag only when a card asks: most cards don't, and a bag holds dozens of items.
+  /** @type {Set<string> | undefined | null} */
+  let carries = null
+  Object.defineProperty(facts, "speaker.carries", {
+    enumerable: true,
+    get: () => (carries === null ? (carries = view.carries ? new Set(Array.from(view.carries, String)) : undefined) : carries),
+  })
+  return facts
 }
 
 /** @type {{ temperament: Set<string>, aspiration: Set<string> } | undefined} */
@@ -372,15 +464,16 @@ export function lifeValues() {
 }
 
 /**
- * The values each fact may take in a card, for the content checks; undefined for yes-or-no facts. Towns are those
- * with a fact sheet; the rest come from his exports and the fork's tables above.
+ * The values each fact may take in a card, for the content checks; undefined for yes-or-no facts, and a pattern for
+ * `speaker.carries`, which takes any item id. Towns are those with a fact sheet; the rest come from his exports and
+ * the fork's tables above.
  * @param {Places} places
- * @returns {Map<string, Set<string> | undefined>}
+ * @returns {Map<string, Set<string> | RegExp | undefined>}
  */
 export function vocabulary(places) {
-  const districts = Object.values(cityDistricts).flat()
+  const districts = [...Object.values(cityDistricts).flat(), ...Object.values(forkAreas).flat()]
   const life = lifeValues()
-  return new Map([
+  return new Map(/** @type {[string, Set<string> | RegExp | undefined][]} */ ([
     ["place.town", new Set(places.towns.keys())],
     ["place.inTown", undefined],
     ["place.district", new Set(districts.map(district => district.name))],
@@ -390,14 +483,21 @@ export function vocabulary(places) {
     ["place.tags", new Set(placeTags)],
     ["place.weather", new Set(weatherKinds)],
     ["speaker.family", new Set(Object.keys(families))],
-    ["speaker.job", new Set(jobs.map(job => job.name))],
+    ["speaker.job", new Set([...jobs.map(job => job.name), ...forkJobNames])],
     ["speaker.archetype", new Set(jobs.map(job => job.archetype))],
     ["speaker.role", new Set(roles)],
     ["speaker.level", new Set(levelBands.map(([, , band]) => band))],
     ["speaker.temperament", life.temperament],
     ["speaker.aspiration", life.aspiration],
     ["speaker.voice", new Set(voices)],
+    ["speaker.leaning", new Set(leanings)],
     ["speaker.sitting", undefined],
     ["speaker.recent", new Set(recentKinds)],
-  ])
+    ["speaker.carries", itemIdPattern],
+    ["siege.on", undefined],
+    ["siege.today", undefined],
+    ["siege.yesterday", undefined],
+    ["siege.endedToday", undefined],
+    ["speaker.reborn", undefined],
+  ]))
 }

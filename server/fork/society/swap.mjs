@@ -18,7 +18,7 @@
 import { errandPools } from "./cards.mjs"
 import { chooseCard, countFitting } from "./choose.mjs"
 import { districtAt, placeFacts, speakerFacts } from "./facts.mjs"
-import { linesFor } from "./lines.mjs"
+import { pickVariant, voiceIn, voicesOf } from "./lines.mjs"
 import { gapFor, isDue } from "./pace.mjs"
 import { gapAfter } from "./script.mjs"
 
@@ -46,6 +46,8 @@ import { gapAfter } from "./script.mjs"
  * @property {ReadonlySet<string>} struck  the ids of the cards the host struck, which are never chosen
  * @property {number} exchangeShare  the share of the director's moments that are two-bot exchanges
  * @property {import("./lines.mjs").Names} names
+ * @property {import("./facts.mjs").WorldFacts} world  the War of Emperium's facts now (siege.mjs)
+ * @property {{ day?: string, last?: string, hour?: string }} siege  its slots now
  *
  * @typedef {object} SwapDeps
  * @property {() => State} state
@@ -177,30 +179,33 @@ export function createSwap({ state, kindOf, heard, log, fits, playNow, wallNow, 
         // a spot quieter than the upstream's own bots would.
         const directed = gapOf?.(listener.key)
         const gap = directed !== undefined && Number.isFinite(directed) ? directed
-          : gapFor(countFitting(content, placeFacts(content.places, seen.map, listener.at, current.hearing), { playUnreviewed: current.playUnreviewed, struck: current.struck, moments: ["idle"] }),
+          : gapFor(countFitting(content, placeFacts(content.places, seen.map, listener.at, current.hearing, current.world), { playUnreviewed: current.playUnreviewed, struck: current.struck, moments: ["idle"] }),
             { window: current.window, fixedGap: current.fixedGap })
         if (!isDue(heard.lastLine(listener.key), now, gap)) return drop("notDue")
       }
     }
-    const fill = { town: seen.map, district: districtAt(content.places, seen.map, seen.at)?.name, cast: { a: seen.name }, names: current.names }
+    const facts = speakerFacts(seen.view, wallNow())
+    const fill = { town: seen.map, district: districtAt(content.places, seen.map, seen.at)?.name, cast: { a: seen.name }, names: current.names, siege: current.siege, features: content.places.towns.get(seen.map)?.featureIds, voices: { a: voicesOf(facts) } }
     const choice = chooseCard(content, moment, {
-      place: placeFacts(content.places, seen.map, seen.at), cast: { a: { facts: speakerFacts(seen.view, wallNow()), at: seen.at } },
+      place: placeFacts(content.places, seen.map, seen.at, 0, current.world), cast: { a: { facts, at: seen.at } },
       listeners: seen.listeners.map(listener => listener.key), heard, now, window: current.window, playUnreviewed: current.playUnreviewed,
       struck: current.struck, fill, random,
     })
     if (!choice) return drop("nothingFit", { candidates: 0 })
     const { card } = choice
-    const messages = linesFor(card.beats[0], fill, random)
+    const picked = pickVariant(card.beats[0], fill, random)
+    const messages = picked?.messages
+    const voice = voiceIn(fill.voices.a)
     // The content checks keep every message within the game's limit beside the longest name, so this only catches
     // an install whose own names for things run very long.
     if (!messages?.length || messages.some(line => !fits(seen.name, line))) return drop("tooLong", choice.why)
     for (const listener of seen.listeners) heard.record(listener.key, card.id, now)
     tally.swapped++
     spoke?.(seen.username, now)
-    note({ kind: "card", moment, card: card.id, beat: 0, part: messages.length > 1 ? 0 : undefined, text: messages[0], why: choice.why })
+    note({ kind: "card", moment, card: card.id, beat: 0, part: messages.length > 1 ? 0 : undefined, text: messages[0], why: choice.why, voice, own: picked?.own })
     if (messages.length > 1 && !midway && follow) {
       let at = 0
-      const steps = messages.map((text, index) => ({ at: index ? (at += gapAfter(messages[index - 1].length)) : 0, who: "a", beat: 0, message: index, messages: messages.length, text }))
+      const steps = messages.map((text, index) => ({ at: index ? (at += gapAfter(messages[index - 1].length)) : 0, who: "a", beat: 0, message: index, messages: messages.length, text, voice, own: picked?.own }))
       follow({ kind: "solo", card, moment, map: seen.map, cast: { a: { username: seen.username, name: seen.name } }, script: { steps, length: at }, from: 1, since: now })
     }
     return messages[0]
