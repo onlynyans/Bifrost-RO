@@ -21,7 +21,7 @@ cards:
   - id: geffen.town.dungeon-under
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -46,7 +46,7 @@ cards:
   - id: geffen.town.mvps-below
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -74,7 +74,7 @@ cards:
   - id: geffen.town.no-south-gate
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -100,7 +100,7 @@ cards:
   - id: geffen.town.glast-heim-road
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -125,7 +125,7 @@ cards:
   - id: geffen.town.no-refiner
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -150,7 +150,7 @@ cards:
   - id: geffen.town.tool-shop-corner
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -179,7 +179,7 @@ cards:
   - id: geffen.town.gemstones
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -207,7 +207,7 @@ cards:
   - id: geffen.town.inn-arena
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -234,7 +234,7 @@ cards:
   - id: geffen.town.britoniah
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -261,7 +261,7 @@ cards:
   - id: geffen.town.mjolnir
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -287,7 +287,7 @@ cards:
   - id: geffen.town.find-the-tower
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -310,7 +310,7 @@ cards:
   - id: geffen.town.academy-again
     tier: contextual
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a:
         speaker.family: { any: [mage] }
@@ -336,7 +336,7 @@ cards:
   - id: geffen.town.wizard-test
     tier: contextual
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Wizard, High Wizard] } }
     needs:
@@ -363,7 +363,7 @@ cards:
   - id: geffen.plaza.kafra-destinations
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -391,7 +391,7 @@ cards:
   - id: geffen.plaza.storage-price
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -418,7 +418,7 @@ cards:
   - id: geffen.fountain.geffenia
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -446,7 +446,7 @@ cards:
   - id: geffen.plaza.save-by-fountain
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -475,7 +475,7 @@ cards:
   - id: geffen.plaza.bulletin-board
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -498,7 +498,7 @@ cards:
   - id: geffen.plaza.tower-north
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -526,7 +526,7 @@ cards:
   - id: geffen.plaza.other-kafra
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -559,7 +559,7 @@ cards:
   - id: geffen.exchange.dungeon-floor
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -589,7 +589,7 @@ cards:
   - id: geffen.exchange.academy
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.family: { none: [mage] } }
       b:
@@ -622,7 +622,7 @@ cards:
   - id: geffen.exchange.orc-lord
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -652,7 +652,7 @@ cards:
   - id: geffen.exchange.britoniah-watch
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }

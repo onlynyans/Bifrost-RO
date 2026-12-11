@@ -20,7 +20,7 @@ cards:
   - id: alberta.town.port
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -49,7 +49,7 @@ cards:
   - id: alberta.town.far-fares
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -81,7 +81,7 @@ cards:
   - id: alberta.town.refiner
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -110,7 +110,7 @@ cards:
   - id: alberta.town.izlude-boat
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -140,7 +140,7 @@ cards:
   - id: alberta.town.drake
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -170,7 +170,7 @@ cards:
   - id: alberta.town.ship-story
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -198,7 +198,7 @@ cards:
   - id: alberta.town.jellopy-trade
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -228,7 +228,7 @@ cards:
   - id: alberta.town.inn
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -266,7 +266,7 @@ cards:
   - id: alberta.town.west-gate
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -298,7 +298,7 @@ cards:
   - id: alberta.town.walk-on-ships
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -324,7 +324,7 @@ cards:
   - id: alberta.town.few-shops
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -352,7 +352,7 @@ cards:
   - id: alberta.town.looks
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -374,7 +374,7 @@ cards:
   - id: alberta.plaza.warp-landing
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -402,7 +402,7 @@ cards:
   - id: alberta.plaza.guide
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -428,7 +428,7 @@ cards:
   - id: alberta.plaza.benches
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -456,7 +456,7 @@ cards:
   - id: alberta.plaza.weapon-shop
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -483,7 +483,7 @@ cards:
   - id: alberta.plaza.directions
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -509,7 +509,7 @@ cards:
   - id: alberta.plaza.quieter
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     elsewhere: prontera
     cast:
       a: {}
@@ -540,7 +540,7 @@ cards:
   - id: alberta.exchange.sunken-ship-way
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -579,7 +579,7 @@ cards:
   - id: alberta.exchange.merchant-fee
     tier: contextual
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.family: { any: [merchant] } }
       b: { near: a, within: 7 }
@@ -618,7 +618,7 @@ cards:
   - id: alberta.exchange.turtle-island
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -657,7 +657,7 @@ cards:
   - id: alberta.exchange.fresh-fish
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }

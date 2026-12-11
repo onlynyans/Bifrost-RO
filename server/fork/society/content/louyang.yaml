@@ -27,7 +27,7 @@ cards:
   - id: louyang.town.castle-lord
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -54,7 +54,7 @@ cards:
   - id: louyang.town.castle-dragons
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -84,7 +84,7 @@ cards:
   - id: louyang.town.doctor
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -113,7 +113,7 @@ cards:
   - id: louyang.town.tower
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -142,7 +142,7 @@ cards:
   - id: louyang.town.tower-fall
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -171,7 +171,7 @@ cards:
   - id: louyang.town.trainees
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -196,7 +196,7 @@ cards:
   - id: louyang.town.wu-lin
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -222,7 +222,7 @@ cards:
   - id: louyang.town.royal-tomb
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -252,7 +252,7 @@ cards:
   - id: louyang.town.white-lady
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -283,7 +283,7 @@ cards:
   - id: louyang.town.field
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -314,7 +314,7 @@ cards:
   - id: louyang.town.tavern-soup
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -346,7 +346,7 @@ cards:
   - id: louyang.town.monk-trainees
     tier: contextual
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Monk, Champion] } }
     needs:
@@ -374,7 +374,7 @@ cards:
   - id: louyang.plaza.representative
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -404,7 +404,7 @@ cards:
   - id: louyang.plaza.platform
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -427,7 +427,7 @@ cards:
   - id: louyang.plaza.castle-north
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -455,7 +455,7 @@ cards:
   - id: louyang.plaza.no-dragons
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -478,7 +478,7 @@ cards:
   - id: louyang.plaza.tavern-way
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -501,7 +501,7 @@ cards:
   - id: louyang.plaza.south-gate
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -525,7 +525,7 @@ cards:
   - id: louyang.plaza.west-shops
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -552,7 +552,7 @@ cards:
   - id: louyang.exchange.tavern-soup
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -593,7 +593,7 @@ cards:
   - id: louyang.exchange.tower-view
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -632,7 +632,7 @@ cards:
   - id: louyang.exchange.white-lady
     tier: contextual
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7, speaker.job: { any: [Sage, Professor] } }
@@ -671,7 +671,7 @@ cards:
   - id: louyang.exchange.girl-trained
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }

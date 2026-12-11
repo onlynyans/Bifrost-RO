@@ -26,7 +26,7 @@ cards:
   - id: einbroch.town.steel-streets
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -54,7 +54,7 @@ cards:
   - id: einbroch.town.factory-repairs
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -82,7 +82,7 @@ cards:
   - id: einbroch.town.tower-fee
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -110,7 +110,7 @@ cards:
   - id: einbroch.town.flu-masks
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -138,7 +138,7 @@ cards:
   - id: einbroch.town.laboratory
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -168,7 +168,7 @@ cards:
   - id: einbroch.town.blacksmith-guild
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -195,7 +195,7 @@ cards:
   - id: einbroch.town.gunslingers
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -226,7 +226,7 @@ cards:
   - id: einbroch.town.metalings
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -256,7 +256,7 @@ cards:
   - id: einbroch.town.geographers
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -287,7 +287,7 @@ cards:
   - id: einbroch.town.einbech
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -314,7 +314,7 @@ cards:
   - id: einbroch.town.minerals
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -340,7 +340,7 @@ cards:
   - id: einbroch.town.smith-test
     tier: contextual
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Blacksmith, Whitesmith] } }
     needs:
@@ -364,7 +364,7 @@ cards:
   - id: einbroch.west-plaza.city-of-steel
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -392,7 +392,7 @@ cards:
   - id: einbroch.west-plaza.peddler
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -420,7 +420,7 @@ cards:
   - id: einbroch.west-plaza.rune-ring
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -449,7 +449,7 @@ cards:
   - id: einbroch.west-plaza.long-walk-east
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -481,7 +481,7 @@ cards:
   - id: einbroch.west-plaza.airport-door
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -513,7 +513,7 @@ cards:
   - id: einbroch.west-plaza.plain-arrows
     tier: contextual
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.family: { any: [archer] } }
     needs:
@@ -538,7 +538,7 @@ cards:
   - id: einbroch.exchange.tower-man
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -572,7 +572,7 @@ cards:
   - id: einbroch.exchange.smith-quiz
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b:
@@ -609,7 +609,7 @@ cards:
   - id: einbroch.exchange.tower-trip
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -643,7 +643,7 @@ cards:
   - id: einbroch.exchange.north-gate
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }

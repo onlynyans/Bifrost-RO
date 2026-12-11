@@ -27,7 +27,7 @@ cards:
   - id: veins.town.water
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -58,7 +58,7 @@ cards:
   - id: veins.town.cactus
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -86,7 +86,7 @@ cards:
   - id: veins.town.thor-volcano
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -114,7 +114,7 @@ cards:
   - id: veins.town.atroce
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -144,7 +144,7 @@ cards:
   - id: veins.town.tavern
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -172,7 +172,7 @@ cards:
   - id: veins.town.freya
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -202,7 +202,7 @@ cards:
   - id: veins.town.robot
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -228,7 +228,7 @@ cards:
   - id: veins.town.old-folk
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -257,7 +257,7 @@ cards:
   - id: veins.town.camels
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -282,7 +282,7 @@ cards:
   - id: veins.town.airship-cargo
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -311,7 +311,7 @@ cards:
   - id: veins.town.weapon-shop
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -337,7 +337,7 @@ cards:
   - id: veins.town.inn
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -365,7 +365,7 @@ cards:
   - id: veins.square.rachel
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -396,7 +396,7 @@ cards:
   - id: veins.square.post-box
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -425,7 +425,7 @@ cards:
   - id: veins.square.soap-maker
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -455,7 +455,7 @@ cards:
   - id: veins.square.young-man
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -484,7 +484,7 @@ cards:
   - id: veins.square.tool-shop
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -512,7 +512,7 @@ cards:
   - id: veins.square.south-gate
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -541,7 +541,7 @@ cards:
   - id: veins.square.first-visit
     tier: contextual
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.recent: { any: [firstVisit] } }
     needs:
@@ -567,7 +567,7 @@ cards:
   - id: veins.exchange.ifrit
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -600,7 +600,7 @@ cards:
   - id: veins.exchange.north-field
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -636,7 +636,7 @@ cards:
   - id: veins.exchange.odin
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -670,7 +670,7 @@ cards:
   - id: veins.exchange.soap
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }

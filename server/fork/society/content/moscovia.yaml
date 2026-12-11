@@ -30,7 +30,7 @@ cards:
   - id: moscovia.town.tide-notice
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -56,7 +56,7 @@ cards:
   - id: moscovia.town.palace-domes
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -83,7 +83,7 @@ cards:
   - id: moscovia.town.whale-island
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -113,7 +113,7 @@ cards:
   - id: moscovia.town.three-forests
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -143,7 +143,7 @@ cards:
   - id: moscovia.town.field
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -169,7 +169,7 @@ cards:
   - id: moscovia.town.armor-shop
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -194,7 +194,7 @@ cards:
   - id: moscovia.town.inn-name
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -221,7 +221,7 @@ cards:
   - id: moscovia.town.milk-price
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -249,7 +249,7 @@ cards:
   - id: moscovia.town.pier-stall
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -273,7 +273,7 @@ cards:
   - id: moscovia.town.czar
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -299,7 +299,7 @@ cards:
   - id: moscovia.town.friendly
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -326,7 +326,7 @@ cards:
   - id: moscovia.town.gusli
     tier: contextual
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Bard, Clown] } }
     needs:
@@ -350,7 +350,7 @@ cards:
   - id: moscovia.square.eagle
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -379,7 +379,7 @@ cards:
   - id: moscovia.square.winter
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -405,7 +405,7 @@ cards:
   - id: moscovia.square.tool-shop
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -431,7 +431,7 @@ cards:
   - id: moscovia.square.acorns
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -458,7 +458,7 @@ cards:
   - id: moscovia.square.ship-anytime
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -487,7 +487,7 @@ cards:
   - id: moscovia.square.kafra-eagle
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -518,7 +518,7 @@ cards:
   - id: moscovia.exchange.old-sailor
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -559,7 +559,7 @@ cards:
   - id: moscovia.exchange.whale-way
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -598,7 +598,7 @@ cards:
   - id: moscovia.exchange.palace-quiet
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -638,7 +638,7 @@ cards:
   - id: moscovia.exchange.forest-mvp
     tier: contextual
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7, speaker.job: { none: [Wizard, High Wizard, Sage, Professor] } }
