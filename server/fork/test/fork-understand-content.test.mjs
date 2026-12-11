@@ -1,0 +1,212 @@
+// @ts-check
+// Being understood (spec 02, phase 2a): the answer unit's content and its loader, the install readers, and card
+// choice. The unit loads on its own, outside what Town talk reads, and a broken answer file refuses only itself; the
+// schema refuses a digit outside a slot, an unknown slot, fact or value, a voice before phase 1e names them, and
+// install names outside slots (against the synthetic tables); every moment phase 2b plays has an any-voice card.
+// Choosing prefers the bot's voice, then the most needs, skips cards heard within the window while another fits,
+// and still answers when every fitting card was heard.
+import assert from "node:assert/strict"
+import { readdirSync } from "node:fs"
+import path from "node:path"
+import test from "node:test"
+import { installFixture } from "../../../scripts/fork/understand-harness.mjs"
+import { checkContent, contentDir, loadContent } from "../society/cards.mjs"
+import { chooseAnswer, composeAnswer, fillVariant, splitMessage } from "../society/understand/answer.mjs"
+import { checkUnderstandContent, intentIds, loadUnderstandContent, understandDir } from "../society/understand/content.mjs"
+import { installNames, readInstallTables, tablesFrom } from "../society/understand/install.mjs"
+import { checkAnswerCards, installNamesOutsideSlots, requiredMoments } from "../society/understand/schema.mjs"
+import { buildTravelGraph } from "../../bots/travel.mjs"
+import { createRoutes } from "../society/understand/places.mjs"
+import { lineLimit } from "../society/lines.mjs"
+
+const unit = await loadUnderstandContent()
+const tables = /** @type {import("../society/understand/content.mjs").Tables} */ (unit.tables)
+const install = await readInstallTables(installFixture)
+const names = installNames(install)
+const { readFile } = await import("node:fs/promises")
+const files = async () => {
+  const list = ["words.yaml", "intents.yaml", "propernouns.yaml", "buffs.yaml", "places.yaml", ...readdirSync(path.join(understandDir, "answers")).map(name => `answers/${name}`)]
+  return Promise.all(list.map(async name => ({ name, text: await readFile(path.join(understandDir, name), "utf8") })))
+}
+
+test("the unit loads clean: its tables, the eight intents, and an any-voice card for every moment phase 2b plays", () => {
+  assert.deepEqual(unit.errors, [])
+  assert.deepEqual(unit.coverage, [])
+  assert.ok(unit.tables)
+  assert.deepEqual(tables.intents.map(intent => intent.id).sort(), [...intentIds].sort())
+  for (const moment of requiredMoments) assert.ok(unit.byMoment.get(moment)?.some(card => card.voice === "any"), moment)
+  // Written cards wait for the host: none is marked reviewed yet, and retired ones keep their lines with a reason.
+  for (const card of unit.cards.values()) assert.equal(card.reviewed, false, card.id)
+  assert.ok([...unit.cards.values()].some(card => card.retired))
+  for (const card of unit.cards.values()) if (card.retired) assert.ok(!unit.byMoment.get(card.moment)?.includes(card), card.id)
+})
+
+test("Town talk never reads the unit: its loader reads its content folder flat, and the unit lives in a folder of its own", async () => {
+  const talk = await loadContent(contentDir)
+  assert.deepEqual(talk.refused, [])
+  assert.ok(![...talk.cards.keys()].some(id => id.startsWith("answer.")))
+  assert.ok(understandDir.replace(/\\/g, "/").includes("/content/understand/"))
+  // An answer file dropped by mistake beside Town talk's files is refused there on its own, and refuses nothing else.
+  const answers = await readFile(path.join(understandDir, "answers", "replies.yaml"), "utf8")
+  const towns = await readFile(path.join(contentDir, "towns.yaml"), "utf8")
+  const checked = checkContent([{ name: "towns.yaml", text: towns }, { name: "stray.yaml", text: answers }])
+  assert.deepEqual(checked.refused, ["stray.yaml"])
+})
+
+test("a broken answer file refuses only itself; a broken table refuses the tables", async () => {
+  const good = await files()
+  const brokenAnswer = checkUnderstandContent([...good, { name: "answers/zz-broken.yaml", text: "schema: 1\ncards:\n  - id: Bad Id\n" }])
+  assert.deepEqual(brokenAnswer.refused, ["answers/zz-broken.yaml"])
+  assert.ok(brokenAnswer.tables)
+  assert.equal(brokenAnswer.cards.size, unit.cards.size)
+  const brokenTable = checkUnderstandContent(good.map(file => (file.name === "intents.yaml" ? { ...file, text: "schema: 1\nintents: [1]\n" } : file)))
+  assert.equal(brokenTable.tables, undefined)
+  assert.equal(brokenTable.cards.size, unit.cards.size, "answers stay loaded; the caller keeps the last good tables")
+})
+
+/** @param {unknown[]} cards @param {ReadonlySet<string>} [voices] */
+const problems = (cards, voices) => {
+  /** @type {string[]} */
+  const found = []
+  checkAnswerCards(cards, "test.yaml", { voices }, (where, message) => found.push(`${where}: ${message}`))
+  return found
+}
+const card = (/** @type {Record<string, unknown>} */ change) => ({
+  id: "answer.test.1", tier: "answer", moment: "answer.level", voice: "any", reviewed: false, cast: { a: {} }, needs: {},
+  beats: [{ who: "a", say: ["I'm a level {level} {job}."] }], ...change,
+})
+
+test("the schema: digits only through slots, known slots, facts and values, voices once named, plain ASCII, the chat limit", () => {
+  assert.deepEqual(problems([card({})]), [])
+  assert.match(problems([card({ beats: [{ who: "a", say: ["I'm level 92."] }] })]).join(), /digit outside a slot/)
+  assert.match(problems([card({ beats: [{ who: "a", say: ["I'm {lvl}."] }] })]).join(), /unknown slot \{lvl\}/)
+  assert.match(problems([card({ needs: { "ask.what": { any: ["height"] } } })]).join(), /unknown value/)
+  assert.match(problems([card({ needs: { "speaker.mood": true } })]).join(), /unknown fact/)
+  assert.match(problems([card({ voice: "plain" })]).join(), /phase 1e/)
+  assert.deepEqual(problems([card({ voice: "plain" })], new Set(["plain"])), [])
+  assert.match(problems([card({ beats: [{ who: "a", say: ["Café time."] }] })]).join(), /plain ASCII/)
+  assert.match(problems([card({ beats: [{ who: "a", say: ["x".repeat(lineLimit + 1)] }] })]).join(), /runs to/)
+  assert.match(problems([card({ moment: "notice.level" })]).join(), /answer\.\* moment/)
+  assert.match(problems([card({ requires: {} })]).join(), /reserved/)
+  assert.match(problems([card({ beats: [{ who: "a", say: ["Hi."], emote: "wave" }] })]).join(), /unknown emote/)
+})
+
+test("no install name outside a slot: the unit's cards are clean against the synthetic tables, and a card that names one is caught", () => {
+  const allNames = [...install.items.values()].map(item => item.name).concat([...install.skills.values()], [...install.jobs.values()], [...install.monsters.values()], [...install.maps.values()])
+  assert.deepEqual(installNamesOutsideSlots([...unit.cards.values()], allNames), [])
+  const bad = checkAnswerCards([card({ beats: [{ who: "a", say: ["I'd ask a Priest about Blessing."] }] })], "test.yaml", {}, () => {})
+  const found = installNamesOutsideSlots(bad, allNames)
+  assert.equal(found.length, 1)
+  assert.match(found[0].message, /names (Priest|Blessing)/)
+})
+
+test("the install readers: skill, job and item names, cards marked, monsters from both tables, and nothing when files are missing", async () => {
+  assert.equal(names.skill(34), "Blessing")
+  assert.equal(names.job(4009), "High Priest")
+  assert.equal(names.item(1171), "Zweihander")
+  assert.equal(names.isCard(4140), true)
+  assert.equal(names.isCard(1171), false)
+  assert.equal(names.monster(1023), "Orc Warrior")
+  assert.equal(names.monster(1150), "Moonlight Flower")
+  assert.equal(names.map("prontera"), "Prontera")
+  const empty = await readInstallTables(path.join(installFixture, "missing"))
+  assert.equal(empty.items.size + empty.skills.size + empty.jobs.size + empty.maps.size, 0)
+  assert.equal(tablesFrom({ skills: { x: { name: "Bad" }, 5: { name: "" } } }).skills.size, 0)
+})
+
+test("splitting a long line at sentence ends, into at most three messages", () => {
+  const long = `${"a".repeat(100)}. ${"b".repeat(100)}.`
+  assert.deepEqual(splitMessage(long), [`${"a".repeat(100)}.`, `${"b".repeat(100)}.`])
+  assert.equal(splitMessage("x".repeat(lineLimit + 5)), undefined)
+  const [checked] = checkAnswerCards([card({ beats: [{ who: "a", say: [["{gear.weapon}. {gear.weapon}.", "{gear.weapon}. {gear.weapon}."]] }] })], "t", {}, () => {})
+  const weapon = `${"w".repeat(100)}`
+  assert.equal(fillVariant(checked.beats[0].say[0], { "gear.weapon": weapon }), undefined, "four messages after splitting is too many")
+})
+
+/** @param {Partial<import("../society/understand/answer.mjs").Ask>} change */
+const ask = change => ({ moment: "answer.level", facts: { "ask.what": "level" }, slots: { level: "92", job: "Knight" }, listener: "Tester", now: 100000, window: 60000, playUnreviewed: true, random: () => 0, ...change })
+
+test("choosing: unchecked cards only where allowed, the bot's voice first, then the most needs, then fresh ones, and always an answer", () => {
+  assert.equal(chooseAnswer(unit.byMoment, ask({ playUnreviewed: false })), undefined, "every card waits for the host")
+  const any = chooseAnswer(unit.byMoment, ask({}))
+  assert.ok(any && any.card.voice === "any" && /level 92 Knight/.test(any.messages[0]))
+  // A voice card is preferred over any-voice cards.
+  const voiced = checkAnswerCards([card({ id: "answer.level.plain.voiced.1", voice: "plain", beats: [{ who: "a", say: ["Level {level}, and I'm a {job}."] }] })], "v", { voices: new Set(["plain"]) }, () => {})
+  const withVoice = new Map(unit.byMoment)
+  withVoice.set("answer.level", [...(unit.byMoment.get("answer.level") ?? []), ...voiced])
+  assert.equal(chooseAnswer(withVoice, ask({ voice: "plain" }))?.card.id, "answer.level.plain.voiced.1")
+  assert.notEqual(chooseAnswer(withVoice, ask({ voice: "gentle" }))?.card.id, "answer.level.plain.voiced.1")
+  // Two cards that fit alike: one heard within the window is skipped while the other fits, whatever the random
+  // pick; when both were heard, the one heard longest ago is said.
+  const pair = checkAnswerCards([
+    card({ id: "answer.level.one.1", beats: [{ who: "a", say: ["One {level}."] }] }),
+    card({ id: "answer.level.two.1", beats: [{ who: "a", say: ["Two {level}."] }] }),
+  ], "pair", {}, () => {})
+  const twoCards = new Map([["answer.level", pair]])
+  const heardOne = { heardAt: (/** @type {string} */ _, /** @type {string} */ id) => (id === "answer.level.one.1" ? 90000 : undefined) }
+  for (const pick of [0, 0.5, 0.99]) assert.equal(chooseAnswer(twoCards, ask({ heard: heardOne, random: () => pick }))?.card.id, "answer.level.two.1")
+  const heardBoth = { heardAt: (/** @type {string} */ _, /** @type {string} */ id) => (id === "answer.level.one.1" ? 90000 : 50000) }
+  assert.equal(chooseAnswer(twoCards, ask({ heard: heardBoth }))?.card.id, "answer.level.two.1")
+  const heardLong = { heardAt: () => 10000 }
+  assert.ok(chooseAnswer(twoCards, ask({ heard: heardLong })), "heard before the window: fresh again")
+})
+
+/** @returns {import("../society/understand/answer.mjs").Scene} */
+const scene = () => ({
+  asker: { name: "Tester", cell: { x: 150, y: 180 } },
+  self: {
+    map: "prontera", position: { x: 156, y: 190 }, level: 92, jobId: 8, jobLevel: 50,
+    equipped: [{ id: 1631, refine: 9, location: 2, cards: [4035] }], skills: new Map([[34, 10], [73, 10]]),
+    party: {}, going: { map: "prontera", errand: { kind: "town", step: "shop" } },
+  },
+  roster: new Set(["Mira"]), names, tables, towns: new Set(Object.keys(tables.places.towns)), size: { width: 312, height: 392 },
+})
+/** @param {Partial<import("../society/understand/match.mjs").Understood>} change @returns {import("../society/understand/match.mjs").Understood} */
+const reading = change => ({ understood: true, intent: "level", ask: undefined, follow: false, buffs: [], place: undefined, from: undefined, refine: false, addressedTo: "Mira", you: true, crowd: false, ...change })
+
+test("composing: each intent's moment, facts and slots from the bot's state, and nothing when a fact isn't in yet", () => {
+  assert.equal(composeAnswer(reading({ intent: "gear", ask: "weapon" }), scene())?.slots["gear.weapon"], "a +9 Holy Stick with a Hydra Card in it")
+  const noInventory = scene()
+  noInventory.self.equipped = undefined
+  assert.equal(composeAnswer(reading({ intent: "gear" }), noInventory), undefined)
+  assert.equal(composeAnswer(reading({ intent: "buff", buffs: ["blessing"] }), scene())?.moment, "answer.buff.notNow", "no cast promised before phase 2c")
+  assert.deepEqual(composeAnswer(reading({ intent: "hasBuff", buffs: ["kyrie"] }), scene())?.facts["hasBuff.has"], true)
+  assert.deepEqual(composeAnswer(reading({ intent: "hasBuff", buffs: ["assumptio"] }), scene())?.facts["hasBuff.has"], false)
+  const hired = scene()
+  hired.self.party = { companion: { owner: { accountId: 5, name: "Owner" } } }
+  assert.equal(composeAnswer(reading({ intent: "going", ask: "here" }), hired)?.moment, "answer.withSomeone")
+  assert.equal(composeAnswer(reading({ intent: "party" }), hired)?.moment, "answer.party.hired")
+  assert.equal(composeAnswer(reading({ intent: "party", follow: true }), scene())?.moment, "answer.party.follow")
+  assert.equal(composeAnswer(reading({ intent: "where", place: "warper" }), scene())?.moment, "answer.unknown", "a Warper nobody saw")
+  assert.equal(composeAnswer(reading({ intent: "bot", ask: "human" }), scene())?.facts["ask.polarity"], "human")
+  const here = composeAnswer(reading({ intent: "going", ask: "here" }), scene())
+  assert.equal(here?.slots["here.town"], "Prontera")
+  for (const intent of intentIds) {
+    const composed = composeAnswer(reading({ intent, ask: intent === "going" ? "going" : undefined, place: intent === "where" ? "kafra" : undefined, buffs: intent.endsWith("uff") ? ["blessing"] : [] }), scene())
+    assert.ok(composed, intent)
+    assert.ok(chooseAnswer(unit.byMoment, ask({ ...composed })), `${intent}: a line`)
+  }
+})
+
+test("a route asked from another town says from there, never from here", () => {
+  const routed = scene()
+  routed.self.map = "payon"
+  routed.routes = createRoutes(buildTravelGraph({}), names)
+  const composed = composeAnswer(reading({ intent: "where", place: "town:geffen", from: "town:prontera" }), routed)
+  if (!composed) throw new assert.AssertionError({ message: "no answer composed" })
+  assert.equal(composed.facts["route.fromHere"], false)
+  const said = chooseAnswer(unit.byMoment, ask({ ...composed }))?.messages.join(" ") ?? ""
+  assert.ok(said && !/\bhere\b/i.test(said), said)
+  assert.match(said, /From there/)
+})
+
+test("asked for buffs it lacks, it names those, and never says it has none when it has others", () => {
+  const asked = composeAnswer(reading({ intent: "hasBuff", buffs: ["assumptio", "gloria"] }), scene())
+  assert.ok(asked)
+  const said = chooseAnswer(unit.byMoment, ask({ ...asked }))?.messages.join(" ") ?? ""
+  assert.match(said, /Assumptio and Gloria/)
+  assert.doesNotMatch(said, /any buffs/)
+  const some = composeAnswer(reading({ intent: "hasBuff", buffs: ["blessing", "gloria"] }), scene())
+  assert.ok(some)
+  assert.match(chooseAnswer(unit.byMoment, ask({ ...some }))?.messages.join(" ") ?? "", /Blessing, but not Gloria/)
+})

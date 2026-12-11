@@ -1,0 +1,14 @@
+{
+  "0": { "id": 0, "name": "Novice" },
+  "1": { "id": 1, "name": "Swordman" },
+  "2": { "id": 2, "name": "Mage" },
+  "4": { "id": 4, "name": "Acolyte" },
+  "7": { "id": 7, "name": "Knight" },
+  "8": { "id": 8, "name": "Priest" },
+  "9": { "id": 9, "name": "Wizard" },
+  "10": { "id": 10, "name": "Blacksmith" },
+  "16": { "id": 16, "name": "Sage" },
+  "4008": { "id": 4008, "name": "Lord Knight" },
+  "4009": { "id": 4009, "name": "High Priest" },
+  "4011": { "id": 4011, "name": "Whitesmith" }
+}

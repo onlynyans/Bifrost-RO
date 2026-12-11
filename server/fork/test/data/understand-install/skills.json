@@ -1,0 +1,13 @@
+{
+  "28": { "id": 28, "aegis": "AL_HEAL", "name": "Heal" },
+  "29": { "id": 29, "aegis": "AL_INCAGI", "name": "Increase AGI" },
+  "34": { "id": 34, "aegis": "AL_BLESSING", "name": "Blessing" },
+  "66": { "id": 66, "aegis": "PR_IMPOSITIO", "name": "Impositio Manus" },
+  "67": { "id": 67, "aegis": "PR_SUFFRAGIUM", "name": "Suffragium" },
+  "73": { "id": 73, "aegis": "PR_KYRIE", "name": "Kyrie Eleison" },
+  "74": { "id": 74, "aegis": "PR_MAGNIFICAT", "name": "Magnificat" },
+  "75": { "id": 75, "aegis": "PR_GLORIA", "name": "Gloria" },
+  "111": { "id": 111, "aegis": "BS_ADRENALINE", "name": "Adrenaline Rush" },
+  "361": { "id": 361, "aegis": "HP_ASSUMPTIO", "name": "Assumptio" },
+  "5": { "id": 5, "aegis": "SM_BASH", "name": "Bash" }
+}

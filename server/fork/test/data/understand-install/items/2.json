@@ -1,0 +1,8 @@
+{
+  "2101": { "id": 2101, "name": "Guard", "category": "armor", "locations": ["Shield"] },
+  "2376": { "id": 2376, "name": "Lord's Clothes", "category": "armor", "locations": ["Armor"] },
+  "2435": { "id": 2435, "name": "Variant Shoes", "category": "armor", "locations": ["Footgear"] },
+  "2276": { "id": 2276, "name": "Angled Glasses", "category": "armor", "locations": ["Middle"] },
+  "2234": { "id": 2234, "name": "Tiara", "category": "armor", "locations": ["Upper"] },
+  "2621": { "id": 2621, "name": "Ring", "category": "armor", "locations": ["Right Accessory", "Left Accessory"] }
+}

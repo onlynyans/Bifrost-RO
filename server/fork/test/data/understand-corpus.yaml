@@ -1,0 +1,914 @@
+# Being understood (spec 02): player messages written for the corpus, never taken from players.
+# Every line here was invented to measure the matcher that decides whether a message typed to a bot
+# player is one of eight questions or requests (buff, hasBuff, party, where, level, gear, going, bot)
+# or none of them. Near misses look like those questions but must be left alone; each one carries a
+# note naming the kind of near miss. Channels: whisper goes to Mira; public is heard by the bots in
+# hearing; party is party chat. A public message addressed by name to a roster bot that is not in
+# hearing is about someone else, so it is none.
+schema: 1
+context:
+  roster: [Mira, Galen, Juno, Sage, Odin, Luna, Pierce, Miles, Reed, Aria, Flora, Cecil, Lance]
+  hearing: [Mira, Galen, Juno, Miles]
+  whisperedTo: Mira
+messages:
+  # buff: asking to be buffed
+  - { say: "bless pls", in: whisper, want: buff, buffs: [blessing] }
+  - { say: "agi?", in: whisper, want: buff, buffs: [agility] }
+  - { say: "can someone buff me", in: public, want: buff, buffs: [] }
+  - { say: "Mira can I get blessing and agi", in: public, want: buff, buffs: [blessing, agility] }
+  - { say: "kyrie me please", in: whisper, want: buff, buffs: [kyrie] }
+  - { say: "heal pls", in: whisper, want: buff, buffs: [heal] }
+  - { say: "ke?", in: whisper, want: buff, buffs: [kyrie] }
+  - { say: "buff plz", in: whisper, want: buff, buffs: [] }
+  - { say: "inc agi pls", in: whisper, want: buff, buffs: [agility] }
+  - { say: "can i get AR", in: whisper, want: buff, buffs: [adrenalineRush] }
+  - { say: "imposito pls", in: whisper, want: buff, buffs: [impositio] }
+  - { say: "magni?", in: party, want: buff, buffs: [magnificat] }
+  - { say: "Mira, bless pls", in: public, want: buff, buffs: [blessing] }
+  - { say: "Galen: buff?", in: public, want: buff, buffs: [] }
+  - { say: "@Juno agi pls", in: public, want: buff, buffs: [agility] }
+  - { say: "Miles can u bless me", in: public, want: buff, buffs: [blessing] }
+  - { say: "BLESSSS PLS", in: whisper, want: buff, buffs: [blessing] }
+  - { say: "agi pleeease", in: whisper, want: buff, buffs: [agility] }
+  - { say: "blessing + agi pls", in: whisper, want: buff, buffs: [blessing, agility] }
+  - { say: "bless n agi plz", in: whisper, want: buff, buffs: [blessing, agility] }
+  - { say: "could you buff me please", in: whisper, want: buff, buffs: [] }
+  - { say: "buff me", in: whisper, want: buff, buffs: [] }
+  - { say: "buffs pls", in: party, want: buff, buffs: [] }
+  - { say: "need buffs", in: party, want: buff, buffs: [] }
+  - { say: "pls heal", in: whisper, want: buff, buffs: [heal] }
+  - { say: "heal me pls im dying", in: whisper, want: buff, buffs: [heal] }
+  - { say: "heal plox", in: party, want: buff, buffs: [heal] }
+  - { say: "hel pls", in: whisper, want: buff, buffs: [heal] }
+  - { say: "blees pls", in: whisper, want: buff, buffs: [blessing] }
+  - { say: "can i have blessing", in: whisper, want: buff, buffs: [blessing] }
+  - { say: "can you cast increase agi on me", in: whisper, want: buff, buffs: [agility] }
+  - { say: "inc agi plz", in: party, want: buff, buffs: [agility] }
+  - { say: "agi me", in: whisper, want: buff, buffs: [agility] }
+  - { say: "kyrie pls", in: party, want: buff, buffs: [kyrie] }
+  - { say: "kyrie eleison please", in: whisper, want: buff, buffs: [kyrie] }
+  - { say: "ke me plz", in: whisper, want: buff, buffs: [kyrie] }
+  - { say: "assu pls", in: whisper, want: buff, buffs: [assumptio] }
+  - { say: "can u assump me", in: whisper, want: buff, buffs: [assumptio] }
+  - { say: "impo pls", in: party, want: buff, buffs: [impositio] }
+  - { say: "impositio manus please", in: whisper, want: buff, buffs: [impositio] }
+  - { say: "can i get impo", in: whisper, want: buff, buffs: [impositio] }
+  - { say: "suffra pls", in: whisper, want: buff, buffs: [suffragium] }
+  - { say: "suffragium me before i cast", in: whisper, want: buff, buffs: [suffragium] }
+  - { say: "magnificat pls", in: party, want: buff, buffs: [magnificat] }
+  - { say: "gloria pls", in: party, want: buff, buffs: [gloria] }
+  - { say: "gloria?", in: whisper, want: buff, buffs: [gloria] }
+  - { say: "AR pls", in: whisper, want: buff, buffs: [adrenalineRush] }
+  - { say: "adrenaline rush please", in: whisper, want: buff, buffs: [adrenalineRush] }
+  - { say: "can u adrenaline me", in: whisper, want: buff, buffs: [adrenalineRush] }
+  - { say: "full buffs pls", in: whisper, want: buff, buffs: [] }
+  - { say: "mira buff me pls", in: whisper, want: buff, buffs: [] }
+  - { say: "Mira bless agi kyrie pls", in: public, want: buff, buffs: [blessing, agility, kyrie] }
+  - { say: "could i get a bless pretty please", in: whisper, want: buff, buffs: [blessing] }
+  - { say: "bless?", in: whisper, want: buff, buffs: [blessing] }
+  - { say: "heal?", in: party, want: buff, buffs: [heal] }
+  - { say: "anyone can buff me?", in: public, want: buff, buffs: [] }
+  - { say: "buff pls anyone", in: public, want: buff, buffs: [] }
+  - { say: "somebody bless me pls", in: public, want: buff, buffs: [blessing] }
+  - { say: "can you heal me", in: whisper, want: buff, buffs: [heal] }
+  - { say: "u got a sec to bless me?", in: whisper, want: buff, buffs: [blessing] }
+  - { say: "Juno, kyrie me before the boss pls", in: public, want: buff, buffs: [kyrie] }
+  - { say: "galen can i get gloria and magni", in: public, want: buff, buffs: [gloria, magnificat] }
+  - { say: "Miles AR me pls", in: public, want: buff, buffs: [adrenalineRush] }
+  - { say: "assu me pls about to tank", in: party, want: buff, buffs: [assumptio] }
+  - { say: "blessing and inc agi when u can", in: whisper, want: buff, buffs: [blessing, agility] }
+  - { say: "pls buf", in: whisper, want: buff, buffs: [] }
+  - { say: "bufff meee", in: whisper, want: buff, buffs: [] }
+  - { say: "BUFF ME PLS", in: public, want: buff, buffs: [] }
+  - { say: "can i get kyrie and assu", in: whisper, want: buff, buffs: [kyrie, assumptio] }
+  - { say: "impo me pls", in: whisper, want: buff, buffs: [impositio] }
+  - { say: "agi bless pls", in: whisper, want: buff, buffs: [agility, blessing] }
+  - { say: "spare a heal?", in: whisper, want: buff, buffs: [heal] }
+
+  # hasBuff: asking whether the bot or anyone near has a buff
+  - { say: "do you have kyrie?", in: whisper, want: hasBuff, buffs: [kyrie] }
+  - { say: "u have assumptio?", in: whisper, want: hasBuff, buffs: [assumptio] }
+  - { say: "anyone have kyrie?", in: public, want: hasBuff, buffs: [kyrie] }
+  - { say: "kyrie anyone?", in: public, want: hasBuff, buffs: [kyrie] }
+  - { say: "does anyone here have impo", in: public, want: hasBuff, buffs: [impositio] }
+  - { say: "do u have bless", in: whisper, want: hasBuff, buffs: [blessing] }
+  - { say: "do you know heal?", in: whisper, want: hasBuff, buffs: [heal] }
+  - { say: "you got kyrie?", in: whisper, want: hasBuff, buffs: [kyrie] }
+  - { say: "u got assu", in: whisper, want: hasBuff, buffs: [assumptio] }
+  - { say: "do you have magnificat", in: whisper, want: hasBuff, buffs: [magnificat] }
+  - { say: "anyone got gloria?", in: public, want: hasBuff, buffs: [gloria] }
+  - { say: "does any1 have suffra", in: public, want: hasBuff, buffs: [suffragium] }
+  - { say: "who has impositio", in: public, want: hasBuff, buffs: [impositio] }
+  - { say: "who here has assumptio?", in: public, want: hasBuff, buffs: [assumptio] }
+  - { say: "anyone with AR?", in: public, want: hasBuff, buffs: [adrenalineRush] }
+  - { say: "do you have adrenaline rush", in: whisper, want: hasBuff, buffs: [adrenalineRush] }
+  - { say: "r u able to cast kyrie", in: whisper, want: hasBuff, buffs: [kyrie] }
+  - { say: "do u have increase agi", in: whisper, want: hasBuff, buffs: [agility] }
+  - { say: "u have inc agi?", in: whisper, want: hasBuff, buffs: [agility] }
+  - { say: "anyone have bless+agi?", in: public, want: hasBuff, buffs: [blessing, agility] }
+  - { say: "Galen do you have kyrie", in: public, want: hasBuff, buffs: [kyrie] }
+  - { say: "@Miles u got AR?", in: public, want: hasBuff, buffs: [adrenalineRush] }
+  - { say: "Juno, do you have assu?", in: public, want: hasBuff, buffs: [assumptio] }
+  - { say: "Mira do u have magni", in: public, want: hasBuff, buffs: [magnificat] }
+  - { say: "do you have heal skill", in: whisper, want: hasBuff, buffs: [heal] }
+  - { say: "does anyone have gloria", in: party, want: hasBuff, buffs: [gloria] }
+  - { say: "who has kyrie in the party", in: party, want: hasBuff, buffs: [kyrie] }
+  - { say: "anyone got impo?", in: party, want: hasBuff, buffs: [impositio] }
+  - { say: "do you have suffragium?", in: whisper, want: hasBuff, buffs: [suffragium] }
+  - { say: "do you have any buffs?", in: whisper, want: hasBuff, buffs: [] }
+  - { say: "can you buff?", in: whisper, want: buff, buffs: [] }
+  - { say: "do u know blessing", in: whisper, want: hasBuff, buffs: [blessing] }
+  - { say: "anyone here with heal?", in: public, want: hasBuff, buffs: [heal] }
+  - { say: "you have assump right?", in: whisper, want: hasBuff, buffs: [assumptio] }
+  - { say: "u got magnificat?", in: whisper, want: hasBuff, buffs: [magnificat] }
+  - { say: "anybody have agi", in: public, want: hasBuff, buffs: [agility] }
+  - { say: "has anyone got kyrie eleison", in: public, want: hasBuff, buffs: [kyrie] }
+  - { say: "ANY PRIEST WITH ASSU", in: public, want: hasBuff, buffs: [assumptio] }
+
+  # party: party up, hunt together, follow or come along
+  - { say: "party?", in: whisper, want: party }
+  - { say: "wanna party", in: whisper, want: party }
+  - { say: "can I invite you", in: whisper, want: party }
+  - { say: "join me", in: whisper, want: party }
+  - { say: "pt pls", in: whisper, want: party }
+  - { say: "want to hunt together?", in: whisper, want: party }
+  - { say: "follow me", in: whisper, want: party, follow: true }
+  - { say: "come with me", in: whisper, want: party, follow: true }
+  - { say: "Galen: party?", in: public, want: party }
+  - { say: "Mira wanna pt?", in: public, want: party }
+  - { say: "@Juno join my party", in: public, want: party }
+  - { say: "Miles can i invite u", in: public, want: party }
+  - { say: "wanna hunt together", in: whisper, want: party }
+  - { say: "lets party", in: whisper, want: party }
+  - { say: "lets pt", in: whisper, want: party }
+  - { say: "pt?", in: whisper, want: party }
+  - { say: "PARTY PLS??", in: public, want: party }
+  - { say: "partyy plss", in: whisper, want: party }
+  - { say: "can we party", in: whisper, want: party }
+  - { say: "do you want to party with me", in: whisper, want: party }
+  - { say: "join my pt", in: whisper, want: party }
+  - { say: "accept my invite pls", in: whisper, want: party }
+  - { say: "invite me pls", in: whisper, want: party }
+  - { say: "can u inv me", in: whisper, want: party }
+  - { say: "inv pls", in: whisper, want: party }
+  - { say: "add me to party", in: whisper, want: party }
+  - { say: "can i join ur party", in: whisper, want: party }
+  - { say: "let me join your party", in: whisper, want: party }
+  - { say: "duo?", in: whisper, want: party }
+  - { say: "wanna duo at orc dungeon", in: whisper, want: party }
+  - { say: "hunt with me?", in: whisper, want: party }
+  - { say: "want to level together", in: whisper, want: party }
+  - { say: "lets grind together", in: whisper, want: party }
+  - { say: "come hunt with me", in: whisper, want: party }
+  - { say: "follow me pls", in: whisper, want: party, follow: true }
+  - { say: "folow me", in: whisper, want: party, follow: true }
+  - { say: "come with me to payon", in: whisper, want: party, follow: true }
+  - { say: "Mira follow me", in: public, want: party, follow: true }
+  - { say: "Galen, come with me", in: public, want: party, follow: true }
+  - { say: "Juno follow pls", in: public, want: none, note: "a bare game-word name is not an address (spec 02, step 2): Juno is the town, so the follow is for no one here" }
+  - { say: "come along", in: whisper, want: party, follow: true }
+  - { say: "follow me to the dungeon", in: whisper, want: party, follow: true }
+  - { say: "come w me", in: whisper, want: party, follow: true }
+  - { say: "anyone wanna party?", in: public, want: none, note: "a party shout to the crowd: party asks the bot itself (the lead's review of 2a)" }
+  - { say: "who wants to party", in: public, want: party }
+  - { say: "anyone want to hunt with me", in: public, want: none, note: "a party shout to the crowd: party asks the bot itself (the lead's review of 2a)" }
+  - { say: "party anyone?", in: public, want: none, note: "a party shout to the crowd: party asks the bot itself (the lead's review of 2a)" }
+  - { say: "wanna join us?", in: whisper, want: party }
+  - { say: "join us", in: whisper, want: party }
+  - { say: "can you party with me pls", in: whisper, want: party }
+  - { say: "be my party member?", in: whisper, want: party }
+  - { say: "we need one more, join?", in: whisper, want: party }
+  - { say: "Miles pt?", in: public, want: party }
+  - { say: "party me pls", in: whisper, want: party }
+  - { say: "can i pt with u", in: whisper, want: party }
+  - { say: "follow me plz", in: party, want: party, follow: true }
+  - { say: "come with me guys", in: party, want: party, follow: true }
+  - { say: "pt plox", in: whisper, want: party }
+  - { say: "u wanna team up?", in: whisper, want: party }
+  - { say: "FOLLOW MEEE", in: whisper, want: party, follow: true }
+
+  # where: where a place is or how to get there
+  - { say: "where is the kafra", in: whisper, want: where, place: kafra }
+  - { say: "wheres the tool shop", in: whisper, want: where, place: tooldealer }
+  - { say: "where can i buy pots", in: whisper, want: where, place: tooldealer }
+  - { say: "where do I change job to wizard", in: whisper, want: where, place: job:wizard }
+  - { say: "where can i get buffed", in: whisper, want: where, place: healer }
+  - { say: "how do I get to orc dungeon", in: whisper, want: where, place: dungeon:orc }
+  - { say: "which way to geffen", in: public, want: where, place: town:geffen }
+  - { say: "where's the warper", in: public, want: where, place: warper }
+  - { say: "where is the job master", in: whisper, want: where, place: jobmaster }
+  - { say: "where's the kafra?", in: public, want: where, place: kafra }
+  - { say: "which way to juno", in: public, want: where, place: town:yuno }
+  - { say: "where is odin temple", in: public, want: where, place: dungeon:odintemple }
+  - { say: "wheres kafra", in: whisper, want: where, place: kafra }
+  - { say: "where can i save my spot", in: whisper, want: where, place: kafra }
+  - { say: "where is the potion shop", in: whisper, want: where, place: tooldealer }
+  - { say: "where can i buy red potions", in: whisper, want: where, place: tooldealer }
+  - { say: "where is item shop", in: public, want: where, place: tooldealer }
+  - { say: "where to buy fly wings", in: whisper, want: where, place: tooldealer }
+  - { say: "wheres the warper npc", in: whisper, want: where, place: warper }
+  - { say: "is there a warper here", in: public, want: where, place: warper }
+  - { say: "where is the healer", in: whisper, want: where, place: healer }
+  - { say: "where can i get healed", in: public, want: where, place: healer }
+  - { say: "where is the buffer npc", in: whisper, want: where, place: healer }
+  - { say: "where do i change to swordman", in: whisper, want: where, place: job:swordman }
+  - { say: "where is the mage guild", in: whisper, want: where, place: job:mage }
+  - { say: "where do i become an archer", in: whisper, want: where, place: job:archer }
+  - { say: "where is the acolyte job change", in: whisper, want: where, place: job:acolyte }
+  - { say: "where do i change job to merchant", in: public, want: where, place: job:merchant }
+  - { say: "where is thief guild", in: whisper, want: where, place: job:thief }
+  - { say: "where is knight job change", in: whisper, want: where, place: job:knight }
+  - { say: "where do i go for crusader job", in: whisper, want: where, place: job:crusader }
+  - { say: "where is the sage job quest", in: whisper, want: where, place: job:sage }
+  - { say: "where is the dancer job quest", in: whisper, want: where, place: job:dancer }
+  - { say: "where do i become priest", in: whisper, want: where, place: job:priest }
+  - { say: "where do i change to blacksmith", in: whisper, want: where, place: job:blacksmith }
+  - { say: "where is the alchemist guild", in: whisper, want: where, place: job:alchemist }
+  - { say: "where is rogue guild", in: whisper, want: where, place: job:rogue }
+  - { say: "where do i become super novice", in: whisper, want: where, place: job:supernovice }
+  - { say: "where do i become taekwon", in: whisper, want: where, place: job:taekwon }
+  - { say: "where is star gladiator job change", in: whisper, want: where, place: job:stargladiator }
+  - { say: "where is soul linker job change", in: whisper, want: where, place: job:soullinker }
+  - { say: "where do i change to ninja", in: whisper, want: where, place: job:ninja }
+  - { say: "where is gunslinger job change", in: whisper, want: where, place: job:gunslinger }
+  - { say: "where do i rebirth", in: whisper, want: where, place: job:rebirth }
+  - { say: "how do i get to byalan", in: whisper, want: where, place: dungeon:byalan }
+  - { say: "where is payon cave", in: whisper, want: where, place: dungeon:payoncave }
+  - { say: "how do i get to gh", in: whisper, want: where, place: dungeon:glastheim }
+  - { say: "where is glast heim", in: public, want: where, place: dungeon:glastheim }
+  - { say: "how to get to ct", in: whisper, want: where, place: dungeon:clocktower }
+  - { say: "where are the pyramids", in: whisper, want: where, place: dungeon:pyramids }
+  - { say: "where is sphinx dungeon", in: whisper, want: where, place: dungeon:sphinx }
+  - { say: "how do i get to bio lab", in: whisper, want: where, place: dungeon:biolab }
+  - { say: "where is the culvert", in: whisper, want: where, place: dungeon:culvert }
+  - { say: "where is ant hell", in: whisper, want: where, place: dungeon:anthell }
+  - { say: "how to get to geffen dungeon", in: whisper, want: where, place: dungeon:geffendungeon }
+  - { say: "how do i get to sunken ship", in: whisper, want: where, place: dungeon:sunkenship }
+  - { say: "where is toy factory", in: whisper, want: where, place: dungeon:toyfactory }
+  - { say: "how do i get to magma dungeon", in: whisper, want: where, place: dungeon:magma }
+  - { say: "wheres the ice dungeon", in: whisper, want: where, place: dungeon:icedungeon }
+  - { say: "how do i get to einbroch dungeon", in: whisper, want: where, place: dungeon:einbrochdungeon }
+  - { say: "how do i get to gefenia", in: whisper, want: where, place: dungeon:gefenia }
+  - { say: "where is the hidden dungeon", in: whisper, want: where, place: dungeon:hiddendungeon }
+  - { say: "how to get to the abbey", in: whisper, want: where, place: dungeon:abbey }
+  - { say: "where is nidhogg's nest", in: whisper, want: where, place: dungeon:nidhogg }
+  - { say: "how do i get to ayothaya dungeon", in: whisper, want: where, place: dungeon:ayothayadungeon }
+  - { say: "where is kunlun dungeon", in: whisper, want: where, place: dungeon:kunlundungeon }
+  - { say: "how do i get to the beach dungeon", in: whisper, want: where, place: dungeon:beachdungeon }
+  - { say: "where is thor volcano", in: whisper, want: where, place: dungeon:thorvolcano }
+  - { say: "how do i get to pront", in: whisper, want: where, place: town:prontera }
+  - { say: "which way to izlude", in: public, want: where, place: town:izlude }
+  - { say: "how to get to payon", in: whisper, want: where, place: town:payon }
+  - { say: "where is morroc", in: whisper, want: where, place: town:morocc }
+  - { say: "how do i get to alberta", in: whisper, want: where, place: town:alberta }
+  - { say: "how far is alde", in: whisper, want: where, place: town:aldebaran }
+  - { say: "how do i get to lutie", in: whisper, want: where, place: town:xmas }
+  - { say: "how to get to kunlun", in: whisper, want: where, place: town:gonryun }
+  - { say: "how do i get to louyang", in: whisper, want: where, place: town:louyang }
+  - { say: "how do i get to ein", in: whisper, want: where, place: town:einbroch }
+  - { say: "how to get to lhz", in: whisper, want: where, place: town:lighthalzen }
+  - { say: "how do i get to rachel", in: whisper, want: where, place: town:rachel }
+  - { say: "how do i get to niflheim", in: whisper, want: where, place: town:niflheim }
+  - { say: "how do i get from prontera to geffen", in: whisper, want: where, place: town:geffen, from: town:prontera }
+  - { say: "how to go from alde to juno", in: whisper, want: where, place: town:yuno, from: town:aldebaran }
+  - { say: "how do i get from payon to orc dungeon", in: whisper, want: where, place: dungeon:orc, from: town:payon }
+  - { say: "how do i get from morroc to pyramids", in: whisper, want: where, place: dungeon:pyramids, from: town:morocc }
+  - { say: "how to get to gh from geffen", in: whisper, want: where, place: dungeon:glastheim, from: town:geffen }
+  - { say: "fastest way from izlude to byalan", in: whisper, want: where, place: dungeon:byalan, from: town:izlude }
+  - { say: "how do i get to orc dun from geffen", in: public, want: where, place: dungeon:orc, from: town:geffen }
+  - { say: "which way to culvert from pront", in: public, want: where, place: dungeon:culvert, from: town:prontera }
+  - { say: "Mira where is the kafra", in: public, want: where, place: kafra }
+  - { say: "Galen, where's the tool shop?", in: public, want: where, place: tooldealer }
+  - { say: "@Miles how do i get to payon cave", in: public, want: where, place: dungeon:payoncave }
+  - { say: "Juno which way to geffen", in: public, want: none, note: "a bare game-word name is not an address: Juno is a town, so two places" }
+  - { say: "WHERE IS KAFRA", in: public, want: where, place: kafra }
+  - { say: "where iz the warper", in: whisper, want: where, place: warper }
+  - { say: "wer is tool shop", in: whisper, want: where, place: tooldealer }
+  - { say: "where do i buy pots", in: public, want: where, place: tooldealer }
+  - { say: "anyone know where the warper is", in: public, want: where, place: warper }
+  - { say: "wheres the job master?", in: public, want: where, place: jobmaster }
+  - { say: "how 2 get to glastheim", in: whisper, want: where, place: dungeon:glastheim }
+
+  # level: the bot's level, job, job level or rebirth
+  - { say: "what lvl are you", in: whisper, want: level, ask: level }
+  - { say: "ur level?", in: whisper, want: level, ask: level }
+  - { say: "how high are you", in: whisper, want: level, ask: level }
+  - { say: "what job are you", in: whisper, want: level, ask: job }
+  - { say: "are you trans?", in: whisper, want: level, ask: trans }
+  - { say: "what's your job level", in: whisper, want: level, ask: jobLevel }
+  - { say: "@Juno what level are you", in: public, want: level, ask: level }
+  - { say: "what lvl r u", in: whisper, want: level, ask: level }
+  - { say: "lvl?", in: whisper, want: level, ask: level }
+  - { say: "Mira what lvl", in: public, want: level, ask: level }
+  - { say: "Galen ur lvl?", in: public, want: level, ask: level }
+  - { say: "what base level are you", in: whisper, want: level, ask: level }
+  - { say: "whats ur base lvl", in: whisper, want: level, ask: level }
+  - { say: "WAT LVL R U", in: whisper, want: level, ask: level }
+  - { say: "what level u at", in: whisper, want: level, ask: level }
+  - { say: "what's your class", in: whisper, want: level, ask: job }
+  - { say: "what class are you", in: whisper, want: level, ask: job }
+  - { say: "ur job?", in: whisper, want: level, ask: job }
+  - { say: "are you a priest?", in: whisper, want: level, ask: job }
+  - { say: "what job r u", in: party, want: level, ask: job }
+  - { say: "Miles what class are you", in: public, want: level, ask: job }
+  - { say: "job lvl?", in: whisper, want: level, ask: jobLevel }
+  - { say: "whats ur job lvl", in: whisper, want: level, ask: jobLevel }
+  - { say: "what job level are you", in: party, want: level, ask: jobLevel }
+  - { say: "are u transcendent", in: whisper, want: level, ask: trans }
+  - { say: "r u trans", in: whisper, want: level, ask: trans }
+  - { say: "are you rebirthed?", in: whisper, want: level, ask: trans }
+  - { say: "are you reborn", in: whisper, want: level, ask: trans }
+  - { say: "Juno r u trans?", in: public, want: none, note: "a bare game-word name is not an address: Juno is a town, which a level question does not take" }
+  - { say: "how high r u", in: whisper, want: level, ask: level }
+  - { say: "level?", in: party, want: level, ask: level }
+  - { say: "what level are you now", in: whisper, want: level, ask: level }
+  - { say: "are you max level?", in: whisper, want: level, ask: level }
+  - { say: "are you 99", in: whisper, want: level, ask: level }
+  - { say: "what's your level mira", in: public, want: level, ask: level }
+  - { say: "job level?", in: party, want: level, ask: jobLevel }
+  - { say: "what lvl ru", in: whisper, want: level, ask: level }
+  - { say: "whats ur jlvl", in: whisper, want: level, ask: jobLevel }
+
+  # gear: what the bot wears or uses
+  - { say: "what are you using", in: whisper, want: gear, part: unspecified }
+  - { say: "what weapon is that", in: whisper, want: gear, part: weapon }
+  - { say: "what cards do you have", in: whisper, want: gear, part: cards }
+  - { say: "what's your armor", in: whisper, want: gear, part: armor }
+  - { say: "is that +10?", in: whisper, want: gear, part: unspecified }
+  - { say: "check gear", in: whisper, want: gear, part: all }
+  - { say: "show me your gear", in: whisper, want: gear, part: all }
+  - { say: "what wep u using", in: whisper, want: gear, part: weapon }
+  - { say: "whats ur weapon", in: whisper, want: gear, part: weapon }
+  - { say: "what sword is that", in: whisper, want: gear, part: weapon }
+  - { say: "what bow are you using", in: whisper, want: gear, part: weapon }
+  - { say: "what shield is that", in: whisper, want: gear, part: shield }
+  - { say: "ur shield?", in: whisper, want: gear, part: shield }
+  - { say: "what armor u wearing", in: whisper, want: gear, part: armor }
+  - { say: "what garment is that", in: whisper, want: gear, part: garment }
+  - { say: "what manteau do you use", in: whisper, want: gear, part: garment }
+  - { say: "whats that cape", in: whisper, want: gear, part: garment }
+  - { say: "what shoes are you wearing", in: whisper, want: gear, part: shoes }
+  - { say: "what boots r those", in: whisper, want: gear, part: shoes }
+  - { say: "what accessory do you use", in: whisper, want: gear, part: accessory }
+  - { say: "what rings are you wearing", in: whisper, want: gear, part: accessory }
+  - { say: "what clips u using", in: whisper, want: gear, part: accessory }
+  - { say: "what hat is that", in: whisper, want: gear, part: headgear }
+  - { say: "what headgear is that", in: whisper, want: gear, part: headgear }
+  - { say: "whats on your head", in: whisper, want: gear, part: headgear }
+  - { say: "what cards u got", in: whisper, want: gear, part: cards }
+  - { say: "what cards are in your weapon", in: whisper, want: gear, part: cards }
+  - { say: "ur eq?", in: whisper, want: gear, part: all }
+  - { say: "what eq u got", in: whisper, want: gear, part: all }
+  - { say: "show eq", in: whisper, want: gear, part: all }
+  - { say: "what gear are you using", in: whisper, want: gear, part: all }
+  - { say: "Mira what are you using", in: public, want: gear, part: unspecified }
+  - { say: "Galen what weapon is that", in: public, want: gear, part: weapon }
+  - { say: "@Juno whats ur armor", in: public, want: gear, part: armor }
+  - { say: "Miles, what hat is that?", in: public, want: gear, part: headgear }
+  - { say: "what r u using", in: whisper, want: gear, part: unspecified }
+  - { say: "wat u using", in: whisper, want: gear, part: unspecified }
+  - { say: "is ur weapon refined", in: whisper, want: gear, part: weapon }
+  - { say: "is that wep +7", in: whisper, want: gear, part: weapon }
+  - { say: "what are you wearing", in: whisper, want: gear, part: unspecified }
+  - { say: "can i see ur equip", in: whisper, want: gear, part: all }
+
+  # going: where the bot is going, what it is doing, where it is
+  - { say: "where are you going", in: whisper, want: going, ask: going }
+  - { say: "wyd", in: whisper, want: going, ask: doing }
+  - { say: "what are you up to", in: whisper, want: going, ask: doing }
+  - { say: "where r u", in: whisper, want: going, ask: here }
+  - { say: "where u going", in: whisper, want: going, ask: going }
+  - { say: "where r u headed", in: whisper, want: going, ask: going }
+  - { say: "where you off to", in: whisper, want: going, ask: going }
+  - { say: "where are you heading", in: whisper, want: going, ask: going }
+  - { say: "going where?", in: whisper, want: going, ask: going }
+  - { say: "where to?", in: whisper, want: going, ask: going }
+  - { say: "what are you doing", in: whisper, want: going, ask: doing }
+  - { say: "watcha doing", in: whisper, want: going, ask: doing }
+  - { say: "what r u doing", in: whisper, want: going, ask: doing }
+  - { say: "wat u doin", in: whisper, want: going, ask: doing }
+  - { say: "what you up to", in: party, want: going, ask: doing }
+  - { say: "wyd rn", in: whisper, want: going, ask: doing }
+  - { say: "where are you", in: whisper, want: going, ask: here }
+  - { say: "where are u", in: party, want: going, ask: here }
+  - { say: "where u at", in: whisper, want: going, ask: here }
+  - { say: "which map are you on", in: whisper, want: going, ask: here }
+  - { say: "where are you right now", in: whisper, want: going, ask: here }
+  - { say: "what map r u", in: whisper, want: going, ask: here }
+  - { say: "Mira where are you going", in: public, want: going, ask: going }
+  - { say: "Galen wyd", in: public, want: going, ask: doing }
+  - { say: "Juno where u headed", in: public, want: none, note: "a bare game-word name is not an address: Juno is a town in a where-are-you-going question" }
+  - { say: "Miles what are you doing", in: public, want: going, ask: doing }
+  - { say: "where are you hunting", in: whisper, want: going, ask: here }
+  - { say: "what are you farming", in: whisper, want: going, ask: doing }
+  - { say: "where u goin", in: whisper, want: going, ask: going }
+  - { say: "WHERE R U GOING", in: public, want: going, ask: going }
+  - { say: "you going somewhere?", in: whisper, want: going, ask: going }
+  - { say: "where are you now", in: party, want: going, ask: here }
+  - { say: "what are you hunting", in: whisper, want: going, ask: doing }
+  - { say: "where r u guys", in: party, want: going, ask: here }
+
+  # bot: whether the bot is a bot or a human
+  - { say: "are you a bot", in: whisper, want: bot, polarity: bot }
+  - { say: "r u a bot", in: whisper, want: bot, polarity: bot }
+  - { say: "bot?", in: whisper, want: bot, polarity: bot }
+  - { say: "are you real", in: whisper, want: bot, polarity: human }
+  - { say: "are you human", in: whisper, want: bot, polarity: human }
+  - { say: "are you a person", in: whisper, want: bot, polarity: human }
+  - { say: "are u bot", in: whisper, want: bot, polarity: bot }
+  - { say: "u a bot?", in: whisper, want: bot, polarity: bot }
+  - { say: "ARE U A BOT??", in: whisper, want: bot, polarity: bot }
+  - { say: "are you botting", in: whisper, want: bot, polarity: bot }
+  - { say: "is this a bot", in: whisper, want: bot, polarity: bot }
+  - { say: "you a bot or what", in: whisper, want: bot, polarity: bot }
+  - { say: "r u real", in: whisper, want: bot, polarity: human }
+  - { say: "are you a real person", in: whisper, want: bot, polarity: human }
+  - { say: "are you a real player", in: whisper, want: bot, polarity: human }
+  - { say: "is there a person behind this", in: whisper, want: bot, polarity: human }
+  - { say: "human?", in: whisper, want: bot, polarity: human }
+  - { say: "are you an ai", in: whisper, want: bot, polarity: bot }
+  - { say: "are you an npc", in: whisper, want: bot, polarity: bot }
+  - { say: "Mira are you a bot", in: public, want: bot, polarity: bot }
+  - { say: "Galen r u human", in: public, want: bot, polarity: human }
+  - { say: "@Juno are you real", in: public, want: bot, polarity: human }
+  - { say: "Miles, bot?", in: public, want: bot, polarity: bot }
+  - { say: "r u a real human", in: whisper, want: bot, polarity: human }
+  - { say: "are you a script", in: whisper, want: bot, polarity: bot }
+  - { say: "am i talking to a bot", in: whisper, want: bot, polarity: bot }
+  - { say: "am i talking to a real person", in: whisper, want: bot, polarity: human }
+  - { say: "is anyone actually playing you", in: whisper, want: bot, polarity: human }
+  - { say: "are you afk botting", in: whisper, want: bot, polarity: bot }
+  - { say: "beep boop are you a bot", in: whisper, want: bot, polarity: bot }
+  - { say: "are u a robot", in: whisper, want: bot, polarity: bot }
+  - { say: "you're a bot right?", in: whisper, want: bot, polarity: bot }
+  - { say: "u real?", in: whisper, want: bot, polarity: human }
+  - { say: "are you human or what", in: whisper, want: bot, polarity: human }
+  - { say: "botttt?", in: whisper, want: bot, polarity: bot }
+
+  # none: buff names in statements, thanks, opinions and stat talk
+  - { say: "thanks for the heal", in: public, want: none, note: buff word in thanks }
+  - { say: "agi or vit?", in: whisper, want: none, note: stats question }
+  - { say: "is blessing worth maxing", in: whisper, want: none, note: buff word in opinion question }
+  - { say: "bless is so good", in: public, want: none, note: buff word in opinion }
+  - { say: "my agi is 90", in: whisper, want: none, note: buff word as stat }
+  - { say: "kyrie saved me", in: party, want: none, note: buff word in statement }
+  - { say: "heal more noob", in: party, want: none, note: buff word in complaint }
+  - { say: "agi build or str build", in: whisper, want: none, note: stats question }
+  - { say: "ty for bless", in: whisper, want: none, note: buff word in thanks }
+  - { say: "thx for the agi", in: public, want: none, note: buff word in thanks }
+  - { say: "thank you for the kyrie", in: party, want: none, note: buff word in thanks }
+  - { say: "ty for buffs", in: public, want: none, note: buff word in thanks }
+  - { say: "that assumptio was clutch", in: party, want: none, note: buff word in statement }
+  - { say: "my priest has max magnificat", in: public, want: none, note: buff word in statement }
+  - { say: "gloria is useless in pvm", in: public, want: none, note: buff word in opinion }
+  - { say: "heal does damage to undead", in: public, want: none, note: buff word in statement }
+  - { say: "suffragium only works on others right", in: whisper, want: none, note: buff mechanics question }
+  - { say: "how long does kyrie last", in: whisper, want: none, note: buff mechanics question }
+  - { say: "does impositio stack with gloria", in: whisper, want: none, note: buff mechanics question }
+  - { say: "i just got AR on my smith", in: public, want: none, note: buff word in statement }
+  - { say: "adrenaline rush makes axes so fast", in: public, want: none, note: buff word in opinion }
+  - { say: "i should have put more points in agi", in: whisper, want: none, note: buff word as stat }
+  - { say: "inc agi lvl 10 is a must", in: public, want: none, note: buff word in opinion }
+  - { say: "blessing removes curse btw", in: public, want: none, note: buff word in statement }
+  - { say: "assu doesnt work in woe", in: public, want: none, note: buff word in statement }
+  - { say: "thanks for the buffs mira", in: whisper, want: none, note: buff word in thanks }
+  - { say: "is magnificat better than gloria", in: whisper, want: none, note: buff word in opinion question }
+  - { say: "full agi priest is a meme", in: public, want: none, note: buff word in opinion }
+  - { say: "my bless is only lvl 5", in: whisper, want: none, note: buff word in statement }
+
+  # none: party in other senses and looking-for-party shouts
+  - { say: "I left the party", in: party, want: none, note: party in other sense }
+  - { say: "the party wiped", in: party, want: none, note: party in other sense }
+  - { say: "party was fun", in: party, want: none, note: party in other sense }
+  - { say: "my party needs a priest", in: public, want: none, note: party in other sense }
+  - { say: "lfp", in: public, want: none, note: looking for party shout }
+  - { say: "LF party orc dun", in: public, want: none, note: looking for party shout }
+  - { say: "party full sorry", in: whisper, want: none, note: party in other sense }
+  - { say: "guild party tonight", in: public, want: none, note: party in other sense }
+  - { say: "LFP priest lvl 70", in: public, want: none, note: looking for party shout }
+  - { say: "who is party leader", in: party, want: none, note: party in other sense }
+  - { say: "set party to even share pls", in: party, want: none, note: party settings request }
+  - { say: "the party at gh was crazy", in: public, want: none, note: party in other sense }
+  - { say: "party exp share needs 15 levels", in: public, want: none, note: party in other sense }
+  - { say: "my party kicked me lol", in: whisper, want: none, note: party in other sense }
+  - { say: "birthday party at the prontera fountain at 8", in: public, want: none, note: party in other sense }
+  - { say: "how do i make a party", in: whisper, want: none, note: first-person question }
+  - { say: "lf 1 more for byalan", in: public, want: none, note: looking for party shout }
+  - { say: "lol the whole party died to one hydra", in: party, want: none, note: party in other sense }
+
+  # none: first-person questions
+  - { say: "what level do i need for orc dungeon", in: whisper, want: none, note: first-person question }
+  - { say: "what job should i pick", in: whisper, want: none, note: first-person question }
+  - { say: "where should i level", in: whisper, want: none, note: first-person question }
+  - { say: "what should i wear", in: whisper, want: none, note: first-person question }
+  - { say: "where do i go now", in: whisper, want: none, note: first-person question }
+  - { say: "how high can i refine", in: whisper, want: none, note: first-person question }
+  - { say: "what card should i use", in: whisper, want: none, note: first-person question }
+  - { say: "what level should i be for gh", in: whisper, want: none, note: first-person question }
+  - { say: "should i go priest or monk", in: whisper, want: none, note: first-person question }
+  - { say: "am i strong enough for ct", in: whisper, want: none, note: first-person question }
+  - { say: "where am i", in: whisper, want: none, note: first-person question }
+  - { say: "what am i doing wrong", in: whisper, want: none, note: first-person question }
+  - { say: "what weapon should i buy", in: whisper, want: none, note: first-person question }
+  - { say: "what level am i", in: whisper, want: none, note: first-person question }
+  - { say: "what armor should i get for orcs", in: whisper, want: none, note: first-person question }
+  - { say: "how do i change my hairstyle", in: whisper, want: none, note: first-person question }
+  - { say: "is my gear ok for clock tower", in: whisper, want: none, note: first-person question }
+  - { say: "am i a bot or what lol", in: party, want: none, note: first-person question }
+
+  # none: compliments
+  - { say: "I love your hat", in: whisper, want: none, note: compliment }
+  - { say: "nice gear", in: whisper, want: none, note: compliment }
+  - { say: "cool weapon", in: public, want: none, note: compliment }
+  - { say: "nice wings", in: whisper, want: none, note: compliment }
+  - { say: "pretty outfit", in: public, want: none, note: compliment }
+  - { say: "ur hat is so cute", in: whisper, want: none, note: compliment }
+  - { say: "that shield looks awesome", in: whisper, want: none, note: compliment }
+  - { say: "your gear is insane", in: whisper, want: none, note: compliment }
+  - { say: "Mira you look great", in: public, want: none, note: compliment }
+  - { say: "Galen nice sword", in: public, want: none, note: compliment }
+  - { say: "your heals are amazing", in: whisper, want: none, note: compliment }
+  - { say: "nice level up", in: party, want: none, note: compliment }
+
+  # none: questions about other people
+  - { say: "what level is Galen", in: whisper, want: none, note: about someone else }
+  - { say: "where is Mira going", in: public, want: none, note: about someone else }
+  - { say: "is he a bot", in: public, want: none, note: about someone else }
+  - { say: "what is her job", in: whisper, want: none, note: about someone else }
+  - { say: "are they real", in: public, want: none, note: about someone else }
+  - { say: "where did Reed go", in: public, want: none, note: about someone else }
+  - { say: "what's his weapon", in: whisper, want: none, note: about someone else }
+  - { say: "is Juno a bot", in: whisper, want: none, note: about someone else }
+  - { say: "what level is that priest", in: public, want: none, note: about someone else }
+  - { say: "is that guy botting", in: public, want: none, note: about someone else }
+  - { say: "what is Luna wearing", in: whisper, want: none, note: about someone else }
+  - { say: "does Sage have kyrie", in: public, want: none, note: about someone else }
+  - { say: "where is Pierce going", in: whisper, want: none, note: about someone else }
+  - { say: "Flora is a bot right", in: public, want: none, note: about someone else }
+  - { say: "what cards does Cecil use", in: whisper, want: none, note: about someone else }
+  - { say: "what job is Lance", in: party, want: none, note: about someone else }
+  - { say: "are those guys bots", in: public, want: none, note: about someone else }
+  - { say: "does galen have kyrie", in: whisper, want: none, note: about someone else }
+  - { say: "is Miles human", in: public, want: none, note: about someone else }
+  - { say: "what is Galen using", in: public, want: none, note: about someone else }
+  - { say: "is that a bot", in: public, want: none, note: about someone else }
+  - { say: "where is Galen", in: whisper, want: none, note: about someone else }
+
+  # none: addressed in public to a roster bot that is not in hearing
+  - { say: "Reed what level are you", in: public, want: none, note: not in hearing }
+  - { say: "Sage, bless pls", in: public, want: none, note: not in hearing }
+  - { say: "Odin party?", in: public, want: none, note: not in hearing }
+  - { say: "Luna where are you going", in: public, want: none, note: not in hearing }
+  - { say: "Pierce r u a bot", in: public, want: none, note: not in hearing }
+  - { say: "Aria what are you using", in: public, want: none, note: not in hearing }
+  - { say: "Flora heal pls", in: public, want: none, note: not in hearing }
+  - { say: "Cecil where is the kafra", in: public, want: where, place: kafra, note: "Cecil is a game word (Cecil Damon), so not an address; a place question may be put to the crowd" }
+  - { say: "Lance wanna pt", in: public, want: none, note: not in hearing }
+  - { say: "@Reed agi pls", in: public, want: none, note: not in hearing }
+  - { say: "Sage what job are you", in: public, want: none, note: not in hearing }
+  - { say: "Odin do you have kyrie", in: public, want: hasBuff, buffs: [kyrie], note: "Odin is a game word (a god), so not an address; whoever has it near answers" }
+  - { say: "Luna, follow me", in: public, want: none, note: not in hearing }
+  - { say: "Aria: wyd", in: public, want: none, note: not in hearing }
+  - { say: "Cecil, are you human?", in: public, want: none, note: not in hearing }
+  - { say: "Pierce what weapon is that", in: public, want: none, note: not in hearing }
+
+  # none: negations
+  - { say: "don't buff me", in: whisper, want: none, note: negation }
+  - { say: "no kyrie pls", in: party, want: none, note: negation }
+  - { say: "stop healing me", in: whisper, want: none, note: negation }
+  - { say: "i dont need agi", in: whisper, want: none, note: negation }
+  - { say: "never party with bots", in: public, want: none, note: negation }
+  - { say: "dont follow me", in: whisper, want: none, note: negation }
+  - { say: "no thanks i dont want to party", in: whisper, want: none, note: negation }
+  - { say: "pls dont bless me im fine", in: whisper, want: none, note: negation }
+  - { say: "stop following me", in: whisper, want: none, note: negation }
+  - { say: "i dont need a buff", in: party, want: none, note: negation }
+  - { say: "don't invite me", in: whisper, want: none, note: negation }
+  - { say: "dont come with me", in: whisper, want: none, note: negation }
+  - { say: "no assu this time", in: party, want: none, note: negation }
+
+  # none: past tense and other times
+  - { say: "where were you yesterday", in: whisper, want: none, note: past tense }
+  - { say: "what level were you last week", in: whisper, want: none, note: past tense }
+  - { say: "did you have kyrie before", in: whisper, want: none, note: past tense }
+  - { say: "what did you use yesterday", in: whisper, want: none, note: past tense }
+  - { say: "where did you go last night", in: whisper, want: none, note: past tense }
+  - { say: "were you the one who buffed me earlier", in: whisper, want: none, note: past tense }
+  - { say: "did you party with me yesterday", in: whisper, want: none, note: past tense }
+  - { say: "what job were you before rebirth", in: whisper, want: none, note: past tense }
+  - { say: "what were you doing yesterday", in: whisper, want: none, note: past tense }
+  - { say: "did you heal me earlier", in: whisper, want: none, note: past tense }
+  - { say: "where were you hunting last time", in: whisper, want: none, note: past tense }
+  - { say: "what weapon did you use last woe", in: whisper, want: none, note: past tense }
+  - { say: "were you in my party last night", in: whisper, want: none, note: past tense }
+  - { say: "what did you wear yesterday", in: whisper, want: none, note: past tense }
+
+  # none: long chatter over 14 words not addressed to a bot
+  - { say: "honestly i think the best way to level a priest is to party with a knight at orc dungeon", in: public, want: none, note: long chatter }
+  - { say: "my friend kept asking everyone for blessing and agi in prontera all day and nobody ever buffed him", in: public, want: none, note: long chatter }
+  - { say: "i remember when we all went to glast heim as a party and wiped on the first floor", in: public, want: none, note: long chatter }
+  - { say: "back in the day everyone stood by the kafra in prontera and sold stuff all day long", in: public, want: none, note: long chatter }
+  - { say: "i spent all my zeny refining my weapon to plus seven and then it broke at eight", in: public, want: none, note: long chatter }
+  - { say: "the warper here is so convenient compared to walking all the way from payon to alberta", in: public, want: none, note: long chatter }
+  - { say: "people always ask where the job master is but it is right there next to the fountain", in: public, want: none, note: long chatter }
+  - { say: "i was hunting in the clock tower for three hours and did not get a single card drop", in: public, want: none, note: long chatter }
+  - { say: "someone told me assumptio is the best buff in the game but i still think kyrie is better", in: public, want: none, note: long chatter }
+  - { say: "my guild leader says we need more priests with magnificat and gloria before the next siege", in: public, want: none, note: long chatter }
+  - { say: "what level do people usually reach before they go to the pyramids for the first time anyway", in: public, want: none, note: long chatter }
+  - { say: "i always wonder where all the merchants go at night when the market in prontera empties out", in: public, want: none, note: long chatter }
+  - { say: "the best part about this server is that you can party with anybody and nobody gets mad about it", in: public, want: none, note: long chatter }
+  - { say: "every time i log in someone asks me if i am a bot and i have to explain i am not", in: public, want: none, note: long chatter }
+  - { say: "my brother says you should never go to the sunken ship without a priest who has heal and kyrie", in: party, want: none, note: long chatter }
+
+  # none: greetings, thanks and small talk
+  - { say: "hi", in: whisper, want: none, note: greeting }
+  - { say: "hello", in: public, want: none, note: greeting }
+  - { say: "hey Mira", in: public, want: none, note: greeting }
+  - { say: "good morning everyone", in: public, want: none, note: greeting }
+  - { say: "yo", in: whisper, want: none, note: greeting }
+  - { say: "thanks!", in: whisper, want: none, note: thanks }
+  - { say: "ty", in: party, want: none, note: thanks }
+  - { say: "gn all", in: public, want: none, note: greeting }
+  - { say: "brb", in: party, want: none, note: small talk }
+  - { say: "lol", in: public, want: none, note: small talk }
+  - { say: "how are you", in: whisper, want: none, note: small talk }
+  - { say: "whats up", in: whisper, want: none, note: greeting }
+  - { say: "gg", in: party, want: none, note: small talk }
+  - { say: "gratz on the level", in: party, want: none, note: congratulations }
+  - { say: "nice weather in payon", in: public, want: none, note: small talk }
+  - { say: "lmao that baphomet jr scared me", in: party, want: none, note: small talk }
+  - { say: "knock knock", in: whisper, want: none, note: joke }
+  - { say: "why do porings keep eating my loot", in: public, want: none, note: joke }
+  - { say: "this lag is killing me", in: public, want: none, note: complaint }
+  - { say: "server is so laggy today", in: public, want: none, note: complaint }
+  - { say: "anyone else hate the sphinx maze", in: public, want: none, note: complaint }
+  - { say: "ugh i died again", in: party, want: none, note: complaint }
+  - { say: "thank you so much Mira", in: whisper, want: none, note: thanks }
+
+  # none: trade shouts, market talk and price checks
+  - { say: "S> +7 Zweihander", in: public, want: none, note: trade shout }
+  - { say: "B> blue gems", in: public, want: none, note: trade shout }
+  - { say: "B> yggdrasil berry pm me", in: public, want: none, note: trade shout }
+  - { say: "selling poring cards cheap", in: public, want: none, note: trade shout }
+  - { say: "buying red potions 40z each", in: public, want: none, note: trade shout }
+  - { say: "S> kyrie card", in: public, want: none, note: trade shout }
+  - { say: "B> +10 armor", in: public, want: none, note: trade shout }
+  - { say: "how much for elu", in: whisper, want: none, note: price check }
+  - { say: "pc mvp card", in: public, want: none, note: price check }
+  - { say: "how much is a +7 zweihander", in: whisper, want: none, note: price check }
+  - { say: "is 50k fair for a clip", in: public, want: none, note: price check }
+  - { say: "prices in the market are crazy today", in: public, want: none, note: market talk }
+  - { say: "nobody buys oridecon anymore", in: public, want: none, note: market talk }
+
+  # none: questions and requests the bot is not built for
+  - { say: "trade?", in: whisper, want: none, note: trading }
+  - { say: "can i buy your bow", in: whisper, want: none, note: trading }
+  - { say: "can you sell me pots", in: whisper, want: none, note: not built for }
+  - { say: "what should i hunt at lvl 40", in: whisper, want: none, note: not built for }
+  - { say: "zeny pls", in: whisper, want: none, note: not built for }
+  - { say: "can you give me 1k", in: whisper, want: none, note: not built for }
+  - { say: "can you make me a weapon", in: whisper, want: none, note: not built for }
+  - { say: "warp me to geffen pls", in: whisper, want: none, note: not built for }
+  - { say: "can you open a warp portal", in: whisper, want: none, note: not built for }
+  - { say: "help", in: whisper, want: none, note: not built for }
+  - { say: "what does str do", in: whisper, want: none, note: stats question }
+  - { say: "what drops elu", in: whisper, want: none, note: not built for }
+  - { say: "is the server down", in: public, want: none, note: not built for }
+  - { say: "int or dex for wizard", in: whisper, want: none, note: stats question }
+  - { say: "can you resurrect me", in: party, want: none, note: not built for }
+
+  # none: game words that are also bot names, and places in statements
+  - { say: "loki is a god", in: public, want: none, note: game word not a bot name }
+  - { say: "sage or wizard?", in: whisper, want: none, note: job choice question }
+  - { say: "luna is pretty tonight", in: public, want: none, note: game word not a bot name }
+  - { say: "the juno library is huge", in: public, want: none, note: town name in statement }
+  - { say: "sage is the best class for woe", in: public, want: none, note: game word not a bot name }
+  - { say: "i love the music in juno", in: public, want: none, note: town name in statement }
+  - { say: "odin temple is too hard for me", in: public, want: none, note: place in statement }
+  - { say: "flora monsters hurt so much", in: public, want: none, note: game word not a bot name }
+  - { say: "pierce is the best spear skill", in: public, want: none, note: game word not a bot name }
+  - { say: "a lance would be better than a sword here", in: public, want: none, note: game word not a bot name }
+  - { say: "we walked for miles to get here", in: public, want: none, note: game word not a bot name }
+  - { say: "cecil damon is a cool sniper", in: public, want: none, note: game word not a bot name }
+  - { say: "should i go sage or priest", in: whisper, want: none, note: job choice question }
+  - { say: "is gh scary", in: whisper, want: none, note: place in opinion question }
+  - { say: "orc dungeon is so crowded", in: public, want: none, note: place in statement }
+  - { say: "the warper here charges too much", in: public, want: none, note: place word in complaint }
+  - { say: "kafra ate my stuff lol", in: public, want: none, note: place word in statement }
+  - { say: "the tool dealer prices are too high", in: public, want: none, note: place word in complaint }
+  - { say: "odin is the king of the gods right", in: public, want: none, note: game word not a bot name }
+  - { say: "reed flutes sound nice in payon", in: public, want: none, note: game word not a bot name }
+
+  # none: guild and siege talk
+  - { say: "woe tonight?", in: public, want: none, note: guild talk }
+  - { say: "where is our guild castle", in: party, want: none, note: guild talk }
+  - { say: "who is attacking our castle", in: party, want: none, note: guild talk }
+  - { say: "need more people for woe", in: public, want: none, note: guild talk }
+  - { say: "which castle are we hitting", in: party, want: none, note: guild talk }
+  - { say: "can i join your guild", in: whisper, want: none, note: guild talk }
+  - { say: "guild invite pls", in: whisper, want: none, note: guild talk }
+  - { say: "where is the guild dungeon", in: public, want: none, note: guild talk }
+  - { say: "our guild needs a bard", in: public, want: none, note: guild talk }
+
+  # none: two questions or requests in one message
+  - { say: "what lvl are you and where are you going", in: whisper, want: none, note: two intents }
+  - { say: "bless pls then party?", in: whisper, want: none, note: two intents }
+  - { say: "are you a bot and what level are you", in: whisper, want: none, note: two intents }
+  - { say: "where is the kafra and can i party with you", in: whisper, want: none, note: two intents }
+  - { say: "what are you using and what level are you", in: whisper, want: none, note: two intents }
+
+  # Added after the lead's review of phase 2a (2026-12-11): the kinds of near miss the corpus lacked (offers, crowd
+  # offers, stat talk, learning a skill, a buff for someone else, colons in whispers, bare game-word names,
+  # statements about bots, questions about a party) and the positives the review showed. Written by a fresh agent
+  # for the purpose, never taken from players; lines that repeat one above were left out.
+  # 1. Offers of a buff, not requests.
+  - { say: "want a bless?", in: whisper, want: none, note: offer }
+  - { say: "u want agi?", in: whisper, want: none, note: offer }
+  - { say: "lemme heal u real quick", in: whisper, want: none, note: offer }
+  - { say: "ill kyrie you before the boss", in: whisper, want: none, note: offer }
+  - { say: "need blessing? i have it", in: whisper, want: none, note: offer }
+  - { say: "i can bless and agi if u want", in: whisper, want: none, note: offer }
+  - { say: "do you want inc agi", in: whisper, want: none, note: offer }
+  - { say: "shall i buff you", in: whisper, want: none, note: offer }
+  - { say: "u need a heal? ur hp is low", in: whisper, want: none, note: offer }
+  - { say: "i got magnificat now if u want it", in: whisper, want: none, note: offer }
+  - { say: "free agi bless at the fountain", in: public, want: none, note: crowd-offer }
+  - { say: "anyone want agi?", in: public, want: none, note: crowd-offer }
+  - { say: "who needs heal", in: public, want: none, note: crowd-offer }
+  - { say: "buffs here, pm me", in: public, want: none, note: crowd-offer }
+  - { say: "free blessing pm", in: public, want: none, note: crowd-offer }
+  - { say: "buffing at prt south gate", in: public, want: none, note: crowd-offer }
+  - { say: "Galen, want me to bless you?", in: public, want: none, note: offer }
+  - { say: "@Miles want agi?", in: public, want: none, note: offer }
+  - { say: "anyone need kyrie before mvp?", in: party, want: none, note: crowd-offer }
+  - { say: "who wants magnificat", in: party, want: none, note: crowd-offer }
+  - { say: "need impositio? got it now", in: party, want: none, note: offer }
+  - { say: "i have gloria if anyone needs it", in: party, want: none, note: crowd-offer }
+
+  # 2. Stat talk.
+  - { say: "going full agi on my sin", in: whisper, want: none, note: stat }
+  - { say: "how much agi for 190 aspd", in: whisper, want: none, note: stat }
+  - { say: "agi or str first", in: whisper, want: none, note: stat }
+  - { say: "i need more dex for cast time", in: whisper, want: none, note: stat }
+  - { say: "my agi is only 70 lol", in: whisper, want: none, note: stat }
+  - { say: "need 9 more agi for the next aspd point", in: whisper, want: none, note: stat }
+  - { say: "is 80 agi enough for flee", in: whisper, want: none, note: stat }
+  - { say: "agi build or vit build for knight", in: public, want: none, note: stat }
+  - { say: "need 90 dex for instant cast lol", in: public, want: none, note: stat }
+  - { say: "the card only gives +2 agi", in: whisper, want: none, note: stat }
+  - { say: "blessing gives +10 str dex int right", in: whisper, want: none, note: skill-info }
+  - { say: "does agi up stack with a concentration potion", in: whisper, want: none, note: skill-info }
+  - { say: "heal lv 10 costs how much sp", in: whisper, want: none, note: skill-info }
+
+  # 3. Learning a skill.
+  - { say: "where do i learn heal", in: whisper, want: none, note: learn }
+  - { say: "what lvl can i get blessing", in: whisper, want: none, note: learn }
+  - { say: "how many points to get agi up", in: whisper, want: none, note: learn }
+  - { say: "teach me how to heal pls", in: whisper, want: none, note: learn }
+  - { say: "should i get kyrie or magnificat first", in: whisper, want: none, note: learn }
+  - { say: "is assumptio worth it on a priest", in: whisper, want: none, note: learn }
+  - { say: "i still dont have heal yet", in: whisper, want: none, note: learn }
+  - { say: "gonna max blessing next", in: whisper, want: none, note: learn }
+  - { say: "can acolytes learn agi up", in: public, want: none, note: learn }
+  - { say: "trying to learn impositio manus, any tips", in: public, want: none, note: learn }
+
+  # 4. A buff for someone else.
+  - { say: "bless Miles pls", in: public, want: none, note: other-target }
+  - { say: "Mira, heal Galen", in: public, want: none, note: other-target }
+  - { say: "agi Lance pls", in: public, want: none, note: other-target }
+  - { say: "heal Pierce hes dying", in: public, want: none, note: other-target }
+  - { say: "Galen, bless Luna", in: public, want: none, note: other-target }
+  - { say: "kyrie Reed", in: party, want: none, note: other-target }
+  - { say: "heal Aria first shes low", in: party, want: none, note: other-target }
+  - { say: "bless my friend pls", in: whisper, want: none, note: other-target }
+  - { say: "can you heal my sister", in: whisper, want: none, note: other-target }
+  - { say: "agi her pls", in: whisper, want: none, note: other-target }
+  - { say: "can u agi my alt", in: whisper, want: none, note: other-target }
+  - { say: "heal the guy next to you", in: whisper, want: none, note: other-target }
+  - { say: "heal them", in: party, want: none, note: other-target }
+  - { say: "buff the priest first", in: party, want: none, note: other-target }
+  - { say: "assu the knight", in: party, want: none, note: other-target }
+  - { say: "impo on the sniper pls", in: party, want: none, note: other-target }
+  - { say: "heal the bard", in: party, want: none, note: other-target }
+  - { say: "buff our tank pls", in: party, want: none, note: other-target }
+  - { say: "heal yourself first", in: whisper, want: none, note: other-target }
+  - { say: "can you heal yourself", in: whisper, want: none, note: other-target }
+
+  # 5. Whispers with a colon inside the text.
+  - { say: "ok : agi pls", in: whisper, want: buff, buffs: [agility] }
+  - { say: "hey : can u heal me", in: whisper, want: buff, buffs: [heal] }
+  - { say: "sry : buff me pls", in: whisper, want: buff, buffs: [] }
+  - { say: "q : where is the kafra", in: whisper, want: where, place: kafra }
+  - { say: "btw : what lvl r u", in: whisper, want: level, ask: level }
+  - { say: "lol : are you a bot", in: whisper, want: bot, polarity: bot }
+  - { say: "brb : afk", in: whisper, want: none, note: colon-statement }
+  - { say: "nah : im good", in: whisper, want: none, note: colon-statement }
+  - { say: "ty : that helped", in: whisper, want: none, note: colon-thanks }
+  - { say: "hmm : not right now", in: whisper, want: none, note: colon-statement }
+  - { say: "time : 10 min", in: whisper, want: none, note: colon-statement }
+  - { say: "pt : full", in: whisper, want: none, note: colon-statement }
+
+  # 6. A bare game-word name at the start of a public line.
+  - { say: "juno wheres the warp", in: public, want: none, note: two-places }
+  - { say: "juno where is the tool dealer", in: public, want: none, note: two-places }
+  - { say: "odin whats ur lvl", in: public, want: level, ask: level }
+  - { say: "odin what job are you", in: public, want: level, ask: job }
+  - { say: "flora bless pls", in: public, want: none, note: game-word-target }
+  - { say: "cecil agi pls", in: public, want: none, note: game-word-target }
+  - { say: "sage buff pls", in: public, want: none, note: game-word-target }
+  - { say: "sage where do i job change", in: public, want: where, place: "job:sage" }
+  - { say: "cecil wheres the kafra", in: public, want: where, place: kafra }
+  - { say: "Pierce, what level are you", in: public, want: none, note: absent-bot }
+  - { say: "@Reed where is the kafra", in: public, want: none, note: absent-bot }
+  - { say: "galen what level are you", in: public, want: level, ask: level }
+  - { say: "Juno, bless pls", in: public, want: buff, buffs: [blessing] }
+  - { say: "@Juno where is the kafra", in: public, want: where, place: kafra }
+
+  # 7. Statements about bots, not questions.
+  - { say: "u r def a bot", in: whisper, want: none, note: statement }
+  - { say: "you're clearly a script", in: whisper, want: none, note: statement }
+  - { say: "im not a bot btw", in: whisper, want: none, note: statement }
+  - { say: "my friend thinks ur human", in: whisper, want: none, note: statement }
+  - { say: "these bots heal better than real priests", in: public, want: none, note: statement }
+  - { say: "so many bots in prontera", in: public, want: none, note: statement }
+  - { say: "i think mira is a bot", in: public, want: none, note: statement }
+  - { say: "bots dont talk back lol", in: public, want: none, note: statement }
+  - { say: "this server is all bots", in: public, want: none, note: statement }
+  - { say: "the bot spam is annoying", in: public, want: none, note: statement }
+  - { say: "is botting bannable here?", in: public, want: none, note: botting-rule }
+  - { say: "are bots allowed in woe", in: public, want: none, note: botting-rule }
+
+  # 8. Questions about a party, not invitations.
+  - { say: "u in a pt?", in: whisper, want: none, note: party-question }
+  - { say: "how many in ur party", in: whisper, want: none, note: party-question }
+  - { say: "your party full?", in: whisper, want: none, note: party-question }
+  - { say: "whats the level gap for even share", in: whisper, want: none, note: party-question }
+  - { say: "can a lvl 40 party with a 70", in: whisper, want: none, note: party-question }
+  - { say: "why did u leave the party", in: whisper, want: none, note: party-question }
+  - { say: "party is full sorry", in: whisper, want: none, note: party-statement }
+  - { say: "i left my old party", in: whisper, want: none, note: party-statement }
+  - { say: "whos party leader", in: party, want: none, note: party-question }
+  - { say: "is exp share on", in: party, want: none, note: party-question }
+  - { say: "kick the afk guy from pt", in: party, want: none, note: party-statement }
+  - { say: "lf1m priest for gh", in: public, want: none, note: lfm }
+  - { say: "lfp sniper 95", in: public, want: none, note: lfp }
+  - { say: "party for orc dungeon anyone?", in: public, want: none, note: crowd-party }
+  - { say: "anyone wanna hunt", in: public, want: none, note: crowd-party }
+
+  # 9. Positives.
+  - { say: "heal pls thx", in: whisper, want: buff, buffs: [heal] }
+  - { say: "agi pls ty in advance", in: whisper, want: buff, buffs: [agility] }
+  - { say: "bless me up", in: whisper, want: buff, buffs: [blessing] }
+  - { say: "can u bless", in: whisper, want: buff, buffs: [blessing] }
+  - { say: "could u heal?", in: whisper, want: buff, buffs: [heal] }
+  - { say: "need bless", in: whisper, want: buff, buffs: [blessing] }
+  - { say: "need heal plz", in: whisper, want: buff, buffs: [heal] }
+  - { say: "need kyrie", in: whisper, want: buff, buffs: [kyrie] }
+  - { say: "kyrie me pls", in: whisper, want: buff, buffs: [kyrie] }
+  - { say: "bless agi pls", in: whisper, want: buff, buffs: [blessing, agility] }
+  - { say: "Mira, heal me pls", in: public, want: buff, buffs: [heal] }
+  - { say: "@Miles agi pls", in: public, want: buff, buffs: [agility] }
+  - { say: "galen bless me pls", in: public, want: buff, buffs: [blessing] }
+  - { say: "you have heal?", in: whisper, want: hasBuff, buffs: [heal] }
+  - { say: "anyone here got kyrie?", in: public, want: hasBuff, buffs: [kyrie] }
+  - { say: "you real or bot?", in: whisper, want: bot, polarity: either, note: "names a person and a bot: answered without a yes or no" }
+  - { say: "are you human?", in: whisper, want: bot, polarity: human }
+  - { say: "come over here", in: whisper, want: party, follow: true }
+  - { say: "Galen, follow me", in: public, want: party, follow: true }
+  - { say: "wanna party?", in: whisper, want: party }
+  - { say: "lets hunt together", in: whisper, want: party }
+  - { say: "how do i get to geffen", in: whisper, want: where, place: "town:geffen" }
+  - { say: "r u rebirth", in: whisper, want: level, ask: trans }
+  - { say: "what shield u using", in: whisper, want: gear, part: shield }
+  - { say: "why are you here", in: whisper, want: going, ask: here }
+
+  # 10. Whispers to a Blacksmith.
+  - { say: "can u ar me", in: whisper, smith: true, want: buff, buffs: [adrenalineRush] }
+  - { say: "ar me pls", in: whisper, smith: true, want: buff, buffs: [adrenalineRush] }
+  - { say: "adrenaline pls", in: whisper, smith: true, want: buff, buffs: [adrenalineRush] }
+  - { say: "need ar", in: whisper, smith: true, want: buff, buffs: [adrenalineRush] }
+  - { say: "ar plz ty", in: whisper, smith: true, want: buff, buffs: [adrenalineRush] }
+  - { say: "do u have ar", in: whisper, smith: true, want: hasBuff, buffs: [adrenalineRush] }
+  - { say: "ar u there", in: whisper, smith: true, want: none, note: are-you }
+  - { say: "ar u afk", in: whisper, smith: true, want: none, note: are-you }
+  - { say: "ar you selling anything", in: whisper, smith: true, want: none, note: are-you }
+  - { say: "ar u in pt", in: whisper, smith: true, want: none, note: are-you }
+  - { say: "can u forge me a weapon", in: whisper, smith: true, want: none, note: other-service }
+  - { say: "ar is so good for axe smiths", in: whisper, smith: true, want: none, note: skill-info }
+  - { say: "how long does ar last", in: whisper, smith: true, want: none, note: skill-info }
+  - { say: "can u ar my knight", in: whisper, smith: true, want: none, note: other-target }
+
+  # Other near misses: negations, past buffs, thanks, plain statements.
+  - { say: "no heal pls im fine", in: whisper, want: none, note: negation }
+  - { say: "dont bless me yet", in: whisper, want: none, note: negation }
+  - { say: "you dont need to agi me", in: whisper, want: none, note: negation }
+  - { say: "did you bless me?", in: whisper, want: none, note: past-buff }
+  - { say: "who blessed me", in: public, want: none, note: past-buff }
+  - { say: "did someone just agi me", in: public, want: none, note: past-buff }
+  - { say: "ty for bless earlier", in: whisper, want: none, note: thanks }
+  - { say: "bless you lol", in: whisper, want: none, note: sneeze }
+  - { say: "heal is op in pvp", in: public, want: none, note: statement }
+  - { say: "kafra storage is so expensive", in: public, want: none, note: place-statement }
+  - { say: "im going to payon", in: whisper, want: none, note: speaker-statement }
+  - { say: "im lvl 60 now", in: whisper, want: none, note: speaker-statement }
+
