@@ -1,0 +1,132 @@
+# Being understood (spec 02, "Where is ...?"): the places a player can ask a bot for, with the names players type.
+# Kafras and Tool Dealers come from his tables at run time (`kafras` and `toolDealers` in server/bots/errands.mjs),
+# so they have names here and no cells. Bifrost's helper NPCs are named only where a bot has seen one (spec 02,
+# "Truth"), so they have the names they show and no cells. Every job change and dungeon row has a town: the town
+# the place is reached from. Dungeon rows are keyed to the map ids of his `warperDungeonMenus`
+# (server/bots/travel.mjs), never a copy of its labels.
+#
+# Job change places are from the fork's fact doc docs/living-world/world/classes.md (living-world branch), checked
+# against rAthena at 1ca3e77 on 2026-12-10 by an independent checker. `door` is the cell on the town map that leads
+# into the building; `cell` is the NPC itself, for one that stands outdoors on the town map; a place on another map
+# (`map`) is answered by its town and the way there. `needs`: the job level, and the job (rAthena's id) it is had in.
+schema: 1
+
+services:
+  - id: kafra
+    name: Kafra
+    names: [kafra, storage, save point, kafra employee, kafra service, kafra lady]
+  - id: tooldealer
+    name: Tool Dealer
+    names: [tooldealer, pots, potions, potion, red potions, red pots, white pots, butterfly wings, fly wings, wings]
+
+helpers:
+  - id: warper
+    name: Warper
+    shows: [Warper, Town Warper]
+    names: [warper, warp girl, warp guy, warpers, warp npc, the warp]
+  - id: healer
+    name: Healer & Buffer
+    shows: [Healer & Buffer]
+    names: [healer, buffer npc, free buffs, free heal, free heals]
+  - id: jobmaster
+    name: Job Master
+    shows: [Job Master]
+    names: [jobmaster]
+
+jobs:
+  - { id: swordman, job: 1, name: the Swordman Association, town: izlude, door: [52, 140], needs: { jobLevel: 10, job: 0 }, names: [swordman, swordsman, swordie, sword man], source: "classes.md; rA pre-re/jobs/1-1/swordman.txt:40" }
+  - { id: mage, job: 2, name: the Magic Academy, town: geffen, door: [61, 180], needs: { jobLevel: 10, job: 0 }, names: [mage, magician], source: "classes.md; rA pre-re/jobs/1-1/mage.txt:28" }
+  - { id: archer, job: 3, name: the Archer Guild in the Archer Village, town: payon, map: pay_arche, door: [145, 165], needs: { jobLevel: 10, job: 0 }, names: [archer], source: "classes.md; rA pre-re/jobs/1-1/archer.txt:27" }
+  - { id: acolyte, job: 4, name: the church, town: prontera, door: [237, 317], needs: { jobLevel: 10, job: 0 }, names: [acolyte, aco, acco], source: "classes.md; rA pre-re/jobs/1-1/acolyte.txt:33" }
+  - { id: merchant, job: 5, name: the Merchant Guild, town: alberta, door: [33, 42], needs: { jobLevel: 10, job: 0 }, names: [merchant, merch, merc], source: "classes.md; rA pre-re/jobs/1-1/merchant.txt:34" }
+  - { id: thief, job: 6, name: the Thief Guild under the Pyramids, town: morocc, map: moc_pryd01, needs: { jobLevel: 10, job: 0 }, names: [thief], source: "classes.md; rA pre-re/jobs/1-1/thief.txt:25" }
+  - { id: knight, job: 7, name: the Chivalry, town: prontera, door: [45, 346], needs: { jobLevel: 40, job: 1 }, names: [knight, kn], source: "classes.md; rA jobs/2-1/knight.txt:45" }
+  - { id: crusader, job: 14, name: Prontera Castle, town: prontera, door: [156, 360], needs: { jobLevel: 40, job: 1 }, names: [crusader, crus, sader, crusa], source: "classes.md; rA pre-re/jobs/2-2/crusader.txt:12" }
+  - { id: wizard, job: 9, name: Geffen Tower, town: geffen, door: [120, 114], needs: { jobLevel: 40, job: 2 }, names: [wizard, wiz, wizzard], source: "classes.md; rA jobs/2-1/wizard.txt:32" }
+  - { id: sage, job: 16, name: the Sage Castle, town: yuno, door: [87, 321], needs: { jobLevel: 40, job: 2 }, names: [sage], source: "classes.md; rA jobs/2-2/sage.txt:32 (tests in the Magic Academy, change in the castle)" }
+  - { id: hunter, job: 11, name: the Hunter Guild, town: hugel, door: [206, 228], needs: { jobLevel: 40, job: 3 }, names: [hunter], source: "classes.md; rA jobs/2-1/hunter.txt:81" }
+  - { id: bard, job: 19, name: Lalo, town: comodo, cell: [226, 123], needs: { jobLevel: 40, job: 3 }, names: [bard], source: "classes.md; rA jobs/2-2/bard.txt:30" }
+  - { id: dancer, job: 20, name: the dance stage, town: comodo, cell: [193, 151], needs: { jobLevel: 40, job: 3 }, names: [dancer], source: "classes.md; rA jobs/2-2/dancer.txt:46,413 (Bor Robin lets you on the stage)" }
+  - { id: priest, job: 8, name: the church, town: prontera, door: [237, 317], needs: { jobLevel: 40, job: 4 }, names: [priest], source: "classes.md; rA jobs/2-1/priest.txt:35" }
+  - { id: monk, job: 15, name: St. Capitolina Abbey, town: prontera, map: prt_monk, needs: { jobLevel: 40, job: 4 }, names: [monk], source: "classes.md; rA jobs/2-2/monk.txt:326" }
+  - { id: blacksmith, job: 10, name: the Blacksmith Guild, town: einbroch, door: [255, 107], needs: { jobLevel: 40, job: 5 }, names: [blacksmith, bs, smith], source: "classes.md; rA jobs/2-1/blacksmith.txt:46" }
+  - { id: alchemist, job: 18, name: the Alchemist Guild, town: aldebaran, door: [65, 53], needs: { jobLevel: 40, job: 5 }, names: [alchemist, alche, alch, chemist], source: "classes.md; rA jobs/2-2/alchemist.txt:1592" }
+  - { id: assassin, job: 12, name: the Assassin Guild in the Sograt Desert, town: morocc, map: moc_fild16, needs: { jobLevel: 40, job: 6 }, names: [assassin, sin, assa], source: "classes.md; rA jobs/2-1/assassin.txt:50" }
+  - { id: rogue, job: 17, name: the Rogue Guild under the lighthouse, town: comodo, map: cmd_fild07, needs: { jobLevel: 40, job: 6 }, names: [rogue], source: "classes.md; rA jobs/2-2/rogue.txt:57" }
+  - { id: supernovice, job: 23, name: the windmill house, town: aldebaran, door: [118, 63], needs: { jobLevel: 10, job: 0, baseLevel: 45 }, names: [super novice, supernovice, sn], source: "classes.md; rA jobs/novice/supernovice.txt:23" }
+  - { id: taekwon, job: 4046, name: Phoenix, town: payon, cell: [157, 141], needs: { jobLevel: 10, job: 0 }, names: [taekwon, taekwon kid, tk], source: "classes.md; rA pre-re/jobs/1-1e/taekwon.txt:10" }
+  - { id: stargladiator, job: 4047, name: the Wandering Master on the mountain, town: comodo, cell: [172, 230], needs: { jobLevel: 40, job: 4046 }, names: [star gladiator, stargladiator, taekwon master, tkm], source: "classes.md; rA jobs/2-1e/StarGladiator.txt:22,358" }
+  - { id: soullinker, job: 4049, name: the back room of the pub, town: morocc, door: [52, 259], needs: { jobLevel: 40, job: 4046 }, names: [soul linker, soullinker, linker], source: "classes.md; rA jobs/2-2e/SoulLinker.txt:26" }
+  - { id: ninja, job: 25, name: the Ninja Guild, town: amatsu, door: [149, 140], needs: { jobLevel: 10, job: 0 }, names: [ninja], source: "classes.md; rA jobs/1-1e/ninja.txt:77; warps/other/jobquests.txt:143" }
+  - { id: gunslinger, job: 24, name: the Gunslinger Guild, town: einbroch, door: [136, 199], needs: { jobLevel: 10, job: 0 }, names: [gunslinger, gs, gunner], source: "classes.md; rA jobs/1-1e/gunslinger.txt:31; warps/other/jobquests.txt:133" }
+  - { id: rebirth, name: the Sage Castle, town: yuno, door: [87, 321], needs: { baseLevel: 99, jobLevel: 50 }, names: [rebirth, rebirthing, transcend, lord knight, lk, high priest, high wizard, hw, whitesmith, mastersmith, sniper, assassin cross, sinx, paladin, champion, professor, scholar, creator, biochemist, stalker, clown, minstrel, gypsy], source: "classes.md, Rebirth; rA jobs/valkyrie.txt:215-237 (Metheus Sylphe, yuno_in02 88,164)" }
+
+# Towns, by map id, with the names players type beside the install's own (maps.json, read at run time).
+towns:
+  prontera: [prontera, pront, prt, prontra, pronty]
+  izlude: [izlude, izzy]
+  geffen: [geffen, gef, geff]
+  payon: [payon]
+  morocc: [morocc, morroc, moroc, moc]
+  alberta: [alberta, alb]
+  aldebaran: [aldebaran, al de baran, alde, alde baran, al debaran]
+  yuno: [juno, yuno]
+  comodo: [comodo, cmd]
+  umbala: [umbala, umb]
+  xmas: [lutie, xmas]
+  amatsu: [amatsu, ama]
+  gonryun: [kunlun, gonryun]
+  louyang: [luoyang, louyang]
+  ayothaya: [ayothaya, ayo]
+  einbroch: [einbroch, ein]
+  einbech: [einbech]
+  lighthalzen: [lighthalzen, lhz, lighthalzan]
+  hugel: [hugel]
+  rachel: [rachel]
+  veins: [veins]
+  niflheim: [niflheim, nifl, nif]
+  moscovia: [moscovia, mosk]
+
+# Dungeons: the town each is reached from, checked with the ro-research skill on 2026-12-11 against rAthena's warp
+# and NPC scripts at 1ca3e77 (npc/warps, npc/pre-re/warps, npc/cities, npc/quests), with RateMyServer's Pre-Renewal
+# area pages as the second source; an independent checker confirmed every town (36 claims; it corrected the Kiel
+# Hyre Dungeon's name and found Ant Hell one map south of Morocc through an NPC, not four fields). `locked`: what entry needs beyond walking in, for a later answer; a route answer
+# names only the first step (places.mjs). Short names with no source (orc dun, ct, pyra) are what players type and
+# say nothing about the game.
+dungeons:
+  - { id: orc, name: the Orc Dungeon, town: geffen, maps: [orcsdun01, orcsdun02], names: [orc dungeon, orc dun, orcs dungeon, orcs dun, orc dungeon 1, orc dungeon 2], source: "rA npc/warps/dungeons/orcsdun.txt:21 (Orc Village, gef_fild10); RMS area 1021" }
+  - { id: byalan, name: Byalan, town: izlude, maps: [iz_dun00, iz_dun01, iz_dun02, iz_dun03, iz_dun04], names: [byalan, byalan dungeon, byalan island, undersea tunnel, izlude dungeon, iz dun], source: "rA npc/cities/izlude.txt:37-54 (the Izlude Sailor's boat); npc/warps/dungeons/iz_dun.txt:17; RMS area 1006" }
+  - { id: payoncave, name: Payon Cave, town: payon, maps: [pay_dun00, pay_dun01, pay_dun02, pay_dun03, pay_dun04], names: [payon cave, payon caves, payon dungeon, payon dun, pay dun], source: "rA npc/warps/cities/payon.txt:29,85 (north gate, Archer Village); RMS area 1022" }
+  - { id: glastheim, name: Glast Heim, town: geffen, maps: [glast_01, gl_cas01, gl_cas02, gl_knt01, gl_knt02, gl_chyard, gl_sew01, gl_sew02, gl_sew03, gl_sew04, gl_church, gl_step, gl_dun01, gl_dun02, gl_prison, gl_prison1], names: [glast heim, glastheim, glast, gh], source: "rA npc/warps/fields/glastheim.txt:19 (gef_fild06); RMS area 1011; IWC Glossary (GH)" }
+  - { id: clocktower, name: the Clock Tower, town: aldebaran, maps: [c_tower1, c_tower2, c_tower3, c_tower4, alde_dun01, alde_dun02, alde_dun03, alde_dun04], names: [clock tower, clocktower, ct, clock tower basement], source: "rA npc/warps/dungeons/c_tower.txt:16,19 (door aldebaran 139,135); RMS area 1007" }
+  - { id: pyramids, name: the Pyramids, town: morocc, maps: [moc_pryd01, moc_pryd02, moc_pryd03, moc_pryd04, moc_pryd05, moc_pryd06], names: [pyramids, pyramid, pyramid dungeon, pyramids dungeon, pyra], source: "rA npc/warps/cities/morroc.txt:22,75 (north-west gate, moc_ruins); RMS area 1019" }
+  - { id: sphinx, name: the Sphinx, town: morocc, maps: [in_sphinx1, in_sphinx2, in_sphinx3, in_sphinx4, in_sphinx5], names: [sphinx, sphinx dungeon, sphynx], source: "rA npc/pre-re/warps/fields/morroc_fild.txt:115 (moc_fild19, west of Morocc); RMS area 1018" }
+  - { id: biolab, name: the Bio Lab, town: lighthalzen, maps: [lhz_dun01, lhz_dun02, lhz_dun03], locked: "the Bio Lab quest and a Lab Passport", names: [bio lab, biolab, biolabs, bio labs, somatology laboratory, somatology lab], source: "rA npc/cities/lighthalzen.txt:1950-1961; RMS area 1005; IWC Glossary (Biolabs)" }
+  - { id: culvert, name: the Prontera Culvert, town: prontera, maps: [prt_sewb1, prt_sewb2, prt_sewb3, prt_sewb4], locked: "the Culvert volunteer quest with the Recruiter", names: [culvert, culverts, prontera culvert, prontera culverts, sewers, sewer, prontera sewers], source: "rA npc/quests/quests_prontera.txt:52-152 (guardian on prt_fild05); RMS area 1024; IWC Glossary (Sewers, Culverts)" }
+  - { id: anthell, name: Ant Hell, town: morocc, maps: [anthell01, anthell02], names: [ant hell, anthell, ant dungeon], source: "rA npc/warps/dungeons/anthell.txt:15-33 (cmd_fild08 in Pre-Renewal); RMS area 1003" }
+  - { id: geffendungeon, name: the Geffen Dungeon, town: geffen, maps: [gef_dun00, gef_dun01, gef_dun02, gef_dun03], names: [geffen dungeon, geffen dun, gef dun, geffen tower dungeon], source: "rA npc/warps/dungeons/gef_dun.txt:34 (down from Geffen Tower); RMS area 1016" }
+  - { id: coalmine, name: the Coal Mine, town: geffen, maps: [mjo_dun01, mjo_dun02, mjo_dun03], names: [coal mine, coal mines, mjolnir dead pit, dead pit, mjolnir mine], source: "rA npc/warps/fields/mtmjolnir.txt:18-23 (mjolnir_02); RMS area 1020" }
+  - { id: sunkenship, name: the Sunken Ship, town: alberta, maps: [treasure01, treasure02], names: [sunken ship, sunken, ship dungeon], source: "rA npc/cities/alberta.txt:198-212 (Fisk's boat to alb2trea); RMS area 1025" }
+  - { id: turtle, name: Turtle Island, town: alberta, maps: [tur_dun01, tur_dun02, tur_dun03, tur_dun04], locked: "the Turtle Island entrance quest", names: [turtle island, turtle dungeon, turtle, ti], source: "rA npc/quests/quests_alberta.txt:995-1205 (Sailor Gotanblue); RMS area 1026; IWC Glossary (TI)" }
+  - { id: toyfactory, name: the Toy Factory, town: xmas, maps: [xmas_dun01, xmas_dun02], names: [toy factory, toy dungeon, toys], source: "rA npc/warps/dungeons/xmas_dun.txt:16 (xmas 143,314); npc/cities/lutie.txt:19-52; RMS area 1027" }
+  - { id: magma, name: the Magma Dungeon, town: yuno, maps: [mag_dun01, mag_dun02], names: [magma, magma dungeon, magma dun, nogg road], source: "rA npc/pre-re/warps/fields/yuno_fild.txt (yuno_fild03); RMS area 1017" }
+  - { id: juperos, name: Juperos, town: yuno, maps: [jupe_cave, juperos_01, juperos_02, jupe_core], names: [juperos, jupe, juperos ruins], source: "rA npc/warps/dungeons/juperos.txt:24-27 (yuno_fild07); RMS area 1009" }
+  - { id: thanatos, name: Thanatos Tower, town: yuno, maps: [tha_t01, tha_t02, tha_t03, tha_t04, tha_t05, tha_t06, tha_t07, tha_t08, tha_t09, tha_t10, tha_t11, tha_t12], names: [thanatos, thanatos tower, thana], source: "rA npc/quests/thana_quest.txt:18-126 (the Tower Keeper on hu_fild01); RMS area 1013" }
+  - { id: abyss, name: the Abyss Lakes, town: hugel, maps: [abyss_01, abyss_02, abyss_03], locked: "a Dragon Canine, a Dragon Scale and a Dragon Tail", names: [abyss, abyss lake, abyss lakes, abyss dungeon], source: "rA npc/warps/fields/abyss_warper.txt (hu_fild05); IWC Abyss_Lake_Entrance_Guide" }
+  - { id: odintemple, name: Odin Temple, town: hugel, maps: [odin_tem01, odin_tem02, odin_tem03], names: [odin temple, odin tem, odins temple], source: "rA npc/quests/quests_hugel.txt:9497-9537 (the Boatman, hugel 209,109); RMS area 1030" }
+  - { id: icedungeon, name: the Ice Dungeon, town: rachel, maps: [ice_dun01, ice_dun02, ice_dun03, ice_dun04], names: [ice dungeon, ice cave, ice dun, ice caves], source: "rA npc/pre-re/warps/fields/rachel_fild.txt (ra_fild01); RMS area 1032" }
+  - { id: amatsudungeon, name: the Amatsu Dungeon, town: amatsu, maps: [ama_dun01, ama_dun02, ama_dun03], locked: "the Amatsu dungeon quest and its pass", names: [amatsu dungeon, amatsu dun, tatami maze], source: "rA npc/quests/quests_amatsu.txt:1650-1703; RMS area 1002" }
+  - { id: einbrochdungeon, name: the Einbroch Mine Dungeon, town: einbech, maps: [ein_dun01, ein_dun02], names: [einbroch dungeon, einbroch mine, einbech mine, mine dungeon, ein dun, einbech dungeon], source: "rA npc/warps/dungeons/ein_dun.txt:17 (einbech 138,252); RMS area 1008" }
+  - { id: kieldungeon, name: the Kiel Hyre Dungeon, town: aldebaran, maps: [kh_dun01, kh_dun02], locked: "the Kiel Hyre quest", names: [kiel dungeon, kiel hyre, kiel, robot factory, kh], source: "rA npc/quests/kiel_hyre_quest.txt:1842-1914 (the graves on yuno_fild08, behind the Academy); IWC Glossary (KH: Kiel Hyre Dungeon); RMS (Kiel Robot Factory)" }
+  - { id: gefenia, name: Gefenia, town: geffen, maps: [gefenia01, gefenia02, gefenia03, gefenia04], locked: "Lucifer's Lament from The Sign quest", names: [gefenia], source: "rA npc/quests/the_sign_quest.txt:12236-12292 (Geffen's fountain)" }
+  - { id: hiddendungeon, name: the Labyrinth Forest, town: prontera, maps: [prt_maze01, prt_maze02, prt_maze03], names: [hidden dungeon, hidden temple, labyrinth forest, labyrinth, prt maze], source: "rA npc/pre-re/warps/fields/prontera_fild.txt:22 (prt_fild01); RMS area 1023 (Hidden Temple); his Warper's menu calls it Hidden Dungeon" }
+  - { id: rachelsanctuary, name: the Rachel Sanctuary, town: rachel, maps: [ra_san01, ra_san02, ra_san03, ra_san04, ra_san05], locked: "the Rachel Sanctuary quest", names: [rachel sanctuary, rachel dungeon, rachel temple dungeon], source: "rA npc/quests/quests_rachel.txt:3779-3796,7276-7298; RMS area 1033" }
+  - { id: abbey, name: the Cursed Abbey, town: veins, maps: [abbey01, abbey02, abbey03], locked: "the Nameless Island quest", names: [abbey, cursed abbey, nameless island, cursed monastery], source: "rA npc/quests/quests_nameless.txt:761-875 (the boat on ve_fild07); RMS area 1035" }
+  - { id: nidhogg, name: Nidhogg's Dungeon, town: splendide, maps: [nyd_dun01, nyd_dun02], locked: "the Episode 13.2 quest", names: [nidhogg, nidhoggs nest, nidhogg dungeon, nidhoggs dungeon, nidhoggur, nidhoggurs dungeon], source: "rA npc/quests/quests_13_2.txt:1056-1086 (spl_fild01); RMS area 1042" }
+  - { id: umbaladungeon, name: the Umbala Dungeon, town: umbala, maps: [um_dun01, um_dun02, yggdrasil01], names: [umbala dungeon, umbala dun, carpenters shop], source: "rA npc/pre-re/warps/cities/yggdrasil.txt:17 (umbala 106,285); RMS area 1014" }
+  - { id: ayothayadungeon, name: the Ayothaya Dungeon, town: ayothaya, maps: [ayo_dun01, ayo_dun02], locked: "the Ayothaya dungeon entrance quest", names: [ayothaya dungeon, ayo dungeon, ayo dun, ancient shrine], source: "rA npc/quests/quests_ayothaya.txt:1811-1860; IWC Ayothaya_Dungeon" }
+  - { id: kunlundungeon, name: the Kunlun Dungeon, town: gonryun, maps: [gon_dun01, gon_dun02, gon_dun03], names: [kunlun dungeon, gonryun dungeon, kunlun dun], source: "rA npc/warps/dungeons/gon_dun.txt:16 (gonryun 159,201); RMS area 1015" }
+  - { id: luoyangdungeon, name: the Royal Tomb, town: louyang, maps: [lou_dun01, lou_dun02, lou_dun03], names: [luoyang dungeon, louyang dungeon, royal tomb, luoyang dun], source: "rA npc/warps/dungeons/lou_dun.txt:16 (louyang 37,271); RMS area 1012" }
+  - { id: moscoviadungeon, name: the Moscovia Dungeon, town: moscovia, maps: [mosk_dun01, mosk_dun02, mosk_dun03], locked: "the Whale Island quest", names: [moscovia dungeon, mosk dungeon, les forest], source: "rA npc/quests/quests_moscovia.txt:1188-1670,2598-2628; RMS area 1036" }
+  - { id: beachdungeon, name: the Beach Dungeon, town: comodo, maps: [beach_dun, beach_dun2, beach_dun3], names: [beach dungeon, beach dun, comodo cave, comodo dungeon], source: "rA npc/warps/dungeons/beach_dun.txt:16-20 (comodo 24,214); RMS area 1028" }
+  - { id: thorvolcano, name: Thor Volcano, town: veins, maps: [thor_v01, thor_v02, thor_v03], names: [thor volcano, thor dungeon, volcano, volcano dungeon], source: "rA npc/warps/dungeons/thor_v.txt:15 (ve_fild03); RMS area 1034" }

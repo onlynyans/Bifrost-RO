@@ -1,0 +1,322 @@
+# Being understood (spec 02, "How a question is recognised without an AI"): the eight things a bot understands.
+# Bifrost's own table. Each intent is a few token groups; a group matches when all its words appear in the message,
+# in any order. A word in braces is an entity of that kind found in the message: {buff}, {place} (a Kafra, a Tool
+# Dealer, a helper NPC, a job change place, a dungeon or a town) or {part} (a gear part); {refine} is a "+10".
+# A group may carry what it asks (`ask`) or a place it implies (`place`, a place id from places.yaml).
+#
+# whole: messages that are only these words, in order ("party ?"), or { text, ask } for one that asks something.
+# bare: a message made only of entities of this kind, with "?", "please", "and" or "me" ("agi?", "bless agi").
+# form: question (a question word or a "?"), request (a request word or a bare message), or either. `markers`
+#   are more words that satisfy the form for this intent.
+# you: the intent asks about the bot itself, so the "you" rules apply (whisper, an address, or one bot near).
+# entities: which kinds the intent takes, `one`, `many` or `optional`; any other kind in the message blocks it.
+# block: words that block the intent; "@name" is a list from words.yaml. A list's words veto the intent outright (the
+#   message is not this kind of question or request at all); its own words block it but it still counts as asked,
+#   so "party? also what level are you" asks two things and is not understood.
+# veto: more words that veto it. notWhen: patterns that say the message is not this intent ("anyone need agi?" is
+#   an offer), each { words, unless, ordered }. forSelf: it asks for something done to the speaker, so any other
+#   bot named in it, game-word names included, blocks it ("bless Aria pls"). {number} is a number on its own.
+# A group may be ordered (its words in that order) or adjacent (next to each other, in that order).
+schema: 1
+intents:
+  - id: buff
+    form: request
+    markers: [buff, spare, me]
+    you: false
+    forSelf: true
+    entities: { buff: optional }
+    groups:
+      - { words: [buff, me], adjacent: true }
+      - [buff, please]
+      - [can, you, buff]
+      - { words: [can, you, "{buff}"], ordered: true }
+      - [can, i, get, buff]
+      - [can, i, get, "{buff}"]
+      - [full, buff]
+      - { words: [can, you, "{buff}", me], ordered: true }
+      - { words: [can, you, buff, me], ordered: true }
+      - [can, someone, buff]
+      - [can, anyone, buff]
+      - [someone, buff]
+      - { words: [anyone, buff, me], ordered: true }
+      - ["{buff}", please]
+      - { words: ["{buff}", me], adjacent: true }
+      - { words: [give, me, "{buff}"], ordered: true }
+      - { words: [give, me, buff], ordered: true }
+      - { words: [i, need, "{buff}"], ordered: true }
+      - [need, "{buff}"]
+      - [need, buff]
+      - { words: [i, need, buff], ordered: true }
+      - { words: [i, want, "{buff}"], ordered: true }
+      - [mind, "{buff}"]
+      - [spare, "{buff}"]
+      - { words: [let, me, get, "{buff}"], ordered: true }
+    whole: ["buff ?", "buff please", "buff please ?"]
+    bare: buff
+    block: ["@negation", "@opinion", "@past", "@thirdPerson", for, is, was, my, already, do, does, who, skill, skills, level, levels, if, have, has, got, where]
+    # Not a request for a buff on the speaker (the lead's review of 2a, 2026-12-11): learning a skill, stat talk, a
+    # buff for someone else or for everyone.
+    veto: [learn, learned, learning, teach, teaching, taught, more, less, str, vit, int, dex, luk, tank, tanks, us, everyone, everybody, guys, friend, friends, team, why, yourself, urself, self]
+    notWhen:
+      # An offer: "you" after the buff word ("let me bless you", "want me to buff you"), "i can" or "i will"
+      # ("need agi? i can give"), "want me", the crowd offer ("anyone need a heal?", "who wants agi"), and a
+      # question with "need" or "want" and no first person ("want some agi?").
+      - { words: ["{buff}", you], ordered: true }
+      - { words: [buff, you], ordered: true }
+      - { words: [i, can], ordered: true }
+      - { words: [i, will], ordered: true }
+      - { words: [want, me], ordered: true }
+      - { words: [anyone, need] }
+      - { words: [anyone, want] }
+      - { words: [someone, need] }
+      - { words: [who, need] }
+      - { words: [who, want] }
+      - { words: [need, "?"], unless: [i, me, please] }
+      - { words: [want, "?"], unless: [i, me, please] }
+      # Stat talk: a number beside a stat ("need 99 agi", "agi 90").
+      - { words: ["{number}"] }
+      # A target that isn't the speaker ("kyrie on tank pls"), unless it is "on me".
+      - { words: ["on"], unless: [me] }
+      # Thanks before the buff is thanks for one ("thanks for the heal"); after a request it is manners ("bless pls ty").
+      - { words: [thanks, "{buff}"], ordered: true }
+      - { words: [thanks, buff], ordered: true }
+
+  - id: hasBuff
+    form: question
+    markers: [with]
+    you: false
+    entities: { buff: optional }
+    groups:
+      - [do, you, have, "{buff}"]
+      - [do, you, have, buff]
+      - [does, anyone, have, "{buff}"]
+      - [you, have, "{buff}"]
+      - [you, got, "{buff}"]
+      - [anyone, have, "{buff}"]
+      - [anyone, got, "{buff}"]
+      - [anyone, with, "{buff}"]
+      - [someone, have, "{buff}"]
+      - [someone, with, "{buff}"]
+      - [who, has, "{buff}"]
+      - [who, have, "{buff}"]
+      - [who, can, cast, "{buff}"]
+      - ["{buff}", anyone]
+      - [anyone, "{buff}"]
+      - [can, anyone, cast, "{buff}"]
+      - [you, able, cast, "{buff}"]
+      - [do, you, know, "{buff}"]
+      - [you, learned, "{buff}"]
+      - [you, learn, "{buff}"]
+      - [got, "{buff}", "?"]
+      - [you, buffing]
+      - [you, a, buffer]
+    block: ["@negation", "@past", "@opinion", "@thirdPerson", level, levels, for, is, please, much, many, how]
+    veto: [i, my, me, need]
+    notWhen:
+      - { words: [anyone, want] }
+      - { words: [anyone, need] }
+      - { words: [thanks, "{buff}"], ordered: true }
+
+  - id: party
+    form: either
+    markers: [want, join, party, invite, please, lets, come, follow, can, hunt, add, accept]
+    you: true
+    entities: {}
+    groups:
+      - [party, you]
+      - [want, to, party]
+      - [want, party]
+      - [want, to, hunt]
+      - [want, duo]
+      - [lets, party]
+      - [lets, hunt]
+      - [lets, duo]
+      - [party, please]
+      - [party, with, me]
+      - [party, anyone]
+      - [party, up]
+      - [party, member]
+      - [team, up]
+      - [we, party]
+      - [join, me]
+      - [join, us]
+      - [join, my, party]
+      - [join, your, party]
+      - [can, i, invite, you]
+      - [invite, you]
+      - [invite, me]
+      - [invite, please]
+      - [accept, invite]
+      - [add, me, party]
+      - [hunt, together]
+      - [level, together]
+      - [grind, together]
+      - [hunt, with, me]
+      - [hunt, with, us]
+      - [grind, with, me]
+      - { words: [tag, along], ask: { follow: true } }
+      - [party, together]
+      - [duo, with, me]
+      - { words: [come, with, me], ask: { follow: true } }
+      - { words: [follow, me], ask: { follow: true } }
+      - { words: [follow, please], ask: { follow: true } }
+      - { words: [come, along], ask: { follow: true } }
+      - { words: [stick, with, me], ask: { follow: true } }
+    whole: ["party ?", "party please", "party you ?", "party me", "invite ?", "duo ?", { text: "come here", ask: follow }, { text: "follow", ask: follow }, { text: "follow ?", ask: follow }]
+    block: ["@past", "@thirdPerson", "@opinion", "@negation", left, leave, leaving, wiped, wipe, guild, lf, lfp, lfm, looking, full, need, needs, his, her, their, our, ever, bots, recruit, recruiting, disband, share, even, exp, set, leader, kick, have, in, someone, anyone]
+    notWhen:
+      # A question about levels for a party ("what level can we party at") is not an invitation.
+      - { words: [what, level] }
+      - { words: [which, level] }
+      - { words: [levels] }
+
+  - id: where
+    form: question
+    markers: [way, directions, direction, route, nearest]
+    you: false
+    entities: { place: one }
+    groups:
+      - [where, "{place}"]
+      - [how, get, "{place}"]
+      - [how, go, "{place}"]
+      - [how, reach, "{place}"]
+      - [how, find, "{place}"]
+      - [how, become, "{place}"]
+      - [how, far, "{place}"]
+      - [which, way, "{place}"]
+      - [what, way, "{place}"]
+      - [way, to, "{place}"]
+      - [directions, "{place}"]
+      - [direction, "{place}"]
+      - [route, to, "{place}"]
+      - [is, there, "{place}"]
+      - [nearest, "{place}"]
+      - { words: [where, get, buffed], place: healer }
+      - { words: [where, buffed], place: healer }
+      - { words: [where, healed], place: healer }
+      - { words: [where, save], place: kafra }
+      - { words: [where, change, job], place: jobmaster }
+    block: ["@past", "@thirdPerson", "@negation", "@opinion", level, levels, hunt, farm, sell, castle, best, going, doing]
+
+  - id: level
+    form: question
+    you: true
+    entities: {}
+    ask: level
+    groups:
+      - [what, level, you]
+      - [your, level]
+      - [how, high, you]
+      - [how, high, your]
+      - [level, are, you]
+      - [are, you, max, level]
+      - [what, base, you]
+      - [are, you, "{number}"]
+      - { words: [what, job, you], ask: job }
+      - { words: [what, class, you], ask: job }
+      - { words: [your, job], ask: job }
+      - { words: [your, class], ask: job }
+      - { words: [which, job, you], ask: job }
+      - { words: [job, level, you], ask: jobLevel }
+      - { words: [what, job, level, you], ask: jobLevel }
+      - { words: [your, job, level], ask: jobLevel }
+      - { words: [you, trans], ask: trans }
+      - { words: [you, transcendent], ask: trans }
+    whole: ["level ?", "your level ?", "level you ?", "what level ?", "what level", "level", "level please", "your level", "your level please",
+      { text: "job level ?", ask: jobLevel }, { text: "your job level ?", ask: jobLevel },
+      { text: "what job", ask: job }, { text: "what job ?", ask: job }, { text: "what class", ask: job }, { text: "what class ?", ask: job }, { text: "job ?", ask: job }, { text: "class ?", ask: job }]
+    block: ["@firstPerson", "@past", "@thirdPerson", "@opinion", "@negation", guild, party, need, needs, for, reach, get, until, monster, mob, map, dungeon, refine, gear, weapon, skill, card, cards, will, would, be, going]
+
+  - id: gear
+    form: either
+    markers: [check, show, see, let]
+    you: true
+    entities: { part: optional }
+    ask: unspecified
+    groups:
+      - [what, you, using]
+      - [what, you, use]
+      - [what, you, wearing]
+      - [what, you, wear]
+      - [what, you, have, on]
+      - [what, you, equipped]
+      - [what, is, your, "{part}"]
+      - [what, your, "{part}"]
+      - [what, "{part}", you, using]
+      - [what, "{part}", you, use]
+      - [what, "{part}", you, have]
+      - [what, "{part}", you, got]
+      - [what, "{part}", is, that]
+      - [what, "{part}", that]
+      - [what, "{part}", those]
+      - [you, using, "{part}"]
+      - [which, "{part}", you]
+      - [check, "{part}"]
+      - [show, "{part}"]
+      - [show, me, your, "{part}"]
+      - [see, your, "{part}"]
+      - [what, in, your, "{part}"]
+      - [is, that, "{refine}"]
+      - [is, your, "{part}", "{refine}"]
+      - [is, your, "{part}", refined]
+      - [how, refined, your, "{part}"]
+      - [what, refine, your, "{part}"]
+    whole: ["your {part} ?", "what {part} ?", "what {part}"]
+    block: ["@past", "@thirdPerson", "@negation", my, mine, myself, am, need, should, nice, cool, love, like, pretty, awesome, cute, wow, sell, buy, selling, buying, trade, price, much, cost, best, for, want, wanna, drop, drops, dropped, farm, get, make, craft, tonight]
+
+  - id: going
+    form: question
+    you: true
+    entities: {}
+    ask: going
+    groups:
+      - [where, you, going]
+      - [where, you, headed]
+      - [where, you, heading]
+      - [where, you, off, to]
+      - [where, you, go]
+      - [you, going, somewhere]
+      - { words: [what, you, doing], ask: doing }
+      - { words: [what, you, up, to], ask: doing }
+      - { words: [what, you, farm], ask: doing }
+      - { words: [what, you, hunt], ask: doing }
+      - { words: [where, are, you], ask: here }
+      - { words: [where, you, at], ask: here }
+      - { words: [where, you, now], ask: here }
+      - { words: [where, you, hunt], ask: here }
+      - { words: [which, map, you], ask: here }
+      - { words: [what, map, you], ask: here }
+    whole: ["going where ?", "where to ?", "where you going ?", "going where", "where to"]
+    block: ["@firstPerson", "@past", "@thirdPerson", "@negation", "@opinion", for, fun, tonight, tomorrow, later, weekend, life, usually, guild, should, do, does, from]
+
+  - id: bot
+    form: question
+    markers: [talking]
+    you: true
+    entities: {}
+    ask: bot
+    # Question order: "are you a bot" asks, "you are a bot" says (the lead's review of 2a). A message naming both a
+    # bot and a person ("are you real or bot") gets a neutral answer: polarity "either".
+    groups:
+      - { words: [are, you, bot], ordered: true }
+      - { words: [are, you, ai], ordered: true }
+      - { words: [are, you, npc], ordered: true }
+      - { words: [are, you, botting], ordered: true }
+      - { words: [are, you, script], ordered: true }
+      - { words: [are, you, robot], ordered: true }
+      - { words: [are, you, chatgpt], ordered: true }
+      - { words: [is, this, bot], ordered: true }
+      - [talking, to, bot]
+      - [you, bot, "?"]
+      - { words: [are, you, real], ask: human, ordered: true }
+      - { words: [are, you, human], ask: human, ordered: true }
+      - { words: [are, you, person], ask: human, ordered: true }
+      - { words: [are, you, player], ask: human, ordered: true }
+      - { words: [is, this, real, person], ask: human, ordered: true }
+      - { words: [talking, to, real, person], ask: human }
+      - { words: [person, behind, this], ask: human }
+      - { words: [anyone, playing, you], ask: human }
+      - { words: [anyone, playing, this], ask: human }
+      - { words: [you, human, "?"], ask: human }
+    whole: ["bot ?", "you bot ?", { text: "human ?", ask: human }, { text: "you real ?", ask: human }, { text: "real player ?", ask: human }, { text: "real ?", ask: human }, { text: "bot or not", ask: either }, { text: "bot or not ?", ask: either }]
+    block: ["@past", "@thirdPerson", "@negation", my, mine, myself, these, those, all, bots, guild, party, here, dumb, stupid, server, good, at, lol]
