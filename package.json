@@ -21,7 +21,7 @@
     "test:e2e": "node --test client/test/e2e-login.test.mjs",
     "test:siege": "node scripts/test-siege.mjs",
     "test:rathena": "node --test client/test/rathena.test.mjs",
-    "test:server": "node --test \"server/test/*.test.mjs\"",
+    "test:server": "node --test \"server/test/*.test.mjs\" \"server/fork/test/*.test.mjs\"",
     "audit:text": "node scripts/audit-text.mjs",
     "locale": "node server/locale/build.mjs",
     "audit:locale": "node server/locale/audit.mjs .bifrost/locale/en"

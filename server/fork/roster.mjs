@@ -5,6 +5,12 @@ import { botNameFor, fitIdentity, fittingName } from "./names.mjs"
 import { roleFor } from "./towns.mjs"
 
 /**
+ * The most world bots a host may run with the fork: 2,000 (the upstream's is 1,000). The names reach 2,100
+ * (names.mjs), and the town layout's roles lean toward hunting past the first 1,000 (towns.mjs `roleFor`).
+ */
+export const maxBots = 2000
+
+/**
  * Adjusts the saved bots `planRoster` keeps (`kept`, in place) and returns the names now spoken for:
  * - a bot from an older home layout takes the role the fork's layout deals it (towns.mjs `roleFor`), and so a new
  *   home after this;

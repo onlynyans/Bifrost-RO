@@ -1,0 +1,128 @@
+// @ts-check
+// The removal test (CONVENTIONS §1, "The fork is an add-on"): with the fork's folders gone, the owner's game loads,
+// plans and builds as his own, and his tests pass. Each check runs Node with scripts/fork/without-fork.mjs, which
+// makes every import of server/fork/ and scripts/fork/ fail as a missing file does ("gone"), or makes the fork's
+// entry throw while it loads ("broken"). The fork's own value is then the fork's function applied to his: so his
+// value is what the fork starts from, and nothing of the fork is left in it.
+//
+// What this cannot see: the fork's direct edits to his files that are not hooks (town pacing, the Undead Heal, Myu's
+// dozen, the path-finding fix, the second world's ports) still run under it; and nothing live (the game server,
+// bots signed in, the browser) is started.
+import assert from "node:assert/strict"
+import { spawnSync } from "node:child_process"
+import { mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import path from "node:path"
+import test from "node:test"
+import { pathToFileURL } from "node:url"
+import { planRoster } from "../../bots/builds.mjs"
+import { cityDistricts } from "../../bots/cities.mjs"
+import { botNames, homeLayout, townZones } from "../../bots/world.mjs"
+import { MAX_BOT_COUNT } from "../../bots/scale.mjs"
+import { itemTranslations } from "../../locale/item-translations.mjs"
+import { readItemInfo } from "../../locale/items.mjs"
+import { withForkItemTranslations } from "../locale/items.mjs"
+import { maxBots } from "../roster.mjs"
+import { forkHomeLayout, withForkDistricts, withForkTowns } from "../towns.mjs"
+
+const root = path.resolve(import.meta.dirname, "../../..")
+const hook = pathToFileURL(path.join(root, "scripts", "fork", "without-fork.mjs")).href
+
+/**
+ * Runs Node in `mode` with the fork hidden.
+ * @param {"gone" | "broken"} mode
+ * @param {string[]} args
+ */
+function without(mode, args) {
+  const run = spawnSync(process.execPath, ["--import", hook, ...args], {
+    cwd: root, encoding: "utf8", maxBuffer: 1 << 28, windowsHide: true,
+    env: { ...process.env, BIFROST_WITHOUT_FORK: mode, NODE_TEST_CONTEXT: undefined },
+  })
+  return { status: run.status, stdout: run.stdout ?? "", stderr: `${run.stderr ?? ""}${run.error?.message ?? ""}` }
+}
+
+// A world the fork planned and saved, for the owner's code to plan again.
+const scratch = mkdtempSync(path.join(tmpdir(), "bifrost-removal-"))
+const savedFile = path.join(scratch, "bots.json")
+const saved = planRoster(300).map(bot => ({ ...bot, ready: true }))
+writeFileSync(savedFile, JSON.stringify(saved))
+const probes = Object.fromEntries((/** @type {const} */ (["gone", "broken"])).map(mode => {
+  const run = without(mode, [path.join("scripts", "fork", "removal-probe.mjs"), savedFile])
+  return [mode, run]
+}))
+rmSync(scratch, { recursive: true, force: true })
+const removed = JSON.parse(probes.gone.stdout || "{}")
+
+test("without the fork, the owner's modules load, and a fork that throws while loading is turned off with one line", () => {
+  assert.equal(probes.gone.status, 0, probes.gone.stderr)
+  assert.ok(!/Bifrost fork: off/.test(probes.gone.stderr), "a removed fork is not reported as broken")
+  assert.equal(probes.broken.status, 0, probes.broken.stderr)
+  assert.match(probes.broken.stderr, /Bifrost fork: off \(a broken fork \(the removal test\)\)/)
+  // A broken fork gives exactly what a removed one does.
+  assert.deepEqual(JSON.parse(probes.broken.stdout), removed)
+})
+
+test("without the fork, his lists are his: the fork's own are its functions applied to them", () => {
+  assert.equal(homeLayout, forkHomeLayout(removed.homeLayout))
+  assert.deepEqual(townZones, withForkTowns(removed.townZones))
+  assert.ok(!removed.townZones.some(zone => "extra" in zone || "weight" in zone), "no spot of the fork's")
+  assert.deepEqual(cityDistricts, withForkDistricts(structuredClone(removed.cityDistricts)))
+  assert.ok(!removed.cityDistricts.prontera.some(district => district.name === "South Avenue"))
+  assert.ok(removed.botNames.length < botNames.length && removed.botNames.every((name, index) => botNames[index] === name), "his names, the start of the fork's")
+  assert.equal(MAX_BOT_COUNT, maxBots)
+  assert.ok(removed.maxBots < maxBots, `his limit (${removed.maxBots})`)
+  const his = new Map(removed.itemTranslations.map(([id, lines]) => [id, new Map(lines)]))
+  assert.deepEqual(withForkItemTranslations(his), itemTranslations)
+})
+
+test("without the fork, item text follows his rule: his translation replaces the installed line", () => {
+  const table = Buffer.from('tbl = { [1864] = { identifiedDescriptionName = { "Installed English" } }, [1865] = { identifiedDescriptionName = { "?? ??? 5% ??." } } }')
+  const present = Object.fromEntries([...readItemInfo(table)].map(([id, entry]) => [id, entry.description]))
+  assert.deepEqual(present[1864], ["Installed English"], "with the fork, an English line stays")
+  assert.deepEqual(removed.itemText[1864], [itemTranslations.get(1864)?.get(0)])
+})
+
+test("without the fork, a new world is planned on his towns, names and layout", () => {
+  const towns = new Set(removed.townZones.map(zone => `${zone.map}:${zone.x}:${zone.y}`))
+  const forkOnly = townZones.filter(zone => !towns.has(`${zone.map}:${zone.x}:${zone.y}`)).map(zone => `${zone.map}:${zone.x}:${zone.y}`)
+  assert.ok(forkOnly.length > 0)
+  const names = new Set(removed.botNames)
+  assert.equal(removed.roster.length, 1000)
+  for (const bot of removed.roster) {
+    assert.equal(bot.layout, removed.homeLayout)
+    assert.ok(names.has(bot.name), `${bot.name} is one of his names`)
+    assert.ok(!forkOnly.includes(`${bot.home.map}:${bot.home.x}:${bot.home.y}`), `${bot.name} lives at one of the fork's spots`)
+  }
+})
+
+test("without the fork, a world the fork saved is planned again on his layout, each bot keeping its account, name, job and role", () => {
+  assert.equal(removed.replanned.length, saved.length)
+  removed.replanned.forEach((bot, index) => {
+    const before = saved[index]
+    assert.deepEqual([bot.username, bot.name, bot.job, bot.role, bot.sex], [before.username, before.name, before.job, before.role, before.sex])
+    assert.equal(bot.layout, removed.homeLayout)
+    if (bot.home.map !== before.home.map) assert.equal(bot.relocate, true, `${bot.name} moves, so it is set up again`)
+  })
+})
+
+test("without the fork, `npm start` loads (host --help), and his server tests pass", () => {
+  for (const mode of /** @type {const} */ (["gone", "broken"])) {
+    const help = without(mode, [path.join("scripts", "host.mjs"), "--help"])
+    assert.equal(help.status, 0, help.stderr)
+    assert.match(help.stdout, /1 to 1000;/, `${mode}: his bot limit in the help`)
+  }
+  const his = readdirSync(path.join(root, "server", "test")).filter(name => name.endsWith(".test.mjs")).map(name => path.join("server", "test", name))
+  assert.ok(his.length > 30 && !his.some(name => path.basename(name).startsWith("fork-")))
+  const run = without("gone", ["--test", "--test-reporter=spec", ...his])
+  assert.equal(run.status, 0, `his tests fail without the fork:\n${run.stdout.split("\n").filter(line => /^✖|not ok|Error/.test(line)).slice(0, 40).join("\n")}${run.stderr}`)
+  assert.match(run.stdout, /ℹ fail 0/)
+})
+
+test("his type check never reaches the fork's files, so deleting them cannot break it", () => {
+  const compiler = path.join(root, "node_modules", "typescript", "bin", "tsc")
+  const run = spawnSync(process.execPath, [compiler, "--noEmit", "--listFiles", "-p", "tsconfig.json"], { cwd: root, encoding: "utf8", windowsHide: true })
+  assert.equal(run.status, 0, run.stdout)
+  const files = run.stdout.split(/\r?\n/).map(line => line.replaceAll("\\", "/"))
+  assert.ok(files.some(file => file.endsWith("/server/bots/world.mjs")), "his list is checked")
+  assert.deepEqual(files.filter(file => file.includes("/server/fork/") || file.includes("/scripts/fork/")), [])
+})

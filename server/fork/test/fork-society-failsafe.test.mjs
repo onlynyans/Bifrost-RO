@@ -7,7 +7,7 @@ import assert from "node:assert/strict"
 import { existsSync, mkdirSync, readdirSync } from "node:fs"
 import path from "node:path"
 import test from "node:test"
-import { faultLimit, start } from "../fork/society/index.mjs"
+import { faultLimit, start } from "../society/index.mjs"
 import { FakeBot, tempRoot, writeLocale, writeSettings } from "./fork-society-fakes.mjs"
 
 const playing = { townTalk: true, playUnreviewed: true }
@@ -115,7 +115,7 @@ test("one writer: a second bot process finds the lock, runs the fix alone and wr
   const logged = []
   const holder = await layerOver([first], root)
   // The same process id holds the lock, so the second layer is told the holder is another, live process.
-  const { createStore } = await import("../fork/society/store.mjs")
+  const { createStore } = await import("../society/store.mjs")
   assert.equal(await createStore(root, { pid: process.pid + 1, alive: () => true }).takeLock(), false)
   const follower = await start({ bots: [second, other], humanMaps: new Set(), names: new Set(), root, log: message => logged.push(message), timers: false, lockAs: { pid: process.pid + 1, alive: () => true } })
   assert.equal(follower.live().mode, "noLock")

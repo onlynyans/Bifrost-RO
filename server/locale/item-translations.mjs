@@ -6,8 +6,7 @@
 // Item 1864 and 13409 name skills and effects that exist only on this server; the wording follows the
 // Korean names literally.
 
-import { withForkItemTranslations } from "../fork/items.mjs"
-
+const fork = await import(new URL("../fork/upstream.mjs", import.meta.url).href).then(module => module.hooks, error => { if (error?.code !== "ERR_MODULE_NOT_FOUND") console.warn(`Bifrost fork: off (${error?.message ?? error})`) }) // Bifrost fork: its own item text joins the table below (server/fork/upstream.mjs); without it, his own.
 const mineral = "Take it to the Mysterious Person and you may receive something special."
 const eggScroll = "They say various wondrous items come out when it is used."
 const hours = count => `A box that yields a %s commemorative coin. Note that the coin lasts ${count} after the box is opened.`
@@ -31,8 +30,7 @@ const cakeBox = (amount, size, weight) => ({
   15: `Weight : ${weight}`,
 })
 
-// Bifrost fork: its own translations for the iRO client's item table are added to these (fork/items.mjs).
-export const itemTranslations = withForkItemTranslations(new Map(Object.entries({
+export const itemTranslations = new Map(Object.entries({
   1864: {
     0: "A knuckle said to have been used by an ancient hero.",
     1: "Its structure seems different from ordinary knuckles, but it is specialized in subduing enemies in a single blow.",
@@ -117,4 +115,5 @@ export const itemTranslations = withForkItemTranslations(new Map(Object.entries(
   300643: { 0: "Reduces variable cast time by 5%." },
   // The link markup around the Ninja entry is broken in the client table and leaves "[Ninja<INFO]>alberta.gat,168,138,0,100,0,0".
   25098: { 10: "[Ninja]" },
-}).map(([id, lines]) => [Number(id), new Map(Object.entries(lines).map(([line, text]) => [Number(line), text]))])))
+}).map(([id, lines]) => [Number(id), new Map(Object.entries(lines).map(([line, text]) => [Number(line), text]))]))
+fork?.withForkItemTranslations(itemTranslations) // Bifrost fork: its translations for the iRO client's own item table, added in place (fork/locale/items.mjs).

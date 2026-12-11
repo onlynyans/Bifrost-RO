@@ -3,16 +3,16 @@
 // place and speaker facts are worked out from plain views.
 import assert from "node:assert/strict"
 import test from "node:test"
-import { jobs, roles } from "../bots/builds.mjs"
-import { cityDistricts } from "../bots/cities.mjs"
-import { kafras, toolDealers } from "../bots/errands.mjs"
-import { createLife } from "../world/life.mjs"
-import { weatherForMap } from "../../client/render/weather.mjs"
-import { loadContent } from "../fork/society/cards.mjs"
+import { jobs, roles } from "../../bots/builds.mjs"
+import { cityDistricts } from "../../bots/cities.mjs"
+import { kafras, toolDealers } from "../../bots/errands.mjs"
+import { createLife } from "../../world/life.mjs"
+import { weatherForMap } from "../../../client/render/weather.mjs"
+import { loadContent } from "../society/cards.mjs"
 import {
   districtAt, families, featuresNamed, holds, levelBand, lifeValues, placeFacts, recentFor, speakerFacts, vocabulary,
   voiceOf, weatherKinds,
-} from "../fork/society/facts.mjs"
+} from "../society/facts.mjs"
 
 const content = await loadContent()
 const { places } = content

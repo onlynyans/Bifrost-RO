@@ -1,10 +1,7 @@
 // @ts-check
 // World-wide Pre-Renewal Rune-Midgarts distribution (80 verified maps: 22 towns, 16 fields, 43 dungeons)
 // and 1,050 unique classic RPG/RO player names so up to 1,000 bots populate every city and dungeon naturally.
-// Bifrost fork: its own town layout (fork/towns.mjs) and names (fork/names.mjs) reshape the lists below through
-// one-line hooks, so this file stays as its owner writes it.
-import { forkHomeLayout, homeScore, withForkTowns } from "../fork/towns.mjs"
-import { withForkNames } from "../fork/names.mjs"
+const fork = await import(new URL("../fork/upstream.mjs", import.meta.url).href).then(module => module.hooks, error => { if (error?.code !== "ERR_MODULE_NOT_FOUND") console.warn(`Bifrost fork: off (${error?.message ?? error})`) }) // Bifrost fork: its town layout and names reshape the lists below (server/fork/upstream.mjs); without it, his own.
 
 // Original 24 names stay first so existing saved rosters and tests keep exact indices 0..23.
 const originalNames = [
@@ -82,7 +79,8 @@ function buildBotNames(target = 1050) {
   return list
 }
 
-export const botNames = withForkNames(buildBotNames(1050), { written: [...originalNames, ...classicNames], prefixes, extraPrefixes, suffixes, extraSuffixes })
+export const botNames = buildBotNames(1050)
+if (fork) botNames.splice(0, botNames.length, ...fork.withForkNames(botNames, { written: [...originalNames, ...classicNames], prefixes, extraPrefixes, suffixes, extraSuffixes })) // Bifrost fork: names past 1,050 for up to 2,000 bots (fork/names.mjs).
 
 /**
  * Names for battleground bots: the same syllables as the world's names, in pairs the world's list never reaches,
@@ -120,7 +118,7 @@ export function battlegroundNames(count) {
 }
 
 // Verified walkable town districts across Rune-Midgarts (every coordinate verified in map_cache.dat).
-export const townZones = withForkTowns([
+export const townZones = [
   // Prontera spread across six distinct districts so bots explore the whole capital instead of piling on the fountain.
   { map: "prontera", x: 156, y: 185, radius: 14, kind: "town", hub: true },
   { map: "prontera", x: 156, y: 280, radius: 14, kind: "town", hub: true },
@@ -150,7 +148,8 @@ export const townZones = withForkTowns([
   { map: "niflheim", x: 202, y: 174, radius: 16, kind: "town" },
   { map: "umbala", x: 97, y: 153, radius: 14, kind: "town" },
   { map: "moscovia", x: 223, y: 184, radius: 14, kind: "town" },
-])
+]
+if (fork) townZones.splice(0, townZones.length, ...fork.withForkTowns(townZones)) // Bifrost fork: its own town layout in place of the list above (fork/towns.mjs).
 
 // Verified walkable Pre-Renewal fields (16) and classic dungeons (43) = 59 hunting zones. `level` is the level of
 // its monsters: four in five of those that live there are this level or lower (npc/pre-re/mobs and db/pre-re/
@@ -219,7 +218,7 @@ export const huntZones = [
   { map: "ra_san01", x: 140, y: 135, radius: 24, kind: "dungeon", level: 62 },
 ]
 
-const nonPronteraTowns = townZones.filter(z => !z.hub && !z.extra)
+const nonPronteraTowns = townZones.filter(z => !z.hub && !z.extra) // Bifrost fork: a town's extra spots (fork/towns.mjs) are not its one spot; his zones have none.
 const pronteraHubs = townZones.filter(z => z.hub)
 
 /**
@@ -228,7 +227,7 @@ const pronteraHubs = townZones.filter(z => z.hub)
  * while jobs came round every 21, so every town got one job only (all Bards in Payon, all Assassin Crosses in
  * Geffen); layout 2 deals homes by job (`placeHome`).
  */
-export const homeLayout = forkHomeLayout(3)
+export const homeLayout = fork?.forkHomeLayout(3) ?? 3 // Bifrost fork: the fork's layout number joins his (fork/towns.mjs).
 
 const zoneKey = zone => `${zone.map}:${zone.x}:${zone.y}`
 
@@ -279,7 +278,7 @@ export function placeHome(index, role, job, load, level = 99) {
       // sets of jobs that never met (Payon and Geffen one, Amatsu the other).
       const jitter = (Math.imul(index + 1, 2654435761) ^ Math.imul(order + 1, 40503)) >>> 0
       // Six Prontera districts at 0.5 weight each equal 3.0 towns total, keeping Prontera lively without agglomerating.
-      const score = homeScore(candidate, entry, job, jitter)
+      const score = fork?.homeScore(candidate, entry, job, jitter) ?? entry.total / (candidate.hub ? 0.5 : 1) + 2 * (entry.jobs.get(job) ?? 0) + (jitter / 4294967296) * 0.9 // Bifrost fork: the fork's spots fill by weight (fork/towns.mjs).
       if (score < bestScore) {
         zone = candidate
         bestScore = score

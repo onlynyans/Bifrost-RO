@@ -8,12 +8,12 @@ import assert from "node:assert/strict"
 import { readFileSync, writeFileSync } from "node:fs"
 import path from "node:path"
 import test from "node:test"
-import { roles } from "../bots/builds.mjs"
-import { lines } from "../bots/social.mjs"
-import { errandPools, loadContent } from "../fork/society/cards.mjs"
-import { createFix } from "../fork/society/fix.mjs"
-import { start } from "../fork/society/index.mjs"
-import { parseRecords } from "../fork/society/log.mjs"
+import { roles } from "../../bots/builds.mjs"
+import { lines } from "../../bots/social.mjs"
+import { errandPools, loadContent } from "../society/cards.mjs"
+import { createFix } from "../society/fix.mjs"
+import { start } from "../society/index.mjs"
+import { parseRecords } from "../society/log.mjs"
 import { contentCopy, FakeBot, handClock, tempRoot, writeLocale, writeSettings } from "./fork-society-fakes.mjs"
 
 const content = await loadContent()
@@ -148,7 +148,7 @@ test("Town talk on: his idle line is swapped for a fitting card, and a listener 
   assert.ok(bot.spoken.some(line => /Jellopy in the fountain/.test(line)), "with the install's own name for the item")
   assert.ok(!bot.spoken.includes("Just topped off my pots, ready to head out."), "a retired line of his is never chosen")
   // A thought of several messages: the first takes his line's place, and the rest follow it in order.
-  const bag = /** @type {import("../fork/society/cards.mjs").Card} */ (content.cards.get("sample.thought.bag"))
+  const bag = /** @type {import("../society/cards.mjs").Card} */ (content.cards.get("sample.thought.bag"))
   const written = bag.beats[0].say.map(variant => variant.map(message => message.text.replace("{town}", "Prontera")))
   const said = thoughts.find(thought => thought.length > 1)
   assert.ok(said && written.some(variant => JSON.stringify(variant) === JSON.stringify(said)), `the whole thought, in order: ${JSON.stringify(said)}`)

@@ -1,10 +1,10 @@
-// The fork's own item text (server/fork/items.mjs) through the upstream's reader (locale/items.mjs): a translation
+// The fork's own item text (server/fork/locale/items.mjs) through the upstream's reader (locale/items.mjs): a translation
 // only fills a line the installed table left untranslated, and the fork's lines for the iRO client's table are there.
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { itemTranslations } from "../locale/item-translations.mjs"
-import { readItemInfo } from "../locale/items.mjs"
-import { keptTranslation, replacesEnglish } from "../fork/items.mjs"
+import { itemTranslations } from "../../locale/item-translations.mjs"
+import { readItemInfo } from "../../locale/items.mjs"
+import { keptTranslation, replacesEnglish } from "../locale/items.mjs"
 
 const korean = Buffer.from([0xb0, 0xed, 0xb4, 0xeb]).toString("latin1") // two Hangul syllables in CP949
 

@@ -7,17 +7,17 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import path from "node:path"
 import test from "node:test"
-import { chatMessage } from "../../client/protocol.mjs"
-import { emotes, levelOf, roles } from "../bots/builds.mjs"
-import { facingDirection } from "../bots/navigation.mjs"
-import { giverOf, questDone, questFailed } from "../bots/quests.mjs"
-import { lines } from "../bots/social.mjs"
-import { routineRole } from "../bots/world.mjs"
-import { errandPools } from "../fork/society/cards.mjs"
-import { interruptions, replyReach } from "../fork/society/perform.mjs"
-import { atomicJson } from "../world/store.mjs"
+import { chatMessage } from "../../../client/protocol.mjs"
+import { emotes, levelOf, roles } from "../../bots/builds.mjs"
+import { facingDirection } from "../../bots/navigation.mjs"
+import { giverOf, questDone, questFailed } from "../../bots/quests.mjs"
+import { lines } from "../../bots/social.mjs"
+import { routineRole } from "../../bots/world.mjs"
+import { errandPools } from "../society/cards.mjs"
+import { interruptions, replyReach } from "../society/perform.mjs"
+import { atomicJson } from "../../world/store.mjs"
 
-const root = path.resolve(import.meta.dirname, "../..")
+const root = path.resolve(import.meta.dirname, "../../..")
 const source = readFileSync(path.join(root, "server", "bots.mjs"), "utf8").replace(/\r\n/g, "\n")
 const session = readFileSync(path.join(root, "client", "session.mjs"), "utf8").replace(/\r\n/g, "\n")
 /** His Bot class, from its first line to the end of `runBots`. */

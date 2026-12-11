@@ -11,9 +11,9 @@ import { test } from "node:test"
 import { parse } from "yaml"
 import {
   botCount, checkoutOf, configProblems, crowdRefusal, hostPorts, hostWebPort, isLauncherOf, ports, project, samePath, worldEnv,
-} from "../../scripts/fork/test-world.mjs"
+} from "../../../scripts/fork/test-world.mjs"
 
-const root = path.resolve(import.meta.dirname, "..", "..")
+const root = path.resolve(import.meta.dirname, "../../..")
 const testPorts = { BIFROST_LOGIN_PORT: "16900", BIFROST_CHAR_PORT: "16121", BIFROST_MAP_PORT: "15121" }
 
 // Compose's own interpolation, for the forms compose.yml uses: ${NAME}, ${NAME:-default} and $$.
@@ -137,7 +137,7 @@ test("a second Compose project names its own images and never retags the host's"
   const before = process.env.COMPOSE_PROJECT_NAME
   process.env.COMPOSE_PROJECT_NAME = project
   try {
-    const { localImages, prepareImages, registry } = await import("../images.mjs?second-world")
+    const { localImages, prepareImages, registry } = await import("../../images.mjs?second-world")
     assert.deepEqual({ ...localImages }, { db: "bifrost-test-db", game: "bifrost-test-game" })
     // Neither image is there yet, and the registry has only the first world's names, so the second world builds
     // its own (from Docker's cache when its rathena/ matches).
@@ -154,12 +154,12 @@ test("a second Compose project names its own images and never retags the host's"
     if (before === undefined) delete process.env.COMPOSE_PROJECT_NAME
     else process.env.COMPOSE_PROJECT_NAME = before
   }
-  const { localImages } = await import("../images.mjs")
+  const { localImages } = await import("../../images.mjs")
   assert.deepEqual({ ...localImages }, { db: "bifrost-db", game: "bifrost-game" })
 })
 
 test("the page and the bots find the login server by ?login= in their address, 6900 otherwise", async t => {
-  const { GameSession } = await import("../../client/session.mjs")
+  const { GameSession } = await import("../../../client/session.mjs")
   const opened = []
   const previous = { WebSocket: globalThis.WebSocket, location: globalThis.location }
   globalThis.WebSocket = class {
