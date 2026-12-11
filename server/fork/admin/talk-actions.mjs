@@ -100,7 +100,12 @@ function cardRow(card, struck) {
   return {
     id: card.id, file: card.file, his: Boolean(card.pool), pool: card.pool, tier: card.tier, moment: card.moment, reviewed: card.reviewed === true,
     retired: card.retired, elsewhere: card.elsewhere, needs, struck: struck.has(card.id),
-    beats: (card.beats ?? []).map((/** @type {any} */ beat) => ({ who: beat.who, say: (beat.say ?? []).map(messagesOf), emote: beat.emote, wait: beat.wait })),
+    beats: (card.beats ?? []).map((/** @type {any} */ beat) => ({
+      who: beat.who, say: (beat.say ?? []).map(messagesOf), emote: beat.emote, wait: beat.wait,
+      // Who says each variant: the voices or leanings it was written for, "neutral" for a flat line any voice may say,
+      // or nothing for an ordinary one (said by the first seventeen voices), so the host can see which voice says what.
+      voices: (beat.say ?? []).map((/** @type {any} */ variant) => (Array.isArray(variant?.voices) ? [...variant.voices] : variant?.neutral === true ? ["neutral"] : [])),
+    })),
   }
 }
 
@@ -243,7 +248,10 @@ export function createTalkActions(root, { now = Date.now, alive = isAlive, conte
         checkedAt: contentSeen.at,
         counts: {
           cards: cards.length, written: written.length, his: cards.length - written.length,
-          unchecked: written.filter(card => !card.reviewed).length, retired: cards.filter(card => card.retired).length, struck: file.struck.length,
+          // Held cards (retired written ones) are counted apart from those waiting for review, and his retired lines
+          // apart from the written ones, so neither total hides inside the other.
+          unchecked: written.filter(card => !card.reviewed && !card.retired).length, held: written.filter(card => card.retired).length,
+          retired: cards.filter(card => card.his && card.retired).length, struck: file.struck.length,
         },
         refused: content.refused, errors: content.errors.map(describe), warnings: content.warnings.map(describe),
         untagged: untaggedLines(hisLines(lines, roles), content.upstreamByText),

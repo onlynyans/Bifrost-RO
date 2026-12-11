@@ -54,6 +54,7 @@ const tallyWords = {
 const settingWords = {
   townTalk: "The Town talk switch", fixedGapSeconds: "The fixed gap", noRepeatMinutes: "The time before a line repeats", exchangeShare: "The share of conversations",
   playUnreviewed: "Playing unchecked lines", logDays: "The days the record is kept", logMegabytes: "The record's size",
+  siegeSchedule: "The War of Emperium's weekly hours", siegeTimeZone: "The game server's time zone",
 }
 
 let live       // the last answer of each kind
@@ -102,6 +103,7 @@ function readForm() {
   return {
     townTalk: $("set-on").checked, fixedGapSeconds: $("set-pace-fixed").checked ? numberIn("set-gap") : 0, noRepeatMinutes: numberIn("set-repeat"),
     exchangeShare: share === null ? null : Math.round(share * 10) / 1000, playUnreviewed: $("set-unchecked").checked, logDays: numberIn("set-days"), logMegabytes: numberIn("set-megabytes"),
+    siegeSchedule: $("set-siege").value.trim(), siegeTimeZone: $("set-siege-zone").value.trim(),
   }
 }
 function fillForm(settings) {
@@ -115,6 +117,8 @@ function fillForm(settings) {
   $("set-unchecked").checked = settings.playUnreviewed === true
   $("set-days").value = settings.logDays
   $("set-megabytes").value = settings.logMegabytes
+  $("set-siege").value = settings.siegeSchedule
+  $("set-siege-zone").value = settings.siegeTimeZone
   $("settings-problems").hidden = true
 }
 const formChanged = () => filledForm !== "" && JSON.stringify(readForm()) !== filledForm
@@ -279,13 +283,14 @@ async function readContent() {
 }
 
 function cardEntry(card) {
-  const tags = [card.struck && "struck", card.retired && "never chosen by Town talk", !card.his && !card.reviewed && "not checked yet", card.his && "original bot line"].filter(Boolean)
+  const tags = [card.struck && "struck", card.retired && "never chosen by Town talk", !card.his && !card.reviewed && !card.retired && "not checked yet", card.his && "original bot line"].filter(Boolean)
   const several = card.beats.length > 1 || card.moment === "exchange"
   const says = card.beats.flatMap(beat => {
     const acts = [beat.emote && `emote: ${beat.emote}`, Number.isFinite(beat.wait) && `after ${beat.wait} s`].filter(Boolean).join(", ")
     const who = several ? `${String(beat.who).toUpperCase()}: ` : ""
     // A variant is one message, or up to three sent in a row.
-    const variants = beat.say.map(messages => messages.join(" / "))
+    // Each variant names the voices that say it: [neutral] for a flat line any voice may say, none for an ordinary one.
+    const variants = beat.say.map((messages, index) => `${beat.voices?.[index]?.length ? `[${beat.voices[index].join(", ")}] ` : ""}${messages.join(" / ")}`)
     return variants.length ? variants.map((text, index) => `${index ? "or: " : who}${text}${!index && acts ? ` (${acts})` : ""}`) : [`${who}(${acts || "no words"})`]
   })
   const notes = [`said for: ${momentWords[card.moment] ?? card.moment}`, `tier: ${card.tier}`, card.needs.length ? `needs: ${card.needs.join("; ")}` : "needs nothing of the place or the speaker", card.retired && `never chosen because: ${card.retired}`, `file: ${card.file}`].filter(Boolean)
@@ -295,7 +300,7 @@ function cardEntry(card) {
 function drawContent() {
   if (!content) return
   const { counts } = content
-  $("content-summary").textContent = `${count(counts.cards, "card")}: ${count(counts.written, "line")} written for Town talk (${counts.unchecked} not checked yet) and ${count(counts.his, "original bot line")} (${counts.retired} never chosen by Town talk). ${counts.struck} struck. Read from the content files.`
+  $("content-summary").textContent = `${count(counts.cards, "card")}: ${count(counts.written, "line")} written for Town talk (${counts.unchecked} not checked yet, ${counts.held} held back and never chosen) and ${count(counts.his, "original bot line")} (${counts.retired} of them never chosen by Town talk). ${counts.struck} struck. Read from the content files.`
   list("content-errors", content.errors, "No file is refused.")
   list("content-untagged", content.untagged.map(line => `${line.pool}: ${line.text}`), "Every original bot line is tagged.")
   const unread = live?.process.running && live.state.settingsProblems?.includes(struckUnread)

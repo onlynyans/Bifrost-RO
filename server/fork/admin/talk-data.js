@@ -8,8 +8,8 @@
 /** Where the admin page keeps the token for this tab (server/admin-ui/admin.js). */
 export const tokenKey = "bifrost-admin-token"
 
-/** The seven settings, by the names the settings file uses (server/fork/society/settings.mjs). */
-export const settingNames = Object.freeze(["townTalk", "fixedGapSeconds", "noRepeatMinutes", "exchangeShare", "playUnreviewed", "logDays", "logMegabytes"])
+/** The nine settings, by the names the settings file uses (server/fork/society/settings.mjs). */
+export const settingNames = Object.freeze(["townTalk", "fixedGapSeconds", "noRepeatMinutes", "exchangeShare", "playUnreviewed", "logDays", "logMegabytes", "siegeSchedule", "siegeTimeZone"])
 
 /**
  * The admin token of this tab: from the address (#admin=...), which is then cleaned and remembered for the tab as

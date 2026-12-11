@@ -5,7 +5,7 @@
 // thought a second or two apart, longer after a long message, the way people type in chat. A script is worked out
 // whole before anything is said, so its length is known for the hold, and no exchange starts with a message the
 // game's chat would refuse. It must not reach into bots, read a clock or set a timer: play.mjs plays what it makes.
-import { linesFor } from "./lines.mjs"
+import { pickVariant, voiceIn } from "./lines.mjs"
 
 /** Between two beats when the card gives no wait, ms (spec 01, "The performer"). */
 export const beatGap = Object.freeze({ least: 2000, most: 4000 })
@@ -29,6 +29,8 @@ export const holdLimit = 12000
  * @property {number} messages  how many messages the beat has
  * @property {string} [text]
  * @property {string} [emote]  one of his emotes, by name, shown with the beat's first message
+ * @property {string} [voice]  the speaker's voice, for the talk log
+ * @property {boolean} [own]  whether the line was written for the speaker's voice or leaning
  * @typedef {{ steps: Step[], length: number }} Script  `length`: when the last step plays, ms after the first
  */
 
@@ -65,8 +67,10 @@ export function scriptOf(card, { fill, random, fits }) {
   let at = 0
   for (const [index, beat] of card.beats.entries()) {
     if (index > 0) at += beat.wait !== undefined ? beat.wait * 1000 : beatGap.least + Math.round(random() * (beatGap.most - beatGap.least))
-    const messages = beat.say.length ? linesFor(beat, fill, random) : []
-    if (!messages) return { problem: "unfilled" }
+    const picked = beat.say.length ? pickVariant(beat, fill, random) : { messages: /** @type {string[]} */ ([]), own: false }
+    if (!picked) return { problem: "unfilled" }
+    const { messages, own } = picked
+    const voice = voiceIn(fill.voices?.[beat.who])
     if (!messages.length) {
       steps.push({ at, who: beat.who, beat: index, message: 0, messages: 0, emote: beat.emote })
       continue
@@ -75,7 +79,7 @@ export function scriptOf(card, { fill, random, fits }) {
     for (const [part, text] of messages.entries()) {
       if (!fits(name, text)) return { problem: "tooLong" }
       if (part > 0) at += gapAfter(messages[part - 1].length)
-      steps.push({ at, who: beat.who, beat: index, message: part, messages: messages.length, text, emote: part === 0 ? beat.emote : undefined })
+      steps.push({ at, who: beat.who, beat: index, message: part, messages: messages.length, text, emote: part === 0 ? beat.emote : undefined, voice, own })
     }
   }
   return { steps, length: at }

@@ -48,6 +48,8 @@
       <p><label>Conversations between two bots: <input id="set-exchanges" type="number" step="any"> % of the times bots speak (0 to 100)</label></p>
       <p><label><input id="set-unchecked" type="checkbox"> Play lines that nobody has checked yet</label> <span class="small">For a test world. On a world with players, leave it off.</span></p>
       <p><label>Keep the record of what players heard for <input id="set-days" type="number"> days (1 to 365)</label>, <label>and at most <input id="set-megabytes" type="number"> MB (1 to 10000)</label></p>
+      <p><label>The War of Emperium runs each week on <input id="set-siege" type="text" size="44"></label> <span class="small">As "tuesday 21-23, thursday 21-23, saturday 16-18" (rAthena's), or none. Lines say the day and hour from this.</span></p>
+      <p><label>on the game server's clock, in the time zone <input id="set-siege-zone" type="text" size="16"></label> <span class="small">UTC unless the game server was given another.</span></p>
       <p><button type="submit">Save settings</button> <button id="settings-undo" type="button">Undo changes</button> <span id="settings-status" class="small"></span></p>
       <ul id="settings-problems" class="problem" hidden></ul>
     </form>

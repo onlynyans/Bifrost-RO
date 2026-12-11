@@ -38,6 +38,8 @@ const textKinds = new Set(["idle", "card", "errand"])
  * @property {string} [card]  the card's id
  * @property {number} [beat]  which beat of the card, from 0
  * @property {number} [part]  which message of the beat, from 0, when the beat is a thought of several messages
+ * @property {string} [voice]  for a card's line: the speaker's voice
+ * @property {boolean} [own]  for a card's line: whether it was written for the speaker's voice, not the ordinary one
  * @property {string} [text]  kept only for the kinds in `textKinds`
  * @property {number} heard  how many players were within hearing
  * @property {string} [dropped]  why it wasn't said: place (the fix), notDue, nothingFit, busy, tooLong, inExchange (the
@@ -107,7 +109,7 @@ export function createTalkLog({ perMap = logDefaults.perMap, perMapDay = logDefa
       const record = {
         v: recordVersion, play: Math.round(kept.play), at: kept.at, map: kept.map, x: kept.x, y: kept.y, district: kept.district, username: kept.username, name: kept.name,
         kind: kept.kind, pool: kept.pool, moment: kept.moment, card: kept.card, beat: kept.beat, part: kept.part, text: kept.dropped ? undefined : kept.text, heard: kept.heard,
-        nothingFit: kept.dropped ? true : undefined, added: kept.added, why: kept.why,
+        nothingFit: kept.dropped ? true : undefined, added: kept.added, why: kept.why, voice: kept.voice, own: kept.own,
       }
       const file = `talk/${folderOf(kept.map)}/${dayOf(kept.at)}.jsonl`
       const waiting = pending.get(file)

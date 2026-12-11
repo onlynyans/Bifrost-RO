@@ -5,11 +5,13 @@
 // default, and a file that can't be read as JSON (cut off mid-save) keeps the settings read last, so a half-written
 // file never flips Town talk. It also holds the struck cards, which the host struck from the Town talk page and
 // which are never chosen again, and finds the game server's area_size, which sets how far chat is heard. It must
-// not read files or a clock: index.mjs passes the file's text every 5 seconds.
+// not read files or a clock: index.mjs passes the file's text every 5 seconds. The War of Emperium's weekly
+// schedule is rAthena's unless the host gives another (siege.mjs).
+import { knownZone, parseSchedule, rathenaSchedule } from "./siege.mjs"
 
 /**
  * @typedef {{ townTalk: boolean, fixedGapSeconds: number, noRepeatMinutes: number, exchangeShare: number, playUnreviewed: boolean,
- *   logDays: number, logMegabytes: number, struck: string[] }} Settings
+ *   logDays: number, logMegabytes: number, siegeSchedule: string, siegeTimeZone: string, struck: string[] }} Settings
  */
 
 /** The most card ids the struck list keeps; a list longer than any content is a mistake, and the rest is left out. */
@@ -34,6 +36,13 @@ export const settingsDefaults = Object.freeze({
   /** How long the record of what players heard is kept, and how large it may grow. */
   logDays: 7,
   logMegabytes: 200,
+  /**
+   * When the War of Emperium runs each week, for the siege slots and facts: rAthena's schedule unless the host
+   * changed theirs, written as "tuesday 21-23, thursday 21-23, saturday 16-18", or none for no weekly siege.
+   */
+  siegeSchedule: rathenaSchedule,
+  /** The game server's time zone, which its schedule runs on; the game server's image sets none, so UTC. */
+  siegeTimeZone: "UTC",
   /** The ids of cards the host struck: they are never chosen, and a struck card stops playing at once. */
   struck: Object.freeze([]),
 })
@@ -71,6 +80,13 @@ export function checkSettings(raw) {
       else if (ids.length !== value.length) problems.push("struck holds card ids as text; the rest is left out")
       if (ids.length > struckMost) problems.push(`struck holds at most ${struckMost} card ids; the rest is left out`)
       settings.struck = [...new Set(ids)].slice(0, struckMost)
+    } else if (key === "siegeSchedule") {
+      const read = parseSchedule(value)
+      if ("windows" in read) settings.siegeSchedule = /** @type {string} */ (value).trim()
+      else problems.push(`${read.problem}; using rAthena's`)
+    } else if (key === "siegeTimeZone") {
+      if (knownZone(value)) settings.siegeTimeZone = /** @type {string} */ (value)
+      else problems.push(`siegeTimeZone is a time zone such as UTC or Asia/Manila; using ${settingsDefaults.siegeTimeZone}`)
     } else if (Object.hasOwn(ranges, key)) {
       const name = /** @type {keyof typeof ranges} */ (key)
       const [low, high, whole] = ranges[name]

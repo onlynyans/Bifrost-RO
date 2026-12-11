@@ -10,10 +10,16 @@ import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { parseDocument } from "yaml"
 import { roles } from "../../bots/builds.mjs"
-import { features, placesFrom, placeTags, vocabulary, weatherKinds } from "./facts.mjs"
-import { checkLine } from "./lines.mjs"
+import { features, featuresNamed, placesFrom, placeTags, vocabulary, weatherKinds } from "./facts.mjs"
+import { checkLine, pluralOf } from "./lines.mjs"
 import { checkCards, checkNeeds, moments, tiers } from "./schema.mjs"
 import { holdLimit, longestRun } from "./script.mjs"
+import { voiceWords, voiceWordsSlack } from "./voices.mjs"
+
+/** At most this share of written variants may open with I, I'm, I'll, I'd or I've: a third did in the first batch. */
+export const iOpeningsMost = 0.2
+/** Phrases counted across the written content, so repetition shows (the lead's review of phase 1e). */
+export const countedPhrases = Object.freeze(["I always", "always", "I'd rather", "Every time", "honestly", "Ha!", "I-I", "Oh good"])
 
 export { moments, partnerReach, reservedKeys, tiers } from "./schema.mjs"
 
@@ -39,6 +45,8 @@ const sheetFeatures = new Set(Object.keys(features).filter(id => id !== "kafra" 
  * @property {Problem[]} warnings
  * @property {string[]} refused
  * @property {number} longestRepeat  the longest window any card asks for, ms
+ * @property {{ variants: number, iOpenings: number, phrases: Record<string, number> }} style  counts over the written
+ *   cards that play (not his lines, not the samples, not retired ones), for the Town talk page and the content check
  */
 
 const isMap = (/** @type {unknown} */ value) => value !== null && typeof value === "object" && !Array.isArray(value)
@@ -102,7 +110,7 @@ export function checkContent(files) {
   for (const file of parsed.filter(entry => entry.kind !== "towns")) {
     const error = (/** @type {string} */ where, /** @type {string} */ message) => errors.push({ file: file.name, where, message })
     const warn = (/** @type {string} */ where, /** @type {string} */ message) => warnings.push({ file: file.name, where, message })
-    const found = file.kind === "upstream" ? checkUpstream(file.data, file.name, context, error, warn) : checkCards(file.data, file.name, context, error)
+    const found = file.kind === "upstream" ? checkUpstream(file.data, file.name, context, error, warn) : checkCards(file.data, file.name, context, error, warn)
     for (const card of found) {
       const earlier = cards.get(card.id)
       if (earlier && earlier.file !== file.name) error(`card ${card.id}`, `id already used in ${earlier.file}`)
@@ -110,6 +118,7 @@ export function checkContent(files) {
     if (!failed(file.name)) for (const card of found) cards.set(card.id, card)
   }
   for (const problem of checkUnreachable(cards, places)) warnings.push(problem)
+  const style = styleOf(cards, warnings)
   for (const card of cards.values()) {
     const longest = card.moment === "exchange" ? longestRun(card) : 0
     if (longest > holdLimit) {
@@ -126,7 +135,44 @@ export function checkContent(files) {
     longestRepeat = Math.max(longestRepeat, card.repeat)
   }
   const refused = [...new Set(errors.map(problem => problem.file))]
-  return { cards, byMoment, upstreamByText, places, errors, warnings, refused, longestRepeat }
+  return { cards, byMoment, upstreamByText, places, errors, warnings, refused, longestRepeat, style }
+}
+
+/** The words of a message, slots counted as one word. @param {string} text */
+const wordsOf = text => text.replace(/\{[^}]*\}/g, "X").split(/\s+/).filter(word => /[A-Za-z0-9]/.test(word)).length
+
+/**
+ * Counts over the written cards that play, and warnings for what the review of phase 1e asked the check to flag: a
+ * variant written for one of the ten newer voices that runs outside its length, and too many variants opening on "I".
+ * @param {Map<string, Card>} cards
+ * @param {Problem[]} warnings
+ */
+function styleOf(cards, warnings) {
+  let variants = 0
+  let iOpenings = 0
+  /** @type {Record<string, number>} */
+  const phrases = Object.fromEntries(countedPhrases.map(phrase => [phrase, 0]))
+  for (const card of cards.values()) {
+    if (card.pool || card.retired || card.file === "samples.yaml") continue
+    for (const beat of card.beats) for (const variant of beat.say) {
+      const text = variant.map(message => message.text).join(" ")
+      variants++
+      if (/^(I|I'm|I'll|I'd|I've)(?![A-Za-z])/.test(text)) iOpenings++
+      for (const phrase of countedPhrases) phrases[phrase] += text.split(phrase).length - 1
+      const ranges = (variant.voices ?? []).map(id => voiceWords[id.split(".")[0]])
+      if (!ranges.length || ranges.some(range => !range)) continue
+      const least = Math.min(...ranges.map(range => range[0])) - voiceWordsSlack
+      const most = Math.max(...ranges.map(range => range[1])) + voiceWordsSlack
+      for (const message of variant) {
+        const words = wordsOf(message.text)
+        if (words < least || words > most) warnings.push({ file: card.file, where: `card ${card.id}`, message: `"${message.text}" runs ${words} words; ${variant.voices?.join(", ")} talks in ${least + voiceWordsSlack} to ${most - voiceWordsSlack}` })
+      }
+    }
+  }
+  if (variants && iOpenings / variants > iOpeningsMost) {
+    warnings.push({ file: "(all written cards)", where: "style", message: `${iOpenings} of ${variants} variants (${Math.round((100 * iOpenings) / variants)}%) open with I, I'm, I'll, I'd or I've; at most ${iOpeningsMost * 100}%` })
+  }
+  return { variants, iOpenings, phrases }
 }
 
 /**
@@ -147,7 +193,10 @@ function checkSheets(towns, error) {
       error(at, "a fact sheet is a map")
       continue
     }
-    for (const key of Object.keys(sheet)) if (!["tags", "weather", "everywhere", "features"].includes(key)) error(at, `unknown key ${key}`)
+    for (const key of Object.keys(sheet)) if (!["complete", "tags", "weather", "everywhere", "features"].includes(key)) error(at, `unknown key ${key}`)
+    // complete: true says the whole town was checked in game (spec 01, phase 1e), so a card may rest on a feature
+    // being absent there; until then the sheet lists only what someone checked.
+    if (sheet.complete !== undefined && typeof sheet.complete !== "boolean") error(`${at}.complete`, "complete: true once the whole town was checked, false or left out until then")
     checkWords(sheet.tags, new Set(placeTags), `${at}.tags`, "tag", error)
     if (sheet.weather !== undefined && !weatherKinds.includes(sheet.weather)) error(`${at}.weather`, `unknown weather ${sheet.weather}: ${weatherKinds.join(", ")}`)
     checkWords(sheet.everywhere, sheetFeatures, `${at}.everywhere`, "feature", error)
@@ -187,7 +236,7 @@ function checkWords(list, allowed, where, noun, error) {
  * a bot of that pool's role. His text must match his pools exactly, so a text problem is only a warning here.
  * @param {any} pools
  * @param {string} file
- * @param {{ places: import("./facts.mjs").Places, vocab: Map<string, Set<string> | undefined> }} context
+ * @param {{ places: import("./facts.mjs").Places, vocab: Map<string, Set<string> | RegExp | undefined> }} context
  * @param {(where: string, message: string) => void} error
  * @param {(where: string, message: string) => void} warn
  * @returns {Card[]}
@@ -229,7 +278,7 @@ function checkUpstream(pools, file, context, error, warn) {
         retired: entry.retired, repeat: 0, place: needs.place,
         cast: { a: moment === "idle" ? [{ fact: "speaker.role", op: "any", values: [pool] }] : [] }, within: 0,
         preferPlace: [], preferCast: {}, specificity: needs.place.filter(condition => condition.op !== "none").length,
-        beats: [{ who: "a", say: [[{ text: entry.say, parts: [{ text: entry.say }], longest: entry.say.length }]] }], slotted: false,
+        beats: [{ who: "a", say: [[{ text: entry.say, parts: [{ text: entry.say }], longest: entry.say.length }]] }], slotted: false, voiced: false, named: { a: new Set() },
       })
     }
   }
@@ -257,4 +306,44 @@ function checkUnreachable(cards, places) {
     }
   }
   return found
+}
+
+/**
+ * The cards whose map, item or monster slots this install's names can't fill as the line asks: no name, a name that
+ * holds a feature word, or a plural the spelling rules can't be sure of ("Baphomet Jr.", a name ending in s). The
+ * engine skips such a line rather than guess; this says which cards, as warnings, once the install's names are known
+ * (the content check alone can't see them). Retired cards and his own lines are left out.
+ * @param {Content} content
+ * @param {import("./lines.mjs").Names} names
+ * @returns {Problem[]}
+ */
+export function nameProblems(content, names) {
+  /** The towns a card can play in: its place.town need, or every town. */
+  const townsOf = (/** @type {Card} */ card, /** @type {Content} */ held) => {
+    const need = card.place.find(condition => condition.fact === "place.town" && condition.op === "any")
+    return need && "values" in need ? need.values.map(String) : [...held.places.towns.keys()]
+  }
+  /** @type {Problem[]} */
+  const problems = []
+  for (const card of content.cards.values()) {
+    if (card.retired || card.pool) continue
+    /** @type {Set<string>} */
+    const said = new Set()
+    for (const beat of card.beats) for (const variant of beat.say) for (const message of variant) for (const part of message.parts) {
+      if (!("slot" in part) || (part.slot !== "item" && part.slot !== "monster" && part.slot !== "map")) continue
+      const raw = part.slot === "map" ? names.map?.(part.id) : names[part.slot]?.(part.id)
+      const name = raw?.split(",")[0].trim()
+      const slot = `{${part.slot}:${part.id}}`
+      const lacking = name === undefined ? [] : featuresNamed(name).filter(id => !townsOf(card, content).every(town => content.places.towns.get(town)?.featureIds.has(id)))
+      const why = name === undefined ? `${slot} has no name in this install`
+        : lacking.length ? `${slot} is "${name}" here, which names a ${lacking.join(", ")} some town it plays in lacks`
+        : "plural" in part && part.plural && pluralOf(name) === undefined ? `${slot}s: the plural of "${name}" can't be written for sure`
+        : undefined
+      if (why && !said.has(why)) {
+        said.add(why)
+        problems.push({ file: card.file, where: `card ${card.id}`, message: `${why}, so the line is skipped` })
+      }
+    }
+  }
+  return problems
 }

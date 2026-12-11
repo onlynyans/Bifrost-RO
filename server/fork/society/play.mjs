@@ -168,6 +168,7 @@ export function createStage({ observer, performer, state, heard, log, playNow, w
         at: wall, play: now, map: script.map, x: stand.at?.x, y: stand.at?.y, district: stand.at ? districtAt(places, script.map, stand.at)?.name : undefined,
         username: speaker.username, name: speaker.name, kind: "card", moment: script.moment, card: script.card.id, beat: due.beat,
         part: due.messages > 1 ? due.message : undefined, text: due.text, heard: stand.listeners.length, why: run.next === 0 ? script.why : undefined, added: script.added,
+        voice: due.voice, own: due.own,
       })
     }
     run.next++
