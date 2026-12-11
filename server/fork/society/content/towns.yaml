@@ -12,32 +12,389 @@
 schema: 1
 towns:
   prontera:
+    # The capital of Rune-Midgarts (docs/living-world/world/towns.md, Prontera). Complete: on 2026-12-11 a test
+    # character stood in the test world at every place Prontera's cards name and took a picture there
+    # (recordings/prontera-1e/, which git ignores): the fountain and the Valkyrie Realm flags round it (the game lists
+    # Kriemhild 155,190, Gondul 165,194 and Skoegul 167,203 by name), the church door and the Crusaders' Peco Peco
+    # Breeder beside it, the Priests' square before it, both inns, the pub's door (it leads into prt_in), the second
+    # pub's door at 42,67, the weapon shop, the west library, City Hall, the Chivalry with its guard and the Knights'
+    # Peco Peco Breeder, the castle Kafra, the castle door, the Kafras by the south gate and on the avenue, the main
+    # avenue, the south gate road and the old Swordman Association. Nothing else is listed: a feature nobody saw isn't.
+    complete: true
+    tags: [capital]
     features:
       # The basin fills 146-166 x 194-214 on the server's map cache (measured for the fork's town layout,
       # server/fork/towns.mjs); rAthena's @go 0 sets a player down at 156,191, on its south rim. The radius reaches
       # eight cells past the rim, to the middle of each of the fork's four crowds round the fountain (15 to 17 cells
       # from its centre).
-      - { id: fountain, x: 156, y: 204, radius: 18, checked: "map cache, measured for the fork's town layout; confirm the radius in game" }
+      - { id: fountain, x: 156, y: 204, radius: 18, checked: "map cache, measured for the fork's town layout; seen in the test world 2026-12-11 from 156,190 and 156,219" }
+      # Prontera Sanctuary: door 237,317 (rA npc/pre-re/warps/cities/prontera.txt:31; guides_prontera:73), sure. The
+      # circle covers the door and the three spots where the fork's layout stands its Priests (226,311, 205,309, 217,295).
+      - { id: church, x: 222, y: 307, radius: 18, checked: "rA warps and guide, sure (towns.md); seen in the test world 2026-12-11: the door at 236,312 and the Priests' square at 218,305 and 205,309 before it" }
+      # The two inns, west and east of the fountain: marks 107,192 and 204,191, doors 107,215 and 204,192 (rA guides:107-108;
+      # warps:20,28), sure.
+      - { id: inn, x: 107, y: 203, radius: 12, checked: "rA guide and warps, sure (towns.md); the building seen in the test world 2026-12-11 from 107,200" }
+      - { id: inn, x: 204, y: 191, radius: 10, checked: "rA guide and warps, sure (towns.md); its door's warp seen in the test world 2026-12-11 at 204,192" }
   izlude:
+    # Prontera's satellite town on the coast, home of the Swordman Association and the arena
+    # (docs/living-world/world/towns.md, Izlude). The fork's crowd stands in the Central Square (128,114).
+    tags: [seaside]
+    features:
+      # Izlude Marina, north-east: the Sailor's boats to Byalan Island and Alberta (201,181) and Edgar (182,186);
+      # guide mark 200,180 (rA guides_izlude; pre-re/cities/izlude.txt:16), sure.
+      - { id: harbour, x: 195, y: 182, radius: 12, checked: "rA guide and NPCs, sure (towns.md); seen in the test world 2026-12-10 (recordings/batch2-1e/izlude-marina.jpg): water, the pier and the Sailor" }
+      # The sea at the marina: open water beside the pier, seen in the test world 2026-12-10.
+      - { id: bridge, x: 60, y: 120, radius: 10, checked: "rA NPC Bonne speaks of it (towns.md, likely); seen in the test world 2026-12-10 (recordings/batch2-1e/izlude-west-bridge.jpg): the bridge to the western island" }
+      - { id: sea, x: 195, y: 182, radius: 12, checked: "seen in the test world 2026-12-10 (recordings/batch2-1e/izlude-marina.jpg): open water beside the pier" }
   payon:
+    # A highland town in deep forest, built of wood, with the chief's Central Palace (docs/living-world/world/towns.md,
+    # Payon). The fork's crowds stand in the Central Square before the palace (152,230 and 152,208).
+    tags: [eastern]
+    features:
+      # The inn: the guide calls it the Pub, IWC and the warp's comment the Inn; door 223,117, mark 220,117 (rA
+      # warps/cities/payon.txt:33; guides_payon:89), sure.
+      - { id: inn, x: 221, y: 117, radius: 10, checked: "rA warps and guide, sure (towns.md); seen in the test world 2026-12-10 (recordings/batch2-1e/payon-inn.jpg)" }
   geffen:
+    # The city of magic round Geffen Tower, home of the Magic Academy and, at the tower's top, the Wizard guild
+    # (docs/living-world/world/towns.md, Geffen). The fork's crowd stands in the South Plaza (119,59), between the
+    # fountain and the Kafra.
+    tags: []
+    features:
+      # Geffen's fountain, south of the tower: the fountain NPC at 119,48 and the Geffenia portal at 119,55 (rA
+      # quests/the_sign_quest.txt:12236,12275), sure. The radius reaches the crowd's centre, 11 cells north. In the test
+      # world's install on 2026-12-10 a decorated Christmas tree stood in a round flowerbed there (the client's seasonal
+      # map; recordings/batch2-1e/geffen-plaza.jpg); the host asked that the fountain stay listed.
+      - { id: fountain, x: 119, y: 48, radius: 14, checked: "rA quest NPCs, sure (towns.md); kept by the host's decision 2026-12-10, the install showing a seasonal tree there" }
+      # The inn: door 172,174 (rA warps:22; guides), sure.
+      - { id: inn, x: 171, y: 173, radius: 10, checked: "rA warps and guide, sure (towns.md); seen in the test world 2026-12-10 (recordings/batch2-1e/geffen-inn.jpg)" }
   morocc:
+    # The desert frontier town by the Pyramids and the Sphinx, as rAthena has it after Episode 12: damaged by the demon
+    # and being rebuilt, its palace door closed (docs/living-world/world/towns.md, Morroc). The fork's crowd stands in
+    # the Central Square (156,93), by the Kafra: sand-coloured paving and sand round it, seen in the test world
+    # 2026-12-10 (recordings/batch2-1e/morocc-square.jpg). The old palace's door could not be reached: a warp there
+    # lands elsewhere, as a ruin's would.
+    tags: [desert]
+    everywhere: [sand]
+    features:
+      # Two inns, south-east and north-east: doors 197,66 and 274,269 (rA warps:20,26; merchants/inn.txt:89,95), sure
+      # as buildings; IWC says their service ended after Episode 12, so a card says nothing of staying there.
+      - { id: inn, x: 197, y: 66, radius: 8, checked: "rA warps and inn NPCs, sure (towns.md); seen in the test world 2026-12-10 (recordings/batch2-1e/morocc-inn-se.jpg)" }
+      - { id: inn, x: 274, y: 269, radius: 8, checked: "rA warps and inn NPCs, sure (towns.md); seen in the test world 2026-12-10 (recordings/batch2-1e/morocc-inn-ne.jpg)" }
   alberta:
+    # The kingdom's port: ships for the islands and the lands across the sea, and the Merchant Guild
+    # (docs/living-world/world/towns.md, Alberta). The fork's crowd stands in the Central Plaza (117,56).
+    tags: [seaside]
+    features:
+      # The north docks: the walk-on ships (warps 170,170; 178,165; 209,173) and the Sunken Ship and Izlude boatmen
+      # Fisk and Paul (189-195,151) (rA warps/cities/alberta.txt:19-21; cities/alberta.txt:198,243), sure.
+      - { id: harbour, x: 190, y: 162, radius: 22, checked: "rA warps and NPCs, sure (towns.md); seen in the test world 2026-12-10 (recordings/batch2-1e/alberta-north-docks.jpg): a ship's gangway, Fisk and Paul" }
+      - { id: sea, x: 190, y: 162, radius: 22, checked: "seen in the test world 2026-12-10 (recordings/batch2-1e/alberta-north-docks.jpg): water under the gangway" }
+      # The east quay of the foreign ships' captains, x about 245, y 42 to 122 (rA pre-re/cities/alberta.txt:18-43),
+      # sure: two circles along it.
+      - { id: harbour, x: 246, y: 105, radius: 20, checked: "rA NPCs, sure (towns.md); seen in the test world 2026-12-10 (recordings/batch2-1e/alberta-east-quay.jpg): the quay, the water and a Sea Captain" }
+      # The sea along the east quay, where the foreign ships lie, seen in the test world 2026-12-10.
+      - { id: sea, x: 246, y: 105, radius: 20, checked: "seen in the test world 2026-12-10 (recordings/batch2-1e/alberta-east-quay.jpg): open water beside the quay" }
+      - { id: harbour, x: 246, y: 58, radius: 18, checked: "rA NPCs, sure (towns.md); seen in the test world 2026-12-10 (recordings/batch2-1e/alberta-east-quay-south.jpg)" }
+      # The inn at the north end: warp and mark 65,233 (rA warps:23; guides), sure.
+      - { id: inn, x: 65, y: 230, radius: 10, checked: "rA warps and guide, sure (towns.md); seen in the test world 2026-12-10 (recordings/batch2-1e/alberta-inn.jpg)" }
   aldebaran:
+    # The canal town round the Clock Tower, on the border with the Schwarzwald Republic; the Kafra Corporation's head
+    # office and the Alchemist guild (docs/living-world/world/towns.md, Al De Baran). The fork's crowds stand all over
+    # the inner town (server/fork/towns.mjs): at the tower's door and on either side of it (140,134, 118,140 and
+    # 162,140), on paving and ramps with no water in view; on the square below it by the Kafra (140,118); among
+    # outdoor tables with parasols round the statue fountains south-east and south-west (161,100, 172,113, 112,100);
+    # and along the west, east and north streets. The canals run in a ring round the inner town, not by the tower
+    # (recordings/batch3-1e/aldebaran-tower-west.jpg, aldebaran-tower-east.jpg and the aldebaran-canal-*.jpg
+    # pictures, seen in the test world 2026-12-11). Boats lie moored in them at 140,224, 46,127 and 141,72. The
+    # install showed the client's seasonal Christmas map (gift boxes, candy canes, wreaths), as Geffen's did; none
+    # of it is listed.
+    tags: []
+    features:
+      # The Clock Tower: door 139,135 (rA warps/dungeons/c_tower.txt:16), Bell Keeper 143,136 (rA
+      # cities/aldebaran.txt:518), sure. The building covers 132-149 x 136-146 on the map cache. The radius reaches
+      # the crowds before it and on each side (140,134, 118,140 and 162,140) and the square below it (140,118), 22 to
+      # 23 cells from its middle, and none of the street crowds. The tower's top is out of every frame: the camera
+      # looks down.
+      - { id: clock-tower, x: 140, y: 141, radius: 24, checked: "rA warps and Bell Keeper, sure (towns.md); building on the map cache; seen in the test world 2026-12-11 (recordings/batch3-1e/aldebaran-clock-tower-door.jpg): the tower's arched stone door with the Bell Keeper beside it" }
+      # Four statue fountains, one in each corner of the inner town, each a stone statue on a tiered pedestal in a
+      # hexagonal basin of water, with benches round it. Each stands as a block on the map cache. No source names
+      # them; the pictures do.
+      # South-west (block 106-109 x 104-109): the radius reaches the crowds at 113,114, 112,100 and 104,118, whose
+      # pictures show it, and not 120,105, whose picture doesn't.
+      - { id: fountain, x: 108, y: 107, radius: 12, checked: "seen in the test world 2026-12-11 (recordings/batch3-1e/aldebaran-sw-street-2.jpg, aldebaran-sw-cafe-seats.jpg, aldebaran-west-street-1.jpg): a stone statue on a tiered pedestal in a hexagonal basin of water, benches round it" }
+      # South-east (block 169-174 x 105-109), beside the Chef Assistant and the harness's listener (166,105): the
+      # radius reaches the crowds at 161,100, 172,113 and 172,118, whose pictures show it.
+      - { id: fountain, x: 171, y: 107, radius: 13, checked: "seen in the test world 2026-12-11 (recordings/batch3-1e/aldebaran-cafe-east.jpg, aldebaran-harness-cafe-listener.jpg, aldebaran-cafe.jpg, aldebaran-east-street-6.jpg): a stone statue on a tiered pedestal in a hexagonal basin of water, a small cup of water at the column's top, benches round it" }
+      # North-east (block 170-173 x 170-173): the crowds at 165,175, 169,164 and 162,172.
+      - { id: fountain, x: 172, y: 172, radius: 11, checked: "seen in the test world 2026-12-11 (recordings/batch3-1e/aldebaran-east-street-2.jpg, aldebaran-east-street-3.jpg, aldebaran-north-3.jpg): a statue in a hexagonal basin of water, benches round it" }
+      # North-west (block 106-109 x 172-175): only the crowd at 118,172, whose picture shows its rim at the edge.
+      - { id: fountain, x: 108, y: 174, radius: 11, checked: "seen in the test world 2026-12-11 (recordings/batch3-1e/aldebaran-north-1.jpg): the basin's rim and its benches at the frame's left edge; the same block as the other three on the map cache" }
+      # The canals, sure that they exist (rA cities/aldebaran.txt:126-137, the Canal Guy's "City of Canals"). They
+      # run in a ring round the inner town, where the install's water put them and where the pictures show them.
+      # West canal: the west street's crowds at 97,140 and 94,166 both see the water at the frame's left edge.
+      - { id: canal, x: 87, y: 150, radius: 20, checked: "rA Canal Guy, sure; seen in the test world 2026-12-11 (recordings/batch3-1e/aldebaran-canal-west-bank.jpg, aldebaran-west-street-2.jpg, aldebaran-west-street-3.jpg): open water below the west street's railings" }
+      # East canal: from 173,136 the water shows behind the railing at the frame's right edge; from 174,147 it
+      # doesn't, so the radius is cut from 17 to 16.
+      - { id: canal, x: 188, y: 138, radius: 16, checked: "rA Canal Guy, sure; seen in the test world 2026-12-11 (recordings/batch3-1e/aldebaran-canal-east-bank.jpg, aldebaran-east-street-5.jpg): wide water east of 186,138 with a roofed stone structure standing in it" }
+      # Where the east canal meets the north one: the water lies right behind the railing north of 160,190, and
+      # shows in the top corner from 165,175.
+      - { id: canal, x: 174, y: 188, radius: 17, checked: "rA Canal Guy, sure; seen in the test world 2026-12-11 (recordings/batch3-1e/aldebaran-canal-northeast.jpg, aldebaran-east-street-1.jpg, aldebaran-east-street-2.jpg): open water behind iron railings north and east" }
+      # The south-west corner: water west and south of 100,98. The café seats at 112,100 don't see it (a terrace
+      # wall with railings closes the frame's south side), so the radius is cut from 16 to 12.
+      - { id: canal, x: 98, y: 96, radius: 12, checked: "rA Canal Guy, sure; seen in the test world 2026-12-11 (recordings/batch3-1e/aldebaran-canal-southwest.jpg): water west and south of 100,98" }
+      # The south canals either side of the south gate road's bridge. No crowd stands here; the circle reaches the
+      # South Canal Gate district (140,52), whose picture shows water and a moored boat beyond the gate tower.
+      - { id: canal, x: 140, y: 72, radius: 21, checked: "rA Canal Guy, sure; seen in the test world 2026-12-11 (recordings/batch3-1e/aldebaran-canal-south-bridge.jpg, aldebaran-south-canal-gate-district.jpg): water on both sides of the south road's bridge, a moored boat with a sail" }
+      # The north canal: by the north road's bridge (122-129,194-222) and in front of the North Road district
+      # (140,224), where boats lie moored. Moved from 126,208 and radius 16, which missed 140,224 (21 cells).
+      - { id: canal, x: 132, y: 212, radius: 16, checked: "rA Canal Guy, sure; seen in the test world 2026-12-11 (recordings/batch3-1e/aldebaran-canal-north-bridge.jpg, aldebaran-north-road-district.jpg): water on both sides of the north bridge, and long covered boats moored south of 140,224" }
+      # The two bridges over the canal ring, stone-paved roads with curbs and water on both sides. No crowd stands
+      # on either.
+      # South gate road, 138-145 x 58-94.
+      - { id: bridge, x: 141, y: 76, radius: 18, checked: "map cache (a walkable strip 138-145 x 58-94 through the canal); seen in the test world 2026-12-11 (recordings/batch3-1e/aldebaran-canal-south-bridge.jpg): a stone-paved road with curbs over the water" }
+      # North road, 122-129 x 194-222. It is 11 to 18 cells west of the North Road district (140,224), out of that
+      # spot's frame, so the radius doesn't reach it.
+      - { id: bridge, x: 126, y: 208, radius: 14, checked: "map cache (122-129 x 194-222); seen in the test world 2026-12-11 (recordings/batch3-1e/aldebaran-canal-north-bridge.jpg): a stone-paved road with curbs over the water" }
   yuno:
-  # His districts name a "Central Fountain" in Lighthalzen and in Rachel, but the fork's research found no source for
-  # either (Rachel has Freya's Spring, a park, elsewhere). Neither is listed until phase 1e sees one in game.
+    # The capital of the Schwarzwald Republic, the city of sages on islands above the El Mes Plateau
+    # (docs/living-world/world/towns.md, Juno). The fork's crowd stands in the Central Plaza (157,182), round the
+    # Juphero Plaza mark, a great carved circle of runes in the paving (157,170), and by the Kafra (152,187)
+    # (recordings/batch3-1e/yuno-plaza.jpg, yuno-juphero-mark.jpg, seen in the test world 2026-12-11). The install's
+    # water level lies below every cell, and no picture shows water anywhere in town.
+    tags: [capital]
+    features:
+      # The inn, west: door 48,105, exit 51,105 (rA warps/cities/yuno.txt:30-31; IWC 49,105), sure. Far from the crowd.
+      - { id: inn, x: 50, y: 105, radius: 10, checked: "rA warps, sure (towns.md); the building seen in the test world 2026-12-11 (recordings/batch3-1e/yuno-inn.jpg): a doorway under a striped awning with the warp in it; nothing on it marks an inn" }
+  # His districts name a "Central Fountain" in Lighthalzen and in Rachel. The test world showed no fountain at
+  # either place (2026-12-11): Lighthalzen's one fountain stands in the east (listed below), and Rachel has none,
+  # only a walled pool and Freya's Spring (a pond).
   lighthalzen:
+    # The Rekenber Corporation's commercial city in the Schwarzwald Republic; inland, among canyons; one exit, north
+    # (docs/living-world/world/towns.md, Lighthalzen). The fork's crowds stand in the South Plaza by the Kafra (158,92),
+    # along the long street across the town at y 156, on the plaza's two sides (100,80 and 210,80) and uptown (190,200
+    # and 210,230): clean herringbone paving, lawns and trees, with no water in view (recordings/batch3-1e/
+    # lighthalzen-south-plaza.jpg and the boulevard and uptown pictures, seen in the test world 2026-12-11). The
+    # upstream's "Central Fountain" (158,162) stands under a long roof, and nothing round it can be seen; no fountain
+    # is listed there.
+    tags: []
+    features:
+      # The hotel, which the guide places "in the middle of the South Plaza": door and mark 159,133, exit 158,129 (rA
+      # warps/cities/lighthalzen.txt:55-56; guides_lighthalzen), sure. The radius stays at the door: the plaza's crowd
+      # (158,92) is 40 cells south and the street crowd at 150,156 is 25 north.
+      - { id: inn, x: 159, y: 131, radius: 10, checked: "rA warps and guide, sure (towns.md); the building seen in the test world 2026-12-11 (recordings/batch3-1e/lighthalzen-hotel.jpg): double doors up stone steps, lamp posts, a statue on a plinth; nothing on it marks a hotel" }
+      # A square basin of water (238-249 x 110-121 on the map cache) with a stone statue on a pedestal in its middle,
+      # east of the South Plaza, Karlya beside it and a café table north of it. No crowd stands within the radius;
+      # the plaza's east side (210,80) is 49 cells away.
+      - { id: fountain, x: 244, y: 116, radius: 10, checked: "seen in the test world 2026-12-11 (recordings/batch3-1e/lighthalzen-pool-east.jpg): a square stone basin of water with a statue on a tiered pedestal in its middle; map cache block 238-249 x 110-121" }
   rachel:
+    # The capital of the Arunafeltz States and seat of Freya's pope, round the temple Cheshrumnir
+    # (docs/living-world/world/towns.md, Rachel). The fork's crowd stands in the Central Square (130,110), cobbles
+    # among old trees with benches and lamp posts, south of the open square by the inn, the guide (138,146) and the
+    # Cool Event Corp. staff (recordings/batch3-1e/rachel-square.jpg, seen in the test world 2026-12-11). No fountain:
+    # the walled pool north of the inn is a tiled pool with steps, not a fountain (rachel-pool.jpg), and it isn't
+    # listed.
+    tags: [capital]
+    features:
+      # The inn, beside the guide: door and mark 115,149, exit 115,144 (rA pre-re/warps/cities/rachel.txt:33,75;
+      # guides_rachel; IWC 115,149), sure. The crowd is 37 cells south.
+      - { id: inn, x: 115, y: 146, radius: 10, checked: "rA warps and guide, sure (towns.md); the building seen in the test world 2026-12-11 (recordings/batch3-1e/rachel-inn.jpg): its door's warp on a tiled step between flower pots; nothing on it marks an inn" }
+      # Freya's Spring, inside the walls in the south-east corner: rAthena's spring trigger is at 265,47 (sheets-batch3
+      # draft); still water with natural banks under old trees, filling 243-266 x 36-58 on the map cache and running
+      # north as a narrower arm (251-264 x 60-96, not in a picture). The radius covers both look cells; the crowd is
+      # 130 cells away.
+      - { id: pond, x: 252, y: 52, radius: 16, checked: "rA spring trigger, sure; seen in the test world 2026-12-11 (recordings/batch3-1e/rachel-freya-spring.jpg, rachel-spring-water.jpg): still blue-green water with irregular grassy banks, old trees and a stump, the town wall beside it" }
   comodo:
+    # The beach town inside a huge cave, always dark, with the casino and the Bard and Dancer guilds
+    # (docs/living-world/world/towns.md, Comodo). The fork's crowd stands in the Central Square (209,143), on the
+    # sand by the Kafra (195,150). The water is not in view from there: the square's pictures show sand and palm
+    # shadows only (recordings/batch4-1e/comodo-square.jpg, comodo-kafra.jpg). rAthena's own Dancer test counts
+    # "beach city" among the things that describe Comodo (jobs/2-2/dancer.txt:533), IWC calls it a beach town, and
+    # the test world shows sand meeting water at the south shore and at both lagoons: seaside, sure.
+    tags: [seaside]
+    features:
+      # The shore south of the square: shallow water starts at y 118 on the server's map cache, deep water beyond.
+      # The radius covers the waterline and the beach behind it, not the square 24 cells north, where the water is
+      # out of view.
+      - { id: sea, x: 209, y: 119, radius: 12, checked: "rA Dancer test and IWC (beach town), sure; seen in the test world 2026-12-11 (recordings/batch4-1e/comodo-shore.jpg): starfish on the sand and the water a few cells south, under palm trees" }
+      # The western lagoon's beach (district West Beachfront, 99,194): water west of the look cell, starfish at its
+      # edge, a fenced hut and palms on the sand.
+      - { id: sea, x: 97, y: 194, radius: 12, checked: "seen in the test world 2026-12-11 (recordings/batch4-1e/comodo-west-beachfront.jpg): sand meeting water west of 99,194, starfish at the waterline" }
+      # The eastern lagoon's shore (district East Coast Walk, 270,165): the look cell stands on the waterline itself.
+      - { id: sea, x: 274, y: 168, radius: 12, checked: "seen in the test world 2026-12-11 (recordings/batch4-1e/comodo-east-coast-walk.jpg): a wide stretch of water with starfish, the sand's edge at 274,168" }
+      - { id: casino, x: 140, y: 115, radius: 8, checked: "rA warps (the casino, towns.md); seen in the test world 2026-12-11 (recordings/batch4-1e/comodo-casino.jpg): giant dice and card-suit signs on the casino front" }
   xmas:
+    # The Christmas town in endless snow, with Santa's house and the Toy Factory, reached through Mr. Claus in Al De
+    # Baran; it belongs to no nation (docs/living-world/world/towns.md, Lutie). The fork's crowd stands in the Town
+    # Square (147,134), just south of a large decorated Christmas tree heaped with gifts (recordings/batch4-1e/xmas-square.jpg).
+    # Lutie has no Kafra and no town guide in rAthena's Pre-Renewal scripts.
+    tags: [snowy, festive]
+    # Snow lies on the ground across the whole map: IWC says so (towns.md), and the test world showed snow underfoot
+    # in every picture taken on 2026-12-11, from the south exit (149,45) to the Toy Factory (143,310)
+    # (recordings/batch4-1e/xmas-south-exit.jpg, xmas-square.jpg, xmas-church.jpg, xmas-toy-factory.jpg). Falling
+    # snow is Bifrost's weather (client/render/weather.mjs), not the map's.
+    everywhere: [snow]
+    features:
+      # The church, north-west: door 104,289, its outside cell 104,286 (rA warps/cities/lutie.txt; IWC 104,288),
+      # sure. Far from the crowd (about 160 cells), so the radius covers the door and the ground before it only.
+      - { id: church, x: 104, y: 287, radius: 10, checked: "rA warps and IWC, sure (towns.md); seen in the test world 2026-12-11 (recordings/batch4-1e/xmas-church.jpg): a snow-roofed building with arched windows, its double doors open, each marked with a cross and a wreath, the warp at 104,286" }
+      # The Christmas trees, decorated and heaped with gifts: the big one north of the Town Square, the crowd's centre
+      # 4 cells south of it, and a second by the snowman.
+      - { id: christmas-tree, x: 147, y: 138, radius: 12, checked: "seen in the test world 2026-12-11 (recordings/batch4-1e/xmas-square.jpg): a large decorated tree with gifts just north of the square" }
+      - { id: christmas-tree, x: 134, y: 114, radius: 6, checked: "seen in the test world 2026-12-11 (recordings/batch4-1e/xmas-snowman.jpg): a second decorated tree" }
   einbroch:
+    # The industrial, smoggy city of the Schwarzwald Republic: factories, the airport, the train to Einbech
+    # (docs/living-world/world/towns.md, Einbroch). The fork's crowd stands in the West Plaza (64,200), on a great
+    # carved circle of runes by the Kafra (59,203), the Guide and the airport's south door
+    # (recordings/batch3-1e/einbroch-west-plaza.jpg, seen in the test world 2026-12-11). Riveted metal plates, iron
+    # grates and chain-link fences everywhere; the sunken patches the install reads as water are fenced, metal-floored
+    # lots (recordings/batch3-1e/einbroch-gunslinger.jpg). No water anywhere.
+    tags: [industrial]
+    features:
+      # The hotel, east of the guide's Plaza: door 257,199, exit 254,199, mark 260,201 (rA warps/cities/einbroch.txt:47-48;
+      # guides_einbroch), sure. Far from the crowd.
+      - { id: inn, x: 256, y: 200, radius: 10, checked: "rA warps and guide, sure (towns.md); seen in the test world 2026-12-11 (recordings/batch3-1e/einbroch-hotel.jpg): a riveted metal building with a bulletin board at 254,199; nothing on it marks a hotel" }
   hugel:
+    # The quiet seaside village in the far north-east of the Schwarzwald Republic: the Hunter guild, bingo, monster
+    # races and the boat to the Odin Shrine (docs/living-world/world/towns.md, Hugel). The fork's crowd stands in the
+    # Central Square (96,145), by the Cool Event Corp. staff (88,168) and the tool shop (92,167). A shallow stream over
+    # a paved bed winds past the square's east side, in view from the crowd (recordings/batch3-1e/hugel-square.jpg,
+    # hugel-stream.jpg, seen in the test world 2026-12-11); no id names it. The sea runs along the east and south-east
+    # with sand and starfish on the shore. The install showed the client's seasonal Christmas map (decorated trees,
+    # gift boxes, candy canes); none of it is listed.
+    tags: [seaside]
+    features:
+      # The church: door 155,114, exit 159,114, mark 156,116 (rA warps/cities/hugel.txt:30-31; guides_hugel), sure.
+      - { id: church, x: 157, y: 115, radius: 10, checked: "rA warps and guide, sure (towns.md); the building seen in the test world 2026-12-11 (recordings/batch3-1e/hugel-church.jpg): its corner and the door's warp at 155,114, a seasonal banner over it; nothing in the frame marks a church" }
+      # The inn: door and mark 104,79, exit 101,77 (rA warps:70-71; guide), sure.
+      - { id: inn, x: 102, y: 78, radius: 10, checked: "rA warps and guide, sure (towns.md); the building seen in the test world 2026-12-11 (recordings/batch3-1e/hugel-inn.jpg): a timbered house with a wreath, the door's warp beside it" }
+      # The pier on the eastern docks: walkable cells 190-210 x 107-110 on the map cache, the Odin Shrine boatman at its
+      # end (209,109; rA quests/quests_hugel.txt:9497), sure. The radius reaches the Odin Pier district (194,114).
+      - { id: harbour, x: 203, y: 108, radius: 12, checked: "rA boatman, sure (towns.md); seen in the test world 2026-12-11 (recordings/batch3-1e/hugel-pier.jpg): a plank pier on posts over the water, a rowing boat moored at its end beside the Boatman" }
+      # The sea, sure (the guide sends Hunters "following the beach"; IWC's eastern docks). No crowd stands by it;
+      # five circles along the shore, each where a picture shows the water.
+      # The beach: clams at 203-217,150-166 (rA quests_hugel.txt:3653-3818).
+      - { id: sea, x: 205, y: 152, radius: 18, checked: "rA guide (beach) and clam NPCs, sure; seen in the test world 2026-12-11 (recordings/batch3-1e/hugel-beach.jpg): sand with a starfish and a shell, the water a few cells east" }
+      - { id: sea, x: 190, y: 100, radius: 14, checked: "rA guide and boatman, sure; seen in the test world 2026-12-11 (recordings/batch3-1e/hugel-sea-docks.jpg, hugel-pier.jpg): sandy grass meeting the water south and east of 185,100, a boardwalk to the north" }
+      - { id: sea, x: 165, y: 66, radius: 14, checked: "seen in the test world 2026-12-11 (recordings/batch3-1e/hugel-sea-south-bay.jpg): a sandy shore with open water east of 162,66" }
+      - { id: sea, x: 200, y: 198, radius: 16, checked: "rA guide (the beach toward the Hunter guild), sure; seen in the test world 2026-12-11 (recordings/batch3-1e/hugel-sea-northeast.jpg): sand meeting open water east of 198,200" }
+      # New: the water round the Hunter guild's point, east and south of its door (209,224).
+      - { id: sea, x: 214, y: 220, radius: 10, checked: "seen in the test world 2026-12-11 (recordings/batch3-1e/hugel-hunter-guild.jpg): open water east and south of 209,224, rocks in it" }
+      # A small fountain by the pub (block 118-124 x 64-70 on the map cache): a stone basin of water with a flower
+      # planter in its middle and a spout pouring into the basin, benches on two sides. No crowd stands here.
+      - { id: fountain, x: 121, y: 67, radius: 8, checked: "seen in the test world 2026-12-11 (recordings/batch3-1e/hugel-pub.jpg): a stone basin of water with a spout pouring from the base of a flower planter, benches beside it" }
   veins:
+    # The desert canyon town in southern Arunafeltz near the volcano Thor, with a temple of Freya
+    # (docs/living-world/world/towns.md, Veins). The fork's crowd stands in the Town Square (216,123), on sandy ground
+    # just north of a square stone structure (210-221 x 108-119 on the map cache) whose middle can't be seen from
+    # there (recordings/batch3-1e/veins-square.jpg, veins-square-basin.jpg, seen in the test world 2026-12-11).
+    # Plank bridges with rope or chain rails cross the canyon's drops; cacti grow on the terraces.
+    tags: [desert, canyon]
+    # The guide welcomes travellers "seeking shelter from harsh sandstorms" and calls Veins a desert city
+    # (rA pre-re/guides/guides_veins.txt:20); IWC has canyon and sand. Sure (towns.md), and seen in the test world
+    # 2026-12-11: sandy ground in every open-air picture, from the square (216,123) to the airship dock (273,285)
+    # and Kid Karyn (327,185), with cacti at 144,201 and 199,244 (recordings/batch3-1e/veins-square.jpg,
+    # veins-airship-dock.jpg, veins-canyon-terrace.jpg, veins-north-quarter.jpg).
+    everywhere: [sand]
+    features:
+      # The inn, beside the north guide: doors 114,278 and 128,270 (exits 110,278 and 128,266), mark 128,266 (rA
+      # warps/cities/veins.txt:25-28; guides_veins), sure.
+      - { id: inn, x: 122, y: 272, radius: 12, checked: "rA warps and guide, sure (towns.md); seen in the test world 2026-12-11 (recordings/batch3-1e/veins-inn.jpg, veins-inn-west-door.jpg): a wooden door in the canyon wall reached by plank bridges, and a plank wall by the west door" }
+      # A third inn door further south, 130,238, exit 127,235 (rA warps:29-30, "ve_Inn3"), sure as an inn door by its
+      # warp name; no guide mark.
+      - { id: inn, x: 128, y: 237, radius: 8, checked: "rA warp name, sure as a door; not on the guide; seen in the test world 2026-12-11 (recordings/batch3-1e/veins-inn-south-door.jpg): a plank walkway to the door's warp beside a big wooden structure" }
+      # The plank bridges before the inn's door (128,270), crossing a drop on posts with rope rails.
+      - { id: bridge, x: 128, y: 263, radius: 8, checked: "seen in the test world 2026-12-11 (recordings/batch3-1e/veins-inn.jpg): two plank bridges with rope rails on posts, meeting before the inn's door, the ground far below" }
+      # The plank bridge to the tool shop's door, between canyon walls; the Kid stands at its west end.
+      - { id: bridge, x: 229, y: 161, radius: 8, checked: "seen in the test world 2026-12-11 (recordings/batch3-1e/veins-tool-shop.jpg, veins-bridge-kid.jpg): a plank bridge with chain rails over a drop between canyon walls, up to the tool shop's door" }
   amatsu:
+    # A land in the style of old Japan across the sea, with the lord's palace behind stone walls and water, and
+    # cherry trees in bloom (docs/living-world/world/towns.md, Amatsu). The fork's crowd stands on the docks where the
+    # ship from Alberta lands (198,84; landing 197,83, Sea Captain 194,79), beside the moored ship.
+    tags: [eastern, seaside]
+    # Cherry trees in bloom stand all over the town (towns.md; most of the test world's pictures, 2026-12-11).
+    everywhere: [blossom]
+    features:
+      # The docks: the ship from Alberta lands at 197,83 and the Sea Captain sails back from 194,79
+      # (rA cities/amatsu.txt:101-102,127; IWC), sure. The radius covers the crowd, whose centre is 5 cells away.
+      - { id: harbour, x: 196, y: 80, radius: 16, checked: "rA NPCs and IWC, sure (towns.md); seen in the test world 2026-12-11 (recordings/batch4-1e/amatsu-docks.jpg, amatsu-sea-captain.jpg): the moored ship's mast, rigging and gangway beside the Sea Captain" }
+      - { id: sea, x: 196, y: 80, radius: 16, checked: "rA ship and IWC, sure (towns.md); seen in the test world 2026-12-11 (recordings/batch4-1e/amatsu-docks.jpg): water between the pier and the ship's hull" }
+      # The palace's moat, crossed by a covered bridge, and the lotus pond in the north-east under a long bridge.
+      - { id: moat, x: 116, y: 182, radius: 10, checked: "seen in the test world 2026-12-11 (recordings/batch4-1e/amatsu-castle-bridge.jpg): water at the foot of the palace's stone walls" }
+      - { id: bridge, x: 116, y: 182, radius: 6, checked: "seen in the test world 2026-12-11 (recordings/batch4-1e/amatsu-castle-bridge.jpg): a covered wooden bridge over the moat" }
+      - { id: pond, x: 278, y: 245, radius: 10, checked: "seen in the test world 2026-12-11 (recordings/batch4-1e/amatsu-ne-water.jpg): still water with lotus flowers and lily pads" }
+      - { id: bridge, x: 278, y: 245, radius: 8, checked: "seen in the test world 2026-12-11 (recordings/batch4-1e/amatsu-ne-water.jpg): a long railed bridge over the pond" }
   gonryun:
+    # An island land in an old Chinese style off the Rune-Midgarts coast, not in the kingdom
+    # (docs/living-world/world/towns.md, Kunlun). The town stands on islands in open sky: the arrival island's grass
+    # ends at a rock edge over empty blue (recordings/batch4-1e/gonryun-south-exit.jpg, seen in the test world
+    # 2026-12-11). The fork's crowd stands in the Central Square by the Kafra (160,120; Kafra 159,122). The ship lands
+    # on the field below, so there is no sea or harbour in town.
+    tags: [sky]
   louyang:
+    # A walled city in the style of ancient China under the lord of the Dragon Castle, home of the Wu Lin school
+    # (docs/living-world/world/towns.md, Louyang). The fork's crowd stands in the Dragon Plaza by the Kafra (217,100;
+    # Kafra 210,104), on the stone steps at the south foot of a large raised platform; the Dragon Castle, with dragons
+    # on its roof, is far north (218,255) (recordings/batch4-1e/louyang-plaza.jpg, louyang-dragon-castle.jpg, seen in
+    # the test world 2026-12-11). The harness's listener stands here. Nothing from the feature list is in Louyang: the
+    # only water is the tavern's lotus pond and the stone pools before the castle, and no id fits them.
+    tags: [eastern]
+    features:
+      - { id: pond, x: 280, y: 164, radius: 10, checked: "seen in the test world 2026-12-11 (recordings/batch4-1e/louyang-tavern.jpg): the tavern standing in lotus water" }
   ayothaya:
+    # A village in an old Thai style built above the water, by a beach and in deep forest, with its gilded shrine at
+    # the north end (docs/living-world/world/towns.md, Ayothaya). The fork's crowd stands in the Central Plaza, a
+    # grass courtyard framed by stone walks (150,163). The ship from Alberta lands at the south pier (149,71), and the
+    # south shops stand on plank walks over water (recordings/batch4-1e/ayothaya-weapon-shop.jpg, seen in the test
+    # world 2026-12-11). The guide speaks of the beach and the fishing spot (rA guides_ayothaya.txt:79).
+    tags: [eastern, seaside]
+    features:
+      # The landing pier: the ship from Alberta lands at 149,71 (rA cities/ayothaya.txt:61-62), sure. The circle
+      # covers the pier and the ship's berth; the crowd is 90 cells north.
+      - { id: harbour, x: 150, y: 76, radius: 14, checked: "rA ship NPC, sure (towns.md); seen in the test world 2026-12-11 (recordings/batch4-1e/ayothaya-landing.jpg): the ship's sail and mast beside a plank pier, a sailor on the pier" }
+      - { id: sea, x: 150, y: 76, radius: 16, checked: "rA ship and guide, sure (towns.md); seen in the test world 2026-12-11 (recordings/batch4-1e/ayothaya-landing.jpg): open teal water round the pier" }
+      # The beach, west: the guide says the village stands close to a beach (rA guides_ayothaya.txt:79), sure; the
+      # map cache puts its waterline at x 40-46, out of the picture's frame.
+      - { id: sea, x: 61, y: 149, radius: 15, checked: "rA guide, sure (a beach); seen in the test world 2026-12-11 (recordings/batch4-1e/ayothaya-beach.jpg): sand, palm trees, sun loungers and a starfish by a thatched hut; the water itself is not in the frame" }
+      # The inn: four doors round one building by the Kafra, 202,161, 211,150, 202,140 and 192,150, their warps
+      # named ayo_inn and leading to rooms upstairs (rA warps/cities/ayothaya.txt), sure. The radius covers the four
+      # doors; the crowd is 53 cells west.
+      - { id: inn, x: 202, y: 150, radius: 12, checked: "rA warps, sure (towns.md); the building seen in the test world 2026-12-11 (recordings/batch4-1e/ayothaya-inn.jpg): its tiled roof south of 202,164, by the Kafra; nothing on it marks an inn" }
   niflheim:
+    # The realm and town of the dead, reached through Umbala's tree or a bad bungee jump
+    # (docs/living-world/world/towns.md, Niflheim). Not a town in rAthena's flags: no `town` mapflag, no memo, and
+    # death here costs EXP. Its Kafra keeps storage only (server/bots/errands.mjs, save: false). The fork's crowd
+    # stands in the Town Square by that Kafra (202,174; Kafra 202,180), on dark cobbles. Gravestones, bare trees and
+    # plank bridges over dark still water, seen in the test world 2026-12-11 (recordings/batch4-1e/niflheim-tomb-south.jpg,
+    # niflheim-west-road.jpg, niflheim-west-water.jpg). None of the tags fits, and nothing from the feature list is
+    # here: no church, no inn, no sea, and the water is not a river.
+    tags: [dead]
+    features:
+      - { id: bridge, x: 78, y: 155, radius: 8, checked: "seen in the test world 2026-12-11 (recordings/batch4-1e/niflheim-west-water.jpg): plank bridges over a dark channel" }
+      - { id: bridge, x: 105, y: 175, radius: 8, checked: "seen in the test world 2026-12-11 (recordings/batch4-1e/niflheim-west-road.jpg): a plank bridge on the west road" }
   umbala:
+    # The Utan tribe's jungle village beside the giant tree, the way to Niflheim (docs/living-world/world/towns.md,
+    # Umbala). Plank platforms built round huge tree trunks, joined by walkways and rope bridges over dense jungle
+    # and dark still water, seen in the test world 2026-12-11 (recordings/batch4-1e/umbala-square.jpg,
+    # umbala-kafra.jpg, umbala-north-path.jpg). The fork's crowd stands on the platform by the Kafra (97,153; Kafra
+    # 87,160). None of the tags fits (jungle isn't one), and nothing from the feature list is here: the water is
+    # still, not a river.
+    tags: [jungle]
+    features:
+      - { id: bridge, x: 127, y: 267, radius: 8, checked: "seen in the test world 2026-12-11 (recordings/batch4-1e/umbala-north-path.jpg): a rope-and-plank bridge over still water" }
   moscovia:
+    # A small Russian-style island town off the Rune-Midgarts coast, where the Czar lives in the onion-domed palace
+    # (docs/living-world/world/towns.md, Moscovia). The fork's crowd stands in the Central Square by the Kafra
+    # (223,184; Kafra 223,191), round a great mosaic of a double-headed eagle in the paving
+    # (recordings/batch4-1e/moscovia-square.jpg, seen in the test world 2026-12-11); a quest script calls this the
+    # centre of town (224,190). The guide speaks of endless seas, and the docks lie at the island's south-west tip.
+    tags: [seaside]
+    features:
+      # The docks: ships land at 163,55, the P.R. Officer sails back to Alberta from 166,53, and Mr. Ibanoff stands
+      # at 135,49 (rA cities/moscovia.txt:83,95; quests_moscovia.txt:286), sure. The circle covers the piers between
+      # them; the crowd is 140 cells away, inland.
+      - { id: harbour, x: 150, y: 56, radius: 18, checked: "rA NPCs, sure (towns.md); seen in the test world 2026-12-11 (recordings/batch4-1e/moscovia-docks.jpg, moscovia-ibanoff.jpg): plank piers, a ship's prow and rowboats moored by the P.R. Officer, and a sailing ship beside Mr. Ibanoff" }
+      - { id: sea, x: 150, y: 56, radius: 18, checked: "rA guide (endless seas) and ship, sure; seen in the test world 2026-12-11 (recordings/batch4-1e/moscovia-docks.jpg, moscovia-ibanoff.jpg): dark open water under the piers" }
+      # The inn, the "Sticky Herb Tree", just north of the centre: door and guide mark 229,208 (rA guides_moscovia.txt;
+      # warps/cities/moscovia.txt), sure. Its door is 24 cells from the crowd's centre and not in view from the
+      # square; the radius covers the door and the street before it.
+      - { id: inn, x: 229, y: 207, radius: 10, checked: "rA guide and warp, sure (towns.md); seen in the test world 2026-12-11 (recordings/batch4-1e/moscovia-inn.jpg): the building's arched door with a hanging wooden sign and a bell" }

@@ -96,8 +96,10 @@ export const townChanges = {
   payon: { add: [{ x: 152, y: 208, radius: 12, weight: 0.7 }] },
   aldebaran: {
     replace: [
-      // The canals north of the square: a few at the bridge, the rest along the east and west canal sides. The
-      // upstream's one spot of 16 cells at the bridge reached the Kafra's square, and its sitters crowded the Kafra.
+      // Beside the clock tower: a few at its door (140,134), the rest on its west and east sides. These are not by
+      // the canals, which ring the inner town (x 58-87 and 188-221, y 58-94 and 194-223; seen in the test world
+      // 2026-12-11, recordings/batch3-1e/). The upstream's one spot of 16 cells here reached the Kafra's square,
+      // and its sitters crowded the Kafra.
       { x: 140, y: 134, radius: 5, weight: 0.25 },
       { x: 118, y: 140, radius: 5, weight: 0.2 },
       { x: 162, y: 140, radius: 5, weight: 0.2 },
@@ -202,8 +204,58 @@ export function homeScore(zone, load, job, jitter) {
 }
 
 /**
+ * The upstream's district names that claim something the town doesn't have, or has elsewhere, with the fork's
+ * plain names in their place (spec 01, "Changes after phase 0, phase 1a and the research"). Each was found by the
+ * fork's research (docs/living-world/world/towns.md, "Upstream district names" under each town): a fountain no
+ * source records, a market, pond, bridge, shrine or harbour nobody places there, a guild or inn that stands on the
+ * other side of town. His wanderers say district names aloud (`cityExplore` in server/bots/social.mjs), so a false
+ * one is a false line. The district stays where it is; only its words change. A kind changes only where the kind
+ * itself claims the false thing (a "market" with no market), and then to one his vending spots treat the same way
+ * (`pickVendingSpot` in server/bots/cities.mjs prefers market, avenue, plaza and gate alike), so no bot moves.
+ * Names marked unsure there are replaced too where they name a feature: dropping a claim is harmless, saying a
+ * wrong one is the bug. A look in game can give a name back. Offered upstream with the rest of the fix.
+ * @type {Record<string, Record<string, { name: string, kind?: string }>>}
+ */
+export const districtRenames = {
+  prontera: {
+    "West Market Street": { name: "West Street", kind: "avenue" },
+    "East Market Boulevard": { name: "East Street", kind: "avenue" },
+    "Southeast Fountain Walk": { name: "Southeast Quarter" },
+  },
+  izlude: { "South Harbor": { name: "South Quarter", kind: "quarter" } },
+  payon: { "East Pond Walk": { name: "East Walk" }, "West Pines": { name: "West Quarter" } },
+  geffen: { "South Gate Plaza": { name: "South Plaza" } },
+  morocc: {
+    "Central Bazaar": { name: "Central Square" },
+    "East Oasis Walk": { name: "East Walk" },
+    "Southwest Inn Quarter": { name: "Southwest Quarter" },
+  },
+  alberta: { "Merchant Guild Row": { name: "West Street", kind: "avenue" } },
+  aldebaran: { "East Canal Walk": { name: "East Walk" }, "North Bridge": { name: "North Road" } },
+  yuno: { "East Library Walk": { name: "East Quarter" } },
+  lighthalzen: {
+    "Uptown Plaza": { name: "South Plaza" },
+    "Uptown Park": { name: "East Quarter", kind: "quarter" },
+    "Central Fountain": { name: "Central Square" },
+  },
+  rachel: { "Central Fountain": { name: "Central Square" }, "West Market": { name: "West Street", kind: "avenue" } },
+  xmas: { "Christmas Tree Plaza": { name: "Town Square" } },
+  veins: { "North Archway": { name: "North Quarter", kind: "quarter" }, "South Gate": { name: "South Street", kind: "avenue" } },
+  amatsu: { "Cherry Blossom Bridge": { name: "West Walk" } },
+  gonryun: {
+    "Central Pavilion": { name: "Central Square" },
+    "North Shrine Path": { name: "North Path" },
+    "South Cloud Gate": { name: "South Square", kind: "plaza" },
+  },
+  louyang: { "Observatory Terrace": { name: "West Quarter", kind: "quarter" }, "Market Promenade": { name: "North Promenade", kind: "avenue" } },
+  ayothaya: { "Canal Pier": { name: "East Quarter", kind: "quarter" }, "Shrine Walk": { name: "South Walk" } },
+  umbala: { "Chief's Plaza": { name: "Village Square" }, "Tree Archway": { name: "North Path" } },
+  niflheim: { "West Lantern Road": { name: "West Road" } },
+}
+
+/**
  * The fork's city districts from the upstream's: Prontera gains the open avenue south-west of the fountain, home
- * to part of its crowd, right after the south-west quarter.
+ * to part of its crowd, right after the south-west quarter, and the false names above give way to plain ones.
  * @template {Record<string, any[]>} Districts
  * @param {Districts} districts
  * @returns {Districts}
@@ -214,5 +266,140 @@ export function withForkDistricts(districts) {
     const at = list.findIndex(district => district.name === "Southwest Quarter")
     list.splice(at < 0 ? list.length : at + 1, 0, { name: "South Avenue", x: 119, y: 117, radius: 12, kind: "avenue" })
   }
+  for (const [town, renames] of Object.entries(districtRenames)) {
+    for (const district of districts[town] ?? []) {
+      const rename = renames[district.name]
+      if (!rename) continue
+      district.name = rename.name
+      if (rename.kind) district.kind = rename.kind
+    }
+  }
   return districts
+}
+
+/**
+ * Names for the parts of a town the fork's layout fills that lie in none of the upstream's districts: 30 of the 40
+ * crowd spots in Prontera did (phase 1b's finding), so a card asking for a district, or saying `{district}`, fitted
+ * few bots there. These name places for Town talk's facts only (server/fork/society/facts.mjs); they are not joined
+ * to his district list, so his wanderers walk and his vendors sit where they did. Most widen one of his districts
+ * under its own name (the fountain's crowd stands up to 17 cells from his "Central Fountain", whose circle is 14),
+ * and the rest name a corner of town plainly, claiming nothing in it. Each circle was drawn round the crowd spots
+ * above that it names.
+ * @type {Record<string, { name: string, x: number, y: number, radius: number, kind: string }[]>}
+ */
+export const forkAreas = {
+  prontera: [
+    // The fountain's four crowds, on every side of the basin (146-166 x 194-214).
+    { name: "Central Fountain", x: 156, y: 204, radius: 22, kind: "plaza" },
+    // The main avenue between the fountain and the south gate road: 156,154 and 156,138, then 157,106 and 157,94.
+    { name: "Main Avenue", x: 156, y: 146, radius: 12, kind: "avenue" },
+    { name: "Main Avenue", x: 157, y: 100, radius: 10, kind: "avenue" },
+    // The last of the avenue before the south gate (156,22): 157,64 and 157,52.
+    { name: "South Gate Road", x: 157, y: 56, radius: 12, kind: "gate" },
+    // The streets west of the south gate road: 116,96, 117,71 and 111,60; and the south-west corner, 57,58.
+    { name: "Southwest Quarter", x: 115, y: 80, radius: 22, kind: "quarter" },
+    { name: "Southwest Quarter", x: 57, y: 58, radius: 10, kind: "quarter" },
+    // The Priests' spots before the church, 205,309 and 217,295 (its door is at 237,317).
+    { name: "Prontera Sanctuary", x: 213, y: 302, radius: 14, kind: "landmark" },
+    // The avenue from the fountain toward the castle: 156,234, 155,246 and 155,258.
+    { name: "North Castle Avenue", x: 155, y: 246, radius: 14, kind: "avenue" },
+    // The south-east: 230,58, 252,61, 230,84 and 245,80; then 204,108 and 238,129.
+    { name: "Southeast Quarter", x: 239, y: 70, radius: 20, kind: "quarter" },
+    { name: "Southeast Quarter", x: 221, y: 118, radius: 22, kind: "quarter" },
+    // Small groups in the open corners: 95,299 and 53,255; 276,323 and 254,253; 108,156; 204,180.
+    { name: "Northwest Quarter", x: 95, y: 299, radius: 10, kind: "quarter" },
+    { name: "Northwest Quarter", x: 53, y: 255, radius: 10, kind: "quarter" },
+    { name: "Northeast Quarter", x: 276, y: 323, radius: 10, kind: "quarter" },
+    { name: "Northeast Quarter", x: 254, y: 253, radius: 10, kind: "quarter" },
+    { name: "West Quarter", x: 108, y: 156, radius: 10, kind: "quarter" },
+    { name: "East Quarter", x: 204, y: 180, radius: 10, kind: "quarter" },
+    // Every cell of a crowd spot lies in the district its centre is in: where the circles above leave a spot's edge
+    // outside every district, the spot itself is added under that name (the lead's review of phase 1e found 5.4% of
+    // the spots' cells in none). The fork-society-facts test checks every cell.
+{ name: "Central Fountain", x: 139, y: 204, radius: 7, kind: "plaza" },
+    { name: "Central Fountain", x: 173, y: 204, radius: 7, kind: "plaza" },
+    { name: "Main Avenue", x: 156, y: 154, radius: 5, kind: "avenue" },
+    { name: "Main Avenue", x: 156, y: 138, radius: 5, kind: "avenue" },
+    { name: "Southwest Quarter", x: 116, y: 96, radius: 8, kind: "quarter" },
+    { name: "Southwest Quarter", x: 111, y: 60, radius: 7, kind: "quarter" },
+    { name: "Prontera Sanctuary", x: 205, y: 309, radius: 6, kind: "landmark" },
+    { name: "Main Avenue", x: 157, y: 106, radius: 6, kind: "avenue" },
+    { name: "Main Avenue", x: 157, y: 94, radius: 6, kind: "avenue" },
+    { name: "North Castle Avenue", x: 156, y: 234, radius: 6, kind: "avenue" },
+    { name: "North Castle Avenue", x: 155, y: 258, radius: 6, kind: "avenue" },
+    { name: "Southeast Quarter", x: 230, y: 58, radius: 6, kind: "quarter" },
+    { name: "Southeast Quarter", x: 252, y: 61, radius: 6, kind: "quarter" },
+    { name: "Southeast Quarter", x: 230, y: 84, radius: 6, kind: "quarter" },
+    { name: "Southeast Quarter", x: 204, y: 108, radius: 6, kind: "quarter" },
+    { name: "Southeast Quarter", x: 238, y: 129, radius: 6, kind: "quarter" },
+    { name: "Chivalry Square", x: 60, y: 324, radius: 6, kind: "landmark" },
+  ],
+  // Batch 2 (phase 1e): each crowd spot of the fork's layout, as a circle under the name of the district its centre
+  // is in, so every cell of the crowd lies in that district (his districts reach 14 cells; the crowds 16 to 18).
+  // Payon's second crowd, south of the square before the palace, lies in none of his, so it joins the square.
+  payon: [
+    { name: "Central Square", x: 152, y: 230, radius: 18, kind: "plaza" },
+    { name: "Central Square", x: 152, y: 208, radius: 12, kind: "plaza" },
+  ],
+  geffen: [{ name: "South Plaza", x: 119, y: 59, radius: 16, kind: "plaza" }],
+  morocc: [{ name: "Central Square", x: 156, y: 93, radius: 18, kind: "plaza" }],
+  alberta: [{ name: "Central Plaza", x: 117, y: 56, radius: 16, kind: "plaza" }],
+  // Batch 4: the same, where a crowd reaches past his district round it.
+  comodo: [{ name: "Central Square", x: 209, y: 143, radius: 16, kind: "plaza" }],
+  xmas: [{ name: "Town Square", x: 147, y: 134, radius: 16, kind: "plaza" }],
+  louyang: [{ name: "Dragon Plaza", x: 217, y: 100, radius: 16, kind: "plaza" }],
+  niflheim: [{ name: "Town Square", x: 202, y: 174, radius: 16, kind: "plaza" }],
+  // Batch 3: the same; and in Al De Baran and Lighthalzen, whose many small crowds lie in none of his districts,
+  // plain names by where they lie in the town (the quarters by compass), so no name claims a feature.
+  aldebaran: [
+    { name: "Clock Tower Square", x: 118, y: 140, radius: 5, kind: "plaza" },
+    { name: "Clock Tower Square", x: 162, y: 140, radius: 5, kind: "plaza" },
+    { name: "Clock Tower Square", x: 140, y: 118, radius: 8, kind: "plaza" },
+    { name: "Southeast Quarter", x: 161, y: 100, radius: 4, kind: "quarter" },
+    { name: "Southeast Quarter", x: 172, y: 113, radius: 4, kind: "quarter" },
+    // Between the two crowds by the outdoor tables: the harness listens at 166,105.
+    { name: "Southeast Quarter", x: 166, y: 106, radius: 6, kind: "quarter" },
+    { name: "Southwest Quarter", x: 107, y: 123, radius: 5, kind: "quarter" },
+    { name: "Southwest Quarter", x: 113, y: 114, radius: 5, kind: "quarter" },
+    { name: "Southwest Quarter", x: 120, y: 105, radius: 5, kind: "quarter" },
+    { name: "Southwest Quarter", x: 112, y: 100, radius: 4, kind: "quarter" },
+    { name: "Northeast Quarter", x: 160, y: 190, radius: 4, kind: "quarter" },
+    { name: "Northeast Quarter", x: 165, y: 175, radius: 5, kind: "quarter" },
+    { name: "East Quarter", x: 169, y: 164, radius: 5, kind: "quarter" },
+    { name: "East Quarter", x: 174, y: 147, radius: 5, kind: "quarter" },
+    { name: "East Quarter", x: 173, y: 136, radius: 4, kind: "quarter" },
+    { name: "East Quarter", x: 172, y: 118, radius: 5, kind: "quarter" },
+    { name: "Southwest Quarter", x: 104, y: 118, radius: 4, kind: "quarter" },
+    { name: "West Quarter", x: 97, y: 140, radius: 4, kind: "quarter" },
+    { name: "West Quarter", x: 94, y: 166, radius: 4, kind: "quarter" },
+    { name: "North Quarter", x: 118, y: 172, radius: 5, kind: "quarter" },
+    { name: "North Quarter", x: 140, y: 170, radius: 5, kind: "quarter" },
+    { name: "North Quarter", x: 162, y: 172, radius: 5, kind: "quarter" },
+  ],
+  yuno: [
+    { name: "Central Plaza", x: 157, y: 182, radius: 18, kind: "plaza" },
+  ],
+  lighthalzen: [
+    { name: "South Plaza", x: 158, y: 92, radius: 18, kind: "plaza" },
+    { name: "West Boulevard", x: 60, y: 156, radius: 6, kind: "avenue" },
+    { name: "West Quarter", x: 100, y: 156, radius: 6, kind: "quarter" },
+    { name: "Central Square", x: 150, y: 156, radius: 6, kind: "plaza" },
+    { name: "East Quarter", x: 200, y: 156, radius: 6, kind: "quarter" },
+    { name: "Southwest Quarter", x: 100, y: 80, radius: 6, kind: "quarter" },
+    { name: "Southeast Quarter", x: 210, y: 80, radius: 6, kind: "quarter" },
+    { name: "Northeast Quarter", x: 190, y: 200, radius: 6, kind: "quarter" },
+    { name: "Northeast Quarter", x: 210, y: 230, radius: 6, kind: "quarter" },
+  ],
+  rachel: [
+    { name: "Central Square", x: 130, y: 110, radius: 16, kind: "plaza" },
+  ],
+  einbroch: [
+    { name: "West Plaza", x: 64, y: 200, radius: 16, kind: "plaza" },
+  ],
+  hugel: [
+    { name: "Central Square", x: 96, y: 145, radius: 16, kind: "plaza" },
+  ],
+  veins: [
+    { name: "Town Square", x: 216, y: 123, radius: 16, kind: "plaza" },
+  ],
 }
