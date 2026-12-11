@@ -27,8 +27,9 @@ export function stripPrefix(text) {
 }
 
 /**
- * The bot a message opens by addressing, read on the raw text: "@Juno what level are you", "Juno, what level are
- * you", "Juno: party?" (spec 02, step 2). His `parseCommand` also takes a bare first word ("Juno what level"); the
+ * The bot a message opens by addressing, read on the raw text: "Juno, what level are you", "Juno: party?" (spec 02,
+ * step 2). Never "@Juno": the game client sends a public line that starts with "@" as a GM command, so no player can
+ * say it (the lead's decision on 2b). His `parseCommand` also takes a bare first word ("Juno what level"); the
  * spec does not, since a bot named after a town or a god would be addressed whenever a player names the place, so a
  * bare name is read later with the other names, where a game word is never an address.
  * @param {string} body
@@ -36,7 +37,7 @@ export function stripPrefix(text) {
  * @returns {{ to: string, rest: string } | undefined}
  */
 export function leadingAddress(body, names) {
-  const found = /^@([A-Za-z0-9_]+)[:,]?\s+(\S.*)$/.exec(body) ?? /^([A-Za-z0-9_]+)\s*[:,]\s*(\S.*)$/.exec(body)
+  const found = /^([A-Za-z0-9_]+)\s*[:,]\s*(\S.*)$/.exec(body)
   if (!found) return undefined
   const to = names.get(found[1].toLowerCase())
   return to ? { to, rest: found[2].trim() } : undefined
