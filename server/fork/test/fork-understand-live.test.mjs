@@ -5,12 +5,15 @@
 // and the switch. Bots are fakes with his Bot's public fields; the install's names are the synthetic tables in
 // data/understand-install, copied into a temporary checkout, never a host's .bifrost.
 import assert from "node:assert/strict"
-import { cpSync, readFileSync } from "node:fs"
+import { cpSync, mkdirSync, readFileSync } from "node:fs"
 import path from "node:path"
 import test from "node:test"
 import { buildTravelGraph } from "../../bots/travel.mjs"
 import { installFixture, readCorpus } from "../../../scripts/fork/understand-harness.mjs"
 import { start } from "../society/index.mjs"
+import { understandDir } from "../society/understand/content.mjs"
+import { createUnderstanding } from "../society/understand/index.mjs"
+import { understoodDefaults } from "../society/understand/settings.mjs"
 import { FakeBot, handClock, tempRoot, writeSettings } from "./fork-society-fakes.mjs"
 
 /** A fake bot with what an answer reads: gear, skills, its class, its map's size, and his session's whisper and party speech. */
@@ -183,7 +186,7 @@ test("a fight: a public question is left to his code; a whisper gets the busy li
   const { clock, layer } = await world([bot])
   bot.target = 12345
   const id = bot.sees("Tester", 151, 180)
-  assert.equal(bot.ask("public", { id, text: "Tester : @Mira what level are you" }, bot.units.get(id)), false)
+  assert.equal(bot.ask("public", { id, text: "Tester : Mira, what level are you" }, bot.units.get(id)), false)
   assert.equal(bot.ask("whisper", { from: "Tester", text: "what level are you" }), true)
   clock.pass(3000)
   assert.match(bot.whispers[0], /busy/)
@@ -246,4 +249,172 @@ test("stopping the layer takes the hook off every bot, so his handlers run as hi
   assert.equal(typeof bot.ask, "function")
   await layer.stop()
   assert.equal(bot.ask, undefined)
+})
+
+// The review of 2b: each test below fails on the code it reviewed.
+
+test("review 1: a buff request never reaches his code while the slice is on: not now, or silence within 30 seconds or past the budget", async () => {
+  const mira = new AnswerBot({ name: "Mira" }, "prontera", 150, 180)
+  const { clock, layer } = await world([mira], { crowd: false, perMinute: 3 })
+  // Whispered twice within 4 seconds: "not now", then nothing, and his reply is held back both times.
+  assert.equal(mira.ask("whisper", { from: "Tester", text: "bless pls" }), true)
+  clock.pass(3000)
+  assert.equal(mira.ask("whisper", { from: "Tester", text: "bless pls" }), true)
+  clock.pass(3000)
+  assert.equal(mira.whispers.length, 1)
+  assert.match(mira.whispers[0], /can't do that/)
+  // After 30 seconds, "not now" again; in a fight too, where it is true.
+  clock.pass(30000)
+  mira.target = 1
+  assert.equal(mira.ask("whisper", { from: "Tester", text: "agi pls" }), true)
+  clock.pass(3000)
+  assert.equal(mira.whispers.length, 2)
+  assert.match(mira.whispers[1], /can't do that/)
+  mira.target = undefined
+  // In public with the crowd switch off and the map cap just used, and from a bot in a fight: still "not now".
+  clock.pass(60000)
+  const id = mira.sees("Other", 151, 181)
+  const asked = (/** @type {string} */ text) => mira.ask("public", { id, text: `Other : ${text}` }, mira.units.get(id))
+  assert.equal(asked("Mira, what level are you"), true)
+  mira.target = 1
+  assert.equal(asked("can someone bless me"), true)
+  clock.pass(3000)
+  assert.equal(mira.spoken.length, 2)
+  assert.match(mira.spoken[1], /can't do that/)
+  mira.target = undefined
+  // Past the budget (3 a minute here): his reply is held back with no line.
+  clock.pass(60000)
+  for (const text of ["what level are you", "are you a bot", "what are you using"]) {
+    assert.equal(mira.ask("whisper", { from: "Third", text }), true)
+    clock.pass(5000)
+  }
+  assert.equal(mira.ask("whisper", { from: "Third", text: "bless pls" }), true)
+  clock.pass(3000)
+  assert.equal(mira.whispers.filter(line => line.startsWith("Third:")).length, 3)
+  assert.deepEqual(layer.live().understood.tally.hushed, { toldNotNow: 1, budget: 1 })
+  await layer.stop()
+})
+
+test("review 1: in party chat a buff request with no one bot meant goes to the bot that heard it, never to his code", async () => {
+  const mira = new AnswerBot({ name: "Mira" }, "prontera", 150, 180)
+  const galen = new AnswerBot({ name: "Galen" }, "prontera", 151, 180)
+  const { clock, layer } = await world([mira, galen])
+  const members = new Map([[1, { name: "Tester", accountId: 1, online: true, leader: true }], [mira.accountId, { name: "Mira", accountId: mira.accountId, online: true }], [galen.accountId, { name: "Galen", accountId: galen.accountId, online: true }]])
+  mira.party = galen.party = { name: "pt", members }
+  assert.equal(mira.ask("party", { accountId: 1, text: "Tester : can you bless me" }), true)
+  assert.equal(galen.ask("party", { accountId: 1, text: "Tester : can you bless me" }), true)
+  clock.pass(3000)
+  assert.equal(mira.partyLines.length + galen.partyLines.length, 1)
+  await layer.stop()
+})
+
+test("review 2: a hired bot whispered where something is keeps where it is to itself, unless the asker named the town", async () => {
+  const mira = new AnswerBot({ name: "Mira" }, "prontera", 150, 180)
+  mira.companion = /** @type {any} */ ({ owner: { accountId: 999999 } })
+  const { clock, layer } = await world([mira])
+  assert.equal(mira.ask("whisper", { from: "Tester", text: "where is the kafra" }), true)
+  clock.pass(3000)
+  assert.match(mira.whispers[0], /out with someone/)
+  assert.doesNotMatch(mira.whispers[0], /Prontera|south|north|Kafra/)
+  clock.pass(10000)
+  assert.equal(mira.ask("whisper", { from: "Tester", text: "how do i get to geffen from izlude" }), true)
+  clock.pass(6000)
+  assert.doesNotMatch(mira.whispers[1], /out with someone/)
+  await layer.stop()
+})
+
+test("review 4: a crowd answer handed to the next bot is measured from where the asker stands now", async () => {
+  // Asked at (150,200): the nearest Kafra is the south one; at (150,214) it is the north one.
+  const first = new AnswerBot({ name: "Mira" }, "prontera", 150, 194)
+  const second = new AnswerBot({ name: "Galen" }, "prontera", 150, 207)
+  const { clock, layer } = await world([first, second])
+  const id = first.sees("Tester", 150, 200)
+  second.units.set(id, { id, kind: 0, name: "Tester", position: { x: 150, y: 200 } })
+  assert.equal(first.ask("public", { id, text: "Tester : where is the kafra?" }, first.units.get(id)), true)
+  assert.equal(second.ask("public", { id, text: "Tester : where is the kafra?" }, second.units.get(id)), true)
+  for (const bot of [first, second]) bot.units.get(id).position = { x: 150, y: 214 }
+  clock.pass(8000)
+  assert.equal(first.spoken.length, 0, "the first bot lost the asker")
+  assert.match(second.spoken.join(" "), /north of you/)
+  await layer.stop()
+})
+
+test("review 5: a second question whispered during a fight gets the busy line again, never 'I answered that'", async () => {
+  const mira = new AnswerBot({ name: "Mira" }, "prontera", 150, 180)
+  const { clock, layer } = await world([mira])
+  mira.target = 1
+  assert.equal(mira.ask("whisper", { from: "Tester", text: "what level are you" }), true)
+  clock.pass(5000)
+  assert.equal(mira.ask("whisper", { from: "Tester", text: "are you a bot" }), true)
+  clock.pass(5000)
+  assert.equal(mira.whispers.length, 2)
+  for (const line of mira.whispers) assert.match(line, /busy/)
+  // After the fight the question gets its answer, not "I answered that".
+  mira.target = undefined
+  mira.lastHitAt = 0
+  assert.equal(mira.ask("whisper", { from: "Tester", text: "what level are you" }), true)
+  clock.pass(3000)
+  assert.match(mira.whispers[2], /level 50 Knight/)
+  await layer.stop()
+})
+
+test("review 6: the hirer is not refused, asking in public by account or by whisper by name", async () => {
+  const mira = new AnswerBot({ name: "Mira" }, "prontera", 150, 180)
+  const { clock, layer } = await world([mira])
+  const id = mira.sees("Tester", 151, 181)
+  mira.companion = /** @type {any} */ ({ owner: { accountId: id } })
+  assert.equal(mira.ask("public", { id, text: "Tester : Mira, wanna party?" }, mira.units.get(id)), true)
+  clock.pass(3000)
+  assert.doesNotMatch(mira.spoken.join(" "), /hired/)
+  clock.pass(10000)
+  assert.equal(mira.ask("whisper", { from: "Tester", text: "wanna party?" }), true)
+  clock.pass(3000)
+  assert.doesNotMatch(mira.whispers.join(" "), /hired/)
+  await layer.stop()
+})
+
+test("review 7: switched off, his chat event is never read; NPC sightings are looked up once for answers close together", async () => {
+  const mira = new AnswerBot({ name: "Mira" }, "prontera", 150, 180)
+  const { root, clock, layer } = await world([mira])
+  let looked = 0
+  const units = mira.units
+  const values = units.values.bind(units)
+  units.values = () => {
+    looked++
+    return values()
+  }
+  assert.equal(mira.ask("whisper", { from: "Tester", text: "what level are you" }), true)
+  clock.pass(5000)
+  assert.equal(mira.ask("whisper", { from: "Tester", text: "are you a bot" }), true)
+  clock.pass(3000)
+  assert.ok(looked <= 1, `the units were walked ${looked} times`)
+  writeSettings(root, { understood: { on: false } })
+  await layer.run("settings")
+  let read = 0
+  const event = { from: "Tester", get text() { return void read++, "what level are you" } }
+  assert.equal(mira.ask("whisper", event), false)
+  assert.equal(read, 0)
+  await layer.stop()
+})
+
+test("review 3: the slice's own jobs count faults on its own counter; an answer file gone between listing and reading is skipped", async () => {
+  const root = tempRoot()
+  const dir = path.join(root, "understand")
+  cpSync(understandDir, dir, { recursive: true })
+  // A folder named like an answer file: listed, but reading it fails, as a file removed after the listing would.
+  mkdirSync(path.join(dir, "answers", "zz-gone.yaml"))
+  /** @type {string[]} */
+  const told = []
+  const understanding = createUnderstanding(/** @type {any} */ ({
+    observer: {}, performer: {}, stage: { speaking: () => false, endFor: () => false }, talk: { note() {} }, heard: { heardAt: () => undefined, record() {} },
+    settings: () => ({ ...understoodDefaults, on: true }), window: () => 0, held: () => true, admin: () => ({ llm: false }), places: () => undefined,
+    names: new Set(), wall: () => 0, playNow: () => 0, schedule: () => () => {}, tell: (/** @type {string} */ line) => void told.push(line), contentDir: dir,
+  }))
+  await understanding.load()
+  assert.ok(understanding.status().content.cards > 0, "the unit loaded without the missing file")
+  assert.equal(understanding.status().errors.total, 0)
+  // Tables that break the matcher's build: counted here, and nothing thrown into Town talk's job.
+  assert.doesNotThrow(() => understanding.install(/** @type {any} */ ({ items: 5 })))
+  assert.equal(understanding.status().errors.total, 1)
+  assert.match(String(understanding.status().errors.last?.where), /install/)
 })

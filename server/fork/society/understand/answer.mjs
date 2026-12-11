@@ -241,6 +241,10 @@ export function composeAnswer(reading, scene) {
       if (!reading.place) return undefined
       const from = reading.from?.slice("town:".length)
       const elsewhere = from !== undefined && from !== me.map
+      // A hired bot, or one in a party with a player, never gives away where it is (rule 10): a place answer
+      // measured from its own position, to someone who can't see it, is kept to itself; one measured from a town
+      // the asker named may still be given (the lead's decision on 2b).
+      if (!elsewhere && !scene.asker.cell && keepsWhereaboutsPrivate(me.party, scene.roster, scene.asker)) return { moment: "answer.withSomeone", facts, slots }
       const place = placeFacts(reading.place, {
         map: elsewhere ? from : me.map, origin: elsewhere ? undefined : scene.asker.cell ?? me.position,
         fromPlayer: !elsewhere && Boolean(scene.asker.cell), size: elsewhere ? undefined : scene.size,
