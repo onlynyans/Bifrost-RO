@@ -6,6 +6,7 @@
 // only reads those tables; it must not write anything or reach into bots.
 import { readFile } from "node:fs/promises"
 import path from "node:path"
+export { gameWords, installNames, loadInstallTables, readInstallTables } from "./understand/install.mjs" // Being understood (spec 02) reads skill, job and full item names beside these
 
 /** How many steps past a town a hunting ground may lie and still count as near it. */
 export const nearbyReach = 2
