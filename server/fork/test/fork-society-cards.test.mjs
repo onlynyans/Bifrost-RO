@@ -92,15 +92,18 @@ test("a line naming a feature must need it, or talk about another town that has 
   assert.deepEqual(errors(card({ elsewhere: "prontera", beats: [{ who: "a", say: ["Prontera has a fountain."] }] })), [])
   refuses(/louyang's fact sheet doesn't list/, card({ elsewhere: "louyang", beats: [{ who: "a", say: ["Louyang has a fountain."] }] }))
   refuses(/elsewhere names a town with a fact sheet/, card({ elsewhere: "atlantis" }))
-  refuses(/can't rest on one being absent/, card({ needs: { "place.features": { none: ["fountain"] } } }))
+  refuses(/only a complete fact sheet can say/, card({ needs: { "place.features": { none: ["fountain"] } } }))
+  refuses(/the fact sheet of izlude isn't marked complete/, card({ needs: { "place.town": { any: ["izlude"] }, "place.here": { none: ["fountain"] } } }))
+  assert.deepEqual(errors(card({ needs: { "place.town": { any: ["prontera"] }, "place.here": { none: ["fountain"] } } })), [], "Prontera's sheet is complete (phase 1e)")
   const elsewhere = check(card({ elsewhere: "prontera", beats: [{ who: "a", say: ["Prontera has a fountain."] }] })).cards.get("test.plain")
   assert.deepEqual(elsewhere?.place, [{ fact: "place.town", op: "none", values: ["prontera"] }], "a card about another town never plays there")
 })
 
 test("a feature no sheet lists yet is only a warning, since the sheets grow in phase 1e", () => {
-  const content = check(card({ needs: { "place.here": { all: ["canal"] } }, beats: [{ who: "a", say: ["The canal is high today."] }] }))
+  // No town has a river: the test world showed still water only (phase 1e, batches 3 and 4).
+  const content = check(card({ needs: { "place.here": { all: ["river"] } }, beats: [{ who: "a", say: ["The river is high today."] }] }))
   assert.deepEqual(content.errors, [])
-  assert.match(content.warnings.map(describe).join("\n"), /no fact sheet lists canal yet/)
+  assert.match(content.warnings.map(describe).join("\n"), /no fact sheet lists river yet/)
   assert.ok(content.cards.has("test.plain"))
 })
 
@@ -193,7 +196,7 @@ test("beats keep one shape: solo lines have one, exchanges 2 to 4 with both part
   refuses(/unknown emote shrug/, { ...pair, beats: [...pair.beats.slice(0, 2), { who: "a", emote: "shrug" }] })
   refuses(/tier: ambient or contextual/, card({ tier: "rare" }))
   refuses(/moment: idle/, card({ moment: "lunch" }))
-  refuses(/reviewed: true once the host has read it/, card({ reviewed: "no" }))
+  refuses(/reviewed: true once the checker agent has passed it/, card({ reviewed: "no" }))
 })
 
 test("fact sheets list checked features only, and never the errand NPCs his tables give", () => {
@@ -218,4 +221,134 @@ test("slots fill in the install's words: towns up to the comma, nothing when a n
   assert.ok(!canFill(near?.beats ?? [], { town: "prontera", names: {} }))
   const monsters = { monster: (/** @type {number} */ id) => `Monster ${id}`, nearbyMonsters: () => [1002] }
   assert.deepEqual(linesFor(near?.beats[0] ?? { say: [] }, { town: "prontera", names: monsters }, () => 0), ["Monster 1002 again."])
+})
+
+test("voices, leanings and what a bot carries are facts a part may need", () => {
+  assert.deepEqual(errors(card({ cast: { a: { "speaker.voice": { any: ["gloomy", "plain"] }, "speaker.leaning": { none: ["gloomy.bleak-joke"] } } } })), [])
+  refuses(/unknown value for speaker\.voice: whispery/, card({ cast: { a: { "speaker.voice": { any: ["whispery"] } } } }))
+  refuses(/unknown value for speaker\.leaning: gloomy/, card({ cast: { a: { "speaker.leaning": { any: ["gloomy"] } } } }))
+  assert.deepEqual(errors(card({ cast: { a: { "speaker.carries": { any: [909, "512"] } } }, beats: [{ who: "a", say: ["Here, have one of my {item:909}, I picked up far too many."] }] })), [])
+  const carrying = check(card({ cast: { a: { "speaker.carries": { all: [909] } } } })).cards.get("test.plain")
+  assert.deepEqual(carrying?.cast.a, [{ fact: "speaker.carries", op: "all", values: ["909"] }], "ids are kept as text, as the facts hold them")
+  refuses(/speaker\.carries takes item ids: apple is not one/, card({ cast: { a: { "speaker.carries": { any: ["apple"] } } } }))
+  refuses(/not what it lacks/, card({ cast: { a: { "speaker.carries": { none: [909] } } } }))
+  refuses(/a part needs speaker facts; world facts go in needs/, card({ cast: { a: { "siege.on": true } } }))
+  assert.deepEqual(errors(card({ needs: { "siege.on": false, "siege.yesterday": true } })), [])
+  refuses(/siege\.on is yes or no/, card({ needs: { "siege.on": { any: ["yes"] } } }))
+})
+
+test("a card rests on a feature being absent only in a town whose sheet is complete", () => {
+  const sheets = { name: "towns.yaml", text: stringify({ schema: 1, towns: { prontera: { complete: true, features: [{ id: "fountain", x: 156, y: 204, radius: 18, checked: "test" }] }, izlude: {} } }) }
+  const absent = card({ needs: { "place.town": { any: ["prontera"] }, "place.here": { none: ["fountain"] } } })
+  const with_ = (/** @type {object} */ cardGiven) => checkContent([sheets, { name: "test.yaml", text: stringify({ schema: 1, cards: [cardGiven] }) }]).errors.map(problem => problem.message)
+  assert.deepEqual(with_(absent), [])
+  assert.ok(with_(card({ needs: { "place.town": { any: ["prontera", "izlude"] }, "place.here": { none: ["fountain"] } } })).some(message => /izlude isn't marked complete/.test(message)))
+  assert.ok(with_(card({ needs: { "place.here": { none: ["fountain"] } } })).some(message => /also need place\.town/.test(message)))
+  const refused = checkContent([{ name: "towns.yaml", text: stringify({ schema: 1, towns: { prontera: { complete: "yes" } } }) }])
+  assert.ok(refused.errors.some(problem => /complete: true once the whole town was checked/.test(problem.message)))
+})
+
+test("by Prontera's fountain, each of the first seventeen voices can say 40 written idle cards and each newer leaning its floor", async () => {
+  const { sayableLeast, sayableLeastNewer } = await import("../../../scripts/fork/talk-harness.mjs")
+  const { holdsAll, placeFacts } = await import("../society/facts.mjs")
+  const { voicesOf } = await import("../society/lines.mjs")
+  const { voices, leanings } = await import("../society/voices.mjs")
+  const content = await loadContent()
+  const place = placeFacts(content.places, "prontera", { x: 156, y: 191 }, 0, { "siege.on": false, "siege.today": false, "siege.yesterday": false, "siege.endedToday": false })
+  const names = { map: () => "Somewhere", item: () => "Thing", monster: () => "Poring", nearbyMonsters: () => [1002] }
+  for (const voice of voices) {
+    for (const leaning of leanings[voice]?.map(one => `${voice}.${one.id}`) ?? [undefined]) {
+      // A wanderer of that voice with nothing in its bag and nothing just done: only the cards anyone of that voice can say.
+      const facts = { "speaker.voice": new Set([voice]), "speaker.leaning": new Set(leaning ? [leaning] : []), "speaker.sitting": false, "speaker.recent": new Set(), "speaker.carries": new Set(), "speaker.role": new Set(["wanderer"]) }
+      const fill = { town: "prontera", district: "Central Fountain", cast: { a: "Ann" }, names, siege: { day: "Tuesday", last: "Saturday", hour: "nine" }, voices: { a: voicesOf(facts) } }
+      const sayable = (content.byMoment.get("idle") ?? []).filter(card => !card.pool && card.file !== "samples.yaml" && holdsAll(card.place, place) && holdsAll(card.cast.a, facts) && canFill(card.beats, fill))
+      const floor = leaning ? sayableLeastNewer : sayableLeast
+      // A newer voice says its own lines and the neutral ones; the lead asked that most of what it says be its own.
+      const own = sayable.filter(card => card.named.a.has(voice) || (leaning !== undefined && card.named.a.has(leaning))).length
+      assert.ok(sayable.length >= floor, `${leaning ?? voice} can say ${sayable.length} written cards there, against ${floor}`)
+      if (leaning) assert.ok(own >= floor, `${leaning} has ${own} cards in its own voice there, against ${floor}`)
+    }
+  }
+})
+
+test("every card in held.yaml is retired, and says why", async () => {
+  // held.yaml keeps every drafted line the host asked to keep; none of it may ever play.
+  const content = await loadContent()
+  const held = [...content.cards.values()].filter(card => card.file === "held.yaml")
+  assert.ok(held.length > 200)
+  for (const card of held) assert.ok(typeof card.retired === "string" && card.retired.trim(), `${card.id} is retired with a reason`)
+  for (const card of held) assert.ok(card.id.startsWith("held."), `${card.id} is named as held`)
+})
+
+test("an install's name that holds a feature word doesn't fill its slot, so the line is skipped", async () => {
+  const { fillLine } = await import("../society/lines.mjs")
+  const towns = { name: "towns.yaml", text: readFileSync(path.join(contentDir, "towns.yaml"), "utf8") }
+  const content = checkContent([towns, { name: "test.yaml", text: stringify({ schema: 1, cards: [{ id: "test.map", tier: "ambient", moment: "idle", reviewed: false, cast: { a: {} }, beats: [{ who: "a", say: ["Has anyone been down to {map:yggdrasil01} lately?"] }] }] }) }])
+  assert.deepEqual(content.errors, [])
+  const message = /** @type {any} */ (content.cards.get("test.map")).beats[0].say[0][0]
+  assert.equal(fillLine(message, { names: { map: () => "Hvergelmir's Fountain, Trunk of Yggdrasil" } }), undefined, "the name says fountain")
+  assert.equal(fillLine(message, { names: { map: () => "Glast Heim" } }), "Has anyone been down to Glast Heim lately?")
+})
+
+test("a name slot takes the English round it: an s after it is its plural, an article before it is the one the name takes", async () => {
+  const { checkLine, fillLine, pluralOf } = await import("../society/lines.mjs")
+  const names = { monster: (/** @type {number} */ id) => ({ 1139: "Mantis", 1002: "Poring" })[id], item: (/** @type {number} */ id) => ({ 512: "Apple", 909: "Jellopy" })[id] }
+  const filled = (/** @type {string} */ text) => fillLine(checkLine(text, [], "test", () => {}), { names })
+  assert.equal(filled("Watch out for the {monster:1139}s out there."), "Watch out for the Mantises out there.")
+  assert.equal(filled("A {item:512} a day, they say."), "An Apple a day, they say.")
+  assert.equal(filled("I found a {item:909} and two {item:909}s."), "I found a Jellopy and two Jellopies.")
+  assert.equal(filled("That was an {monster:1002}, not a {monster:1139}."), "That was a Poring, not a Mantis.", "the name decides the article, not the line")
+  assert.equal(filled("{monster:1002}sleep is no word."), "Poringsleep is no word.", "an s that starts a word is left alone")
+  assert.deepEqual(["Mantis", "Jellopy", "Blue Gemstone", "Hydra"].map(pluralOf), ["Mantises", "Jellopies", "Blue Gemstones", "Hydras"])
+})
+
+test("plurals by English spelling, and nothing guessed where the rules can't be sure", async () => {
+  const { pluralOf } = await import("../society/lines.mjs")
+  // Names as installs give them (item, monster and map tables).
+  const cases = {
+    "Yggdrasil Leaf": "Yggdrasil Leaves", Wolf: "Wolves", "Chief of the Guard": "Chiefs of the Guard", Snowman: "Snowmen", Human: "Humans",
+    Swordfish: "Swordfish", Potato: "Potatoes", Kappa: "Kappas", Drops: "Drops", Mantis: "Mantises", "Feather of Bird": "Feathers of Bird",
+    "Poring (Event)": "Porings (Event)", "Goblin [Axe]": "Goblins [Axe]", Jellopy: "Jellopies", "Blue Gemstone": "Blue Gemstones", Box: "Boxes",
+  }
+  for (const [name, plural] of Object.entries(cases)) assert.equal(pluralOf(name), plural, name)
+  for (const unsure of ["Baphomet Jr.", "Uzhas"]) assert.equal(pluralOf(unsure), undefined, `${unsure} isn't guessed at`)
+})
+
+test("articles by sound, and a slot whose name can't be written skips its line", async () => {
+  const { articleOf, checkLine, fillLine } = await import("../society/lines.mjs")
+  assert.deepEqual(["Apple", "Poring", "Unicorn", "One-Handed Sword", "European Sword", "Hourglass", "Honor Badge", "Umbrella"].map(articleOf), ["an", "a", "a", "a", "a", "an", "an", "an"])
+  const line = (/** @type {string} */ text) => checkLine(text, [], "test", () => {})
+  const names = { monster: (/** @type {number} */ id) => ({ 1039: "Baphomet Jr.", 1270: "Clock Tower Manager" })[id] }
+  assert.equal(fillLine(line("Watch out for the {monster:1039}s."), { names }), undefined, "no plural of a Jr. name")
+  assert.equal(fillLine(line("I saw a {monster:1039} today."), { names }), "I saw a Baphomet Jr. today.", "its singular is fine")
+  // A name holding a feature word fills only where the town has the feature.
+  const tower = line("Has anyone beaten the {monster:1270} yet?")
+  assert.equal(fillLine(tower, { names, features: new Set(["clock-tower", "kafra"]) }), "Has anyone beaten the Clock Tower Manager yet?")
+  assert.equal(fillLine(tower, { names, features: new Set(["kafra"]) }), undefined, "a town with no clock tower")
+})
+
+test("the name check names the cards an install's names can't fill as written", async () => {
+  const { nameProblems } = await import("../society/cards.mjs")
+  const towns = { name: "towns.yaml", text: readFileSync(path.join(contentDir, "towns.yaml"), "utf8") }
+  const card = (/** @type {string} */ id, /** @type {string} */ text, /** @type {object} */ needs = {}) => ({ id, tier: "ambient", moment: "idle", reviewed: false, cast: { a: {} }, needs, beats: [{ who: "a", say: [text] }] })
+  const content = checkContent([towns, { name: "test.yaml", text: stringify({ schema: 1, cards: [
+    card("test.plural", "The {monster:1039}s are back."),
+    card("test.tower", "The {monster:1270} again.", { "place.town": { any: ["aldebaran"] } }),
+    card("test.tower-anywhere", "The {monster:1270} again."),
+    card("test.fine", "A {monster:1002} hopped past."),
+  ] }) }])
+  assert.deepEqual(content.errors, [])
+  const names = { monster: (/** @type {number} */ id) => ({ 1002: "Poring", 1039: "Baphomet Jr.", 1270: "Clock Tower Manager" })[id] }
+  assert.deepEqual(nameProblems(content, names).map(problem => problem.where).sort(), ["card test.plural", "card test.tower-anywhere"])
+})
+
+test("a retired card's problems are warnings, so a later rename can't refuse held.yaml", () => {
+  const towns = { name: "towns.yaml", text: readFileSync(path.join(contentDir, "towns.yaml"), "utf8") }
+  const card = (/** @type {object} */ more) => ({ id: "test.old", tier: "ambient", moment: "idle", reviewed: false, cast: { a: { "speaker.voice": { any: ["a-voice-since-renamed"] } } }, needs: { "place.district": { any: ["A District Since Renamed"] } }, beats: [{ who: "a", say: ["An old line with a {slot.since.renamed}."] }], ...more })
+  const retired = checkContent([towns, { name: "held.yaml", text: stringify({ schema: 1, cards: [card({ retired: "kept word for word" })] }) }])
+  assert.deepEqual(retired.errors, [], "loads")
+  assert.ok(retired.cards.has("test.old"))
+  assert.ok(retired.warnings.length >= 3 && retired.warnings.every(warning => /in a retired card/.test(warning.message)))
+  const live = checkContent([towns, { name: "held.yaml", text: stringify({ schema: 1, cards: [card({})] }) }])
+  assert.ok(live.errors.length >= 3, "the same card playing is refused")
 })

@@ -71,7 +71,8 @@ test("the highest tier that fits wins; unread cards play only where allowed; ret
     line("test.unread", { tier: "contextual", reviewed: false }),
     line("test.retired", { tier: "contextual", retired: "a test of retirement" }),
   )
-  const visitor = speaker({ map: "prontera", home: "izlude", life: { memories: [{ kind: "discovery", map: "prontera", at: wall - 60000 }], visits: { izlude: 0, prontera: wall - 60000 } } })
+  // An Assassin: his class's towns (morocc) don't include Prontera, so a first visit there can be true.
+  const visitor = speaker({ job: "Assassin", map: "prontera", home: "izlude", life: { memories: [{ kind: "discovery", map: "prontera", at: wall - 60000 }], visits: { izlude: 0, prontera: wall - 60000 } } })
   assert.equal(chooseCard(content, "idle", moment({ cast: { a: visitor } }))?.card.id, "test.visit")
   assert.equal(chooseCard(content, "idle", moment())?.card.id, "test.plain", "an unread card stays quiet by default")
   assert.equal(chooseCard(content, "idle", moment({ playUnreviewed: true }))?.card.id, "test.unread", "and plays in the test world")

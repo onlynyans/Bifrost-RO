@@ -14,7 +14,7 @@ import { errandPools, loadContent } from "../society/cards.mjs"
 import { createFix } from "../society/fix.mjs"
 import { start } from "../society/index.mjs"
 import { parseRecords } from "../society/log.mjs"
-import { contentCopy, FakeBot, handClock, tempRoot, writeLocale, writeSettings } from "./fork-society-fakes.mjs"
+import { contentCopy, FakeBot, handClock, oneCard, samplesOnly, tempRoot, writeLocale, writeSettings } from "./fork-society-fakes.mjs"
 
 const content = await loadContent()
 const fountain = { x: 156, y: 191 }
@@ -26,14 +26,14 @@ const everyLine = Object.entries(lines).flatMap(([pool, list]) => (Array.isArray
  * A layer over `bots` in a fresh folder.
  * @param {FakeBot[]} bots
  * @param {{ settings?: unknown, humanMaps?: string[], contentDir?: string, root?: string, wall?: () => number, locale?: boolean,
- *   schedule?: (work: () => void, ms: number) => (() => void) }} [options]
+ *   schedule?: (work: () => void, ms: number) => (() => void), random?: () => number }} [options]
  */
-async function layerOver(bots, { settings, humanMaps = [], contentDir, root = tempRoot(), wall, locale = true, schedule } = {}) {
+async function layerOver(bots, { settings, humanMaps = [], contentDir, root = tempRoot(), wall, locale = true, schedule, random } = {}) {
   if (settings !== undefined) writeSettings(root, settings)
   if (locale) writeLocale(root)
   /** @type {string[]} */
   const logged = []
-  const layer = await start({ bots, humanMaps: new Set(humanMaps), names: new Set(bots.map(bot => bot.plan.name)), root, log: message => logged.push(message), contentDir, timers: false, wall, schedule })
+  const layer = await start({ bots, humanMaps: new Set(humanMaps), names: new Set(bots.map(bot => bot.plan.name)), root, log: message => logged.push(message), contentDir, timers: false, wall, schedule, random })
   return { layer, logged, root }
 }
 const playing = { townTalk: true, playUnreviewed: true, fixedGapSeconds: 15 }
@@ -71,7 +71,7 @@ test("Town talk is off by default, and then every line of his passes unchanged e
   }
 })
 
-test("the fix alone: the fountain line plays in Prontera and in no other town, and the other four where they fit", async () => {
+test("the fix alone: the fountain line plays in the towns with a fountain (Prontera, Geffen) and no other, and the other four where they fit", async () => {
   /** @type {Record<string, string[]>} */
   const keptOn = {}
   for (const [map, x, y] of spots) {
@@ -83,8 +83,8 @@ test("the fix alone: the fountain line plays in Prontera and in no other town, a
     }
     await layer.stop()
   }
-  assert.deepEqual(keptOn["The fountain is busy today."], ["prontera 156,191", "prontera 226,311"])
-  assert.deepEqual(keptOn["Free Blessing and Increase AGI by the fountain!"], ["prontera 156,191"])
+  assert.deepEqual(keptOn["The fountain is busy today."], ["prontera 156,191", "prontera 226,311", "geffen 119,59"])
+  assert.deepEqual(keptOn["Free Blessing and Increase AGI by the fountain!"], ["prontera 156,191", "geffen 119,59"], "Geffen's crowd stands within its fountain's reach")
   assert.ok(!keptOn["Which way is Geffen from here?"].some(place => place.startsWith("geffen")) && keptOn["Which way is Geffen from here?"].length === 6)
   assert.ok(!keptOn["Heading to Payon after this, anyone coming?"].some(place => place.startsWith("payon")) && keptOn["Heading to Payon after this, anyone coming?"].length === 6)
   assert.deepEqual(keptOn["Anyone else hunting down here?"], ["prt_fild08 200,200"])
@@ -111,7 +111,9 @@ test("Town talk on: his idle line is swapped for a fitting card, and a listener 
   const clock = handClock()
   const bot = new FakeBot({ name: "Swapper", role: "wanderer" }, "prontera", fountain.x, fountain.y)
   bot.sees("Listener", 160, 195)
-  const { layer, root } = await layerOver([bot], { settings: playing, humanMaps: ["prontera"], wall: clock.now, schedule: clock.schedule })
+  // The samples alone, so the listener can hear every card that fits within the test.
+  const contentDir = samplesOnly()
+  const { layer, root } = await layerOver([bot], { settings: playing, humanMaps: ["prontera"], wall: clock.now, schedule: clock.schedule, contentDir })
   assert.equal(layer.live().mode, "on")
   /** @type {string[]} */
   const cards = []
@@ -167,7 +169,7 @@ test("Town talk on: his idle line is swapped for a fitting card, and a listener 
   // A restart carries play time and heard memory on: the same listener still hears nothing twice.
   const again = new FakeBot({ name: "Swapper", role: "wanderer" }, "prontera", fountain.x, fountain.y)
   again.units = bot.units
-  const next = await start({ bots: [again], humanMaps: new Set(["prontera"]), names: new Set(["Swapper"]), root, timers: false, wall: clock.now })
+  const next = await start({ bots: [again], humanMaps: new Set(["prontera"]), names: new Set(["Swapper"]), root, timers: false, wall: clock.now, contentDir })
   assert.ok(next.live().play >= 40 * 20000, "play time is carried on")
   await pass(next, clock, 20000)
   again.say("Good luck with your refines, everyone!")
@@ -179,9 +181,12 @@ test("Town talk on: a listener who isn't due yet hears nothing, and other player
   const clock = handClock()
   const bot = new FakeBot({ name: "Pacer", role: "sitter" }, "prontera", fountain.x, fountain.y)
   bot.sees("Listener", 150, 191)
-  const { layer } = await layerOver([bot], { settings: playing, humanMaps: ["prontera"], wall: clock.now })
+  // Only one-message lines: a thought of several messages would still be speaking ten seconds on, which this test
+  // doesn't ask about, so the content is one named card and his own lines rather than whatever the real files hold.
+  const { layer } = await layerOver([bot], { settings: playing, humanMaps: ["prontera"], wall: clock.now, contentDir: oneCard() })
   bot.say("Buying Jellopy, three Zeny each.")
   assert.equal(bot.spoken.length, 1)
+  assert.equal(layer.live().tally.swapped, 1, "swapped for a line of one message: the one card, or one of his own")
   await pass(layer, clock, 10000)
   bot.say("Buying Jellopy, three Zeny each.")
   assert.equal(bot.spoken.length, 1, "ten seconds later the listener isn't due (the gap is 15 seconds)")
@@ -219,8 +224,10 @@ test("Town talk on: fields get only the fix, towns without a listener are swappe
   assert.equal(layer.live().tally.busy, 1)
   shopper.say("Off to the Tool Dealer, back in a bit.")
   assert.equal(shopper.spoken.length, 1, "an errand's line is said by a bot on that errand")
-  const shop = content.upstreamByText.get(shopper.spoken[0])
-  assert.equal(shop?.moment, errandPools.errandShop, "and swapped for a card of the same moment")
+  // His own errand lines and the written ones (phase 1e) are both cards of that moment.
+  const said = layer.live().maps.prontera.at(-1)
+  assert.equal(said.text, shopper.spoken[0])
+  assert.equal(content.cards.get(said.card)?.moment, errandPools.errandShop, "and swapped for a card of the same moment")
   await layer.stop()
 })
 

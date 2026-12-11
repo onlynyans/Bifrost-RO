@@ -139,7 +139,7 @@ test("the observer's scenes: only maps with a player on them, from his humanMaps
     ["Near", true, true, true], ["Walker", false, false, true], ["Hunter", true, false, false], ["Visitor", true, false, false],
   ], "a walking bot isn't free; a hunter and a bot away from home aren't in the town routine the hold reaches; signed-out and battleground bots are left out")
   assert.ok(scene.speakers.every(one => Object.values(one).every(value => typeof value !== "function" && !(value instanceof FakeBot))), "plain data")
-  assert.deepEqual(observer.view("bot_near"), { username: "bot_near", job: "Knight", role: "sitter", level: 50, sitting: true, map: "prontera", home: undefined, life: undefined, questDoneAt: undefined })
+  assert.deepEqual(observer.view("bot_near"), { username: "bot_near", job: "Knight", role: "sitter", level: 50, sitting: true, map: "prontera", home: undefined, life: undefined, questDoneAt: undefined, carries: undefined, jobId: undefined, cast: undefined })
   assert.equal(observer.view("nobody"), undefined)
   assert.equal(observer.actor("bot_fighter"), undefined, "a battleground bot is never wrapped, so never cast")
 })
