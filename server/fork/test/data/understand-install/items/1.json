@@ -1,0 +1,5 @@
+{
+  "1171": { "id": 1171, "name": "Zweihander", "category": "weapon", "locations": ["Both Hands"] },
+  "1309": { "id": 1309, "name": "Orcish Axe", "category": "weapon", "locations": ["Right Hand"] },
+  "1631": { "id": 1631, "name": "Holy Stick", "category": "weapon", "locations": ["Right Hand"] }
+}

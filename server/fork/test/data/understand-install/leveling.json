@@ -1,0 +1,9 @@
+{
+  "monsters": {
+    "1002": { "name": "Poring" },
+    "1023": { "name": "Orc Warrior" },
+    "1097": { "name": "Flora" },
+    "1013": { "name": "Wolf" }
+  },
+  "spots": []
+}

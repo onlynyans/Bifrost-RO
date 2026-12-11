@@ -1,0 +1,9 @@
+{
+  "prontera": [[156, 22, "prt_fild08"], [289, 203, "prt_fild05"]],
+  "prt_fild08": [[170, 375, "prontera"], [20, 180, "izlude"]],
+  "prt_fild05": [[10, 200, "prontera"], [380, 205, "geffen"]],
+  "izlude": [[175, 180, "prt_fild08"]],
+  "geffen": [[10, 120, "gef_fild10"], [200, 120, "prt_fild05"]],
+  "gef_fild10": [[390, 100, "geffen"], [52, 330, "orcsdun01"]],
+  "orcsdun01": [[32, 170, "gef_fild10"]]
+}
