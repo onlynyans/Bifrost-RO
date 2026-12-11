@@ -27,7 +27,7 @@ cards:
   - id: aldebaran.town.random-warps
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -57,7 +57,7 @@ cards:
   - id: aldebaran.town.tower-keys
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -86,7 +86,7 @@ cards:
   - id: aldebaran.town.built-by-alchemists
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -112,7 +112,7 @@ cards:
   - id: aldebaran.town.canals-for-show
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -141,7 +141,7 @@ cards:
   - id: aldebaran.town.canal-water
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -172,7 +172,7 @@ cards:
   - id: aldebaran.town.kafra-points
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -202,7 +202,7 @@ cards:
   - id: aldebaran.town.labyrinth
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -234,7 +234,7 @@ cards:
   - id: aldebaran.town.cursed-swords
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -264,7 +264,7 @@ cards:
   - id: aldebaran.town.mimics
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -293,7 +293,7 @@ cards:
   - id: aldebaran.town.north-bridge
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -319,7 +319,7 @@ cards:
   - id: aldebaran.town.payon-alchemy
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -350,7 +350,7 @@ cards:
   - id: aldebaran.town.alchemist-exam
     tier: contextual
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Alchemist, Creator] } }
     needs:
@@ -376,7 +376,7 @@ cards:
   - id: aldebaran.tables.nobody-serving
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -406,7 +406,7 @@ cards:
   - id: aldebaran.fountain.four-alike
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -433,7 +433,7 @@ cards:
   - id: aldebaran.fountain.statue
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -458,7 +458,7 @@ cards:
   - id: aldebaran.tables.tower-walk
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -487,7 +487,7 @@ cards:
   - id: aldebaran.tables.no-chef
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -516,7 +516,7 @@ cards:
   - id: aldebaran.tables.quiet-corner
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -542,7 +542,7 @@ cards:
   - id: aldebaran.tables.east-canal
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -576,7 +576,7 @@ cards:
   - id: aldebaran.exchange.which-floor
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -609,7 +609,7 @@ cards:
   - id: aldebaran.exchange.kafra-lunch
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -639,7 +639,7 @@ cards:
   - id: aldebaran.exchange.tables
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -672,7 +672,7 @@ cards:
   - id: aldebaran.exchange.bell-keeper
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }

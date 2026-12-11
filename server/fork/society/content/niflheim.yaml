@@ -25,7 +25,7 @@ cards:
   - id: niflheim.town.living
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -52,7 +52,7 @@ cards:
   - id: niflheim.town.street-monsters
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -79,7 +79,7 @@ cards:
   - id: niflheim.town.exp-loss
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -111,7 +111,7 @@ cards:
   - id: niflheim.town.skellington
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -137,7 +137,7 @@ cards:
   - id: niflheim.town.witch
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -163,7 +163,7 @@ cards:
   - id: niflheim.town.lord-of-death
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -189,7 +189,7 @@ cards:
   - id: niflheim.town.gyoll
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -217,7 +217,7 @@ cards:
   - id: niflheim.town.pub
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -242,7 +242,7 @@ cards:
   - id: niflheim.town.tool-shop
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -267,7 +267,7 @@ cards:
   - id: niflheim.town.lost-man
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -294,7 +294,7 @@ cards:
   - id: niflheim.town.bridges
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -318,7 +318,7 @@ cards:
   - id: niflheim.town.kings-troops
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -344,7 +344,7 @@ cards:
   - id: niflheim.square.kafra-welcome
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -374,7 +374,7 @@ cards:
   - id: niflheim.square.storage-only
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -402,7 +402,7 @@ cards:
   - id: niflheim.square.welcome-board
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -430,7 +430,7 @@ cards:
   - id: niflheim.square.wanderers
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -457,7 +457,7 @@ cards:
   - id: niflheim.square.living-crowd
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -485,7 +485,7 @@ cards:
   - id: niflheim.square.west-road
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -516,7 +516,7 @@ cards:
   - id: niflheim.exchange.divorce
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -550,7 +550,7 @@ cards:
   - id: niflheim.exchange.horns
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -587,7 +587,7 @@ cards:
   - id: niflheim.exchange.queen
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -620,7 +620,7 @@ cards:
   - id: niflheim.exchange.why-here
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }

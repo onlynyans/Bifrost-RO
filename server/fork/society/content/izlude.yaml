@@ -25,7 +25,7 @@ cards:
   - id: izlude.town.boats
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -60,7 +60,7 @@ cards:
   - id: izlude.town.one-road
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -87,7 +87,7 @@ cards:
   - id: izlude.town.underwater
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -119,7 +119,7 @@ cards:
   - id: izlude.town.marc-card
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -150,7 +150,7 @@ cards:
   - id: izlude.town.hydra-card
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -179,7 +179,7 @@ cards:
   - id: izlude.town.honeymoon
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -204,7 +204,7 @@ cards:
   - id: izlude.town.arena-fame
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -234,7 +234,7 @@ cards:
   - id: izlude.town.airship
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -260,7 +260,7 @@ cards:
   - id: izlude.town.mermen
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -295,7 +295,7 @@ cards:
   - id: izlude.town.west-island
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -317,7 +317,7 @@ cards:
   - id: izlude.town.second-time
     tier: contextual
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a:
         speaker.family: { any: [swordman] }
@@ -336,7 +336,7 @@ cards:
   - id: izlude.town.wind-magic
     tier: contextual
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.family: { any: [mage] } }
     needs:
@@ -362,7 +362,7 @@ cards:
   - id: izlude.town.bash-or-magnum
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -401,7 +401,7 @@ cards:
   - id: izlude.town.telescope
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -441,7 +441,7 @@ cards:
   - id: izlude.square.meet-here
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -469,7 +469,7 @@ cards:
   - id: izlude.square.small-town
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -495,7 +495,7 @@ cards:
   - id: izlude.square.swordman-west
     tier: contextual
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.family: { any: [swordman] } }
     needs:
@@ -523,7 +523,7 @@ cards:
   - id: izlude.exchange.swordman-test
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.family: { any: [swordman] } }
       b: { near: a, within: 7 }
@@ -557,7 +557,7 @@ cards:
   - id: izlude.exchange.knight-change
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.family: { none: [swordman] } }
       b: { near: a, within: 7 }
@@ -591,7 +591,7 @@ cards:
   - id: izlude.exchange.east-island
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.family: { none: [swordman] } }
       b: { near: a, within: 7 }
@@ -624,7 +624,7 @@ cards:
   - id: izlude.exchange.arena-or-island
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }

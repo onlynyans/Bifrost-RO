@@ -21,7 +21,7 @@ cards:
   - id: ayothaya.town.planks
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -50,7 +50,7 @@ cards:
   - id: ayothaya.town.tom-yum-goong
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -82,7 +82,7 @@ cards:
   - id: ayothaya.town.fish-market
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -111,7 +111,7 @@ cards:
   - id: ayothaya.town.hill-shove
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -141,7 +141,7 @@ cards:
   - id: ayothaya.town.lady-tanee
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -171,7 +171,7 @@ cards:
   - id: ayothaya.town.shrine
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -198,7 +198,7 @@ cards:
   - id: ayothaya.town.east-field
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -227,7 +227,7 @@ cards:
   - id: ayothaya.town.inn-doors
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -253,7 +253,7 @@ cards:
   - id: ayothaya.town.tavern
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -283,7 +283,7 @@ cards:
   - id: ayothaya.town.beach
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -312,7 +312,7 @@ cards:
   - id: ayothaya.town.ruins-dread
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -342,7 +342,7 @@ cards:
   - id: ayothaya.town.ruins-field
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -372,7 +372,7 @@ cards:
   - id: ayothaya.plaza.dry-ground
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -400,7 +400,7 @@ cards:
   - id: ayothaya.plaza.off-the-ship
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -427,7 +427,7 @@ cards:
   - id: ayothaya.plaza.east-way
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -453,7 +453,7 @@ cards:
   - id: ayothaya.plaza.curious-girl
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -481,7 +481,7 @@ cards:
   - id: ayothaya.plaza.middle
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -511,7 +511,7 @@ cards:
   - id: ayothaya.plaza.south-shops
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -537,7 +537,7 @@ cards:
   - id: ayothaya.exchange.tiger-match
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -578,7 +578,7 @@ cards:
   - id: ayothaya.exchange.fish-ring
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -619,7 +619,7 @@ cards:
   - id: ayothaya.exchange.match-offer
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -661,7 +661,7 @@ cards:
   - id: ayothaya.exchange.holy-threads
     tier: contextual
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7, speaker.job: { any: [Priest, Crusader] } }

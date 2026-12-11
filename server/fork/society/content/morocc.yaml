@@ -21,7 +21,7 @@ cards:
   - id: morocc.town.volunteers
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -52,7 +52,7 @@ cards:
   - id: morocc.town.palace
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -82,7 +82,7 @@ cards:
   - id: morocc.town.oasis
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -107,7 +107,7 @@ cards:
   - id: morocc.town.tool-dealer
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -140,7 +140,7 @@ cards:
   - id: morocc.town.pyramids
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -171,7 +171,7 @@ cards:
   - id: morocc.town.sphinx
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -205,7 +205,7 @@ cards:
   - id: morocc.town.east-gate
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -237,7 +237,7 @@ cards:
   - id: morocc.town.desert-wolves
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -267,7 +267,7 @@ cards:
   - id: morocc.town.sand
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -297,7 +297,7 @@ cards:
   - id: morocc.town.pub
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -326,7 +326,7 @@ cards:
   - id: morocc.town.assassin-test
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Assassin, Assassin Cross] } }
     needs:
@@ -352,7 +352,7 @@ cards:
   - id: morocc.town.reborn-thief
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Assassin Cross, Stalker] } }
     needs:
@@ -372,7 +372,7 @@ cards:
   - id: morocc.square.north-kafra
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -398,7 +398,7 @@ cards:
   - id: morocc.square.save-point
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -429,7 +429,7 @@ cards:
   - id: morocc.square.teleports
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -453,7 +453,7 @@ cards:
   - id: morocc.square.south-gate
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -476,7 +476,7 @@ cards:
   - id: morocc.square.waiting
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -507,7 +507,7 @@ cards:
   - id: morocc.square.crowd
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -535,7 +535,7 @@ cards:
   - id: morocc.square.ruins-way
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -554,7 +554,7 @@ cards:
   - id: morocc.exchange.demon-rumour
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -589,7 +589,7 @@ cards:
   - id: morocc.exchange.osiris
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -621,7 +621,7 @@ cards:
   - id: morocc.exchange.assassin-guild
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { none: [Assassin, Assassin Cross] } }
       b:
@@ -659,7 +659,7 @@ cards:
   - id: morocc.exchange.which-dungeon
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }

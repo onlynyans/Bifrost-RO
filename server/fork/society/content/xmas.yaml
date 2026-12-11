@@ -25,7 +25,7 @@ cards:
   - id: lutie.town.way-up
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -53,7 +53,7 @@ cards:
   - id: lutie.town.no-kafra
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -84,7 +84,7 @@ cards:
   - id: lutie.town.toy-factory
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -114,7 +114,7 @@ cards:
   - id: lutie.town.stormy-knight
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -141,7 +141,7 @@ cards:
   - id: lutie.town.hatii
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -171,7 +171,7 @@ cards:
   - id: lutie.town.snowman
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -198,7 +198,7 @@ cards:
   - id: lutie.town.yggdrasil-leaf
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -227,7 +227,7 @@ cards:
   - id: lutie.town.daggers
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -254,7 +254,7 @@ cards:
   - id: lutie.town.gift-shop
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -281,7 +281,7 @@ cards:
   - id: lutie.town.church
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -307,7 +307,7 @@ cards:
   - id: lutie.town.toy-makers
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -332,7 +332,7 @@ cards:
   - id: lutie.town.lutie-flu
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -370,7 +370,7 @@ cards:
   - id: lutie.square.tree-gifts
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -397,7 +397,7 @@ cards:
   - id: lutie.square.tree-baubles
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -432,7 +432,7 @@ cards:
   - id: lutie.square.singer
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -461,7 +461,7 @@ cards:
   - id: lutie.square.factory-road
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -487,7 +487,7 @@ cards:
   - id: lutie.square.shops-row
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -513,7 +513,7 @@ cards:
   - id: lutie.exchange.way-down
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -556,7 +556,7 @@ cards:
   - id: lutie.exchange.all-year
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -596,7 +596,7 @@ cards:
   - id: lutie.exchange.factory-floor
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -633,7 +633,7 @@ cards:
   - id: lutie.exchange.gift
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }

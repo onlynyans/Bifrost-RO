@@ -20,7 +20,7 @@ cards:
   - id: payon.town.wood
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -52,7 +52,7 @@ cards:
   - id: payon.town.history
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -82,7 +82,7 @@ cards:
   - id: payon.town.archer-guild
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -110,7 +110,7 @@ cards:
   - id: payon.town.forest-roads
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -146,7 +146,7 @@ cards:
   - id: payon.town.cave-dead
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -177,7 +177,7 @@ cards:
   - id: payon.town.moonlight
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -212,7 +212,7 @@ cards:
   - id: payon.town.tiger
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -246,7 +246,7 @@ cards:
   - id: payon.town.arrows
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -279,7 +279,7 @@ cards:
   - id: payon.town.taekwon
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -311,7 +311,7 @@ cards:
   - id: payon.town.archer-test
     tier: contextual
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.family: { any: [archer] } }
     needs:
@@ -334,7 +334,7 @@ cards:
   - id: payon.town.hunter-maze
     tier: contextual
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Hunter, Sniper] } }
     needs:
@@ -354,7 +354,7 @@ cards:
   - id: payon.town.reborn
     tier: contextual
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.family: { any: [archer] }, speaker.reborn: true }
     needs:
@@ -374,7 +374,7 @@ cards:
   - id: payon.square.guard
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -403,7 +403,7 @@ cards:
   - id: payon.square.chief
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -431,7 +431,7 @@ cards:
   - id: payon.square.kafra
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -461,7 +461,7 @@ cards:
   - id: payon.square.lawns
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -489,7 +489,7 @@ cards:
   - id: payon.square.scholar
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -514,7 +514,7 @@ cards:
   - id: payon.square.kitchen
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -544,7 +544,7 @@ cards:
   - id: payon.exchange.cave-floor
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -583,7 +583,7 @@ cards:
   - id: payon.exchange.bows
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7, speaker.job: { any: [Hunter, Sniper] } }
@@ -619,7 +619,7 @@ cards:
   - id: payon.exchange.palace-look
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -654,7 +654,7 @@ cards:
   - id: payon.exchange.east-forest
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }

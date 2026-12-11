@@ -22,7 +22,7 @@ cards:
   - id: comodo.town.cave-dark
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -55,7 +55,7 @@ cards:
   - id: comodo.town.witch
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -93,7 +93,7 @@ cards:
   - id: comodo.town.casino
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -128,7 +128,7 @@ cards:
   - id: comodo.town.berserk
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -160,7 +160,7 @@ cards:
   - id: comodo.town.instruments
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { none: [Bard, Clown, Dancer, Gypsy] } }
     needs:
@@ -190,7 +190,7 @@ cards:
   - id: comodo.town.bard-test
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     elsewhere: xmas
     cast:
       a: { speaker.job: { any: [Bard, Clown] } }
@@ -220,7 +220,7 @@ cards:
   - id: comodo.town.dancer-tuition
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Dancer, Gypsy] } }
     needs:
@@ -249,7 +249,7 @@ cards:
   - id: comodo.town.west-cave
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -284,7 +284,7 @@ cards:
   - id: comodo.town.north-cave
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -316,7 +316,7 @@ cards:
   - id: comodo.town.east-cave
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -345,7 +345,7 @@ cards:
   - id: comodo.town.no-gate
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -377,7 +377,7 @@ cards:
   - id: comodo.town.souvenirs
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -409,7 +409,7 @@ cards:
   - id: comodo.square.diamonds
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -444,7 +444,7 @@ cards:
   - id: comodo.square.thief-tip
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.family: { any: [thief] } }
     needs:
@@ -474,7 +474,7 @@ cards:
   - id: comodo.square.board
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -510,7 +510,7 @@ cards:
   - id: comodo.square.stage
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -538,7 +538,7 @@ cards:
   - id: comodo.square.beach
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -569,7 +569,7 @@ cards:
   - id: comodo.kafra.branch
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -595,7 +595,7 @@ cards:
   - id: comodo.kafra.stage-man
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -619,7 +619,7 @@ cards:
   - id: comodo.exchange.tip
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -657,7 +657,7 @@ cards:
   - id: comodo.exchange.umbala
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -690,7 +690,7 @@ cards:
   - id: comodo.exchange.bard-song
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { none: [Bard, Clown] } }
       b:
@@ -727,7 +727,7 @@ cards:
   - id: comodo.exchange.kokomo
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }

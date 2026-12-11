@@ -22,7 +22,7 @@ cards:
   - id: rachel.town.pope
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -47,7 +47,7 @@ cards:
   - id: rachel.town.masks
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -76,7 +76,7 @@ cards:
   - id: rachel.town.cool-event
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -104,7 +104,7 @@ cards:
   - id: rachel.town.love-prayer
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -134,7 +134,7 @@ cards:
   - id: rachel.town.ice-cave
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -167,7 +167,7 @@ cards:
   - id: rachel.town.west-shops
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -196,7 +196,7 @@ cards:
   - id: rachel.town.spring
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -227,7 +227,7 @@ cards:
   - id: rachel.town.bored-priest
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -256,7 +256,7 @@ cards:
   - id: rachel.town.festival-lottery
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -289,7 +289,7 @@ cards:
   - id: rachel.town.castles
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -318,7 +318,7 @@ cards:
   - id: rachel.town.vegetables
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -347,7 +347,7 @@ cards:
   - id: rachel.square.child-follower
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -378,7 +378,7 @@ cards:
   - id: rachel.square.trees
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -411,7 +411,7 @@ cards:
   - id: rachel.square.south-gate
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -440,7 +440,7 @@ cards:
   - id: rachel.square.temple-road
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -468,7 +468,7 @@ cards:
   - id: rachel.square.idle-merchant
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -494,7 +494,7 @@ cards:
   - id: rachel.square.inn-north
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -523,7 +523,7 @@ cards:
   - id: rachel.exchange.holy-ground
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -563,7 +563,7 @@ cards:
   - id: rachel.exchange.bard
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -601,7 +601,7 @@ cards:
   - id: rachel.exchange.drinking-priest
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -640,7 +640,7 @@ cards:
   - id: rachel.exchange.freya-sleeps
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }

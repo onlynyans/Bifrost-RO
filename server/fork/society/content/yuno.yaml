@@ -27,7 +27,7 @@ cards:
   - id: juno.town.el-mes
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -55,7 +55,7 @@ cards:
   - id: juno.town.grand-peco
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -88,7 +88,7 @@ cards:
   - id: juno.town.across-town
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -115,7 +115,7 @@ cards:
   - id: juno.town.islands
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -144,7 +144,7 @@ cards:
   - id: juno.town.old-city
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -172,7 +172,7 @@ cards:
   - id: juno.town.republic
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -201,7 +201,7 @@ cards:
   - id: juno.town.soldiers
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -230,7 +230,7 @@ cards:
   - id: juno.town.books
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -259,7 +259,7 @@ cards:
   - id: juno.town.museum
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -287,7 +287,7 @@ cards:
   - id: juno.town.android
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -314,7 +314,7 @@ cards:
   - id: juno.town.airport
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -345,7 +345,7 @@ cards:
   - id: juno.town.sage-test
     tier: contextual
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Sage, Professor] } }
     needs:
@@ -374,7 +374,7 @@ cards:
   - id: juno.town.rebirth-castle
     tier: contextual
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.reborn: true }
     needs:
@@ -406,7 +406,7 @@ cards:
   - id: juno.plaza.rune-circle
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -438,7 +438,7 @@ cards:
   - id: juno.plaza.airship-man
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -469,7 +469,7 @@ cards:
   - id: juno.plaza.no-yellow
     tier: contextual
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Sage, Professor] } }
     needs:
@@ -496,7 +496,7 @@ cards:
   - id: juno.plaza.artisan
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -525,7 +525,7 @@ cards:
   - id: juno.plaza.sitting
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.sitting: true }
     needs:
@@ -547,7 +547,7 @@ cards:
   - id: juno.plaza.first-visit
     tier: contextual
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a:
         speaker.recent: { any: [firstVisit] }
@@ -576,7 +576,7 @@ cards:
   - id: juno.exchange.lava-golem
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -609,7 +609,7 @@ cards:
   - id: juno.exchange.old-woman
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -640,7 +640,7 @@ cards:
   - id: juno.exchange.talking-doll
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -671,7 +671,7 @@ cards:
   - id: juno.exchange.geographer
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }

@@ -24,7 +24,7 @@ cards:
   - id: kunlun.town.edge
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -52,7 +52,7 @@ cards:
   - id: kunlun.town.floating
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -80,7 +80,7 @@ cards:
   - id: kunlun.town.miniatures
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -106,7 +106,7 @@ cards:
   - id: kunlun.town.peach
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -131,7 +131,7 @@ cards:
   - id: kunlun.town.maze
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -162,7 +162,7 @@ cards:
   - id: kunlun.town.snake-lord
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -190,7 +190,7 @@ cards:
   - id: kunlun.town.hermits
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -215,7 +215,7 @@ cards:
   - id: kunlun.town.chief
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -242,7 +242,7 @@ cards:
   - id: kunlun.town.unconquered
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -268,7 +268,7 @@ cards:
   - id: kunlun.town.arena-stone
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -297,7 +297,7 @@ cards:
   - id: kunlun.town.pub
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -327,7 +327,7 @@ cards:
   - id: kunlun.town.field
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -355,7 +355,7 @@ cards:
   - id: kunlun.town.more-men
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -392,7 +392,7 @@ cards:
   - id: kunlun.square.tree
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -424,7 +424,7 @@ cards:
   - id: kunlun.square.north-path
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -453,7 +453,7 @@ cards:
   - id: kunlun.square.buns
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -480,7 +480,7 @@ cards:
   - id: kunlun.square.chief-west
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -509,7 +509,7 @@ cards:
   - id: kunlun.square.tea-house
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -543,7 +543,7 @@ cards:
   - id: kunlun.exchange.lutes
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b:
@@ -584,7 +584,7 @@ cards:
   - id: kunlun.exchange.leopard
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -625,7 +625,7 @@ cards:
   - id: kunlun.exchange.thieves
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -667,7 +667,7 @@ cards:
   - id: kunlun.exchange.butterflies
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }

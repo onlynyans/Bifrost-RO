@@ -14,7 +14,7 @@ cards:
   - id: exchange.plans.glast-heim
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -44,7 +44,7 @@ cards:
   - id: exchange.refine.talk-me-out
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.voice: { none: [cold-certain, arrogant, polite-contempt, indifferent] } }
       b: { near: a, within: 7 }
@@ -74,7 +74,7 @@ cards:
   - id: exchange.kafra.queue
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7, speaker.sitting: false }
@@ -106,7 +106,7 @@ cards:
   - id: exchange.rebirth.ask
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.reborn: false, speaker.level: { any: [81-99] } }
       b: { near: a, within: 7, speaker.reborn: true }
@@ -136,7 +136,7 @@ cards:
   - id: exchange.siege.who-holds
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -166,7 +166,7 @@ cards:
   - id: exchange.siege.stay-or-go
     tier: contextual
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -196,7 +196,7 @@ cards:
   - id: exchange.recent.died
     tier: contextual
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.recent: { any: [died] } }
       b:
@@ -235,7 +235,7 @@ cards:
   - id: exchange.recent.quest-done
     tier: contextual
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a:
         speaker.recent: { any: [questDone] }
@@ -268,7 +268,7 @@ cards:
   - id: exchange.recent.first-visit
     tier: contextual
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.recent: { any: [firstVisit] } }
       b:
@@ -297,7 +297,7 @@ cards:
   - id: exchange.sitting.long
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.sitting: true }
       b: { near: a, within: 7, speaker.sitting: true }
@@ -323,7 +323,7 @@ cards:
   - id: exchange.hunting.alone-or-party
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -355,7 +355,7 @@ cards:
   - id: exchange.mvp.tombstones
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -385,7 +385,7 @@ cards:
   - id: exchange.party.loot
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -413,7 +413,7 @@ cards:
   - id: exchange.pets.which
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -439,7 +439,7 @@ cards:
   - id: exchange.travel.far-towns
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     elsewhere: alberta
     cast:
       a: {}
@@ -472,7 +472,7 @@ cards:
   - id: exchange.zeny.lend
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -500,7 +500,7 @@ cards:
   - id: exchange.priest.lex-aeterna
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a:
         speaker.job: { any: [Priest, High Priest] }
@@ -535,7 +535,7 @@ cards:
   - id: exchange.crusader.defender
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Knight, Lord Knight] } }
       b:
@@ -564,7 +564,7 @@ cards:
   - id: exchange.wizard.jupitel
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Wizard, High Wizard] } }
       b:
@@ -593,7 +593,7 @@ cards:
   - id: exchange.sage.land-protector
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Sage, Professor] } }
       b:
@@ -620,7 +620,7 @@ cards:
   - id: exchange.alchemist.homunculus
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Alchemist, Creator] } }
       b: { near: a, within: 7 }
@@ -644,7 +644,7 @@ cards:
   - id: exchange.monk.test
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.family: { none: [acolyte] } }
       b:
@@ -675,7 +675,7 @@ cards:
   - id: exchange.rogue.why-rogue
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { none: [Rogue, Stalker] } }
       b:
@@ -704,7 +704,7 @@ cards:
   - id: exchange.assassin.sonic-blow
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.family: { none: [thief] } }
       b:
@@ -735,7 +735,7 @@ cards:
   - id: exchange.bard.dancer
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Bard, Clown] } }
       b:
@@ -762,7 +762,7 @@ cards:
   - id: exchange.mean.waiting
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.voice: { any: [mean] } }
       b: { near: a, within: 7, speaker.sitting: false }
@@ -790,7 +790,7 @@ cards:
   - id: exchange.sarcastic.excitement
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.voice: { any: [sarcastic] } }
       b: { near: a, within: 7 }
@@ -814,7 +814,7 @@ cards:
   - id: exchange.gloomy.saving
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.voice: { any: [gloomy] } }
       b:
@@ -843,7 +843,7 @@ cards:
   - id: exchange.plans.rest-first
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -871,7 +871,7 @@ cards:
   - id: exchange.card.first-kill
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }

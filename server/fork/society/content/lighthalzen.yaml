@@ -28,7 +28,7 @@ cards:
   - id: lighthalzen.town.bio-lab-third-floor
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -54,7 +54,7 @@ cards:
   - id: lighthalzen.town.bio-lab-boss
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -81,7 +81,7 @@ cards:
   - id: lighthalzen.town.no-fly-wings
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -108,7 +108,7 @@ cards:
   - id: lighthalzen.town.north-field
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -134,7 +134,7 @@ cards:
   - id: lighthalzen.town.slum-fence
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -162,7 +162,7 @@ cards:
   - id: lighthalzen.town.axe-ghost
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -192,7 +192,7 @@ cards:
   - id: lighthalzen.town.rekenber-jobs
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -218,7 +218,7 @@ cards:
   - id: lighthalzen.town.department-store
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -245,7 +245,7 @@ cards:
   - id: lighthalzen.town.blacksmith-delivery
     tier: contextual
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Blacksmith, Whitesmith] } }
     needs:
@@ -268,7 +268,7 @@ cards:
   - id: lighthalzen.town.clean-air
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -297,7 +297,7 @@ cards:
   - id: lighthalzen.town.bank-police
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -325,7 +325,7 @@ cards:
   - id: lighthalzen.town.flower-rent
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -353,7 +353,7 @@ cards:
   - id: lighthalzen.plaza.kafra-no-teleport
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -385,7 +385,7 @@ cards:
   - id: lighthalzen.plaza.donations
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -416,7 +416,7 @@ cards:
   - id: lighthalzen.plaza.hotel
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -445,7 +445,7 @@ cards:
   - id: lighthalzen.plaza.jewelry-shop
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -471,7 +471,7 @@ cards:
   - id: lighthalzen.plaza.long-way-north
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -501,7 +501,7 @@ cards:
   - id: lighthalzen.plaza.where-people-live
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -528,7 +528,7 @@ cards:
   - id: lighthalzen.plaza.handsome-man
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -558,7 +558,7 @@ cards:
   - id: lighthalzen.plaza.couples
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -587,7 +587,7 @@ cards:
   - id: lighthalzen.exchange.bio-lab-copies
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -626,7 +626,7 @@ cards:
   - id: lighthalzen.exchange.chairman-airship
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -662,7 +662,7 @@ cards:
   - id: lighthalzen.exchange.sewer-pipe
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -702,7 +702,7 @@ cards:
   - id: lighthalzen.exchange.disguise
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }

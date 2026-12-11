@@ -16,7 +16,7 @@ cards:
   - id: errand.shop.restock
     tier: ambient
     moment: errand.shop
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     beats:
@@ -45,7 +45,7 @@ cards:
   - id: errand.shop.sell
     tier: ambient
     moment: errand.shop
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     beats:
@@ -68,7 +68,7 @@ cards:
   - id: errand.shop.wings
     tier: ambient
     moment: errand.shop
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     beats:
@@ -95,7 +95,7 @@ cards:
   - id: errand.shop.potions-price
     tier: ambient
     moment: errand.shop
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     beats:
@@ -120,7 +120,7 @@ cards:
   - id: errand.shop.anyone-need
     tier: ambient
     moment: errand.shop
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     beats:
@@ -145,7 +145,7 @@ cards:
   - id: errand.shop.weight
     tier: ambient
     moment: errand.shop
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     beats:
@@ -164,7 +164,7 @@ cards:
   - id: errand.storage.wait-here
     tier: ambient
     moment: errand.storage
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     beats:
@@ -193,7 +193,7 @@ cards:
   - id: errand.storage.again
     tier: ambient
     moment: errand.storage
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -220,7 +220,7 @@ cards:
   - id: errand.storage.forgot
     tier: ambient
     moment: errand.storage
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     beats:
@@ -237,7 +237,7 @@ cards:
   - id: errand.storage.heavy
     tier: ambient
     moment: errand.storage
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     beats:
@@ -254,7 +254,7 @@ cards:
   - id: errand.storage.cards-safe
     tier: ambient
     moment: errand.storage
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     beats:
@@ -277,7 +277,7 @@ cards:
   - id: errand.storage.queue
     tier: ambient
     moment: errand.storage
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     beats:
@@ -308,7 +308,7 @@ cards:
   - id: errand.save.here
     tier: ambient
     moment: errand.save
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -333,7 +333,7 @@ cards:
   - id: errand.save.home
     tier: ambient
     moment: errand.save
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -360,7 +360,7 @@ cards:
   - id: errand.save.first-thing
     tier: ambient
     moment: errand.save
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -385,7 +385,7 @@ cards:
   - id: errand.save.quick
     tier: ambient
     moment: errand.save
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -408,7 +408,7 @@ cards:
   - id: errand.save.safe
     tier: ambient
     moment: errand.save
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -437,7 +437,7 @@ cards:
   - id: errand.save.memory
     tier: ambient
     moment: errand.save
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -466,7 +466,7 @@ cards:
   - id: errand.back.sell
     tier: ambient
     moment: errand.back
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -491,7 +491,7 @@ cards:
   - id: errand.back.restock
     tier: ambient
     moment: errand.back
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -516,7 +516,7 @@ cards:
   - id: errand.back.heavy
     tier: ambient
     moment: errand.back
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -541,7 +541,7 @@ cards:
   - id: errand.back.short
     tier: ambient
     moment: errand.back
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -566,7 +566,7 @@ cards:
   - id: errand.back.tired
     tier: ambient
     moment: errand.back
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -593,7 +593,7 @@ cards:
   - id: errand.back.plan
     tier: ambient
     moment: errand.back
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:

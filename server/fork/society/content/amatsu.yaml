@@ -25,7 +25,7 @@ cards:
   - id: amatsu.town.palace-visitors
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -50,7 +50,7 @@ cards:
   - id: amatsu.town.permit
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -76,7 +76,7 @@ cards:
   - id: amatsu.town.samurai
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -103,7 +103,7 @@ cards:
   - id: amatsu.town.legendary-tree
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -137,7 +137,7 @@ cards:
   - id: amatsu.town.north-field
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -165,7 +165,7 @@ cards:
   - id: amatsu.town.lords-mother
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -193,7 +193,7 @@ cards:
   - id: amatsu.town.corner-cook
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -222,7 +222,7 @@ cards:
   - id: amatsu.town.drunk-husband
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -249,7 +249,7 @@ cards:
   - id: amatsu.town.blossoms
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -273,7 +273,7 @@ cards:
   - id: amatsu.town.ninja-house
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -297,7 +297,7 @@ cards:
   - id: amatsu.town.trade
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -324,7 +324,7 @@ cards:
   - id: amatsu.docks.miss-amatsu
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -350,7 +350,7 @@ cards:
   - id: amatsu.docks.first-look
     tier: contextual
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.recent: { any: [firstVisit] } }
     needs:
@@ -374,7 +374,7 @@ cards:
   - id: amatsu.docks.crates
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -399,7 +399,7 @@ cards:
   - id: amatsu.docks.long-walk
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -429,7 +429,7 @@ cards:
   - id: amatsu.docks.captain
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -453,7 +453,7 @@ cards:
   - id: amatsu.docks.sea-view
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -482,7 +482,7 @@ cards:
   - id: amatsu.docks.arrivals
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -515,7 +515,7 @@ cards:
   - id: amatsu.exchange.white-dryad
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -561,7 +561,7 @@ cards:
   - id: amatsu.exchange.momotaro
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -606,7 +606,7 @@ cards:
   - id: amatsu.exchange.boy-song
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -651,7 +651,7 @@ cards:
   - id: amatsu.exchange.firelock
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
