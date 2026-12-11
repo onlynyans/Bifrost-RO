@@ -9,9 +9,9 @@ import { fileURLToPath, pathToFileURL } from "node:url"
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..")
 const folders = [path.join(root, "server", "fork"), path.join(root, "scripts", "fork")].map(folder => pathToFileURL(folder).href.toLowerCase() + "/")
 const entry = pathToFileURL(path.join(root, "server", "fork", "upstream.mjs")).href.toLowerCase()
-// The entries "inner" mode keeps: the fork's own (upstream.mjs) and the bot classes' (classes/index.mjs), which
-// server/bots.mjs imports on marked lines of their own.
-const entries = [entry, ...[["classes", "index.mjs"]].map(parts => pathToFileURL(path.join(root, "server", "fork", ...parts)).href.toLowerCase())]
+// The entries "inner" mode keeps: the fork's own (upstream.mjs), the bot classes' (classes/index.mjs) and the zeny
+// refill's (zeny.mjs), which server/bots.mjs imports on marked lines of their own.
+const entries = [entry, ...[["classes", "index.mjs"], ["zeny.mjs"]].map(parts => pathToFileURL(path.join(root, "server", "fork", ...parts)).href.toLowerCase())]
 const broken = `data:text/javascript,${encodeURIComponent('throw new Error("a broken fork (the removal test)")')}`
 // The removal test's own files stay reachable: `node --test` loads the hook again in each test file's process, and
 // the probe is what runs under it (it imports only the owner's modules).

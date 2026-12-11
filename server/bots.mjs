@@ -228,6 +228,7 @@ export async function runBots({
   const saved = customRoster ? [] : JSON.parse(await readFile(file, "utf8").catch(() => "[]"))
   const roster = customRoster ?? (battleground ? planBattlegroundRoster(count, saved, battleground.tier) : planRoster(count, saved))
   if (!customRoster) await import(new URL("./fork/classes/index.mjs", import.meta.url).href).then(classes => classes.playAs({ roster, root, database, battleground, log })).catch(error => { if (error?.code !== "ERR_MODULE_NOT_FOUND" || error.url !== new URL("./fork/classes/index.mjs", import.meta.url).href) log(`Bifrost fork: more classes are off (${error?.message ?? error})`) }) // Bifrost fork: Whitesmith, Stalker, Clown and Gypsy bots are laid over the planned roster while the fork's switch is on; his roster file keeps his classes (fork/classes/index.mjs).
+  if (!customRoster) await import(new URL("./fork/zeny.mjs", import.meta.url).href).then(zeny => zeny.refill({ roster, root, database, log })).catch(error => { if (error?.code !== "ERR_MODULE_NOT_FOUND" || error.url !== new URL("./fork/zeny.mjs", import.meta.url).href) log(`Bifrost fork: the zeny refill is off (${error?.message ?? error})`) }) // Bifrost fork: every bot signed out gets its zeny back to 5,000,000 at each start while the fork's switch is on (fork/zeny.mjs).
   const save = customRoster ? async () => {} : async () => {
     // Saved bots the roster no longer uses are kept, so their accounts are found again if it grows.
     const all = [...roster, ...saved.filter(old => !roster.some(bot => bot.username === old.username))]
