@@ -60,7 +60,7 @@ export function createClaims() {
       claims.set(key, claim)
       return { first: true, claim }
     },
-    /** How many lines the budget still allows a player now. @param {string} player @param {number} now @param {{ perMinute: number, perHour: number }} limits */
+    /** How many answers the budget still allows a player now. @param {string} player @param {number} now @param {{ perMinute: number, perHour: number }} limits */
     room(player, now, limits) {
       const spend = spent.get(player)
       if (!spend) return limits.perMinute
@@ -68,15 +68,17 @@ export function createClaims() {
       const hour = spend.hour.filter(at => now - at < 3600000).length
       return Math.max(0, Math.min(limits.perMinute - minute, limits.perHour - hour))
     },
-    /** Counts lines sent to a player: every line the slice sends counts. @param {string} player @param {number} now @param {number} [lines] */
-    spend(player, now, lines = 1) {
+    /**
+     * Counts one answer to a player, however many messages it has: "I just told you", the busy line and the hint
+     * count the same as any other answer (the lead's decision on 2b).
+     * @param {string} player @param {number} now
+     */
+    spend(player, now) {
       let spend = spent.get(player)
       if (!spend) spent.set(player, (spend = { minute: [], hour: [], seen: now }))
       spend.seen = now
-      for (let n = 0; n < lines; n++) {
-        spend.minute.push(now)
-        spend.hour.push(now)
-      }
+      spend.minute.push(now)
+      spend.hour.push(now)
     },
     /**
      * The flood rule for one player and bot: "ok", "wait" (answered under 4 seconds ago), "toldYou" (the same

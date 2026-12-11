@@ -19,10 +19,11 @@ test("a claim: the first bot decides, the others read what it decided for 3 seco
   assert.equal(claims.claim("public|prontera|Tester|where is the kafra", 1000 + claimFor).first, true, "a new message after 3 seconds")
 })
 
-test("the budget counts every line to a player, from every bot, a minute and an hour", () => {
+test("the budget counts every answer to a player, from every bot, a minute and an hour", () => {
   const claims = createClaims()
   const limits = { perMinute: 3, perHour: 5 }
-  claims.spend("Tester", 0, 2)
+  claims.spend("Tester", 0)
+  claims.spend("Tester", 500)
   assert.equal(claims.room("Tester", 1000, limits), 1)
   claims.spend("Tester", 1000)
   assert.equal(claims.room("Tester", 2000, limits), 0)

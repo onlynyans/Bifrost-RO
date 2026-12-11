@@ -150,7 +150,7 @@ test("a buff request is answered without a cast, never left to his code, which w
   await layer.stop()
 })
 
-test("the limits: every line counts against the player's budget; one answer in 4 seconds; the same question gets 'I just told you' once", async () => {
+test("the limits: every answer counts once against the player's budget; one answer in 4 seconds; the same question gets 'I just told you' once", async () => {
   const bots = ["Mira", "Galen", "Juno"].map(name => new AnswerBot({ name }, "prontera", 150, 180))
   const { clock, layer } = await world(bots, { perMinute: 2 })
   assert.equal(bots[0].ask("whisper", { from: "Tester", text: "what level are you" }), true)
@@ -159,7 +159,7 @@ test("the limits: every line counts against the player's budget; one answer in 4
   assert.equal(bots[0].ask("whisper", { from: "Tester", text: "what level are you" }), true, "the same question again: I just told you")
   clock.pass(5000)
   assert.match(bots[0].whispers[1], /answered that a moment ago/i)
-  assert.equal(bots[1].ask("whisper", { from: "Tester", text: "what level are you" }), false, "two lines in this minute: the budget is spent, across bots")
+  assert.equal(bots[1].ask("whisper", { from: "Tester", text: "what level are you" }), false, "two answers in this minute: the budget is spent, across bots")
   clock.pass(61000)
   assert.equal(bots[1].ask("whisper", { from: "Tester", text: "what level are you" }), true)
   assert.equal(bots[2].ask("whisper", { from: "Someone", text: "what level are you" }), true, "another player has a budget of their own")

@@ -277,10 +277,10 @@ export function createUnderstanding(deps) {
     if (flood === "quiet") return decline("repeated")
     const built = flood === "toldYou" ? build(username, heardAs, undefined, "answer.toldYou") : build(username, heardAs, reading, how.moment)
     if (!built) return decline("noLine")
-    if (claims.room(player, now, s) < built.answer.messages.length) return decline("budget")
+    if (claims.room(player, now, s) < 1) return decline("budget")
     if (heardAs.channel === "public" && !claims.mapFree(heardAs.map, now)) return decline("mapCap")
-    // Claimed: every line counts against the player's budget, by character name (spec 02).
-    claims.spend(player, now, built.answer.messages.length)
+    // Claimed: the answer counts once against the player's budget, by character name, however many messages it has.
+    claims.spend(player, now)
     claims.answered(player, username, question, now, flood === "toldYou")
     if (heardAs.channel === "public") claims.mapUsed(heardAs.map, now)
     if (flood === "toldYou") tally.toldYou++
