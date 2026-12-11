@@ -29,6 +29,7 @@ cards:
       - who: a
         say:
           - "I'm not actually holding a weapon right now."
+          - { neutral: true, say: "I'm not holding a weapon right now." }
   - id: answer.gear.shield.plain.1
     tier: answer
     moment: answer.gear
@@ -60,7 +61,7 @@ cards:
       - who: a
         say:
           - { neutral: true, say: "For armor I'm wearing {gear.armor}." }
-          - "It's {gear.armor}. It's not anything special, but it's kept me alive so far."
+          - "It's {gear.armor}. It's kept me alive so far, so I'm not complaining."
   - id: answer.gear.armor.plain.retired.1
     tier: answer
     moment: answer.gear
@@ -82,6 +83,7 @@ cards:
       - who: a
         say:
           - "I'm not wearing any armor right now, believe it or not."
+          - { neutral: true, say: "I'm not wearing any armor right now." }
   - id: answer.gear.garment.plain.1
     tier: answer
     moment: answer.gear
@@ -113,7 +115,6 @@ cards:
       - who: a
         say:
           - { neutral: true, say: "On my feet I've got {gear.shoes}." }
-          - { neutral: true, say: "Those are {gear.shoes}." }
   - id: answer.gear.shoes.none.1
     tier: answer
     moment: answer.gear
@@ -123,7 +124,7 @@ cards:
     beats:
       - who: a
         say:
-          - { neutral: true, say: "I'm not wearing any shoes worth mentioning right now." }
+          - { neutral: true, say: "I'm not wearing any shoes right now." }
   - id: answer.gear.accessories.plain.1
     tier: answer
     moment: answer.gear
@@ -197,6 +198,7 @@ cards:
         say:
           - { neutral: true, say: ["My weapon is {gear.weapon}.", "For armor I'm wearing {gear.armor}.", "And on my head I've got {gear.headgear}."] }
           - ["I'm using {gear.weapon}.", "And I'm wearing {gear.armor}, if you wanted that too."]
+          - { neutral: true, say: ["My weapon is {gear.weapon}.", "For armor I'm wearing {gear.armor}."] }
 
   # Level and class. "a level" carries its own article, so the class name needs none.
   - id: answer.level.plain.1
@@ -209,7 +211,7 @@ cards:
       - who: a
         say:
           - { neutral: true, say: "I'm a level {level} {job}." }
-          - "I'm a level {level} {job} right now, and I'm still working on it."
+          - "I'm a level {level} {job} right now."
   - id: answer.level.nojob.1
     tier: answer
     moment: answer.level
@@ -229,7 +231,7 @@ cards:
     beats:
       - who: a
         say:
-          - { neutral: true, say: "My job level is {jobLevel}, and I'm level {level} overall." }
+          - { neutral: true, say: "My job level is {jobLevel}, and my base level is {level}." }
   - id: answer.level.trans.yes.1
     tier: answer
     moment: answer.level
@@ -261,8 +263,8 @@ cards:
     beats:
       - who: a
         say:
-          - { neutral: true, say: "Just over to {going.place} for a bit of shopping." }
-          - { neutral: true, say: "I'm on my way to {going.place}, I need to restock." }
+          - { neutral: true, say: "I'm going to {going.place} to do some shopping." }
+          - { neutral: true, say: "I'm on my way to {going.place} to sell and buy a few things." }
   - id: answer.going.storage.1
     tier: answer
     moment: answer.going
@@ -282,7 +284,7 @@ cards:
     beats:
       - who: a
         say:
-          - { neutral: true, say: "Just over to {going.place} to save here." }
+          - { neutral: true, say: "I'm going to {going.place} to set my save point." }
   - id: answer.going.quest.1
     tier: answer
     moment: answer.going
@@ -292,7 +294,7 @@ cards:
     beats:
       - who: a
         say:
-          - { neutral: true, say: "I'm off to see {going.giver} about the {going.monster} job." }
+          - { neutral: true, say: "I'm in the middle of the {going.monster} job for {going.giver}." }
   - id: answer.going.mvp.1
     tier: answer
     moment: answer.going
@@ -302,7 +304,7 @@ cards:
     beats:
       - who: a
         say:
-          - { neutral: true, say: "A few of us are going after {going.monster} on {going.map}." }
+          - { neutral: true, say: "A few of us are going after {going.monster} in {going.map}." }
   - id: answer.going.hunt.1
     tier: answer
     moment: answer.going
@@ -312,7 +314,7 @@ cards:
     beats:
       - who: a
         say:
-          - { neutral: true, say: "I'm heading out to hunt on {going.map} with a few others." }
+          - { neutral: true, say: "I'm with a hunting party for {going.map} at the moment." }
   - id: answer.going.explore.1
     tier: answer
     moment: answer.going
@@ -342,7 +344,7 @@ cards:
     beats:
       - who: a
         say:
-          - { neutral: true, say: "Just heading home to {going.map}." }
+          - { neutral: true, say: "I'm heading back to {going.map}." }
   - id: answer.going.rest.1
     tier: answer
     moment: answer.going
@@ -363,6 +365,7 @@ cards:
       - who: a
         say:
           - "Nowhere, honestly. I'm just hanging around here for now."
+          - { neutral: true, say: "Nowhere. I'm staying here for now." }
   - id: answer.doing.nothing.1
     tier: answer
     moment: answer.going
@@ -372,8 +375,8 @@ cards:
     beats:
       - who: a
         say:
-          - "Not much, really. I'm just spending a little time in town."
-          - { neutral: true, say: "Nothing in particular. I'm staying in town for now." }
+          - "Not much, really. I'm just spending a little time here."
+          - { neutral: true, say: "Nothing in particular. I'm staying here for now." }
   - id: answer.going.unknown.1
     tier: answer
     moment: answer.going
@@ -452,3 +455,140 @@ cards:
       - who: a
         say:
           - "I'm a bot, one of the many around here. I'm happy to chat, though."
+          - { neutral: true, say: "I'm a bot, one of the many here." }
+
+  # Lines retired by the checker's review of 2b: each card names the reason and where its rewrite is.
+  - id: answer.gear.armor.plain.retired.2
+    tier: answer
+    moment: answer.gear
+    reviewed: false
+    retired: "The checker's review of 2b (2026-12-11): false with a refined, carded armor; rewritten in answer.gear.armor.plain.1."
+    cast: { a: {} }
+    needs: { ask.part: { any: [armor] }, gear.armor: true }
+    beats:
+      - who: a
+        say:
+          - "It's {gear.armor}. It's not anything special, but it's kept me alive so far."
+  - id: answer.gear.shoes.plain.retired.1
+    tier: answer
+    moment: answer.gear
+    reviewed: false
+    retired: "The checker's review of 2b (2026-12-11): a singular name reads 'Those are a Sleipnir'; the other variant of answer.gear.shoes.plain.1 covers it."
+    cast: { a: {} }
+    needs: { ask.part: { any: [shoes] }, gear.shoes: true }
+    beats:
+      - who: a
+        say:
+          - { neutral: true, say: "Those are {gear.shoes}." }
+  - id: answer.gear.shoes.none.retired.1
+    tier: answer
+    moment: answer.gear
+    reviewed: false
+    retired: "The checker's review of 2b (2026-12-11): it hints the bot has some on; rewritten in answer.gear.shoes.none.1."
+    cast: { a: {} }
+    needs: { ask.part: { any: [shoes] }, gear.shoes: false }
+    beats:
+      - who: a
+        say:
+          - { neutral: true, say: "I'm not wearing any shoes worth mentioning right now." }
+  - id: answer.level.plain.retired.1
+    tier: answer
+    moment: answer.level
+    reviewed: false
+    retired: "The checker's review of 2b (2026-12-11): false at level 99, the cap; rewritten in answer.level.plain.1."
+    cast: { a: {} }
+    needs: { ask.what: { any: [level, job] }, job: true }
+    beats:
+      - who: a
+        say:
+          - "I'm a level {level} {job} right now, and I'm still working on it."
+  - id: answer.level.joblevel.retired.1
+    tier: answer
+    moment: answer.level
+    reviewed: false
+    retired: "The checker's review of 2b (2026-12-11): base level reads more plainly than 'overall'; rewritten in answer.level.joblevel.1."
+    cast: { a: {} }
+    needs: { ask.what: { any: [jobLevel] }, jobLevel: true }
+    beats:
+      - who: a
+        say:
+          - { neutral: true, say: "My job level is {jobLevel}, and I'm level {level} overall." }
+  - id: answer.going.shop.retired.1
+    tier: answer
+    moment: answer.going
+    reviewed: false
+    retired: "The checker's review of 2b (2026-12-11): a hunter gets the errand while still on its ground, so 'just over to' can be false, the shop step also runs only to sell loot, and the second was a comma splice; rewritten in answer.going.shop.1."
+    cast: { a: {} }
+    needs: { going.kind: { any: [shop] } }
+    beats:
+      - who: a
+        say:
+          - { neutral: true, say: "Just over to {going.place} for a bit of shopping." }
+          - { neutral: true, say: "I'm on my way to {going.place}, I need to restock." }
+  - id: answer.going.save.retired.1
+    tier: answer
+    moment: answer.going
+    reviewed: false
+    retired: "The checker's review of 2b (2026-12-11): said from a hunting ground, 'just over to' and 'here' can be false; rewritten in answer.going.save.1."
+    cast: { a: {} }
+    needs: { going.kind: { any: [save] } }
+    beats:
+      - who: a
+        say:
+          - { neutral: true, say: "Just over to {going.place} to save here." }
+  - id: answer.going.quest.retired.1
+    tier: answer
+    moment: answer.going
+    reviewed: false
+    retired: "The checker's review of 2b (2026-12-11): the quest errand also has hunt and return stages, where this is false; rewritten in answer.going.quest.1."
+    cast: { a: {} }
+    needs: { going.kind: { any: [quest] } }
+    beats:
+      - who: a
+        say:
+          - { neutral: true, say: "I'm off to see {going.giver} about the {going.monster} job." }
+  - id: answer.going.mvp.retired.1
+    tier: answer
+    moment: answer.going
+    reviewed: false
+    retired: "The checker's review of 2b (2026-12-11): 'on' reads oddly with a dungeon's name; rewritten with 'in' in answer.going.mvp.1."
+    cast: { a: {} }
+    needs: { going.kind: { any: [mvp] } }
+    beats:
+      - who: a
+        say:
+          - { neutral: true, say: "A few of us are going after {going.monster} on {going.map}." }
+  - id: answer.going.hunt.retired.1
+    tier: answer
+    moment: answer.going
+    reviewed: false
+    retired: "The checker's review of 2b (2026-12-11): the party errand's return stage is not heading out, and 'on' reads oddly with a dungeon; rewritten in answer.going.hunt.1."
+    cast: { a: {} }
+    needs: { going.kind: { any: [hunt] } }
+    beats:
+      - who: a
+        say:
+          - { neutral: true, say: "I'm heading out to hunt on {going.map} with a few others." }
+  - id: answer.going.home.retired.1
+    tier: answer
+    moment: answer.going
+    reviewed: false
+    retired: "The checker's review of 2b (2026-12-11): a hunter's home is its hunting ground, and the test world gave 'heading home to Holy Ground Floor 1'; rewritten in answer.going.home.1."
+    cast: { a: {} }
+    needs: { going.kind: { any: [home] } }
+    beats:
+      - who: a
+        say:
+          - { neutral: true, say: "Just heading home to {going.map}." }
+  - id: answer.doing.nothing.retired.1
+    tier: answer
+    moment: answer.going
+    reviewed: false
+    retired: "The checker's review of 2b (2026-12-11): a bot with no errand can be on a field, not in town; rewritten with 'here' in answer.doing.nothing.1."
+    cast: { a: {} }
+    needs: { going.kind: { any: [nothing] }, ask.what: { any: [doing] } }
+    beats:
+      - who: a
+        say:
+          - "Not much, really. I'm just spending a little time in town."
+          - { neutral: true, say: "Nothing in particular. I'm staying in town for now." }

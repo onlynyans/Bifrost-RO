@@ -219,7 +219,7 @@ test("asked for buffs it lacks, it names those, and never says it has none when 
   const asked = composeAnswer(reading({ intent: "hasBuff", buffs: ["assumptio", "gloria"] }), scene())
   assert.ok(asked)
   const said = chooseAnswer(unit.byMoment, ask({ ...asked }))?.messages.join(" ") ?? ""
-  assert.match(said, /Assumptio and Gloria/)
+  assert.match(said, /Assumptio or Gloria/)
   assert.doesNotMatch(said, /any buffs/)
   const some = composeAnswer(reading({ intent: "hasBuff", buffs: ["blessing", "gloria"] }), scene())
   assert.ok(some)

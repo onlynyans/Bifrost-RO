@@ -232,6 +232,7 @@ export function createUnderstanding(deps) {
           // His send threw: the short fallback line instead, once (spec 02, "A pending line is always sent").
           fellBack = true
           tally.fallbacks++
+          if (index === 0) claims.unanswered(heardAs.from.name, username)
           if (heardAs.channel === "whisper") sent = performer.whisper(who, heardAs.from.name, fallback)
           else if (heardAs.channel === "party") sent = performer.partySay(who, fallback)
           else sent = performer.say(who, fallback)
