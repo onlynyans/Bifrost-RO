@@ -9,16 +9,16 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { stringify } from "yaml"
-import { checkContent } from "../fork/society/cards.mjs"
-import { chooseCard, countFitting, countSayable } from "../fork/society/choose.mjs"
-import { createDirector, forkGap, nearestFew, paceKept, paceLeast, retryMost, stillFor, tickEvery } from "../fork/society/director.mjs"
-import { placeFacts, speakerFacts } from "../fork/society/facts.mjs"
-import { createFix } from "../fork/society/fix.mjs"
-import { createObserver } from "../fork/society/observe.mjs"
-import { createHeard, gapFor } from "../fork/society/pace.mjs"
-import { partnerReach } from "../fork/society/schema.mjs"
-import { checkSettings, struckMost } from "../fork/society/settings.mjs"
-import { createSwap } from "../fork/society/swap.mjs"
+import { checkContent } from "../society/cards.mjs"
+import { chooseCard, countFitting, countSayable } from "../society/choose.mjs"
+import { createDirector, forkGap, nearestFew, paceKept, paceLeast, retryMost, stillFor, tickEvery } from "../society/director.mjs"
+import { placeFacts, speakerFacts } from "../society/facts.mjs"
+import { createFix } from "../society/fix.mjs"
+import { createObserver } from "../society/observe.mjs"
+import { createHeard, gapFor } from "../society/pace.mjs"
+import { partnerReach } from "../society/schema.mjs"
+import { checkSettings, struckMost } from "../society/settings.mjs"
+import { createSwap } from "../society/swap.mjs"
 import { FakeBot } from "./fork-society-fakes.mjs"
 
 const any = { tier: "ambient", reviewed: true }
@@ -41,7 +41,7 @@ const hisCard = "upstream.wanderer.anyone-seen-my-party"
 assert.equal(content.cards.get(hisCard)?.pool, "wanderer")
 
 const listener = { key: "1/Player", id: 1, name: "Player", at: { x: 100, y: 100 } }
-/** A bot's plain view on the map. @param {string} name @param {number} x @param {number} y @param {Partial<import("../fork/society/observe.mjs").Stand> & { role?: string }} [more] */
+/** A bot's plain view on the map. @param {string} name @param {number} x @param {number} y @param {Partial<import("../society/observe.mjs").Stand> & { role?: string }} [more] */
 const stand = (name, x, y, more = {}) => ({ username: `bot_${name.toLowerCase()}`, name, at: { x, y }, free: true, sitting: false, settled: true, role: "wanderer", ...more })
 
 /**
@@ -53,9 +53,9 @@ function directing(speakers, { players = [listener], map = "prontera", state: ch
   let now = 1000000
   /** What the director did, in order. @type {string[]} */
   const did = []
-  /** @type {import("../fork/society/play.mjs").Playing[]} */
+  /** @type {import("../society/play.mjs").Playing[]} */
   const started = []
-  /** @type {import("../fork/society/log.mjs").Line[]} */
+  /** @type {import("../society/log.mjs").Line[]} */
   const noted = []
   const speaking = new Set()
   const heard = createHeard()
@@ -74,7 +74,7 @@ function directing(speakers, { players = [listener], map = "prontera", state: ch
   }
   const stage = {
     speaking: (/** @type {string} */ username) => speaking.has(username),
-    start(/** @type {import("../fork/society/play.mjs").Playing} */ playing) {
+    start(/** @type {import("../society/play.mjs").Playing} */ playing) {
       did.push(`start ${playing.kind} ${playing.card.id} ${Object.values(playing.cast).map(actor => actor.name).join("+")}`)
       if (!starts) return false
       started.push(playing)
@@ -133,7 +133,7 @@ test("the observer's scenes: only maps with a player on them, from his humanMaps
   observer.wrapNew(text => text, () => {})
   const scenes = observer.scenes(Date.now())
   assert.deepEqual([...scenes.keys()], ["prontera"], "louyang is in his humanMaps with nobody seen on it; geffen isn't in it")
-  const scene = /** @type {import("../fork/society/observe.mjs").Scene} */ (scenes.get("prontera"))
+  const scene = /** @type {import("../society/observe.mjs").Scene} */ (scenes.get("prontera"))
   assert.deepEqual([...scene.players.values()].map(player => [player.name, player.at]), [["Player", { x: 103, y: 103 }]])
   assert.deepEqual(scene.speakers.map(one => [one.name, one.free, one.sitting, one.settled]), [
     ["Near", true, true, true], ["Walker", false, false, true], ["Hunter", true, false, false], ["Visitor", true, false, false],

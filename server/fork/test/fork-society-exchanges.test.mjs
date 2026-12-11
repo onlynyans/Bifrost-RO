@@ -8,14 +8,14 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { stringify } from "yaml"
-import { emotes } from "../bots/builds.mjs"
-import { facingDirection } from "../bots/navigation.mjs"
-import { checkContent } from "../fork/society/cards.mjs"
-import { createObserver } from "../fork/society/observe.mjs"
-import { createHeard } from "../fork/society/pace.mjs"
-import { createPerformer, holdLimit, interruptions, replyReach } from "../fork/society/perform.mjs"
-import { createStage, holdTail } from "../fork/society/play.mjs"
-import { beatGap, gapAfter, messageGap, scriptOf } from "../fork/society/script.mjs"
+import { emotes } from "../../bots/builds.mjs"
+import { facingDirection } from "../../bots/navigation.mjs"
+import { checkContent } from "../society/cards.mjs"
+import { createObserver } from "../society/observe.mjs"
+import { createHeard } from "../society/pace.mjs"
+import { createPerformer, holdLimit, interruptions, replyReach } from "../society/perform.mjs"
+import { createStage, holdTail } from "../society/play.mjs"
+import { beatGap, gapAfter, messageGap, scriptOf } from "../society/script.mjs"
 import { FakeBot, handClock } from "./fork-society-fakes.mjs"
 
 const cards = [
@@ -29,7 +29,7 @@ const cards = [
 ]
 const content = checkContent([{ name: "towns.yaml", text: stringify({ schema: 1, towns: { prontera: {} } }) }, { name: "test.yaml", text: stringify({ schema: 1, cards }) }])
 assert.deepEqual(content.errors, [])
-const card = (/** @type {string} */ id) => /** @type {import("../fork/society/cards.mjs").Card} */ (content.cards.get(id))
+const card = (/** @type {string} */ id) => /** @type {import("../society/cards.mjs").Card} */ (content.cards.get(id))
 
 /**
  * Two bots six cells from a player, a stage over them, and a clock moved by hand.
@@ -51,7 +51,7 @@ function scene({ aAt = [100, 100], bAt = [103, 100], player = [104, 104] } = {})
   const faults = []
   const performer = createPerformer({ actor: observer.actor, names, fault: (where, error) => faults.push(`${where}: ${error}`) })
   const heard = createHeard()
-  /** @type {import("../fork/society/log.mjs").Line[]} */
+  /** @type {import("../society/log.mjs").Line[]} */
   const noted = []
   const state = { content, on: true, logging: true, hearing: 9, window: 3600000, fixedGap: undefined, playUnreviewed: true, struck: new Set(), exchangeShare: 0.25, names: {}, fix: /** @type {any} */ (undefined) }
   /** @type {[string, string | undefined][]} */
@@ -63,7 +63,7 @@ function scene({ aAt = [100, 100], bAt = [103, 100], player = [104, 104] } = {})
   /** Starts an exchange of `id` between a and b. @param {string} id */
   const exchange = id => {
     const fill = { town: "prontera", cast: { a: "Ann", b: "Ben" }, names: {} }
-    const script = /** @type {import("../fork/society/script.mjs").Script} */ (scriptOf(card(id), { fill, random: () => 0.5, fits: () => true }))
+    const script = /** @type {import("../society/script.mjs").Script} */ (scriptOf(card(id), { fill, random: () => 0.5, fits: () => true }))
     return stage.start({ kind: "exchange", card: card(id), moment: "exchange", map: "prontera", cast: { a: { username: a.plan.username, name: "Ann" }, b: { username: b.plan.username, name: "Ben" } }, script, added: true })
   }
   /** How long each bot is still held, ms; 0 when it isn't. */
@@ -73,19 +73,19 @@ function scene({ aAt = [100, 100], bAt = [103, 100], player = [104, 104] } = {})
 
 test("a script times beats 2 to 4 seconds apart unless the card gives a wait, and a thought's messages a second or two apart", () => {
   const fill = { cast: { a: "Ann", b: "Ben" } }
-  const chat = /** @type {import("../fork/society/script.mjs").Script} */ (scriptOf(card("test.chat"), { fill, random: () => 0, fits: () => true }))
+  const chat = /** @type {import("../society/script.mjs").Script} */ (scriptOf(card("test.chat"), { fill, random: () => 0, fits: () => true }))
   assert.deepEqual(chat.steps.map(step => [step.at, step.who, step.beat, step.text, step.emote]), [
     [0, "a", 0, "Busy day, Ben?", undefined], [3000, "b", 1, "Not really.", undefined], [6000, "a", 2, "Lucky you.", "smile"], [8000, "b", 3, undefined, "ok"],
   ])
   assert.equal(chat.length, 8000)
-  const thought = /** @type {import("../fork/society/script.mjs").Script} */ (scriptOf(card("test.thought"), { fill, random: () => 0, fits: () => true }))
+  const thought = /** @type {import("../society/script.mjs").Script} */ (scriptOf(card("test.thought"), { fill, random: () => 0, fits: () => true }))
   assert.deepEqual(thought.steps.map(step => [step.message, step.messages, step.text]), [[0, 3, "First."], [1, 3, "Second, which runs a good deal longer than the first one did."], [2, 3, "Third."]])
   const gaps = thought.steps.slice(1).map((step, index) => step.at - thought.steps[index].at)
   assert.deepEqual(gaps, [gapAfter("First.".length), gapAfter("Second, which runs a good deal longer than the first one did.".length)])
   assert.ok(gaps.every(gap => gap >= messageGap.least && gap <= messageGap.most) && gaps[1] > gaps[0], "longer after a longer message")
   const free = { ...card("test.chat"), beats: card("test.chat").beats.map(beat => ({ ...beat, wait: undefined })) }
   for (const roll of [0, 0.5, 0.999]) {
-    const timed = /** @type {import("../fork/society/script.mjs").Script} */ (scriptOf(free, { fill, random: () => roll, fits: () => true }))
+    const timed = /** @type {import("../society/script.mjs").Script} */ (scriptOf(free, { fill, random: () => roll, fits: () => true }))
     for (const [index, step] of timed.steps.entries()) if (index) assert.ok(step.at - timed.steps[index - 1].at >= beatGap.least && step.at - timed.steps[index - 1].at <= beatGap.most)
   }
   // A message the game's chat would refuse, or a slot this install can't fill, and there is no script at all.
@@ -280,7 +280,7 @@ test("a listener who arrives in the middle of an exchange has heard the card", (
 
 test("a solo thought of several messages plays in order, with no hold, and stops when its speaker gets busy", () => {
   const solo = (/** @type {ReturnType<typeof scene>} */ parts, from = 0) => {
-    const script = /** @type {import("../fork/society/script.mjs").Script} */ (scriptOf(card("test.thought"), { fill: { cast: { a: "Ann" } }, random: () => 0, fits: () => true }))
+    const script = /** @type {import("../society/script.mjs").Script} */ (scriptOf(card("test.thought"), { fill: { cast: { a: "Ann" } }, random: () => 0, fits: () => true }))
     return parts.stage.start({ kind: "solo", card: card("test.thought"), moment: "idle", map: "prontera", cast: { a: { username: parts.a.plan.username, name: "Ann" } }, script, from })
   }
   const whole = scene()

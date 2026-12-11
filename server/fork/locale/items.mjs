@@ -2,11 +2,15 @@
 // Bifrost fork's own English item text, for the iRO client's own item table (System/iteminfo.lub), which keeps a
 // Korean word or full-width punctuation in a few otherwise English lines and leaves kRO's 2020 Booster Promotion
 // items wholly in Korean. The upstream's table (locale/item-translations.mjs, made for ROenglishRE) and its reader
-// (locale/items.mjs) stay as their owner writes them; they call into this file through one-line hooks.
+// (locale/items.mjs) stay as their owner writes them; they call into this file through one-line hooks, by way of
+// server/fork/upstream.mjs. This file has a folder of its own because the upstream's locale build fingerprints it
+// (`localeDir`): a change here builds the English tables again, and so does removing the fork.
 //
 // The same id and line number hold other text in different installs' tables (ROenglishRE's releases, the iRO
 // client), so a translation only fills a line the installed table left untranslated (`keptTranslation`), unless the
 // entry is marked as replacing a line that reads as English but is broken (`replacesEnglish`).
+import path from "node:path"
+import { fileURLToPath } from "node:url"
 
 const greatHeroBoots = (stat, attack) => `When equipped with Great Hero's Boots, ${stat} + 10, ${attack} + 7%.`
 const boosterDeleted = "(This item will be deleted at the last regular maintenance of July 2020.)"
@@ -239,18 +243,23 @@ export const replacesEnglish = new Map([
 
 /**
  * The upstream's translations (item id -> line -> text) with the fork's added. An id both have keeps the upstream's
- * lines and gains the fork's.
+ * lines and gains the fork's. Every entry is made before the first is put in, so a fault part-way leaves the upstream's
+ * table as it was (upstream.mjs then turns the fork's item text off).
  * @param {Map<number, Map<number, string | null>>} upstream
  */
 export function withForkItemTranslations(upstream) {
-  for (const [id, lines] of forkTranslations) {
+  const merged = forkTranslations.map(([id, lines]) => {
     const key = Number(id)
-    const merged = upstream.get(key) ?? new Map()
-    for (const [line, text] of Object.entries(lines)) if (!merged.has(Number(line))) merged.set(Number(line), text)
-    upstream.set(key, merged)
-  }
+    const entry = new Map(upstream.get(key) ?? [])
+    for (const [line, text] of Object.entries(lines)) if (!entry.has(Number(line))) entry.set(Number(line), text)
+    return /** @type {const} */ ([key, entry])
+  })
+  for (const [key, entry] of merged) upstream.set(key, entry)
   return upstream
 }
+
+/** The folder of the fork's item text, which the upstream's locale build adds to what it fingerprints. */
+export const localeDir = path.dirname(fileURLToPath(import.meta.url))
 
 /**
  * The translation to use for line `index` (0-based) of item `id`, or undefined to keep the installed line: one only

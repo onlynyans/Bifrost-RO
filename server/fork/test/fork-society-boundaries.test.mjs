@@ -6,7 +6,7 @@ import { readdirSync, readFileSync } from "node:fs"
 import path from "node:path"
 import test from "node:test"
 
-const root = path.resolve(import.meta.dirname, "../..")
+const root = path.resolve(import.meta.dirname, "../../..")
 const society = path.join(root, "server", "fork", "society")
 const touchers = new Set(["observe.mjs", "perform.mjs"])
 

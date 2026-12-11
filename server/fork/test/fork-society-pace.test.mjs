@@ -3,7 +3,7 @@
 // time is play time, passed in.
 import assert from "node:assert/strict"
 import test from "node:test"
-import { createHeard, gapFor, isDue, listenerKey, paceDefaults } from "../fork/society/pace.mjs"
+import { createHeard, gapFor, isDue, listenerKey, paceDefaults } from "../society/pace.mjs"
 
 const minute = 60000
 const hour = 60 * minute

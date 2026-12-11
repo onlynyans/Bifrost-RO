@@ -5,7 +5,7 @@
 import { cpSync, mkdtempSync, mkdirSync, writeFileSync } from "node:fs"
 import os from "node:os"
 import path from "node:path"
-import { contentDir } from "../fork/society/cards.mjs"
+import { contentDir } from "../society/cards.mjs"
 
 let nextId = 150000
 

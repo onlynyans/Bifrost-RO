@@ -4,21 +4,21 @@
 // finds them; whether it is busy or free; and the moment it hands a finished quest in, which sets `questDoneAt`.
 import assert from "node:assert/strict"
 import test from "node:test"
-import { questGivers } from "../bots/quests.mjs"
-import { speakerFacts } from "../fork/society/facts.mjs"
-import { createObserver } from "../fork/society/observe.mjs"
+import { questGivers } from "../../bots/quests.mjs"
+import { speakerFacts } from "../society/facts.mjs"
+import { createObserver } from "../society/observe.mjs"
 import { FakeBot } from "./fork-society-fakes.mjs"
 
 /** An observer over `bots`, and the look the wrapper gives when a bot speaks. @param {FakeBot[]} bots @param {string[]} [humanMaps] */
 function watch(bots, humanMaps = ["prontera"]) {
   const observer = createObserver({ bots, humanMaps: new Set(humanMaps), names: new Set(bots.map(bot => bot.plan.name)) })
-  /** @type {import("../fork/society/swap.mjs").Look | undefined} */
+  /** @type {import("../society/swap.mjs").Look | undefined} */
   let seen
   observer.wrapNew((text, look) => {
     seen = look(9)
     return text
   }, () => {})
-  return { observer, look: (/** @type {FakeBot} */ bot) => (bot.say("x"), /** @type {import("../fork/society/swap.mjs").Look} */ (seen)) }
+  return { observer, look: (/** @type {FakeBot} */ bot) => (bot.say("x"), /** @type {import("../society/swap.mjs").Look} */ (seen)) }
 }
 
 test("a bot's place: its position, and part-way along a walk while it walks", () => {
@@ -57,7 +57,7 @@ test("busy and free, from his public fields", () => {
   const { look, observer } = watch([bot])
   const now = Date.now()
   assert.equal(look(bot).busy, false)
-  const standing = () => /** @type {import("../fork/society/observe.mjs").Standing} */ (observer.stand(bot.plan.username, now))
+  const standing = () => /** @type {import("../society/observe.mjs").Standing} */ (observer.stand(bot.plan.username, now))
   assert.deepEqual(standing(), { map: "prontera", at: { x: 100, y: 100 }, busy: false, free: true, listeners: [] })
   for (const [field, value] of /** @type {[string, unknown][]} */ ([["dead", true], ["busyDialog", true], ["party", { name: "p" }], ["marketOpen", true], ["errand", { kind: "town" }], ["guildOrder", { castle: "prtg_cas01" }]])) {
     Object.assign(bot, { [field]: value })

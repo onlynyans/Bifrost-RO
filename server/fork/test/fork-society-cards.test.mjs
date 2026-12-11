@@ -8,10 +8,10 @@ import { readFileSync } from "node:fs"
 import path from "node:path"
 import test from "node:test"
 import { stringify } from "yaml"
-import { checkContent, contentDir, describe, loadContent } from "../fork/society/cards.mjs"
-import { chatMessage } from "../../client/protocol.mjs"
-import { canFill, chatLimit, fillLine, fillVariant, lineLimit, linesFor, nameLongest } from "../fork/society/lines.mjs"
-import { holdLimit, longestRun } from "../fork/society/script.mjs"
+import { checkContent, contentDir, describe, loadContent } from "../society/cards.mjs"
+import { chatMessage } from "../../../client/protocol.mjs"
+import { canFill, chatLimit, fillLine, fillVariant, lineLimit, linesFor, nameLongest } from "../society/lines.mjs"
+import { holdLimit, longestRun } from "../society/script.mjs"
 
 const towns = { name: "towns.yaml", text: readFileSync(path.join(contentDir, "towns.yaml"), "utf8") }
 const plain = { id: "test.plain", tier: "ambient", moment: "idle", reviewed: false, cast: { a: {} }, beats: [{ who: "a", say: ["Nice and quiet today."] }] }

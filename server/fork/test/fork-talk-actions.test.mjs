@@ -9,8 +9,8 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import os from "node:os"
 import path from "node:path"
 import test from "node:test"
-import { createTalkActions, liveStale, prefix, watchEvery, withTownTalk } from "../fork/admin/talk-actions.mjs"
-import { settingsDefaults } from "../fork/society/settings.mjs"
+import { createTalkActions, liveStale, prefix, watchEvery, withTownTalk } from "../admin/talk-actions.mjs"
+import { settingsDefaults } from "../society/settings.mjs"
 import { handClock, tempRoot, writeLocale, writeSettings } from "./fork-society-fakes.mjs"
 
 const society = (/** @type {string} */ root, /** @type {string[]} */ ...names) => path.join(root, ".bifrost", "world", "society", ...names)

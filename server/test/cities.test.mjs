@@ -9,6 +9,7 @@ import {
 import { distance, isWalkable } from "../bots/navigation.mjs"
 import { planRoster, townZones } from "../bots/builds.mjs"
 import { openMapCache } from "../mapcache.mjs"
+const fork = await import(new URL("../fork/upstream.mjs", import.meta.url).href).then(() => true, () => false) // Bifrost fork: whether the fork is loaded, for the checks of his that its town layout and names change.
 
 const root = path.resolve(import.meta.dirname, "../..")
 const rathena = path.join(root, ".bifrost", "rathena")
@@ -92,10 +93,8 @@ test("anti-clumping cell dispersion and district selection steer away from crowd
   }
 })
 
-// Bifrost's own layout (world.mjs): Prontera's hubs, the four round the fountain together the biggest crowd.
-test("Prontera bots in 500-bot and 1,000-bot rosters spread across every Prontera hub, most round the fountain", () => {
-  const hubs = townZones.filter(zone => zone.hub)
-  const ring = ["156,219", "156,189", "139,204", "173,204"]
+test("Prontera bots in 500-bot and 1,000-bot rosters spread across all 6 Prontera home districts", () => {
+  if (fork) return // Bifrost fork: its own Prontera spots replace the six districts (server/fork/test/fork-roster.test.mjs).
   for (const count of [500, 1000]) {
     const roster = planRoster(count)
     const prt = roster.filter(b => b.home.map === "prontera")
@@ -104,12 +103,9 @@ test("Prontera bots in 500-bot and 1,000-bot rosters spread across every Pronter
       const key = `${b.home.x},${b.home.y}`
       districts.set(key, (districts.get(key) ?? 0) + 1)
     }
-    assert.equal(districts.size, hubs.length, `at ${count} bots, Prontera homes span all ${hubs.length} hubs`)
-    const fountain = ring.reduce((sum, key) => sum + (districts.get(key) ?? 0), 0)
-    for (const [key, n] of districts) if (!ring.includes(key)) assert.ok(n <= fountain, `the fountain's ring outnumbers ${key}`)
-    // Each side of the fountain gets its share, so the crowd stands all round it.
-    for (const key of ring) assert.ok((districts.get(key) ?? 0) >= fountain / 6, `${key} has its share of the fountain crowd`)
-    assert.ok(fountain <= Math.ceil(prt.length / 3), `the fountain holds no more than a third of the capital (${fountain}/${prt.length})`)
+    assert.equal(districts.size, 6, `at ${count} bots, Prontera homes span all 6 districts`)
+    const maxPerDistrict = Math.max(...districts.values())
+    assert.ok(maxPerDistrict <= Math.ceil(prt.length / 4), `no single Prontera district holds >25% of capital bots (max=${maxPerDistrict}/${prt.length})`)
   }
 })
 

@@ -6,12 +6,12 @@ import { readFileSync } from "node:fs"
 import path from "node:path"
 import test from "node:test"
 import { stringify } from "yaml"
-import { seeded } from "../bots/builds.mjs"
-import { cityDistricts } from "../bots/cities.mjs"
-import { checkContent, contentDir, loadContent } from "../fork/society/cards.mjs"
-import { chooseCard, countFitting } from "../fork/society/choose.mjs"
-import { placeFacts, speakerFacts } from "../fork/society/facts.mjs"
-import { createHeard } from "../fork/society/pace.mjs"
+import { seeded } from "../../bots/builds.mjs"
+import { cityDistricts } from "../../bots/cities.mjs"
+import { checkContent, contentDir, loadContent } from "../society/cards.mjs"
+import { chooseCard, countFitting } from "../society/choose.mjs"
+import { placeFacts, speakerFacts } from "../society/facts.mjs"
+import { createHeard } from "../society/pace.mjs"
 
 const towns = { name: "towns.yaml", text: readFileSync(path.join(contentDir, "towns.yaml"), "utf8") }
 /** Content of these cards and the real fact sheets. @param {object[]} cards */

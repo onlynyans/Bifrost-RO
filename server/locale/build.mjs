@@ -83,6 +83,7 @@ import { buildWorldMap } from "./worldmap.mjs"
 export const localeVersion = 15
 
 const localeCodeDirs = [path.dirname(fileURLToPath(import.meta.url)), path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "lua")]
+await import(new URL("../fork/upstream.mjs", import.meta.url).href).then(module => module.hooks?.localeDir && localeCodeDirs.push(module.hooks.localeDir), () => {}) // Bifrost fork: its item text (fork/locale/) is fingerprinted too, so a change to it, or removing the fork, builds the English tables again.
 
 async function describeFile(file) {
   try {

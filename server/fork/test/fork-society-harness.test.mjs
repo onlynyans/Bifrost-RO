@@ -7,11 +7,11 @@
 import assert from "node:assert/strict"
 import path from "node:path"
 import test from "node:test"
-import { contentDir, loadContent } from "../fork/society/cards.mjs"
-import { formatReport, runHarness } from "../../scripts/fork/talk-harness.mjs"
-import { crowdOf, outOfPlace, outsideBifrost, rawSheets, spots } from "../../scripts/fork/talk-crowd.mjs"
+import { contentDir, loadContent } from "../society/cards.mjs"
+import { formatReport, runHarness } from "../../../scripts/fork/talk-harness.mjs"
+import { crowdOf, outOfPlace, outsideBifrost, rawSheets, spots } from "../../../scripts/fork/talk-crowd.mjs"
 
-const root = path.resolve(import.meta.dirname, "../..")
+const root = path.resolve(import.meta.dirname, "../../..")
 
 test("a short run: no line out of place, no card repeated within the hour, choosing under 50 us", async () => {
   const report = await runHarness({ bots: 400, hours: 2, seed: 1 })
@@ -68,7 +68,7 @@ test("the harness sees repeats and lines out of place when there are some", asyn
   assert.ok(report.repeats.length > 0, "choosing to a ten-minute window repeats within the hour")
   const sheets = rawSheets(contentDir)
   const { cards } = await loadContent()
-  const fountainLine = /** @type {import("../fork/society/cards.mjs").Card} */ (cards.get("upstream.wanderer.the-fountain-is-busy-today"))
+  const fountainLine = /** @type {import("../society/cards.mjs").Card} */ (cards.get("upstream.wanderer.the-fountain-is-busy-today"))
   assert.equal(outOfPlace(sheets, fountainLine, "The fountain is busy today.", "prontera", { x: 60, y: 330 }), undefined)
   assert.match(String(outOfPlace(sheets, fountainLine, "The fountain is busy today.", "louyang", { x: 217, y: 100 })), /needs place\.features all fountain/)
   const careless = { ...fountainLine, place: [] }

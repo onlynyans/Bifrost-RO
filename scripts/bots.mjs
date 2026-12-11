@@ -18,6 +18,7 @@ import path from "node:path"
 import { runBots } from "../server/bots.mjs"
 import { inMatch } from "../server/bots/battle.mjs"
 import { battlegroundRosterSize, gearTiers } from "../server/bots/builds.mjs"
+import { MAX_BOT_COUNT } from "../server/bots/scale.mjs" // Bifrost fork: the most bots a host may run, 2,000 with the fork (server/fork/roster.mjs maxBots), his 1,000 without.
 import { openMapCache } from "../server/mapcache.mjs"
 
 const root = path.resolve(import.meta.dirname, "..")
@@ -64,7 +65,7 @@ async function main() {
   const tier = (tierArg && !tierArg.startsWith("--") ? tierArg : process.env.BIFROST_BG_TIER ?? "standard").toLowerCase()
   if (battleground && !gearTiers.includes(tier)) throw new Error(`Battleground gear is one of ${gearTiers.join(", ")}: --battleground standard`)
   const count = Number(flag("--count") ?? (battleground ? battlegroundRosterSize : process.env.BIFROST_BOTS ?? 6))
-  if (!Number.isInteger(count) || count < 1 || count > 2000) throw new Error("Give a number of bots from 1 to 2000: --count 1500")
+  if (!Number.isInteger(count) || count < 1 || count > MAX_BOT_COUNT) throw new Error(`Give a number of bots from 1 to ${MAX_BOT_COUNT}: --count 1000`)
   checkMapServerFdLimit(count)
   // The host says which gear tier it wants (server/battleground-crew.mjs). Heard from the start, because a player
   // can choose while the bots are still signing in.

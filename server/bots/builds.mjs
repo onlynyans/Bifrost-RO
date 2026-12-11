@@ -6,10 +6,7 @@
 // supply kit (<50% weight even for low-STR casters so natural HP/SP regeneration stays active).
 import { randomBytes } from "node:crypto"
 import { battlegroundNames, botNames, fitsLevel, homeLayout, homeLoad, huntZones, placeHome, townZones, worldZoneFor } from "./world.mjs"
-// Bifrost fork: its names and town layout adjust the rosters planned below through one-line hooks.
-import { fitSavedBots } from "../fork/roster.mjs"
-import { fitIdentity, newBotName, sexFor, takeName } from "../fork/names.mjs"
-import { roleFor } from "../fork/towns.mjs"
+const fork = await import(new URL("../fork/upstream.mjs", import.meta.url).href).then(module => module.hooks, error => { if (error?.code !== "ERR_MODULE_NOT_FOUND") console.warn(`Bifrost fork: off (${error?.message ?? error})`) }) // Bifrost fork: its names and town layout adjust the rosters planned below (server/fork/upstream.mjs); without it, his own.
 
 export { battlegroundNames, botNames, fitsLevel, homeLayout, homeLoad, huntZones, placeHome, townZones, worldZoneFor }
 
@@ -1187,7 +1184,7 @@ export function planRoster(count, saved = []) {
     uniqueSaved.push(bot)
   }
   const kept = uniqueSaved.slice(0, count).map(bot => ({ ...bot, level: Number.isInteger(bot.level) ? bot.level : levelFor(bot.name, bot.job) }))
-  const taken = fitSavedBots(kept, { homeLayout, jobOf })
+  const taken = fork?.fitSavedBots(kept, { homeLayout, jobOf }) // Bifrost fork: saved bots brought in line with its layout and names (fork/roster.mjs).
   const stays = bot => bot.layout === homeLayout && bot.home && (bot.role !== "hunter" || fitsLevel(bot.home.map, bot.level))
   // Bots already on this layout, on ground they can hold, stay where they are; the others are placed around them.
   for (const bot of kept) if (stays(bot)) load.add(bot.home, bot.job)
@@ -1216,7 +1213,7 @@ export function planRoster(count, saved = []) {
     }
   }
   for (let index = roster.length; index < count; index++) {
-    const { name, username } = newBotName(index, jobs[index % jobs.length].sex, taken)
+    const { name, username } = fork?.newBotName(index, jobs[index % jobs.length].sex, taken) ?? nextUniqueName() // Bifrost fork: a name that fits a Bard's or Dancer's sex (fork/names.mjs).
     const random = seeded(index * 7919 + 17)
     const job = jobs[index % jobs.length]
     // First 12 keep the classic town-heavy balance; larger rosters send ~45% into fields & dungeons worldwide.
@@ -1230,7 +1227,7 @@ export function planRoster(count, saved = []) {
       // otherwise the same eleven jobs would always hunt and the other eleven never leave town.
       role = (index + Math.floor(index / jobs.length)) % 2 === 1 ? "hunter" : index % 5 === 0 ? "sitter" : "wanderer"
     }
-    role = roleFor(index, job)
+    role = fork?.roleFor(index, job) ?? role // Bifrost fork: seven in ten bots in town (fork/towns.mjs).
     const level = levelFor(name, job.name)
     const zone = placeHome(index, role, job.name, load, level)
     roster.push({
@@ -1242,7 +1239,7 @@ export function planRoster(count, saved = []) {
       role,
       home: { map: zone.map, x: zone.x, y: zone.y, radius: zone.radius },
       layout: homeLayout,
-      sex: sexFor(job, name, random),
+      sex: fork?.sexFor(job, name, random) ?? job.sex ?? (random() < 0.5 ? "M" : "F"), // Bifrost fork: the sex its name reads as (fork/names.mjs).
       hair: 1 + Math.floor(random() * 17),
       hairColor: Math.floor(random() * 9),
       clothesColor: Math.floor(random() * 4),
@@ -1342,12 +1339,12 @@ export function planBattlegroundRoster(count, saved = [], tier = "standard") {
     const job = battlegroundJob(index)
     const at = unused.findIndex(old => old.job === job)
     if (at >= 0) {
-      const old = fitIdentity(unused.splice(at, 1)[0], { fixed: jobOf(job)?.sex, taken: used, rename: sex => takeName(names, sex) })
+      const [old] = unused.splice(at, 1).map(bot => fork?.fitIdentity(bot, { fixed: jobOf(job)?.sex, taken: used, rename: sex => fork.takeName(names, sex) }) ?? bot) // Bifrost fork: a saved Bard or Dancer renamed to fit (fork/names.mjs).
       // A new tier means new gear: provision again.
       roster.push({ ...old, group: groupOfJob.get(job), home: { ...battlegroundLobby }, ready: old.ready && old.gearTier === tier, gearTier: tier, costume: old.costume ?? costumeFor(old.name) })
       continue
     }
-    const name = takeName(names, jobOf(job)?.sex)
+    const name = fork?.takeName(names, jobOf(job)?.sex) ?? names.shift() // Bifrost fork: a name that fits the job's sex (fork/names.mjs).
     const random = seeded(nameSeed(name))
     const plan = jobOf(job)
     roster.push({
@@ -1359,7 +1356,7 @@ export function planBattlegroundRoster(count, saved = [], tier = "standard") {
       role: "battleground",
       gearTier: tier,
       home: { ...battlegroundLobby },
-      sex: sexFor(plan, name, random),
+      sex: fork?.sexFor(plan, name, random) ?? plan.sex ?? (random() < 0.5 ? "M" : "F"), // Bifrost fork: the sex its name reads as (fork/names.mjs).
       hair: 1 + Math.floor(random() * 17),
       hairColor: Math.floor(random() * 9),
       clothesColor: Math.floor(random() * 4),

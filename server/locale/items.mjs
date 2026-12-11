@@ -4,8 +4,7 @@
 import { clientLine, listOf, plainText, readDatabase, titleCase } from "./util.mjs"
 import { decoders, loadLua } from "../lua/index.mjs"
 import { itemTranslations } from "./item-translations.mjs"
-// Bifrost fork: a translation only fills a line the installed table left untranslated (fork/items.mjs).
-import { keptTranslation } from "../fork/items.mjs"
+const fork = await import(new URL("../fork/upstream.mjs", import.meta.url).href).then(module => module.hooks, error => { if (error?.code !== "ERR_MODULE_NOT_FOUND") console.warn(`Bifrost fork: off (${error?.message ?? error})`) }) // Bifrost fork: a translation only fills a line the installed table left untranslated (server/fork/upstream.mjs); without it, his rule.
 
 const typeNames = {
   healing: "Healing Item", usable: "Usable Item", delayconsume: "Delayed Usable Item", etc: "Miscellaneous",
@@ -137,7 +136,7 @@ export function readItemInfo(bytes) {
     if (description?.entries) {
       let missing = 0
       for (let n = 1; description.get(n) !== null; n++) {
-        const translation = keptTranslation(itemTranslations, id, n - 1, cleanItemLine(description.get(n)))
+        const translation = fork?.items ? fork.keptTranslation(itemTranslations, id, n - 1, cleanItemLine(description.get(n))) : itemTranslations.get(id)?.get(n - 1) // Bifrost fork: undefined from the fork keeps the installed line (fork/locale/items.mjs).
         if (translation !== undefined) {
           if (translation !== null) lines.push(plainText(translation))
           continue

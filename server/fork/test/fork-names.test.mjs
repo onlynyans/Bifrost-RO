@@ -2,8 +2,8 @@
 // name, Bards and Dancers get names that fit their job, and saved bots are brought in line once.
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { botNames, planBattlegroundRoster, planRoster, quote } from "../bots/builds.mjs"
-import { fittingName, identityStatements, nameSex, sexedNames } from "../fork/names.mjs"
+import { botNames, planBattlegroundRoster, planRoster, quote } from "../../bots/builds.mjs"
+import { fittingName, identityStatements, nameSex, sexedNames } from "../names.mjs"
 
 test("a bot's name reads as its sex: written names by list, syllable names by their ending", () => {
   assert.equal(nameSex("Octavia"), "F")

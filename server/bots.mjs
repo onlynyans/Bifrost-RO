@@ -23,8 +23,6 @@ import {
   homunculusStatements, homunculusTemplates, huntZones, isTranscendent, jobOf, jobs, levelOf, places, planBattlegroundRoster,
   planRoster, quote, roles, seeded, setupStatements, skills, townSpots, townZones, wear, worldZoneFor,
 } from "./bots/builds.mjs"
-// Bifrost fork: saved bots whose names and sexes it brings in line are written to the database (fork/names.mjs).
-import { fitIdentities } from "./fork/names.mjs"
 import {
   battleSpot, battleView, battlegroundQueues, chooseForQueue, dangerAt, defenderReach, dutyFor, dutyPoint, enemyBaseFor,
   castWindowMs, escapeCell, flankCell, freshFieldState, freshTeamPlan, hasObjectives, isBattlegroundMap, nearestEnemy,
@@ -368,7 +366,7 @@ export async function runBots({
 
   // Batch-provision all new, outdated, or DB-missing bots in MariaDB in ~1 second.
   const existingLogins = new Set(database("SELECT LOWER(userid) FROM login WHERE userid LIKE 'bot%';", root).map(([u]) => u))
-  if (await fitIdentities(roster, { root, log, existingLogins, names, database, quote, untilOffline })) await save()
+  if (await import("./fork/upstream.mjs").then(fork => fork.hooks.fitIdentities(roster, { root, log, existingLogins, names, database, quote, untilOffline }), () => false)) await save() // Bifrost fork: saved bots whose names and sexes it brought in line are written to the database (fork/names.mjs); without it, nothing.
   // A bot given a new home (builds.mjs planRoster `relocate`) is set up again too, so its character starts there.
   const toProvision = roster.filter(plan => !plan.ready || plan.relocate || (plan.version ?? 1) < buildVersion || !existingLogins.has(plan.username.toLowerCase()))
   if (toProvision.length) {

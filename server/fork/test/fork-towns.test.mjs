@@ -5,12 +5,12 @@ import assert from "node:assert/strict"
 import { existsSync } from "node:fs"
 import path from "node:path"
 import test from "node:test"
-import { townChanges, forkHomeLayout, withForkTowns } from "../fork/towns.mjs"
-import { areasOf } from "../bots/navigation.mjs"
-import { homeLayout, townZones } from "../bots/world.mjs"
-import { openMapCache } from "../mapcache.mjs"
+import { townChanges, forkHomeLayout, withForkTowns } from "../towns.mjs"
+import { areasOf } from "../../bots/navigation.mjs"
+import { homeLayout, townZones } from "../../bots/world.mjs"
+import { openMapCache } from "../../mapcache.mjs"
 
-const rathena = path.join(path.resolve(import.meta.dirname, "../.."), ".bifrost", "rathena")
+const rathena = path.join(path.resolve(import.meta.dirname, "../../.."), ".bifrost", "rathena")
 const hasRathena = existsSync(path.join(rathena, "db", "map_cache.dat"))
 
 test("every town the fork changes is still in the upstream's list, and no other town is lost", () => {

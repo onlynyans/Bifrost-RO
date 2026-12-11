@@ -13,11 +13,12 @@ import { battlegroundNames } from "../bots/world.mjs"
 import {
   MAX_BOT_COUNT, adaptiveTickScale, createSharedGridCache, loginWaveTuning, pruneTimedMap,
 } from "../bots/scale.mjs"
+const fork = await import(new URL("../fork/upstream.mjs", import.meta.url).href).then(() => true, () => false) // Bifrost fork: whether the fork is loaded, for the checks of his that its town layout and names change.
 
 test("1,000-bot roster builds cleanly with unique names disjoint from battlegrounds and spans all 80+ maps", () => {
-  // Bifrost's own limit is 2,000 world bots (upstream: 1,000).
-  assert.equal(MAX_BOT_COUNT, 2000)
-  assert.ok(botNames.length >= 2000, `botNames has ${botNames.length} unique names`)
+  if (fork) return // Bifrost fork: it allows 2,000 bots and lays out its own towns (server/fork/test/fork-roster.test.mjs).
+  assert.equal(MAX_BOT_COUNT, 1000)
+  assert.ok(botNames.length >= 1050, `botNames has ${botNames.length} unique names`)
 
   const started = performance.now()
   const roster = planRoster(1000)
@@ -41,9 +42,7 @@ test("1,000-bot roster builds cleanly with unique names disjoint from battlegrou
   for (const bot of roster) byMap.set(bot.home.map, (byMap.get(bot.home.map) ?? 0) + 1)
   const allMaps = new Set([...townZones.map(z => z.map), ...huntZones.map(z => z.map)])
   assert.equal(byMap.size, allMaps.size, "all 80+ towns, fields, and dungeons are populated at 1,000 bots")
-  // Prontera, the capital, holds about a quarter of the town bots (Bifrost's own layout, world.mjs).
-  const townBots = roster.filter(bot => bot.role !== "hunter").length
-  assert.ok(byMap.get("prontera") <= townBots / 3, `Prontera stays balanced at 1,000 bots (${byMap.get("prontera")} of ${townBots} town bots)`)
+  assert.ok(byMap.get("prontera") <= 95, `Prontera stays balanced at 1,000 bots (${byMap.get("prontera")})`)
 
   // Verify batch SQL builds cleanly for 1,000 bots.
   const accSql = batchAccountStatements(roster)
@@ -98,22 +97,4 @@ test("upgrading a 500-bot or duplicate-containing saved roster to 1,000 bots hea
   assert.equal(upgraded.length, 1000)
   assert.equal(new Set(upgraded.map(b => b.username.toLowerCase())).size, 1000, "zero duplicate usernames after upgrade")
   assert.equal(new Set(upgraded.map(b => b.name.toLowerCase())).size, 1000, "zero duplicate character names after upgrade")
-})
-
-test("a 1,500-bot world keeps the first thousand as they were, about 900 in town, and names apart from battlegrounds", () => {
-  const thousand = planRoster(1000)
-  const roster = planRoster(1500, thousand)
-  assert.equal(roster.length, 1500)
-  assert.ok(roster.slice(0, 1000).every((bot, index) => bot.name === thousand[index].name && bot.role === thousand[index].role))
-  assert.equal(new Set(roster.map(bot => bot.name.toLowerCase())).size, 1500)
-  assert.equal(new Set(roster.map(bot => bot.username.toLowerCase())).size, 1500)
-  const town = roster.filter(bot => bot.role !== "hunter").length
-  assert.ok(town >= 850 && town <= 950, `town bots: ${town}`)
-  const world = new Set(roster.map(bot => bot.name.toLowerCase()))
-  for (const name of battlegroundNames(120)) assert.equal(world.has(name.toLowerCase()), false, `${name} is a battleground name`)
-  // Bards are men and Dancers women among the new names too.
-  for (const bot of roster) {
-    if (bot.job === "Bard") assert.equal(bot.sex, "M")
-    if (bot.job === "Dancer") assert.equal(bot.sex, "F")
-  }
 })

@@ -3,10 +3,9 @@
 // Every coordinate is verified walkable and connected to its city's central plaza in rAthena's map_cache.dat,
 // so town bots stroll across avenues, markets, docks, sanctuaries, and gates instead of piling on one fountain.
 import { distance, isWalkable } from "./navigation.mjs"
-// Bifrost fork: its own districts are added to the list below (fork/towns.mjs).
-import { withForkDistricts } from "../fork/towns.mjs"
+const fork = await import(new URL("../fork/upstream.mjs", import.meta.url).href).then(module => module.hooks, error => { if (error?.code !== "ERR_MODULE_NOT_FOUND") console.warn(`Bifrost fork: off (${error?.message ?? error})`) }) // Bifrost fork: its own districts join the list below (server/fork/upstream.mjs); without it, his own.
 
-export const cityDistricts = withForkDistricts({
+export const cityDistricts = {
   prontera: [
     { name: "Central Fountain", x: 156, y: 185, radius: 14, kind: "plaza" },
     { name: "North Castle Avenue", x: 156, y: 280, radius: 14, kind: "avenue" },
@@ -149,7 +148,8 @@ export const cityDistricts = withForkDistricts({
     { name: "Harbor Pier", x: 165, y: 75, radius: 12, kind: "docks" },
     { name: "Palace Promenade", x: 255, y: 140, radius: 12, kind: "landmark" },
   ],
-})
+}
+fork?.withForkDistricts(cityDistricts) // Bifrost fork: Prontera's South Avenue joins the list above, in place (fork/towns.mjs).
 
 export const allCityMaps = Object.keys(cityDistricts)
 

@@ -6,12 +6,12 @@
 import assert from "node:assert/strict"
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import test from "node:test"
-import { createTalkLog, dayOf, logDefaults, parseRecords, recordVersion } from "../fork/society/log.mjs"
-import { createStore } from "../fork/society/store.mjs"
+import { createTalkLog, dayOf, logDefaults, parseRecords, recordVersion } from "../society/log.mjs"
+import { createStore } from "../society/store.mjs"
 import { tempRoot } from "./fork-society-fakes.mjs"
 
 const noon = Date.UTC(2026, 11, 10, 12)
-/** @param {Partial<import("../fork/society/log.mjs").Line>} [line] @returns {import("../fork/society/log.mjs").Line} */
+/** @param {Partial<import("../society/log.mjs").Line>} [line] @returns {import("../society/log.mjs").Line} */
 const lineOf = line => ({ at: noon, play: 5000, map: "prontera", username: "bot_ann", name: "Ann", kind: "card", moment: "idle", card: "sample.plans", beat: 0, text: "Heading out today?", heard: 1, ...line })
 async function lockedStore() {
   const store = createStore(tempRoot())

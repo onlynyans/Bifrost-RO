@@ -9,6 +9,7 @@ import {
 } from "../bots.mjs"
 import { companionRests } from "../bots/combat.mjs"
 import { undeadMobs } from "../bots/combat.mjs"
+const fork = await import(new URL("../fork/upstream.mjs", import.meta.url).href).then(() => true, () => false) // Bifrost fork: whether the fork is loaded, for the checks of his that its town layout and names change.
 
 test("a roster is the same every time, with valid account names and a role for each bot", () => {
   const first = planRoster(12)
@@ -42,11 +43,9 @@ test("saved bots keep their accounts and characters, and more are added after th
   assert.deepEqual(roster.slice(0, 3), saved)
   assert.deepEqual(roster.slice(3).map(bot => bot.name), botNames.slice(3, 5))
   assert.equal(roster[3].ready, false)
-  // More bots than names: the names come round again with a number. Bards and Dancers earlier in the roster may
-  // have taken the first such names (botNameFor), so the last bot's is one of them, not a fixed one.
-  const last = planRoster(botNames.length + 1).at(-1).name
-  assert.match(last, /^[A-Za-z]+2$/)
-  assert.ok(botNames.includes(last.slice(0, -1)))
+  // More bots than names: the names come round again with a number.
+  if (fork) return // Bifrost fork: its Bards and Dancers may take the first such names (server/fork/test/fork-roster.test.mjs).
+  assert.equal(planRoster(botNames.length + 1).at(-1).name, `${botNames[0]}2`)
 })
 
 test("a bot only walks to cells that can be stood on, near where it is", () => {
@@ -427,10 +426,8 @@ test("500-bot world roster produces unique names, spans all 80 maps, and builds 
   const allMaps = new Set([...townZones.map(z => z.map), ...huntZones.map(z => z.map)])
   assert.ok(allMaps.size >= 80)
   assert.equal(byMap.size, allMaps.size, "every Pre-Renewal town, field, and dungeon in the world list is populated at 500 bots")
-  // Prontera, the capital, holds about a quarter of the town bots (world.mjs hub weights).
-  const townBots = roster.filter(bot => bot.role !== "hunter").length
-  const share = byMap.get("prontera") / townBots
-  assert.ok(share >= 0.2 && share <= 0.33, `Prontera holds about a quarter of the town bots: ${byMap.get("prontera")} of ${townBots}`)
+  if (fork) return // Bifrost fork: its layout puts a quarter of the town bots in Prontera (server/fork/test/fork-roster.test.mjs).
+  assert.ok(byMap.get("prontera") >= 15 && byMap.get("prontera") <= 45, `Prontera hub stays bustling but uncapped: ${byMap.get("prontera")}`)
 
   const accSql = batchAccountStatements(roster.slice(0, 3))
   assert.match(accSql, /INSERT INTO login/)
@@ -1141,32 +1138,4 @@ test("a companion rests beside its owner, and goes back to its owner before rest
   assert.equal(companionRests({ ...worn, besideOwner: true, resting: false, threat: 2 }), false)
   assert.equal(companionRests({ ...worn, besideOwner: true, resting: false, dead: true }), false)
   assert.equal(companionRests({ ...worn, besideOwner: true, resting: false, settings: undefined }), false)
-})
-
-test("seven in ten world bots live in a town, Prontera's Priests at the Sanctuary and its knights by the castle", () => {
-  const roster = planRoster(1000)
-  const town = roster.filter(bot => bot.role !== "hunter")
-  assert.ok(town.length >= 650 && town.length <= 750, `town bots: ${town.length}`)
-  const sitters = town.filter(bot => bot.role === "sitter").length
-  assert.ok(sitters >= 200, `sitters: ${sitters}`)
-  const prontera = town.filter(bot => bot.home.map === "prontera")
-  const at = (x, y) => prontera.filter(bot => bot.home.x === x && bot.home.y === y)
-  // The four hubs round the fountain together are the biggest crowd, about 24 at 1,000 bots and 32 at 1,500.
-  const ring = [[156, 219], [156, 189], [139, 204], [173, 204]]
-  const fountain = ring.reduce((sum, [x, y]) => sum + at(x, y).length, 0)
-  for (const hub of townZones.filter(zone => zone.hub && !ring.some(([x, y]) => zone.x === x && zone.y === y))) assert.ok(at(hub.x, hub.y).length <= fountain)
-  assert.ok(fountain >= 18 && fountain <= 40, `fountain crowd: ${fountain}`)
-  // The Sanctuary's three spots before the church are each mostly Priests.
-  for (const [x, y] of [[226, 311], [205, 309], [217, 295]]) {
-    const sanctuary = at(x, y)
-    assert.ok(sanctuary.length > 0, `${x},${y} has bots`)
-    assert.ok(sanctuary.filter(bot => ["Priest", "High Priest"].includes(bot.job)).length > sanctuary.length / 2, `${x},${y} is mostly Priests`)
-  }
-  const castle = at(156, 280)
-  assert.ok(castle.filter(bot => ["Knight", "Lord Knight", "Crusader", "Paladin"].includes(bot.job)).length > castle.length / 2, "the castle avenue is mostly knights")
-  // A roster saved under the old layout takes the new split, keeping each bot's job and level.
-  const old = planRoster(200).map(bot => ({ ...bot, layout: 3, role: "hunter" }))
-  const again = planRoster(200, old)
-  assert.ok(again.filter(bot => bot.role !== "hunter").length > 120)
-  assert.ok(again.every((bot, index) => bot.job === old[index].job && bot.level === old[index].level))
 })

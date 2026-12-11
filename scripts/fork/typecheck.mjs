@@ -1,9 +1,9 @@
 // @ts-check
 // Bifrost fork: the type check for the fork's own files. The upstream's tsconfig.json lists the files it checks one
 // by one and names none of the fork's, so `npm run typecheck` passes over them. This runs the same compiler with
-// the fork's own list (server/fork/tsconfig.json: everything under server/fork, scripts/fork and the fork's server
-// tests), which checks every file that opens with // @ts-check. A server test runs it too
-// (server/test/fork-typecheck.test.mjs), so `npm test` and CI cover it without a line in package.json.
+// the fork's own list (server/fork/tsconfig.json: everything under server/fork, its tests in server/fork/test
+// included, and scripts/fork), which checks every file that opens with // @ts-check. A test runs it too
+// (server/fork/test/fork-typecheck.test.mjs), so `npm test` and CI cover it.
 //
 //   node scripts/fork/typecheck.mjs
 import { spawnSync } from "node:child_process"

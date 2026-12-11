@@ -10,16 +10,16 @@ import assert from "node:assert/strict"
 import { existsSync, readFileSync } from "node:fs"
 import path from "node:path"
 import test from "node:test"
-import { createAdminBackend, startAdmin } from "../admin.mjs"
-import { pages } from "../fork/admin/pages.mjs"
-import { withTownTalk } from "../fork/admin/talk-actions.mjs"
+import { createAdminBackend, startAdmin } from "../../admin.mjs"
+import { pages } from "../admin/pages.mjs"
+import { withTownTalk } from "../admin/talk-actions.mjs"
 // @ts-ignore: a browser script with no types of its own; it runs here against a made-up fetch.
-import { createTalkData, layerState, pageToken, settingNames, settingsApplied, tokenKey } from "../fork/admin/talk-data.js"
-import { settingsDefaults } from "../fork/society/settings.mjs"
-import { createWorldService } from "../world/service.mjs"
+import { createTalkData, layerState, pageToken, settingNames, settingsApplied, tokenKey } from "../admin/talk-data.js"
+import { settingsDefaults } from "../society/settings.mjs"
+import { createWorldService } from "../../world/service.mjs"
 import { tempRoot } from "./fork-society-fakes.mjs"
 
-const root = path.resolve(import.meta.dirname, "../..")
+const root = path.resolve(import.meta.dirname, "../../..")
 const read = (/** @type {string[]} */ ...parts) => readFileSync(path.join(root, ...parts), "utf8")
 const linesOf = (/** @type {string} */ text) => text.split(/\r?\n/)
 /** The one line of a file that carries the hook, with the lines beside it. @param {string} text @param {RegExp} hook */
