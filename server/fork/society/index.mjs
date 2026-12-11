@@ -370,6 +370,7 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
   await run("content")
   await run("prune")
   await run("bots")
+  const recording = await import("./record.mjs").then(record => record.startRecording({ bots, root, log, playNow, held: store.held, heard, timers })).catch(error => void tell(`the record of events did not start: ${error?.message ?? error}`)) // spec 07, phase A1: the record of events, started with Town talk and switched on its own
   if (store.held()) tell(`ready: ${current.on ? "on" : "off"}, ${content.cards.size} cards, hearing ${current.hearing} cells${contentGood ? "" : ", content refused"}`)
 
   // One timer runs every job when it is due; a job still running is not started again.
@@ -401,6 +402,7 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
     async stop() {
       clearInterval(timer)
       stage.endAll()
+      await recording?.stop()
       observer.unwrap()
       for (const name of /** @type {const} */ (["record", "clock", "heard"])) await run(name)
       await store.release().catch(() => {})

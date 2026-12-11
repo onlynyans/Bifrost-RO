@@ -346,6 +346,7 @@ export function withTownTalk(world, { root, log, ...options }) {
     const ours = method === "POST" && isMap(input) && typeof input.action === "string" && input.action.startsWith(prefix)
     return ours ? actions.run(input) : his.call(world, method, input)
   }
+  import("./road-actions.mjs").then(road => road.withRoadTalk(world, { root, now: options.now })).catch(error => log?.(`  The record of events' actions are off: ${error?.message ?? error}`)) // spec 07, phase A1: roadTalk.events and roadTalk.forget wrap the same function; a broken module leaves the Town talk page as it is
   // No page of his links to the draft page, so the host is told its address: the admin link carries the token after the #.
   log?.("  Town talk (draft page): the Admin panel link, with talk.html put before the #.")
   return world

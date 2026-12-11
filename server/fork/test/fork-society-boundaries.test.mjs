@@ -10,7 +10,7 @@ import test from "node:test"
 
 const root = path.resolve(import.meta.dirname, "../../..")
 const society = path.join(root, "server", "fork", "society")
-const touchers = new Set(["observe.mjs", "perform.mjs"])
+const touchers = new Set(["observe.mjs", "perform.mjs", "witness.mjs"])
 /** A module's path under society/, with forward slashes. @param {string} file */
 const under = file => path.relative(society, file).split(path.sep).join("/")
 
@@ -54,7 +54,7 @@ test("the engine never imports render code, and every module says what it is for
 })
 
 test("only the store, the content loaders, the install's names and the start-up module touch files", () => {
-  const readers = new Set(["store.mjs", "cards.mjs", "install.mjs", "index.mjs", "understand/content.mjs", "understand/install.mjs"])
+  const readers = new Set(["store.mjs", "cards.mjs", "install.mjs", "index.mjs", "understand/content.mjs", "understand/install.mjs", "eventlog.mjs", "record.mjs"])
   for (const file of engine) {
     if (readers.has(under(file))) continue
     assert.ok(!/from\s+["']node:(fs|fs\/promises|child_process|net)["']/.test(readFileSync(file, "utf8")), `${path.relative(root, file)} reads or writes files`)
