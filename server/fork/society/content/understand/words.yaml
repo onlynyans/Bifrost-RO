@@ -1,0 +1,194 @@
+# Being understood (spec 02, "How a question is recognised without an AI"): the words the matcher reads.
+# Bifrost's own table, written for the purpose. Everything here is matched as whole words after normalising
+# (lowercase, plain ASCII, runs of a letter shrunk to two, punctuation gone except "?" and "+").
+#
+# shorthand: what players type, mapped to one word each. A key of two or more words is a phrase, matched before
+#   single words, longest first. A value of several words ("what you doing") replaces the key with those words.
+# lists: the named word lists the intents use, by name with an "@" in intents.yaml. One word each.
+# parts: the gear parts a player asks about, and the words for each.
+# conditional: shorthand that applies only in some messages ("ar" is Adrenaline Rush only beside a buff word,
+#   when the message is addressed to the bot, or when it is whispered to a Blacksmith or Whitesmith).
+schema: 1
+
+shorthand:
+  u: you
+  ya: you
+  yu: you
+  ur: your
+  yer: your
+  youre: you are
+  r: are
+  ru: are you
+  ruu: are you
+  im: i am
+  ill: i will
+  ima: i am going to
+  imma: i am going to
+  wat: what
+  wut: what
+  wht: what
+  whats: what is
+  wats: what is
+  wuts: what is
+  wheres: where is
+  whr: where
+  wher: where
+  whre: where
+  hows: how is
+  whos: who is
+  pls: please
+  plz: please
+  plx: please
+  plox: please
+  plss: please
+  plez: please
+  pleas: please
+  pleease: please
+  pleese: please
+  plis: please
+  pl0x: please
+  thx: thanks
+  thnx: thanks
+  tnx: thanks
+  ty: thanks
+  tyvm: thanks
+  lvl: level
+  lv: level
+  lvls: levels
+  joblvl: job level
+  jlvl: job level
+  jlv: job level
+  jl: job level
+  baselvl: base level
+  wyd: what you doing
+  wru: where are you
+  wya: where you at
+  hbu: how about you
+  wanna: want to
+  wants: want
+  wantto: want to
+  watcha: what you
+  whatcha: what you
+  wachu: what you
+  could: can
+  folow: follow
+  follw: follow
+  w: with
+  wit: with
+  iz: is
+  wer: where
+  farming: farm
+  changed: change
+  farmin: farm
+  leveling: level
+  lvling: level
+  grinding: grind
+  invites: invite
+  bots: bots
+  wana: want to
+  gonna: going to
+  goin: going
+  doin: doing
+  usin: using
+  dont: do not
+  doesnt: does not
+  didnt: did not
+  cant: can not
+  cannot: can not
+  wont: will not
+  pt: party
+  prty: party
+  pty: party
+  invi: invite
+  inv: invite
+  hunting: hunt
+  eq: gear
+  equip: gear
+  equips: gear
+  equipment: gear
+  geared: gear
+  wep: weapon
+  weap: weapon
+  wpn: weapon
+  armour: armor
+  bufs: buff
+  buffs: buff
+  buffed: buffed
+  buf: buff
+  trans: trans
+  transcended: trans
+  transcendent: trans
+  reborn: trans
+  rebirthed: trans
+  rl: real
+  irl: real
+  ppl: people
+  someone: someone
+  somebody: someone
+  some1: someone
+  any1: anyone
+  any: anyone
+  anybody: anyone
+  ne1: anyone
+  lemme: let me
+  gimme: give me
+  gimmie: give me
+  can i have: can i get
+  may i have: can i get
+  could i have: can i get
+  tool shop: tooldealer
+  tools shop: tooldealer
+  tool store: tooldealer
+  tool dealer: tooldealer
+  tooldealer: tooldealer
+  potion shop: tooldealer
+  pot shop: tooldealer
+  pots shop: tooldealer
+  potion seller: tooldealer
+  item shop: tooldealer
+  item store: tooldealer
+  general store: tooldealer
+  job master: jobmaster
+  jobmaster: jobmaster
+  job changer: jobmaster
+  job change npc: jobmaster
+  healer and buffer: healer
+  healer buffer: healer
+  buff npc: healer
+  heal npc: healer
+  town warper: warper
+  warp npc: warper
+  warpra: warper
+  kafra lady: kafra
+  kaffra: kafra
+  karfa: kafra
+  kafras: kafra
+  kaf: kafra
+
+lists:
+  # A question needs one of these, or a "?" (spec 02, step 7).
+  question: [what, which, where, how, who, when, why, are, is, do, does, can, could, will, would, have, got]
+  # A request needs one of these, or a message made only of entities of its kind ("agi?", "bless agi").
+  request: [please, can, could, may, give, want, need, anyone, someone, let, mind]
+  negation: [not, no, stop, never, nah, nope, without]
+  firstPerson: [i, my, mine, myself, am, need, should, shall]
+  past: [was, were, did, yesterday, earlier, last, ago, used]
+  thirdPerson: [he, she, they, his, her, hers, their, theirs, him, them, hes, shes, theyre, guy, girl, dude]
+  thanks: [thanks, thank, thanku, cheers, appreciate]
+  opinion: [worth, better, best, or, vs, versus, build, should, maxing, maxed, stat, stats, point, points, good, bad, op, nerf, sucks, overrated, useless, love, like, hate, nice, cool, awesome, cute]
+
+parts:
+  weapon: [weapon, sword, dagger, knife, axe, mace, spear, staff, rod, bow, katar, claw, knuckle, whip, instrument, guitar, book]
+  shield: [shield, buckler, guard]
+  armor: [armor, armors, armr, body, mail, robe, suit]
+  garment: [garment, cape, manteau, muffler, hood, cloak]
+  shoes: [shoes, shoe, boots, boot, footgear, sandals]
+  accessory: [accessory, accessories, acc, accs, ring, rings, clip, clips, glove, gloves, necklace, earring, brooch]
+  headgear: [headgear, hat, helm, helmet, head, hair, headgears]
+  cards: [cards, card, carded, compound, compounded]
+  all: [gear, everything, setup]
+
+conditional:
+  ar:
+    to: adrenalineRush
+    when: [buffWord, addressed, smith]

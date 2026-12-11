@@ -1,0 +1,28 @@
+# Being understood (spec 02, step 6): proper nouns of the game's world that the install has no table for, so a bot
+# whose name is one of them (Odin, Freya, Loki) is never taken as addressed in the middle of a message. Together
+# with the install's map, item, monster, skill and job names they make the game-word list. Each names where the
+# fork's fact docs say it (docs/living-world/world/lore.md, on the living-world branch).
+schema: 1
+nouns:
+  - { word: Odin, source: "lore.md 1, The world and its gods" }
+  - { word: Freyja, source: "lore.md 1, The world and its gods" }
+  - { word: Freya, source: "lore.md 1, The world and its gods (the spelling iRO's Freya's Spring uses)" }
+  - { word: Loki, source: "lore.md 1, The world and its gods" }
+  - { word: Thor, source: "lore.md 1, The world and its gods" }
+  - { word: Frigg, source: "lore.md 1, The world and its gods" }
+  - { word: Baldur, source: "lore.md 1, The world and its gods" }
+  - { word: Hel, source: "lore.md 1, The world and its gods" }
+  - { word: Fenrir, source: "lore.md 9, Myths the game names" }
+  - { word: Sleipnir, source: "lore.md 9, Myths the game names" }
+  - { word: Ymir, source: "lore.md 2, Ymir" }
+  - { word: Yggdrasil, source: "lore.md 1, The world and its gods" }
+  - { word: Asgard, source: "lore.md 1, The world and its gods" }
+  - { word: Midgard, source: "lore.md 1, The world and its gods" }
+  - { word: Valhalla, source: "lore.md 1, The world and its gods" }
+  - { word: Valkyrie, source: "lore.md 1, The world and its gods" }
+  - { word: Tristan, source: "lore.md 4, Rune-Midgarts (its kings)" }
+  - { word: Morroc, source: "lore.md 3, The wars of the past (Satan Morroc)" }
+  - { word: Himmelmez, source: "lore.md 7, Other lands" }
+  - { word: Kiel, source: "lore.md 7, Other lands" }
+  - { word: Schwartzvald, source: "lore.md 5, Schwarzwald Republic" }
+  - { word: Arunafeltz, source: "lore.md 6, Arunafeltz" }

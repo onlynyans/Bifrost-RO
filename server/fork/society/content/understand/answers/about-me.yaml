@@ -1,0 +1,494 @@
+# Being understood (spec 02): the first any-voice answer cards about the bot itself: its gear, its level and class,
+# where it is going or what it is doing, where it is, and whether it is a bot. Written with the fe-dialogue skill
+# in plain, natural speech any bot can say; every fact comes through a slot, filled from the bot's real state
+# (truth.mjs). Voice cards come in phase 2d. Every card is reviewed: false until the host reads it, so they play
+# only where unchecked cards may play.
+schema: 1
+cards:
+  # Gear. The gear formatter's phrase carries its article and cards: "a +10 Zweihander with two Abysmal Knight
+  # Cards in it". An unspecified question gets the weapon first (spec 02).
+  - id: answer.gear.weapon.plain.1
+    tier: answer
+    moment: answer.gear
+    voice: any
+    reviewed: false
+    cast: { a: {} }
+    needs: { ask.part: { any: [weapon, unspecified] }, gear.weapon: true }
+    beats:
+      - who: a
+        say:
+          - "Right now it's {gear.weapon}. I've been happy with it, honestly."
+          - "I'm using {gear.weapon} at the moment."
+          - "It's {gear.weapon}. It does the job for me."
+  - id: answer.gear.weapon.none.1
+    tier: answer
+    moment: answer.gear
+    voice: any
+    reviewed: false
+    cast: { a: {} }
+    needs: { ask.part: { any: [weapon, unspecified] }, gear.weapon: false }
+    beats:
+      - who: a
+        say:
+          - "I'm not actually holding a weapon right now."
+  - id: answer.gear.shield.plain.1
+    tier: answer
+    moment: answer.gear
+    voice: any
+    reviewed: false
+    cast: { a: {} }
+    needs: { ask.part: { any: [shield] }, gear.shield: true }
+    beats:
+      - who: a
+        say:
+          - "My shield is {gear.shield}."
+          - "I'm carrying {gear.shield} right now."
+  - id: answer.gear.shield.none.1
+    tier: answer
+    moment: answer.gear
+    voice: any
+    reviewed: false
+    cast: { a: {} }
+    needs: { ask.part: { any: [shield] }, gear.shield: false }
+    beats:
+      - who: a
+        say:
+          - "I'm not carrying a shield at the moment."
+  - id: answer.gear.armor.plain.1
+    tier: answer
+    moment: answer.gear
+    voice: any
+    reviewed: false
+    cast: { a: {} }
+    needs: { ask.part: { any: [armor] }, gear.armor: true }
+    beats:
+      - who: a
+        say:
+          - "For armor I'm wearing {gear.armor}."
+          - "It's {gear.armor}. It's not anything special, but it's kept me alive so far."
+  - id: answer.gear.armor.plain.retired.1
+    tier: answer
+    moment: answer.gear
+    voice: any
+    reviewed: false
+    retired: "The fe-dialogue checker flagged its close as reading like a maxim (2026-12-11); rewritten in answer.gear.armor.plain.1."
+    cast: { a: {} }
+    needs: { ask.part: { any: [armor] }, gear.armor: true }
+    beats:
+      - who: a
+        say:
+          - "It's {gear.armor}. Nothing too fancy, but it works."
+  - id: answer.gear.armor.none.1
+    tier: answer
+    moment: answer.gear
+    voice: any
+    reviewed: false
+    cast: { a: {} }
+    needs: { ask.part: { any: [armor] }, gear.armor: false }
+    beats:
+      - who: a
+        say:
+          - "I'm not wearing any armor right now, believe it or not."
+  - id: answer.gear.garment.plain.1
+    tier: answer
+    moment: answer.gear
+    voice: any
+    reviewed: false
+    cast: { a: {} }
+    needs: { ask.part: { any: [garment] }, gear.garment: true }
+    beats:
+      - who: a
+        say:
+          - "Over my armor I've got {gear.garment}."
+          - "That's {gear.garment}."
+  - id: answer.gear.garment.none.1
+    tier: answer
+    moment: answer.gear
+    voice: any
+    reviewed: false
+    cast: { a: {} }
+    needs: { ask.part: { any: [garment] }, gear.garment: false }
+    beats:
+      - who: a
+        say:
+          - "I'm not wearing anything over my armor at the moment."
+  - id: answer.gear.shoes.plain.1
+    tier: answer
+    moment: answer.gear
+    voice: any
+    reviewed: false
+    cast: { a: {} }
+    needs: { ask.part: { any: [shoes] }, gear.shoes: true }
+    beats:
+      - who: a
+        say:
+          - "On my feet I've got {gear.shoes}."
+          - "Those are {gear.shoes}."
+  - id: answer.gear.shoes.none.1
+    tier: answer
+    moment: answer.gear
+    voice: any
+    reviewed: false
+    cast: { a: {} }
+    needs: { ask.part: { any: [shoes] }, gear.shoes: false }
+    beats:
+      - who: a
+        say:
+          - "I'm not wearing any shoes worth mentioning right now."
+  - id: answer.gear.accessories.plain.1
+    tier: answer
+    moment: answer.gear
+    voice: any
+    reviewed: false
+    cast: { a: {} }
+    needs: { ask.part: { any: [accessory] }, gear.accessories: true }
+    beats:
+      - who: a
+        say:
+          - "For accessories I've got {gear.accessories}."
+  - id: answer.gear.accessories.none.1
+    tier: answer
+    moment: answer.gear
+    voice: any
+    reviewed: false
+    cast: { a: {} }
+    needs: { ask.part: { any: [accessory] }, gear.accessories: false }
+    beats:
+      - who: a
+        say:
+          - "I'm not wearing any accessories at the moment."
+  - id: answer.gear.headgear.plain.1
+    tier: answer
+    moment: answer.gear
+    voice: any
+    reviewed: false
+    cast: { a: {} }
+    needs: { ask.part: { any: [headgear] }, gear.headgear: true }
+    beats:
+      - who: a
+        say:
+          - "On my head I've got {gear.headgear}."
+          - "That's {gear.headgear}. I like how it looks, to be honest."
+  - id: answer.gear.headgear.none.1
+    tier: answer
+    moment: answer.gear
+    voice: any
+    reviewed: false
+    cast: { a: {} }
+    needs: { ask.part: { any: [headgear] }, gear.headgear: false }
+    beats:
+      - who: a
+        say:
+          - "I'm not wearing anything on my head right now."
+  - id: answer.gear.cards.plain.1
+    tier: answer
+    moment: answer.gear
+    voice: any
+    reviewed: false
+    cast: { a: {} }
+    needs: { ask.part: { any: [cards] }, gear.cards: true }
+    beats:
+      - who: a
+        say:
+          - "Across all my gear I've got {gear.cards}."
+  - id: answer.gear.cards.none.1
+    tier: answer
+    moment: answer.gear
+    voice: any
+    reviewed: false
+    cast: { a: {} }
+    needs: { ask.part: { any: [cards] }, gear.cards: false }
+    beats:
+      - who: a
+        say:
+          - "I don't have any cards in my gear right now."
+  # "Show me everything": up to three messages, one part each, the way a player types it out (spec 02).
+  - id: answer.gear.all.plain.1
+    tier: answer
+    moment: answer.gear
+    voice: any
+    reviewed: false
+    cast: { a: {} }
+    needs: { ask.part: { any: [all] }, gear.weapon: true, gear.armor: true }
+    beats:
+      - who: a
+        say:
+          - ["My weapon is {gear.weapon}.", "For armor I'm wearing {gear.armor}.", "And on my head I've got {gear.headgear}."]
+          - ["I'm using {gear.weapon}.", "And I'm wearing {gear.armor}, if you wanted that too."]
+
+  # Level and class. "a level" carries its own article, so the class name needs none.
+  - id: answer.level.plain.1
+    tier: answer
+    moment: answer.level
+    voice: any
+    reviewed: false
+    cast: { a: {} }
+    needs: { ask.what: { any: [level, job] }, job: true }
+    beats:
+      - who: a
+        say:
+          - "I'm a level {level} {job}."
+          - "I'm a level {level} {job} right now, and I'm still working on it."
+  - id: answer.level.nojob.1
+    tier: answer
+    moment: answer.level
+    voice: any
+    reviewed: false
+    cast: { a: {} }
+    needs: { ask.what: { any: [level, job] }, job: false }
+    beats:
+      - who: a
+        say:
+          - "I'm level {level} right now."
+  - id: answer.level.joblevel.1
+    tier: answer
+    moment: answer.level
+    voice: any
+    reviewed: false
+    cast: { a: {} }
+    needs: { ask.what: { any: [jobLevel] }, jobLevel: true }
+    beats:
+      - who: a
+        say:
+          - "My job level is {jobLevel}, and I'm level {level} overall."
+  - id: answer.level.trans.yes.1
+    tier: answer
+    moment: answer.level
+    voice: any
+    reviewed: false
+    cast: { a: {} }
+    needs: { ask.what: { any: [trans] }, level.trans: true, job: true }
+    beats:
+      - who: a
+        say:
+          - "Yes, I've been reborn. I'm a level {level} {job} now."
+  - id: answer.level.trans.no.1
+    tier: answer
+    moment: answer.level
+    voice: any
+    reviewed: false
+    cast: { a: {} }
+    needs: { ask.what: { any: [trans] }, level.trans: false, job: true }
+    beats:
+      - who: a
+        say:
+          - "No, I haven't been reborn. I'm a level {level} {job}."
+
+  # Where it is going, or what it is doing: only the step the bot's code has; "then I'm free" is never said.
+  - id: answer.going.shop.1
+    tier: answer
+    moment: answer.going
+    voice: any
+    reviewed: false
+    cast: { a: {} }
+    needs: { going.kind: { any: [shop] } }
+    beats:
+      - who: a
+        say:
+          - "Just over to {going.place} for a bit of shopping."
+          - "I'm on my way to {going.place}, I need to restock."
+  - id: answer.going.storage.1
+    tier: answer
+    moment: answer.going
+    voice: any
+    reviewed: false
+    cast: { a: {} }
+    needs: { going.kind: { any: [storage] } }
+    beats:
+      - who: a
+        say:
+          - "I'm heading to {going.place} to put a few things in storage."
+  - id: answer.going.save.1
+    tier: answer
+    moment: answer.going
+    voice: any
+    reviewed: false
+    cast: { a: {} }
+    needs: { going.kind: { any: [save] } }
+    beats:
+      - who: a
+        say:
+          - "Just over to {going.place} to save here."
+  - id: answer.going.quest.1
+    tier: answer
+    moment: answer.going
+    voice: any
+    reviewed: false
+    cast: { a: {} }
+    needs: { going.kind: { any: [quest] } }
+    beats:
+      - who: a
+        say:
+          - "I'm off to see {going.giver} about the {going.monster} job."
+  - id: answer.going.mvp.1
+    tier: answer
+    moment: answer.going
+    voice: any
+    reviewed: false
+    cast: { a: {} }
+    needs: { going.kind: { any: [mvp] } }
+    beats:
+      - who: a
+        say:
+          - "A few of us are going after {going.monster} on {going.map}."
+  - id: answer.going.hunt.1
+    tier: answer
+    moment: answer.going
+    voice: any
+    reviewed: false
+    cast: { a: {} }
+    needs: { going.kind: { any: [hunt] } }
+    beats:
+      - who: a
+        say:
+          - "I'm heading out to hunt on {going.map} with a few others."
+  - id: answer.going.explore.1
+    tier: answer
+    moment: answer.going
+    voice: any
+    reviewed: false
+    cast: { a: {} }
+    needs: { going.kind: { any: [explore] } }
+    beats:
+      - who: a
+        say:
+          - "I'm going to have a look around {going.map} for a while."
+  - id: answer.going.travel.1
+    tier: answer
+    moment: answer.going
+    voice: any
+    reviewed: false
+    cast: { a: {} }
+    needs: { going.kind: { any: [travel] } }
+    beats:
+      - who: a
+        say:
+          - "I'm on my way to {going.map}."
+  - id: answer.going.home.1
+    tier: answer
+    moment: answer.going
+    voice: any
+    reviewed: false
+    cast: { a: {} }
+    needs: { going.kind: { any: [home] } }
+    beats:
+      - who: a
+        say:
+          - "Just heading home to {going.map}."
+  - id: answer.going.rest.1
+    tier: answer
+    moment: answer.going
+    voice: any
+    reviewed: false
+    cast: { a: {} }
+    needs: { going.kind: { any: [rest] } }
+    beats:
+      - who: a
+        say:
+          - "I'm just resting here for a bit before I do anything else."
+  - id: answer.going.nothing.1
+    tier: answer
+    moment: answer.going
+    voice: any
+    reviewed: false
+    cast: { a: {} }
+    needs: { going.kind: { any: [nothing] }, ask.what: { any: [going] } }
+    beats:
+      - who: a
+        say:
+          - "Nowhere, honestly. I'm just hanging around here for now."
+  - id: answer.doing.nothing.1
+    tier: answer
+    moment: answer.going
+    voice: any
+    reviewed: false
+    cast: { a: {} }
+    needs: { going.kind: { any: [nothing] }, ask.what: { any: [doing] } }
+    beats:
+      - who: a
+        say:
+          - "Not much, really. I'm just spending a little time in town."
+  - id: answer.going.unknown.1
+    tier: answer
+    moment: answer.going
+    voice: any
+    reviewed: false
+    cast: { a: {} }
+    needs: { going.kind: { any: [unknown] } }
+    beats:
+      - who: a
+        say:
+          - "I'm in the middle of something at the moment."
+
+  # Where the bot is. A hired bot, or one in a party with a player, keeps this to itself (answer.withSomeone).
+  - id: answer.here.where.1
+    tier: answer
+    moment: answer.here
+    voice: any
+    reviewed: false
+    cast: { a: {} }
+    needs: { here.town: true, here.where: true }
+    beats:
+      - who: a
+        say:
+          - "I'm in {here.town}, over in {here.where}."
+  - id: answer.here.town.1
+    tier: answer
+    moment: answer.here
+    voice: any
+    reviewed: false
+    cast: { a: {} }
+    needs: { here.town: true, here.where: false }
+    beats:
+      - who: a
+        say:
+          - "I'm in {here.town} right now."
+  - id: answer.with-someone.1
+    tier: answer
+    moment: answer.withSomeone
+    voice: any
+    reviewed: false
+    cast: { a: {} }
+    needs: {}
+    beats:
+      - who: a
+        say:
+          - "I'm out with someone at the moment, so I'd rather not say."
+
+  # Are you a bot: always the truth. "Are you a bot" is answered yes, "are you human" no (spec 02, polarity).
+  - id: answer.bot.yes.1
+    tier: answer
+    moment: answer.bot
+    voice: any
+    reviewed: false
+    cast: { a: {} }
+    needs: { ask.polarity: { any: [bot] } }
+    beats:
+      - who: a
+        say:
+          - "Yes, I'm one of the bots here. I'm still happy to chat, though."
+          - "I am, yes. I'm a bot, but I don't mind answering questions."
+  - id: answer.bot.human.no.1
+    tier: answer
+    moment: answer.bot
+    voice: any
+    reviewed: false
+    cast: { a: {} }
+    needs: { ask.polarity: { any: [human] } }
+    beats:
+      - who: a
+        say:
+          - "No, I'm not a person. I'm one of the bots here."
+          - "No, I'm a bot, actually. You can still ask me things, though."
+  # "Are you real or a bot?": both named, so the answer says what it is without a yes or a no.
+  - id: answer.bot.either.1
+    tier: answer
+    moment: answer.bot
+    voice: any
+    reviewed: false
+    cast: { a: {} }
+    needs: { ask.polarity: { any: [either] } }
+    beats:
+      - who: a
+        say:
+          - "I'm a bot, one of the many around here. I'm happy to chat, though."
