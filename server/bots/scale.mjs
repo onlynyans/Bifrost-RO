@@ -5,7 +5,7 @@
 //     while empty background maps tick calmly with staggered intervals.
 import { withoutDoors } from "./navigation.mjs"
 
-export const MAX_BOT_COUNT = await import(new URL("../fork/upstream.mjs", import.meta.url).href).then(module => module.hooks?.maxBots, () => undefined) ?? 1000 // Bifrost fork: up to 2,000 bots with its names and layout (fork/roster.mjs maxBots); without it, his 1,000.
+export const MAX_BOT_COUNT = await import(new URL("../fork/upstream.mjs", import.meta.url).href).then(module => module.hooks?.maxBots, error => { if (error?.code !== "ERR_MODULE_NOT_FOUND" || error.url !== new URL("../fork/upstream.mjs", import.meta.url).href) console.warn(`Bifrost fork: off (${error?.message ?? error})`) }) ?? 1000 // Bifrost fork: up to 2,000 bots with its names and layout (fork/roster.mjs maxBots); without it, his 1,000.
 
 /**
  * Shared per-map walkability grid cache. All bots on the same map reuse the exact same raw & door-masked

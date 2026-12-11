@@ -1,7 +1,7 @@
 // @ts-check
 // World-wide Pre-Renewal Rune-Midgarts distribution (80 verified maps: 22 towns, 16 fields, 43 dungeons)
 // and 1,050 unique classic RPG/RO player names so up to 1,000 bots populate every city and dungeon naturally.
-const fork = await import(new URL("../fork/upstream.mjs", import.meta.url).href).then(module => module.hooks, error => { if (error?.code !== "ERR_MODULE_NOT_FOUND") console.warn(`Bifrost fork: off (${error?.message ?? error})`) }) // Bifrost fork: its town layout and names reshape the lists below (server/fork/upstream.mjs); without it, his own.
+const fork = await import(new URL("../fork/upstream.mjs", import.meta.url).href).then(module => module.hooks, error => { if (error?.code !== "ERR_MODULE_NOT_FOUND" || error.url !== new URL("../fork/upstream.mjs", import.meta.url).href) console.warn(`Bifrost fork: off (${error?.message ?? error})`) }) // Bifrost fork: its town layout and names reshape the lists below (server/fork/upstream.mjs); without it, his own.
 
 // Original 24 names stay first so existing saved rosters and tests keep exact indices 0..23.
 const originalNames = [

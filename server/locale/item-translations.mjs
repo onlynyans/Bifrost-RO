@@ -6,7 +6,7 @@
 // Item 1864 and 13409 name skills and effects that exist only on this server; the wording follows the
 // Korean names literally.
 
-const fork = await import(new URL("../fork/upstream.mjs", import.meta.url).href).then(module => module.hooks, error => { if (error?.code !== "ERR_MODULE_NOT_FOUND") console.warn(`Bifrost fork: off (${error?.message ?? error})`) }) // Bifrost fork: its own item text joins the table below (server/fork/upstream.mjs); without it, his own.
+const fork = await import(new URL("../fork/upstream.mjs", import.meta.url).href).then(module => module.hooks, error => { if (error?.code !== "ERR_MODULE_NOT_FOUND" || error.url !== new URL("../fork/upstream.mjs", import.meta.url).href) console.warn(`Bifrost fork: off (${error?.message ?? error})`) }) // Bifrost fork: its own item text joins the table below (server/fork/upstream.mjs); without it, his own.
 const mineral = "Take it to the Mysterious Person and you may receive something special."
 const eggScroll = "They say various wondrous items come out when it is used."
 const hours = count => `A box that yields a %s commemorative coin. Note that the coin lasts ${count} after the box is opened.`

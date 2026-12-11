@@ -2,6 +2,7 @@
 // Bifrost fork: the module-resolution hook behind scripts/fork/without-fork.mjs. In "gone" mode every module under
 // server/fork/ or scripts/fork/ cannot be found, as if both folders were deleted. In "broken" mode only the fork's
 // entry (server/fork/upstream.mjs) is replaced by a module that throws while it loads, as a fork with a fault would.
+// In "inner" mode the entry is there but every other file of the fork is missing, as in a fork deleted in part.
 import path from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 
@@ -21,7 +22,7 @@ const own = ["without-fork.mjs", "without-fork-hooks.mjs", "removal-probe.mjs"].
 function check(mode, resolved) {
   const url = resolved.url.toLowerCase()
   if (mode === "broken") return url === entry ? { url: broken, shortCircuit: true } : resolved
-  if (folders.some(folder => url.startsWith(folder)) && !own.includes(url)) {
+  if (folders.some(folder => url.startsWith(folder)) && !own.includes(url) && !(mode === "inner" && url === entry)) {
     const error = /** @type {Error & { code?: string, url?: string }} */ (new Error(`Cannot find module '${resolved.url}': the fork's folders are removed (scripts/fork/without-fork.mjs)`))
     error.code = "ERR_MODULE_NOT_FOUND"
     error.url = resolved.url
