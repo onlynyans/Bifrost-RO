@@ -10,7 +10,8 @@
  * @property {boolean} on  the switch
  * @property {boolean} crowd  answer a question put to the crowd in public (places and buffs)
  * @property {number} requestsPer10Minutes  accepted buff requests per player in 10 minutes (phase 2c)
- * @property {number} perMinute  lines the slice sends one player in a minute, every kind counted
+ * @property {number} perMinute  answers the slice gives one player in a minute, from every bot and of every kind; an
+ *   answer of two or three messages counts once (the lead's decision on 2b)
  * @property {number} perHour  and in an hour
  * @property {number} spReserve  the share of its SP a bot keeps for itself (phase 2c)
  * @property {boolean} hint  the whisper hint when a whisper isn't understood and his code would say nothing
@@ -23,7 +24,7 @@ export const understoodDefaults = Object.freeze({
   crowd: true,
   requestsPer10Minutes: 6,
   perMinute: 10,
-  perHour: 60,
+  perHour: 120,
   spReserve: 0.25,
   hint: true,
   playUnreviewed: false,
