@@ -6,7 +6,7 @@
 // supply kit (<50% weight even for low-STR casters so natural HP/SP regeneration stays active).
 import { randomBytes } from "node:crypto"
 import { battlegroundNames, botNames, fitsLevel, homeLayout, homeLoad, huntZones, placeHome, townZones, worldZoneFor } from "./world.mjs"
-const fork = await import(new URL("../fork/upstream.mjs", import.meta.url).href).then(module => module.hooks, error => { if (error?.code !== "ERR_MODULE_NOT_FOUND") console.warn(`Bifrost fork: off (${error?.message ?? error})`) }) // Bifrost fork: its names and town layout adjust the rosters planned below (server/fork/upstream.mjs); without it, his own.
+const fork = await import(new URL("../fork/upstream.mjs", import.meta.url).href).then(module => module.hooks, error => { if (error?.code !== "ERR_MODULE_NOT_FOUND" || error.url !== new URL("../fork/upstream.mjs", import.meta.url).href) console.warn(`Bifrost fork: off (${error?.message ?? error})`) }) // Bifrost fork: its names and town layout adjust the rosters planned below (server/fork/upstream.mjs); without it, his own.
 
 export { battlegroundNames, botNames, fitsLevel, homeLayout, homeLoad, huntZones, placeHome, townZones, worldZoneFor }
 

@@ -10,7 +10,7 @@
 // bots signed in, the browser) is started.
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
-import { mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs"
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import path from "node:path"
 import test from "node:test"
@@ -30,7 +30,7 @@ const hook = pathToFileURL(path.join(root, "scripts", "fork", "without-fork.mjs"
 
 /**
  * Runs Node in `mode` with the fork hidden.
- * @param {"gone" | "broken"} mode
+ * @param {"gone" | "broken" | "inner"} mode
  * @param {string[]} args
  */
 function without(mode, args) {
@@ -46,20 +46,36 @@ const scratch = mkdtempSync(path.join(tmpdir(), "bifrost-removal-"))
 const savedFile = path.join(scratch, "bots.json")
 const saved = planRoster(300).map(bot => ({ ...bot, ready: true }))
 writeFileSync(savedFile, JSON.stringify(saved))
-const probes = Object.fromEntries((/** @type {const} */ (["gone", "broken"])).map(mode => {
+const probes = Object.fromEntries((/** @type {const} */ (["gone", "broken", "inner"])).map(mode => {
   const run = without(mode, [path.join("scripts", "fork", "removal-probe.mjs"), savedFile])
   return [mode, run]
 }))
 rmSync(scratch, { recursive: true, force: true })
 const removed = JSON.parse(probes.gone.stdout || "{}")
 
-test("without the fork, the owner's modules load, and a fork that throws while loading is turned off with one line", () => {
+// His files that load the fork's entry and say so when it fails: each says it once.
+const loaders = ["server/bots", "server/locale"].flatMap(folder => readdirSync(path.join(root, folder)).filter(name => name.endsWith(".mjs")).map(name => path.join(root, folder, name)))
+  .filter(file => /fork\/upstream\.mjs.*console\.warn/.test(readFileSync(file, "utf8")))
+const warnings = (/** @type {string} */ stderr) => stderr.split(/\r?\n/).filter(line => line.startsWith("Bifrost fork: off"))
+
+test("without the fork, the owner's modules load and say nothing; a broken fork is turned off with one line from each file", () => {
+  assert.equal(loaders.length, 7, "world, cities, builds, scale, item-translations, items, build")
   assert.equal(probes.gone.status, 0, probes.gone.stderr)
-  assert.ok(!/Bifrost fork: off/.test(probes.gone.stderr), "a removed fork is not reported as broken")
+  assert.deepEqual(warnings(probes.gone.stderr), [], "a removed fork is not reported as broken")
   assert.equal(probes.broken.status, 0, probes.broken.stderr)
-  assert.match(probes.broken.stderr, /Bifrost fork: off \(a broken fork \(the removal test\)\)/)
+  const broken = warnings(probes.broken.stderr)
+  assert.equal(broken.length, loaders.length, probes.broken.stderr)
+  for (const line of broken) assert.match(line, /^Bifrost fork: off \(a broken fork \(the removal test\)\)$/)
   // A broken fork gives exactly what a removed one does.
   assert.deepEqual(JSON.parse(probes.broken.stdout), removed)
+})
+
+test("a fork whose entry is there but one of its files is missing says so in each file, and gives what a removed one does", () => {
+  assert.equal(probes.inner.status, 0, probes.inner.stderr)
+  const lines = warnings(probes.inner.stderr)
+  assert.equal(lines.length, loaders.length, probes.inner.stderr)
+  for (const line of lines) assert.match(line, /^Bifrost fork: off \(Cannot find module '[^']*\/server\/fork\/(?!upstream\.mjs)[^']+'/)
+  assert.deepEqual(JSON.parse(probes.inner.stdout), removed)
 })
 
 test("without the fork, his lists are his: the fork's own are its functions applied to them", () => {
