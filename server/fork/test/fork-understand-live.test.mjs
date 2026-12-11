@@ -119,8 +119,8 @@ test("a public question addressed to one bot is answered by that bot; a you-ques
     const id = bot.sees("Tester", 151, 181)
     return bot.ask("public", { id, text: `Tester : ${text}` }, bot.units.get(id))
   }
-  assert.equal(asked(mira, "@Galen what level are you"), true)
-  assert.equal(asked(galen, "@Galen what level are you"), true)
+  assert.equal(asked(mira, "Galen, what level are you"), true)
+  assert.equal(asked(galen, "Galen, what level are you"), true)
   clock.pass(4000)
   assert.equal(mira.spoken.length, 0)
   assert.match(galen.spoken.join(" "), /level 50 Knight/)
