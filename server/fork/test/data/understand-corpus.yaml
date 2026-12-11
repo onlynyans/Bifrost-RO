@@ -26,7 +26,7 @@ messages:
   - { say: "magni?", in: party, want: buff, buffs: [magnificat] }
   - { say: "Mira, bless pls", in: public, want: buff, buffs: [blessing] }
   - { say: "Galen: buff?", in: public, want: buff, buffs: [] }
-  - { say: "@Juno agi pls", in: public, want: buff, buffs: [agility] }
+  - { say: "Juno: agi pls", in: public, want: buff, buffs: [agility] }
   - { say: "Miles can u bless me", in: public, want: buff, buffs: [blessing] }
   - { say: "BLESSSS PLS", in: whisper, want: buff, buffs: [blessing] }
   - { say: "agi pleeease", in: whisper, want: buff, buffs: [agility] }
@@ -107,7 +107,7 @@ messages:
   - { say: "u have inc agi?", in: whisper, want: hasBuff, buffs: [agility] }
   - { say: "anyone have bless+agi?", in: public, want: hasBuff, buffs: [blessing, agility] }
   - { say: "Galen do you have kyrie", in: public, want: hasBuff, buffs: [kyrie] }
-  - { say: "@Miles u got AR?", in: public, want: hasBuff, buffs: [adrenalineRush] }
+  - { say: "Miles: u got AR?", in: public, want: hasBuff, buffs: [adrenalineRush] }
   - { say: "Juno, do you have assu?", in: public, want: hasBuff, buffs: [assumptio] }
   - { say: "Mira do u have magni", in: public, want: hasBuff, buffs: [magnificat] }
   - { say: "do you have heal skill", in: whisper, want: hasBuff, buffs: [heal] }
@@ -136,7 +136,7 @@ messages:
   - { say: "come with me", in: whisper, want: party, follow: true }
   - { say: "Galen: party?", in: public, want: party }
   - { say: "Mira wanna pt?", in: public, want: party }
-  - { say: "@Juno join my party", in: public, want: party }
+  - { say: "Juno: join my party", in: public, want: party }
   - { say: "Miles can i invite u", in: public, want: party }
   - { say: "wanna hunt together", in: whisper, want: party }
   - { say: "lets party", in: whisper, want: party }
@@ -279,7 +279,7 @@ messages:
   - { say: "which way to culvert from pront", in: public, want: where, place: dungeon:culvert, from: town:prontera }
   - { say: "Mira where is the kafra", in: public, want: where, place: kafra }
   - { say: "Galen, where's the tool shop?", in: public, want: where, place: tooldealer }
-  - { say: "@Miles how do i get to payon cave", in: public, want: where, place: dungeon:payoncave }
+  - { say: "Miles: how do i get to payon cave", in: public, want: where, place: dungeon:payoncave }
   - { say: "Juno which way to geffen", in: public, want: none, note: "a bare game-word name is not an address: Juno is a town, so two places" }
   - { say: "WHERE IS KAFRA", in: public, want: where, place: kafra }
   - { say: "where iz the warper", in: whisper, want: where, place: warper }
@@ -296,7 +296,7 @@ messages:
   - { say: "what job are you", in: whisper, want: level, ask: job }
   - { say: "are you trans?", in: whisper, want: level, ask: trans }
   - { say: "what's your job level", in: whisper, want: level, ask: jobLevel }
-  - { say: "@Juno what level are you", in: public, want: level, ask: level }
+  - { say: "Juno: what level are you", in: public, want: level, ask: level }
   - { say: "what lvl r u", in: whisper, want: level, ask: level }
   - { say: "lvl?", in: whisper, want: level, ask: level }
   - { say: "Mira what lvl", in: public, want: level, ask: level }
@@ -363,7 +363,7 @@ messages:
   - { say: "what gear are you using", in: whisper, want: gear, part: all }
   - { say: "Mira what are you using", in: public, want: gear, part: unspecified }
   - { say: "Galen what weapon is that", in: public, want: gear, part: weapon }
-  - { say: "@Juno whats ur armor", in: public, want: gear, part: armor }
+  - { say: "Juno: whats ur armor", in: public, want: gear, part: armor }
   - { say: "Miles, what hat is that?", in: public, want: gear, part: headgear }
   - { say: "what r u using", in: whisper, want: gear, part: unspecified }
   - { say: "wat u using", in: whisper, want: gear, part: unspecified }
@@ -430,7 +430,7 @@ messages:
   - { say: "are you an npc", in: whisper, want: bot, polarity: bot }
   - { say: "Mira are you a bot", in: public, want: bot, polarity: bot }
   - { say: "Galen r u human", in: public, want: bot, polarity: human }
-  - { say: "@Juno are you real", in: public, want: bot, polarity: human }
+  - { say: "Juno: are you real", in: public, want: bot, polarity: human }
   - { say: "Miles, bot?", in: public, want: bot, polarity: bot }
   - { say: "r u a real human", in: whisper, want: bot, polarity: human }
   - { say: "are you a script", in: whisper, want: bot, polarity: bot }
@@ -564,7 +564,7 @@ messages:
   - { say: "Flora heal pls", in: public, want: none, note: not in hearing }
   - { say: "Cecil where is the kafra", in: public, want: where, place: kafra, note: "Cecil is a game word (Cecil Damon), so not an address; a place question may be put to the crowd" }
   - { say: "Lance wanna pt", in: public, want: none, note: not in hearing }
-  - { say: "@Reed agi pls", in: public, want: none, note: not in hearing }
+  - { say: "Reed: agi pls", in: public, want: none, note: not in hearing }
   - { say: "Sage what job are you", in: public, want: none, note: not in hearing }
   - { say: "Odin do you have kyrie", in: public, want: hasBuff, buffs: [kyrie], note: "Odin is a game word (a god), so not an address; whoever has it near answers" }
   - { say: "Luna, follow me", in: public, want: none, note: not in hearing }
@@ -739,7 +739,7 @@ messages:
   - { say: "free blessing pm", in: public, want: none, note: crowd-offer }
   - { say: "buffing at prt south gate", in: public, want: none, note: crowd-offer }
   - { say: "Galen, want me to bless you?", in: public, want: none, note: offer }
-  - { say: "@Miles want agi?", in: public, want: none, note: offer }
+  - { say: "Miles: want agi?", in: public, want: none, note: offer }
   - { say: "anyone need kyrie before mvp?", in: party, want: none, note: crowd-offer }
   - { say: "who wants magnificat", in: party, want: none, note: crowd-offer }
   - { say: "need impositio? got it now", in: party, want: none, note: offer }
@@ -819,10 +819,10 @@ messages:
   - { say: "sage where do i job change", in: public, want: where, place: "job:sage" }
   - { say: "cecil wheres the kafra", in: public, want: where, place: kafra }
   - { say: "Pierce, what level are you", in: public, want: none, note: absent-bot }
-  - { say: "@Reed where is the kafra", in: public, want: none, note: absent-bot }
+  - { say: "Reed: where is the kafra", in: public, want: none, note: absent-bot }
   - { say: "galen what level are you", in: public, want: level, ask: level }
   - { say: "Juno, bless pls", in: public, want: buff, buffs: [blessing] }
-  - { say: "@Juno where is the kafra", in: public, want: where, place: kafra }
+  - { say: "Juno: where is the kafra", in: public, want: where, place: kafra }
 
   # 7. Statements about bots, not questions.
   - { say: "u r def a bot", in: whisper, want: none, note: statement }
@@ -867,7 +867,7 @@ messages:
   - { say: "kyrie me pls", in: whisper, want: buff, buffs: [kyrie] }
   - { say: "bless agi pls", in: whisper, want: buff, buffs: [blessing, agility] }
   - { say: "Mira, heal me pls", in: public, want: buff, buffs: [heal] }
-  - { say: "@Miles agi pls", in: public, want: buff, buffs: [agility] }
+  - { say: "Miles: agi pls", in: public, want: buff, buffs: [agility] }
   - { say: "galen bless me pls", in: public, want: buff, buffs: [blessing] }
   - { say: "you have heal?", in: whisper, want: hasBuff, buffs: [heal] }
   - { say: "anyone here got kyrie?", in: public, want: hasBuff, buffs: [kyrie] }

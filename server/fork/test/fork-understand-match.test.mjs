@@ -50,15 +50,16 @@ test("the prefix of public and party packets is stripped, with the speaker's own
   assert.equal(matcher.understand("Kafra : where is the kafra", { channel: "public", hearing: near }).understood, true)
 })
 
-test("the leading address is read on the raw text, before normalising takes the @ and the comma away", () => {
+test("the leading address is read on the raw text, before normalising takes the comma away", () => {
   const names = new Map(roster.map(name => [name.toLowerCase(), name]))
-  assert.deepEqual(leadingAddress("@Juno what level are you", names), { to: "Juno", rest: "what level are you" })
+  // "@Juno" is not an address: the game client sends a public line starting with "@" as a GM command.
+  assert.equal(leadingAddress("@Juno what level are you", names), undefined)
   assert.deepEqual(leadingAddress("Juno, what level are you", names), { to: "Juno", rest: "what level are you" })
   assert.deepEqual(leadingAddress("galen: party?", names), { to: "Galen", rest: "party?" })
   // A bare first word is not the spec's leading form (his parseCommand takes it; the spec does not).
   assert.equal(leadingAddress("Juno what level", names), undefined)
   assert.equal(leadingAddress("Galeno, hi there", names), undefined)
-  const reading = say("@Juno what level are you")
+  const reading = say("Juno, what level are you")
   assert.ok(reading.understood && reading.intent === "level" && reading.addressedTo === "Juno" && !reading.crowd)
 })
 
