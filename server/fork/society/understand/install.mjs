@@ -6,7 +6,7 @@
 // item, monster, skill and job name. Kept apart from ../install.mjs while Town talk's phase 1e changes that file;
 // one line there will re-export these readers once 1e lands. It only reads those tables; it must not write anything
 // or reach into bots.
-import { readFile } from "node:fs/promises"
+import { readdir, readFile } from "node:fs/promises"
 import path from "node:path"
 
 /**
@@ -17,6 +17,7 @@ import path from "node:path"
  * @property {Map<number, { name: string, card: boolean }>} items  every item, and whether it is a card (items/)
  * @property {Map<string, string>} maps  map id to its English name (maps.json)
  * @property {Map<number, string>} monsters  monster id to name (leveling.json, then entities.json)
+ * @property {unknown[]} spots  the leveling table's hunting spots, for Town talk's monsters near a town (../install.mjs)
  */
 
 /**
@@ -43,9 +44,12 @@ export async function readInstallTables(folder) {
     }
   }
   const index = await read("items/index.json")
+  // The build lists its chunks in the index; an index without the list (an older build, a test's tables) has its
+  // chunk files read as they are found.
+  const listed = index?.chunks ? Object.keys(index.chunks) : (await readdir(path.join(folder, "items")).catch(() => [])).filter(name => /^\d+\.json$/.test(name)).map(name => name.slice(0, -5))
   /** @type {Record<string, unknown>[]} */
   const chunks = []
-  for (const chunk of Object.keys(index?.chunks ?? {})) {
+  for (const chunk of listed) {
     if (!/^\d+$/.test(chunk)) continue
     const table = await read(`items/${chunk}.json`)
     if (table && typeof table === "object") chunks.push(table)
@@ -68,7 +72,7 @@ const text = (/** @type {unknown} */ value) => (typeof value === "string" && val
  */
 export function tablesFrom(raw) {
   /** @type {Tables} */
-  const tables = { skills: new Map(), jobs: new Map(), items: new Map(), maps: new Map(), monsters: new Map() }
+  const tables = { skills: new Map(), jobs: new Map(), items: new Map(), maps: new Map(), monsters: new Map(), spots: Array.isArray(raw.leveling?.spots) ? raw.leveling.spots : [] }
   for (const [id, entry] of Object.entries(raw.skills ?? {})) {
     const name = text(entry?.name)
     if (name && /^\d+$/.test(id)) tables.skills.set(Number(id), name)

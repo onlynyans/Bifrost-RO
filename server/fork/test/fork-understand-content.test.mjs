@@ -1,9 +1,9 @@
 // @ts-check
 // Being understood (spec 02, phase 2a): the answer unit's content and its loader, the install readers, and card
 // choice. The unit loads on its own, outside what Town talk reads, and a broken answer file refuses only itself; the
-// schema refuses a digit outside a slot, an unknown slot, fact or value, a voice before phase 1e names them, and
-// install names outside slots (against the synthetic tables); every moment phase 2b plays has an any-voice card.
-// Choosing prefers the bot's voice, then the most needs, skips cards heard within the window while another fits,
+// schema refuses a digit outside a slot, an unknown slot, fact or value, a voice or leaning Town talk doesn't know,
+// and install names outside slots (against the synthetic tables); every moment phase 2b plays has an ordinary and
+// a neutral variant. Choosing prefers the bot's voice, skips cards heard within the window while another fits,
 // and still answers when every fitting card was heard.
 import assert from "node:assert/strict"
 import { readdirSync } from "node:fs"
@@ -29,12 +29,16 @@ const files = async () => {
   return Promise.all(list.map(async name => ({ name, text: await readFile(path.join(understandDir, name), "utf8") })))
 }
 
-test("the unit loads clean: its tables, the eight intents, and an any-voice card for every moment phase 2b plays", () => {
+test("the unit loads clean: its tables, the eight intents, and an ordinary and a neutral variant for every moment phase 2b plays", () => {
   assert.deepEqual(unit.errors, [])
   assert.deepEqual(unit.coverage, [])
   assert.ok(unit.tables)
   assert.deepEqual(tables.intents.map(intent => intent.id).sort(), [...intentIds].sort())
-  for (const moment of requiredMoments) assert.ok(unit.byMoment.get(moment)?.some(card => card.voice === "any"), moment)
+  for (const moment of requiredMoments) {
+    const variants = (unit.byMoment.get(moment) ?? []).flatMap(card => card.beats.flatMap(beat => beat.say))
+    assert.ok(variants.some(variant => !variant.voices), `${moment}: an ordinary variant`)
+    assert.ok(variants.some(variant => variant.neutral), `${moment}: a neutral variant, for the newer voices`)
+  }
   // Written cards wait for the host: none is marked reviewed yet, and retired ones keep their lines with a reason.
   for (const card of unit.cards.values()) assert.equal(card.reviewed, false, card.id)
   assert.ok([...unit.cards.values()].some(card => card.retired))
@@ -72,7 +76,7 @@ const problems = (cards, voices) => {
   return found
 }
 const card = (/** @type {Record<string, unknown>} */ change) => ({
-  id: "answer.test.1", tier: "answer", moment: "answer.level", voice: "any", reviewed: false, cast: { a: {} }, needs: {},
+  id: "answer.test.1", tier: "answer", moment: "answer.level", reviewed: false, cast: { a: {} }, needs: {},
   beats: [{ who: "a", say: ["I'm a level {level} {job}."] }], ...change,
 })
 
@@ -82,8 +86,10 @@ test("the schema: digits only through slots, known slots, facts and values, voic
   assert.match(problems([card({ beats: [{ who: "a", say: ["I'm {lvl}."] }] })]).join(), /unknown slot \{lvl\}/)
   assert.match(problems([card({ needs: { "ask.what": { any: ["height"] } } })]).join(), /unknown value/)
   assert.match(problems([card({ needs: { "speaker.mood": true } })]).join(), /unknown fact/)
-  assert.match(problems([card({ voice: "plain" })]).join(), /phase 1e/)
-  assert.deepEqual(problems([card({ voice: "plain" })], new Set(["plain"])), [])
+  assert.match(problems([card({ voice: "plain" })]).join(), /unknown key voice/, "voices are named per variant, as Town talk's are")
+  assert.deepEqual(problems([card({ beats: [{ who: "a", say: [{ voices: ["plain", "direct.bare-reason"], say: "Level {level}." }, { neutral: true, say: "I'm a level {level} {job}." }] }] })]), [])
+  assert.match(problems([card({ beats: [{ who: "a", say: [{ voices: ["chirpy"], say: "Level {level}." }] }] })]).join(), /unknown voice or leaning chirpy/)
+  assert.match(problems([card({ beats: [{ who: "a", say: [{ say: "Level {level}." }] }] })]).join(), /names its voices, or says neutral/)
   assert.match(problems([card({ beats: [{ who: "a", say: ["Café time."] }] })]).join(), /plain ASCII/)
   assert.match(problems([card({ beats: [{ who: "a", say: ["x".repeat(lineLimit + 1)] }] })]).join(), /runs to/)
   assert.match(problems([card({ moment: "notice.level" })]).join(), /answer\.\* moment/)
@@ -129,13 +135,22 @@ const ask = change => ({ moment: "answer.level", facts: { "ask.what": "level" },
 test("choosing: unchecked cards only where allowed, the bot's voice first, then the most needs, then fresh ones, and always an answer", () => {
   assert.equal(chooseAnswer(unit.byMoment, ask({ playUnreviewed: false })), undefined, "every card waits for the host")
   const any = chooseAnswer(unit.byMoment, ask({}))
-  assert.ok(any && any.card.voice === "any" && /level 92 Knight/.test(any.messages[0]))
-  // A voice card is preferred over any-voice cards.
-  const voiced = checkAnswerCards([card({ id: "answer.level.plain.voiced.1", voice: "plain", beats: [{ who: "a", say: ["Level {level}, and I'm a {job}."] }] })], "v", { voices: new Set(["plain"]) }, () => {})
+  assert.ok(any && /level 92 Knight/.test(any.messages[0]))
+  // A card with variants in the bot's own voice is preferred, and says them; another voice gets the ordinary ones.
+  const voiced = checkAnswerCards([card({ id: "answer.level.voiced.1", beats: [{ who: "a", say: [{ voices: ["plain"], say: "Level {level}, and I'm a {job}." }, "I'm a {job}, level {level}."] }] })], "v", undefined, () => {})
   const withVoice = new Map(unit.byMoment)
   withVoice.set("answer.level", [...(unit.byMoment.get("answer.level") ?? []), ...voiced])
-  assert.equal(chooseAnswer(withVoice, ask({ voice: "plain" }))?.card.id, "answer.level.plain.voiced.1")
-  assert.notEqual(chooseAnswer(withVoice, ask({ voice: "gentle" }))?.card.id, "answer.level.plain.voiced.1")
+  const own = chooseAnswer(withVoice, ask({ voices: new Set(["plain"]) }))
+  assert.equal(own?.card.id, "answer.level.voiced.1")
+  assert.deepEqual(own?.messages, ["Level 92, and I'm a Knight."])
+  assert.notEqual(chooseAnswer(withVoice, ask({ voices: new Set(["gentle"]), random: () => 0.99 }))?.messages[0], "Level 92, and I'm a Knight.")
+  // A newer voice says only neutral variants (Town talk's rule): every answer.level card it can say is neutral.
+  for (let pick = 0; pick < 1; pick += 0.1) {
+    const cold = chooseAnswer(unit.byMoment, ask({ voices: new Set(["cold-certain", "cold-certain.one-sentence"]), random: () => pick }))
+    if (!cold) throw new assert.AssertionError({ message: "a newer voice has no answer" })
+    const variants = cold.card.beats[0].say.filter(variant => variant.neutral).map(variant => variant.map(message => message.text.replace("{level}", "92").replace("{job}", "Knight")).join(" | "))
+    assert.ok(variants.includes(cold.messages.join(" | ")), cold.messages.join(" | "))
+  }
   // Two cards that fit alike: one heard within the window is skipped while the other fits, whatever the random
   // pick; when both were heard, the one heard longest ago is said.
   const pair = checkAnswerCards([
@@ -208,5 +223,5 @@ test("asked for buffs it lacks, it names those, and never says it has none when 
   assert.doesNotMatch(said, /any buffs/)
   const some = composeAnswer(reading({ intent: "hasBuff", buffs: ["blessing", "gloria"] }), scene())
   assert.ok(some)
-  assert.match(chooseAnswer(unit.byMoment, ask({ ...some }))?.messages.join(" ") ?? "", /Blessing, but not Gloria/)
+  assert.match(chooseAnswer(unit.byMoment, ask({ ...some }))?.messages.join(" ") ?? "", /I have Blessing. I don.t have Gloria, though./)
 })

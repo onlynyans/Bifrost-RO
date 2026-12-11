@@ -2,14 +2,20 @@
 // Bifrost fork, living world (spec 02, "Slots and moments" and "Content"): schema 1 for answer and reaction cards,
 // the answer unit's own. It takes spec 01's card shape (id, tier, moment, reviewed, retired, cast, needs, beats with
 // who, say and emote, each variant one to three messages) with tiers `answer` and `notice`, the moments and slots
-// spec 02 lists, a closed list of answer facts for needs, and a voice: `any` or one of the voices it is given. It
-// reuses Town talk's limits (../lines.mjs) and reserved keys (../schema.mjs) and his emote names, and changes none of
-// them. A line may not hold a digit outside a slot, and every message stays under the chat limit at its longest
-// fill. Called by content.mjs; it must not read files or reach into bots.
+// spec 02 lists, and a closed list of answer facts for needs. Voices are written as Town talk writes them since its
+// phase 1e (the lead's decision for 2b): one card per answer, a variant written as a map names the voices or
+// leanings that say it, or says `neutral: true` for one the ten newer voices may say too (../lines.mjs). It reuses
+// Town talk's limits and reserved keys and his emote names, and changes none of them. A line may not hold a digit
+// outside a slot, and every message stays under the chat limit at its longest fill, but a gear phrase: those are split
+// at sentence ends when filled (answer.mjs). Called by content.mjs; it must not read files or reach into bots.
 import { emotes } from "../../../bots/builds.mjs"
 import { cityDistricts } from "../../../bots/cities.mjs"
 import { lineLimit, messagesMost, nameLongest } from "../lines.mjs"
 import { reservedKeys } from "../schema.mjs"
+import { leaningIds, voices as voiceIds } from "../voices.mjs"
+
+/** The voices and leanings a variant may name: Town talk's (voices.mjs). */
+export const voiceNames = Object.freeze(new Set([...voiceIds, ...leaningIds]))
 
 export const tiers = Object.freeze(["answer", "notice"])
 /** Every moment of spec 02, "Slots and moments". */
@@ -22,7 +28,7 @@ export const moments = Object.freeze([
   "answer.withSomeone", "answer.unknown", "answer.hint", "answer.busy", "answer.toldYou", "answer.fallback",
   "notice.thanks", "notice.level", "notice.job", "notice.sit", "notice.emote", "notice.remembered", "notice.remembered.private",
 ])
-/** The moments phase 2b plays, each of which needs at least one any-voice card so every bot can answer. */
+/** The moments phase 2b plays: each needs an ordinary variant every bot of the first voices may say, and a neutral one for the newer voices. */
 export const requiredMoments = Object.freeze([
   "answer.gear", "answer.level", "answer.where", "answer.going", "answer.here", "answer.party", "answer.bot", "answer.hasBuff",
   "answer.buff.notNow", "answer.party.no", "answer.party.hired", "answer.party.follow", "answer.withSomeone",
@@ -31,20 +37,23 @@ export const requiredMoments = Object.freeze([
 
 /**
  * The longest each slot can be filled, for the length check (spec 02, "Content": a slot's longest fill keeps each
- * message under the chat limit). Names are rAthena's lengths: a character 23, an item 50, a monster 24. A gear
- * phrase holds a refine, a name and its cards; at its very longest it can pass the limit, and the filler splits a
- * message at a sentence end then (answer.mjs).
+ * message under the chat limit). Names are rAthena's lengths: a character 23, an item 50, a monster 24, a map's
+ * English name up to its first comma 40. A gear phrase holds a refine, a name and up to four named cards, so 250 at
+ * its very longest: a message with one is never refused here but split at its sentence ends when filled, and a card
+ * that can't be split into three messages is skipped (answer.mjs). A list of buffs names up to three of the longest
+ * (Impositio Manus, Increase AGI, Kyrie Eleison) with their joins. A place's whole phrase holds its preposition and
+ * article ("at the North Caravan Gate", "in the south-west of town").
  */
 export const slotLongest = Object.freeze({
   asker: nameLongest, a: nameLongest, level: 2, job: 24, jobLevel: 2,
-  "gear.weapon": 100, "gear.shield": 100, "gear.armor": 100, "gear.garment": 100, "gear.shoes": 100,
-  "gear.accessories": 100, "gear.headgear": 100, "gear.cards": 100,
-  "buff.list": 60, "buff.fresh": 60, "buff.left": 24, "buff.missing": 60, "buff.name": 24,
-  "pointer.who": 24, "pointer.where": 40,
-  "place.name": 45, "place.direction": 10, "place.distance": 16, "place.where": 40, "place.town": 20,
+  "gear.weapon": 250, "gear.shield": 250, "gear.armor": 250, "gear.garment": 250, "gear.shoes": 250,
+  "gear.accessories": 250, "gear.headgear": 250, "gear.cards": 250,
+  "buff.list": 85, "buff.fresh": 85, "buff.left": 24, "buff.missing": 85, "buff.name": 24,
+  "pointer.who": 24, "pointer.where": 48,
+  "place.name": 45, "place.direction": 10, "place.distance": 16, "place.where": 48, "place.town": 40,
   "place.needs": 50, "place.others": 12, "route.first": 36, "route.to": 40,
   "going.place": 20, "going.giver": 24, "going.monster": 24, "going.map": 40,
-  "here.town": 20, "here.where": 40,
+  "here.town": 40, "here.where": 48,
   town: 20, district: Math.max(...Object.values(cityDistricts).flat().map(district => district.name.length)),
 })
 export const slotNames = Object.freeze(Object.keys(slotLongest))
@@ -70,10 +79,11 @@ export const answerFacts = Object.freeze({
   "going.kind": ["shop", "storage", "save", "quest", "mvp", "hunt", "explore", "travel", "home", "rest", "nothing", "unknown"],
   "party.answer": ["yes", "inParty", "withYou", "hired", "battleground"],
   "hasBuff.has": "yesno",
+  "hasBuff.nobody": "yesno",
   "buff.some": "yesno",
 })
 
-const cardKeys = new Set(["id", "tier", "moment", "voice", "reviewed", "retired", "cast", "needs", "beats"])
+const cardKeys = new Set(["id", "tier", "moment", "reviewed", "retired", "cast", "needs", "beats"])
 const beatKeys = new Set(["who", "say", "emote"])
 const idPattern = /^[a-z0-9-]+(?:\.[a-z0-9-]+)*$/
 const slotPattern = /\{([^{}]*)\}/g
@@ -81,14 +91,14 @@ const slotPattern = /\{([^{}]*)\}/g
 /**
  * @typedef {{ text: string } | { slot: string }} Part
  * @typedef {{ text: string, parts: Part[], longest: number }} Message
- * @typedef {Message[]} Variant
+ * @typedef {Message[] & { voices?: readonly string[], neutral?: boolean }} Variant  one thought in one to three
+ *   messages; `voices`: only a speaker of one of those voices or leanings says it; `neutral`: the newer voices may too
  * @typedef {{ fact: string, op: "is", value: boolean } | { fact: string, op: "all" | "any" | "none", values: string[] }} Need
  * @typedef {object} AnswerCard
  * @property {string} id
  * @property {string} file
  * @property {string} tier
  * @property {string} moment
- * @property {string} voice  "any", or one voice id
  * @property {boolean} reviewed
  * @property {string} [retired]
  * @property {Need[]} needs
@@ -130,7 +140,7 @@ export function checkAnswerLine(text, where, error) {
   // Every number in an answer is a fact, so it comes through a slot (spec 02, "How a line can't go beyond its facts").
   if (/\d/.test(literal)) error(where, `"${text}" has a digit outside a slot: numbers come from the bot's state, through slots`)
   const longest = parts.reduce((sum, part) => sum + ("text" in part ? part.text.length : slotLongest[/** @type {keyof typeof slotLongest} */ (part.slot)]), 0)
-  if (longest > lineLimit + 100 || (longest > lineLimit && !parts.some(part => "slot" in part && part.slot.startsWith("gear.")))) {
+  if (longest > lineLimit && !parts.some(part => "slot" in part && part.slot.startsWith("gear."))) {
     error(where, `"${text}" runs to ${longest} characters at its longest fill; the limit is ${lineLimit}`)
   }
   return { text, parts, longest }
@@ -185,10 +195,39 @@ function checkNeeds(raw, where, error) {
 }
 
 /**
+ * One variant: a message, a list of one to three, or a map naming the voices or leanings that say it, or saying
+ * `neutral: true` (Town talk's schema since phase 1e, ../schema.mjs `checkVariant`).
+ * @param {unknown} raw
+ * @param {string} where
+ * @param {ReadonlySet<string>} voices
+ * @param {(where: string, message: string) => void} error
+ * @returns {Variant}
+ */
+function checkVariant(raw, where, voices, error) {
+  if (isMap(raw)) {
+    const given = /** @type {Record<string, unknown>} */ (raw)
+    for (const key of Object.keys(given)) if (key !== "voices" && key !== "say" && key !== "neutral") error(where, `unknown key ${key}: a variant written as a map has voices or neutral, and say`)
+    if (given.neutral !== undefined && given.neutral !== true) error(`${where}.neutral`, "neutral: true, or leave it out")
+    if (given.neutral === true && given.voices !== undefined) error(where, "a variant is written for some voices or neutral, not both")
+    if (given.voices === undefined && given.neutral !== true) error(where, "a variant written as a map names its voices, or says neutral: true")
+    else if (given.voices !== undefined && (!Array.isArray(given.voices) || !given.voices.length || given.voices.some(id => typeof id !== "string"))) error(`${where}.voices`, "voices: a list of voice or leaning ids")
+    else if (Array.isArray(given.voices)) for (const id of given.voices) if (!voices.has(id)) error(`${where}.voices`, `unknown voice or leaning ${id}`)
+    if (given.say === undefined || isMap(given.say)) error(`${where}.say`, "say: one message, or a list of one to three")
+    const variant = checkVariant(given.say ?? "", `${where}.say`, voices, error)
+    if (Array.isArray(given.voices)) variant.voices = [...new Set(given.voices.filter(id => typeof id === "string"))]
+    if (given.neutral === true) variant.neutral = true
+    return variant
+  }
+  const messages = Array.isArray(raw) ? raw : [raw]
+  if (!messages.length || messages.length > messagesMost) error(where, `a variant is one message, or a list of one to ${messagesMost} said in a row`)
+  return messages.slice(0, messagesMost).map((text, m) => checkAnswerLine(text, `${where}[${m}]`, error))
+}
+
+/**
  * Answer and reaction cards (spec 02, "Content").
  * @param {unknown} list
  * @param {string} file
- * @param {{ voices?: ReadonlySet<string> }} context  the voice ids (phase 1e's); until they land, only `any`
+ * @param {{ voices?: ReadonlySet<string> } | undefined} context  the voice and leaning ids a variant may name; Town talk's by default
  * @param {(where: string, message: string) => void} error
  * @returns {AnswerCard[]}
  */
@@ -197,7 +236,7 @@ export function checkAnswerCards(list, file, context, error) {
     error("cards", "a list of cards")
     return []
   }
-  const voices = context.voices ?? new Set()
+  const voices = context?.voices ?? voiceNames
   /** @type {AnswerCard[]} */
   const found = []
   const seen = new Set()
@@ -217,7 +256,6 @@ export function checkAnswerCards(list, file, context, error) {
     if (!tiers.includes(raw.tier)) error(`${where}.tier`, `tier: ${tiers.join(" or ")}`)
     if (!moments.includes(raw.moment)) error(`${where}.moment`, `moment: ${moments.join(", ")}`)
     else if (typeof raw.tier === "string" && !raw.moment.startsWith(`${raw.tier}.`)) error(`${where}.moment`, `a ${raw.tier} card plays at a ${raw.tier}.* moment`)
-    if (raw.voice !== "any" && !voices.has(raw.voice)) error(`${where}.voice`, voices.size ? `voice: any, or one of ${[...voices].join(", ")}` : "voice: any (the voices arrive with spec 01's phase 1e)")
     if (typeof raw.reviewed !== "boolean") error(`${where}.reviewed`, "reviewed: true once the host has read it, false until then")
     if (raw.retired !== undefined && (typeof raw.retired !== "string" || !raw.retired.trim())) error(`${where}.retired`, "retired: why it is never chosen")
     if (!isMap(raw.cast) || Object.keys(raw.cast).join() !== "a" || !isMap(raw.cast.a) || Object.keys(raw.cast.a).length) {
@@ -240,16 +278,12 @@ export function checkAnswerCards(list, file, context, error) {
         error(`${place}.say`, "say: a list of variants, one picked each time")
         continue
       }
-      const say = beat.say.map((/** @type {unknown} */ variant, /** @type {number} */ n) => {
-        const messages = Array.isArray(variant) ? variant : [variant]
-        if (!messages.length || messages.length > messagesMost) error(`${place}.say[${n}]`, `a variant is one message, or a list of one to ${messagesMost} said in a row`)
-        return messages.slice(0, messagesMost).map((text, m) => checkAnswerLine(text, `${place}.say[${n}][${m}]`, error))
-      })
+      const say = beat.say.map((/** @type {unknown} */ variant, /** @type {number} */ n) => checkVariant(variant, `${place}.say[${n}]`, voices, error))
       beats.push({ who: "a", say, emote: beat.emote })
     }
     const slots = new Set(beats.flatMap(beat => beat.say.flat().flatMap(message => message.parts.flatMap(part => ("slot" in part ? [part.slot] : [])))))
     found.push({
-      id: raw.id, file, tier: raw.tier, moment: raw.moment, voice: raw.voice ?? "any", reviewed: raw.reviewed === true,
+      id: raw.id, file, tier: raw.tier, moment: raw.moment, reviewed: raw.reviewed === true,
       retired: raw.retired, needs, beats, slots,
     })
   }

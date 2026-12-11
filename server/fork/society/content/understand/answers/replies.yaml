@@ -9,124 +9,113 @@ cards:
   - id: answer.party.yes.1
     tier: answer
     moment: answer.party
-    voice: any
     reviewed: false
     cast: { a: {} }
     needs: { party.answer: { any: [yes] }, ask.follow: false }
     beats:
       - who: a
         say:
-          - "Sure, send me an invite and I'll come along."
+          - { neutral: true, say: "Sure, send me an invite and I'll come along." }
           - "Yes, I'd like that. Send me a party invite whenever you're ready."
   - id: answer.party.withyou.1
     tier: answer
     moment: answer.party
-    voice: any
     reviewed: false
     cast: { a: {} }
     needs: { party.answer: { any: [withYou] } }
     beats:
       - who: a
         say:
-          - "We're already in a party together, aren't we?"
+          - { neutral: true, say: "We're already in a party together, aren't we?" }
   - id: answer.party.no.1
     tier: answer
     moment: answer.party.no
-    voice: any
     reviewed: false
     cast: { a: {} }
     needs: {}
     beats:
       - who: a
         say:
-          - "I'm already in a party with someone right now, sorry."
+          - { neutral: true, say: "I'm already in a party with someone right now, sorry." }
   - id: answer.party.hired.1
     tier: answer
     moment: answer.party.hired
-    voice: any
     reviewed: false
     cast: { a: {} }
     needs: {}
     beats:
       - who: a
         say:
-          - "I'm hired by someone at the moment, so I can't join you."
+          - { neutral: true, say: "I'm hired by someone at the moment, so I can't join you." }
   - id: answer.party.follow.1
     tier: answer
     moment: answer.party.follow
-    voice: any
     reviewed: false
     cast: { a: {} }
     needs: {}
     beats:
       - who: a
         say:
-          - "Invite me to a party first, and then I'll follow you."
-          - "I can only follow whoever leads my party, so send me an invite first."
+          - { neutral: true, say: "Invite me to a party first, and then I'll follow you." }
+          - { neutral: true, say: "I can only follow whoever leads my party, so send me an invite first." }
 
   # Do you have a buff, from the bot's real skills. A yes becomes an offer only in phase 2c.
   - id: answer.hasbuff.yes.1
     tier: answer
     moment: answer.hasBuff
-    voice: any
     reviewed: false
     cast: { a: {} }
     needs: { hasBuff.has: true, buff.name: true }
     beats:
       - who: a
         say:
-          - "Yes, I have {buff.name}."
-          - "I do, yes. I have {buff.name}."
+          - { neutral: true, say: "Yes, I have {buff.name}." }
+          - { neutral: true, say: "I do, yes. I have {buff.name}." }
   - id: answer.hasbuff.no.1
     tier: answer
     moment: answer.hasBuff
-    voice: any
     reviewed: false
     cast: { a: {} }
     needs: { ask.crowd: false, hasBuff.has: false, buff.name: true }
     beats:
       - who: a
         say:
-          - "No, I don't have {buff.name}, sorry."
+          - { neutral: true, say: "No, I don't have {buff.name}, sorry." }
   - id: answer.hasbuff.list.1
     tier: answer
     moment: answer.hasBuff
-    voice: any
     reviewed: false
     cast: { a: {} }
     needs: { hasBuff.has: true, buff.name: false, buff.list: true, buff.missing: false }
     beats:
       - who: a
         say:
-          - "I have {buff.list}."
+          - { neutral: true, say: "I have {buff.list}." }
   - id: answer.hasbuff.some.1
     tier: answer
     moment: answer.hasBuff
-    voice: any
     reviewed: false
     cast: { a: {} }
     needs: { hasBuff.has: true, buff.name: false, buff.list: true, buff.missing: true }
     beats:
       - who: a
         say:
-          - "I have {buff.list}, but not {buff.missing}."
+          - { neutral: true, say: ["I have {buff.list}.", "I don't have {buff.missing}, though."] }
   - id: answer.hasbuff.missing.1
     tier: answer
     moment: answer.hasBuff
-    voice: any
     reviewed: false
     cast: { a: {} }
     needs: { hasBuff.has: false, buff.name: false, buff.missing: true }
     beats:
       - who: a
         say:
-          - "No, I don't have {buff.missing}, sorry."
+          - { neutral: true, say: "No, I don't have {buff.missing}, sorry." }
   # "Do you have any buffs?" with none named: true only when it has none of the buffs that reach a player outside
   # its party. Asked for some by name, it says it lacks those (answer.hasbuff.missing.1), never "any buffs".
   - id: answer.hasbuff.none.1
     tier: answer
     moment: answer.hasBuff
-    voice: any
     reviewed: false
     cast: { a: {} }
     needs: { hasBuff.has: false, buff.name: false, buff.missing: false }
@@ -137,7 +126,6 @@ cards:
   - id: answer.hasbuff.nobody.1
     tier: answer
     moment: answer.hasBuff
-    voice: any
     reviewed: false
     cast: { a: {} }
     needs: { ask.crowd: true, hasBuff.has: false, buff.name: true }
@@ -150,7 +138,6 @@ cards:
   - id: answer.buff.notnow.1
     tier: answer
     moment: answer.buff.notNow
-    voice: any
     reviewed: false
     cast: { a: {} }
     needs: {}
@@ -159,61 +146,57 @@ cards:
         say:
           - "I can't stop right now, sorry."
           - "Sorry, I can't do that for you right now."
+          - { neutral: true, say: "I can't stop to do that right now." }
 
   # The short lines.
   - id: answer.unknown.1
     tier: answer
     moment: answer.unknown
-    voice: any
     reviewed: false
     cast: { a: {} }
     needs: {}
     beats:
       - who: a
         say:
-          - "I don't actually know, sorry."
+          - { neutral: true, say: "I don't actually know, sorry." }
           - "Honestly, I'm not sure. Maybe someone else around here knows."
   - id: answer.hint.1
     tier: answer
     moment: answer.hint
-    voice: any
     reviewed: false
     cast: { a: {} }
     needs: {}
     beats:
       - who: a
         say:
-          - "Sorry, I'm not sure what you mean. You can ask me what I'm using, my level, where something is, or where I'm headed."
+          - { neutral: true, say: "Sorry, I'm not sure what you mean. You can ask me what I'm using, my level, where something is, or where I'm headed." }
   - id: answer.busy.1
     tier: answer
     moment: answer.busy
-    voice: any
     reviewed: false
     cast: { a: {} }
     needs: {}
     beats:
       - who: a
         say:
-          - "I'm a bit busy fighting right now, so ask me again after this one."
+          - { neutral: true, say: "I'm a bit busy fighting right now, so ask me again after this one." }
   - id: answer.toldyou.1
     tier: answer
     moment: answer.toldYou
-    voice: any
     reviewed: false
     cast: { a: {} }
     needs: {}
     beats:
       - who: a
         say:
-          - "I just answered that a moment ago, it should be a little way up in your chat."
+          - { neutral: true, say: "I just answered that a moment ago, it should be a little way up in your chat." }
   - id: answer.fallback.1
     tier: answer
     moment: answer.fallback
-    voice: any
     reviewed: false
     cast: { a: {} }
     needs: {}
     beats:
       - who: a
         say:
-          - "Sorry, what was that?"
+          - { neutral: true, say: "Sorry, what was that?" }
