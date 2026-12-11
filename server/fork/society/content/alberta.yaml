@@ -1,0 +1,689 @@
+# Bifrost fork, living world (spec 01, phase 1e, batch 2): Alberta's own lines. Facts from
+# docs/living-world/world/towns.md (Alberta) and rAthena at the pinned commit, each sure unless a comment says
+# otherwise: the kingdom's port, with the walk-on ships and the boatman at the north docks (the Sunken Ship for 250
+# zeny, Izlude for 500) and the far ships' captains along the east quay (Amatsu, Kunlun, Louyang, Ayothaya, Moscovia
+# and Turtle Island, 10,000 zeny each); the Merchant Guild in the south-west corner, with the refiner in the same
+# building; the weapon shop at the south end; the inn at the north end; the two Kafras, one in the Central Plaza and
+# one by the only land gate, in the north-west, which opens onto the Payon forest.
+#
+# The crowd stands in the Central Plaza (117,56), where a Kafra teleport to Alberta lands (rA
+# kafras/functions_kafras.txt:313), by the Kafra (113,60) and the guide (120,60). Seen in the test world on 2026-12-10:
+# the plaza's flower beds and benches. The harbour is not at the plaza, so a line about the boats needs
+# place.features: harbour, and one at the plaza needs the Central Plaza district too. Alberta's sheet now lists the sea
+# beside the north docks and the east quay, so a line that says sea needs that feature; none does yet. See town.yaml for
+# how the voices on variants work.
+schema: 1
+cards:
+  # ---- Anywhere in Alberta ----
+
+  # The port: the north docks' boats and the east quay's far ships (towns.md, Alberta, harbour and pier rows).
+  - id: alberta.town.port
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [alberta] }
+      place.features: { all: [harbour] }
+    beats:
+      - who: a
+        say:
+          - "Half the people in Alberta seem to be waiting for a ship, and the other half have just got off one. Is anyone here actually going anywhere?"
+          - voices: [grand]
+            say: "Ships leave Alberta for Amatsu, Louyang, Moscovia and further, and I will sail on every one before I am done! Not today, though. Today I am only here to see them off."
+          - voices: [sarcastic]
+            say: "Watching every ship in Alberta sail off somewhere better is such a treat."
+          - voices: [indifferent]
+            say: "None of the ships interest me. I'm just passing through on the way to Payon."
+          - voices: [cold-certain]
+            say: ["I sail from the east quay today.", "The north docks are for Izlude and the Sunken Ship."]
+          - voices: [direct]
+            say: "Is anyone else taking a far ship from the east quay today?"
+          - voices: [teasing]
+            say: "I keep saying I'll take one of the far ships, and then I go to the Kafra instead. Someone hold me to it, will you?"
+
+  # The far ships all cost 10,000 zeny (rA cities/amatsu.txt:86-101, gonryun.txt:91-111, louyang.txt:69-75,
+  # ayothaya.txt:55-61, moscovia.txt:55-82). exchanges.yaml's far-towns card (whether to go) leaves Alberta out; this
+  # one is about the fare.
+  - id: alberta.town.far-fares
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [alberta] }
+      place.features: { all: [harbour] }
+    beats:
+      - who: a
+        say:
+          - "Every captain on the east quay asks ten thousand zeny, wherever they're sailing. I can never decide which one of them is worth it."
+          - voices: [precise]
+            say: "If you're choosing one of the far ships, it's ten thousand zeny whichever you pick. Amatsu, Kunlun, Louyang, Ayothaya and Moscovia all cost the same."
+          - voices: [eager]
+            say: "Has anyone here been on the ship to Amatsu? It's ten thousand zeny, so is it really worth it? It must be amazing!"
+          - voices: [mercenary]
+            say: "Pay my fare and five thousand more, and I'll fight for you wherever you land."
+          - voices: [gloomy]
+            say: "Whichever captain I pick on the east quay, it'll be the wrong ship."
+          - voices: [polite-contempt]
+            say: "The captains ask ten thousand zeny a head, and they do it with such charming smiles."
+          - voices: [cutting]
+            say: "Ten thousand zeny is far too much for one trip on any of these ships."
+          - voices: [mean]
+            say: "I'd pay a captain ten thousand zeny just to get away from the lot of you."
+          - voices: [hearty]
+            say: "I'd pay ten thousand zeny for one of these ships just to find out what they eat in Amatsu!"
+
+  # The refiner works in the Merchant Guild's building, south-west corner (towns.md: "the Forge is in the same
+  # building"; combat.md: Alberta has a refiner, rA merchants/refine.txt:568).
+  - id: alberta.town.refiner
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [alberta] }
+    beats:
+      - who: a
+        say:
+          - "Does anyone know why Alberta's refiner works inside the Merchant Guild? You'd think he'd want a shop of his own, where people could find him."
+          - voices: [verdict]
+            say: "The refiner works inside the Merchant Guild. Decide where you'll stop before you go in, not after."
+          - voices: [ominous]
+            say: "Oh, the refiner's tucked away inside the Merchant Guild, did you know? I hear he can break three swords in a row without blinking. Shall I walk you there?"
+          - voices: [direct]
+            say: "Is anyone selling Elunium? I need some for the refiner in the Merchant Guild."
+          - voices: [cutting]
+            say: "Going past the safe limit just pays the refiner to break things."
+          - voices: [polite-contempt]
+            say: "How fitting that the refiner works inside the Merchant Guild, since he takes more zeny than any Merchant."
+          - voices: [arrogant]
+            say: "A refiner working inside the Merchant Guild is a poor arrangement for a port town."
+          - voices: [caretaker]
+            say: "If you're taking something to the refiner, put your spare gear in the Kafra first, please. Then you can't be tempted to try just one more."
+
+  # The boatman at the north docks: Izlude for 500 zeny, the Sunken Ship for 250 (rA cities/alberta.txt:198-220).
+  # Alberta's Kafras teleport only to Payon, Morroc and Prontera (rA kafras/functions_kafras.txt:618-620).
+  - id: alberta.town.izlude-boat
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [alberta] }
+      place.features: { all: [harbour] }
+    beats:
+      - who: a
+        say:
+          - "The boat from the north docks goes straight to Izlude for five hundred zeny. Walking it instead takes you all the way round through the forest and the fields."
+          - voices: [proud]
+            say: "Five hundred zeny for the boat to Izlude is a fair price, and I would pay it before I walked through the forest."
+          - voices: [shy]
+            say: "Excuse me, is the Izlude boat the one at the north docks? Sorry, I just, um, don't want to end up on the Sunken Ship by mistake."
+          - voices: [arrogant]
+            say: "The boatman's five hundred zeny for Izlude is the best value on these docks."
+          - voices: [indifferent]
+            say: "The boat to Izlude is five hundred. I don't mind paying it."
+          - voices: [mean]
+            say: "The north docks are full of people who can't tell one boat from the next."
+          - voices: [cutting]
+            say: "A boat ride this short should cost half what the boatman charges for Izlude."
+          - voices: [easy]
+            say: "The Izlude boat is five hundred zeny, and you don't have to walk a single step. Somebody else can walk it and tell me what I missed."
+
+  # The Sunken Ship's second floor holds Drake, an MVP (rA mobs/dungeons/treasure.txt:107-115; combat.md, MVPs).
+  # "Sunken Ship" holds the word ship, so the card needs the harbour, which Alberta has.
+  - id: alberta.town.drake
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [alberta] }
+      place.features: { all: [harbour] }
+    beats:
+      - who: a
+        say:
+          - "{monster:1112} on the Sunken Ship's second floor is undead, so I'm looking for a Priest before I go anywhere near it."
+          - voices: [devoted]
+            say: "If you are going after {monster:1112}, I will go too, and I will not leave the second floor before you do."
+          - voices: [hearty]
+            say: "{monster:1112} is supposed to hit like nothing else on the Sunken Ship! I'd love a few rounds with it, just for the training."
+          - voices: [cold-certain]
+            say: "I am going for {monster:1112} on the Sunken Ship's second floor. Anyone who comes, bring potions."
+          - voices: [mercenary]
+            say: "Two hundred thousand zeny for a {monster:1112} card, if anyone ever gets one."
+          - voices: [direct]
+            say: "Who wants to go after {monster:1112} on the Sunken Ship with me?"
+          - voices: [gloomy]
+            say: "{monster:1112} hits harder than anything on the Sunken Ship. It'll kill me first."
+          - voices: [precise]
+            say: "{monster:1112} comes back about two hours after it dies, so if you're hunting it on the Sunken Ship, note the time when someone kills it."
+
+  # How the Sunken Ship came: a derelict drifted into the harbour, the dead walking inside, and exploration teams go
+  # in now (rA cities/alberta.txt:177-194); the team's sign-up stands at the north docks (rA cities/alberta.txt:243).
+  - id: alberta.town.ship-story
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [alberta] }
+      place.features: { all: [harbour] }
+    beats:
+      - who: a
+        say:
+          - "Did you know the Sunken Ship drifted into Alberta's harbour by itself, with nobody alive on board? People here still talk about the ones who went looking for survivors."
+          - voices: [grand]
+            say: "They say the Sunken Ship drifted into this very harbour with its dead crew still walking about inside, and I will see every one of them put to rest before I leave!"
+          - voices: [shy]
+            say: "Is it true the Sunken Ship just drifted in by itself, with nobody alive on it? I, um, don't think I want to go anymore."
+          - voices: [ominous]
+            say: ["Isn't it a lovely story? The ship drifted in with its crew dead, and they still walk the decks!", "The exploration team at the north docks will take you out for a small fee, if you'd like to meet them."]
+          - voices: [cold-certain]
+            say: ["The ship drifted into this harbour with its crew dead, and they still walk aboard.", "Bring Holy Water with you if you go aboard."]
+          - voices: [sarcastic]
+            say: ["A ship of walking dead drifted into the harbour, and Alberta sells trips out to it.", "I really do love this town."]
+          - voices: [gentle]
+            say: "It's only a story, I know, but I'm glad the people who went aboard looking for survivors all made it back out. I think I'd have been far too frightened to go."
+
+  # On the ship moored at the north docks (alberta 190,173), a man swaps ten Jellopy for a Red Potion or three for a
+  # Carrot (rA cities/alberta.txt:281-380). A shop pays 3 zeny a Jellopy (item_db: buy 6).
+  - id: alberta.town.jellopy-trade
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [alberta] }
+      place.features: { all: [harbour] }
+    beats:
+      - who: a
+        say:
+          - ["If you're carrying a lot of {item:909}, don't sell it to a shop.", "The man on the ship moored at the north docks swaps ten of them for a {item:501}, which would cost you fifty zeny at a shop."]
+          - voices: [precise]
+            say: ["If you've got {item:909}, count it before you sell it to a shop.", "Ten of them buy a {item:501} from the man on the docked ship.", "Three buy a {item:515} there, and a shop pays only thirty zeny for ten."]
+          - voices: [teasing]
+            say: ["Who here has a bag full of {item:909} they've been too embarrassed to sell?", "The man on the docked ship swaps ten of them for a {item:501}, so nobody has to know."]
+          - voices: [mercenary]
+            say: "Four zeny each for your {item:909}. That beats any shop in Alberta."
+          - voices: [indifferent]
+            say: "The man on the docked ship swaps {item:909} for {item:501}, if you care."
+          - voices: [cold-certain]
+            say: ["Ten {item:909} buy one {item:501} on the docked ship.", "I never sell them to a shop."]
+          - voices: [arrogant]
+            say: "Selling {item:909} to a shop when the docked ship trades potions for it is foolish."
+          - voices: [vain]
+            say: "Trading {item:909} on the docked ship is beneath someone like me. Imagine being seen carrying a bag of that around!"
+
+  # The inn at the north end (65,233): a full rest for 5,000 zeny (rA merchants/inn.txt:66-69, F_InnMaid). The
+  # plaza's benches were seen in the test world.
+  - id: alberta.town.inn
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [alberta] }
+      place.features: { all: [inn] }
+    beats:
+      - who: a
+        say:
+          - "The inn at the north end wants five thousand zeny to let you rest. It heals you all the way, I know, but a bench in the plaza does the same if you're patient."
+          - voices: [proud]
+            say: "I do not pay five thousand zeny at the inn for something I can do sitting down. I recover on my own."
+          - voices: [caretaker]
+            say: "If you're worn out, go up to the inn at the north end and pay for a proper rest. It's five thousand zeny, and you need the rest more than you need the zeny."
+          - voices: [mercenary]
+            say: "Pay for my room at the inn, and I'll hunt with you all of tomorrow."
+          - voices: [indifferent]
+            say: "The inn's at the north end, if you want it. I just sit down outside."
+          - voices: [gloomy]
+            say: "Resting at the inn won't help. I'll be hurt again before I reach the gate."
+          - voices: [polite-contempt]
+            say: "The inn charges five thousand zeny to rest. I am sure the beds are lined with gold."
+          - voices: [devoted]
+            say: "If you want to rest at the inn, I will wait outside until you are done. Take as long as you need."
+          - voices: [direct]
+            say: "After a long hunt, the inn's five thousand zeny is money well spent."
+          - voices: [sarcastic]
+            say: "Paying the inn five thousand zeny for a lie-down sounds perfectly reasonable to me."
+          - voices: [cold-certain]
+            say: "I save at the inn at the north end, not at a Kafra."
+          - voices: [arrogant]
+            say: "Five thousand zeny for a bed at the inn is absurd when sitting down costs nothing."
+
+  # The only land gate, in the north-west (15,234), opens onto pay_fild03, the Payon forest, where Willows live
+  # (rA warps/cities/alberta.txt:17; mobs/fields/payon.txt:51-54).
+  - id: alberta.town.west-gate
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [alberta] }
+      place.features: { all: [harbour] }
+    beats:
+      - who: a
+        say:
+          - "The gate up in the north-west corner opens straight onto the forest road to Payon. I like that walk more than paying a Kafra to skip it."
+          - voices: [caretaker]
+            say: "If you're walking to Payon, save with the Kafra by the north-west gate first, please. It's a long way back from the forest if anything goes wrong."
+          - voices: [verdict]
+            say: "If you are walking to Payon, take the north-west gate and keep to the forest road."
+          - voices: [direct]
+            say: "I'm walking to Payon through the north-west gate and the forest."
+          - voices: [gloomy]
+            say: "Whenever I leave by the north-west gate, a {monster:1010} is waiting."
+          - voices: [eager]
+            say: "Is the forest past the north-west gate the one on the way to Payon? Is there a {monster:1010} or two in it? Does anyone want to go and look?"
+          - voices: [mean]
+            say: "Half the people walking out the north-west gate can't even kill a {monster:1010}."
+          - voices: [polite-contempt]
+            say: "The forest past the north-west gate is lovely, I'm told, if one doesn't mind a {monster:1010} or two."
+          - voices: [sarcastic]
+            say: "Walking past a forest full of {monster:1010}s all the way to Payon sounds lovely."
+
+  # The walk-on ships at the north docks: warps at 170,170, 178,165 and 209,173 lead aboard (alb_ship) (rA
+  # warps/cities/alberta.txt:19-21; towns.md, harbour row); a ship's gangway seen in the test world.
+  - id: alberta.town.walk-on-ships
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [alberta] }
+      place.features: { all: [harbour] }
+    beats:
+      - who: a
+        say:
+          - "Have you been up on the ships at the north docks? You can walk right aboard and look around, and nobody stops you."
+          - voices: [easy]
+            say: "The ships at the north docks are open to anyone, so I go and sit on a deck when I want some peace. Nobody asks me to do anything up there."
+          - voices: [blunt]
+            say: "Look, if you've been wondering whether you're allowed on the ships at the north docks, you are. Just walk up the gangway."
+          - voices: [gloomy]
+            say: ["Ships that never leave the north docks suit me.", "Any ship I sailed on would sink."]
+          - voices: [sarcastic]
+            say: ["Alberta lets anyone walk onto the ships at the north docks, and they never go anywhere.", "It really does spoil its visitors."]
+          - voices: [ominous]
+            say: "Did you know the ships at the north docks never sail? It's so quiet aboard. You could lose someone up there for days!"
+
+  # Few shops for a port: most trade passes between bigger towns (towns.md, Alberta, people and culture; IWC, likely),
+  # said as an opinion.
+  - id: alberta.town.few-shops
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [alberta] }
+      place.features: { all: [harbour] }
+    beats:
+      - who: a
+        say:
+          - "For a port, Alberta has surprisingly few shops. I thought there'd be all sorts of things for sale, with ships coming in from so far away."
+          - voices: [courteous]
+            say: "I'm afraid you won't find much for sale in Alberta, for all its ships. If you need something in particular, I would buy it in another town before your next visit."
+          - voices: [vain]
+            say: "Not one shop in this whole port sells a hat good enough for me, I'm sure of it. Someone should open one, and I'd be their first customer!"
+          - voices: [mercenary]
+            say: "There aren't many shops here. Tell me what you need, and what you'll pay."
+          - voices: [cutting]
+            say: "For a port with this many ships, Alberta sells remarkably little."
+          - voices: [polite-contempt]
+            say: "There are so few shops for a port this size, my dear. I suppose the ships take everything worth buying."
+          - voices: [mean]
+            say: "This port has hardly any shops and far too many people standing around in it."
+
+  # How Alberta looks: blue roofs and palm trees, seen in the test world on 2026-12-10 (recordings/batch2-1e/:
+  # alberta-inn.jpg, alberta-merchant-guild.jpg, alberta-plaza.jpg).
+  - id: alberta.town.looks
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [alberta] }
+    beats:
+      - who: a
+        say:
+          - "I like how Alberta looks, with the blue roofs and the palm trees all over town. It feels more like somewhere you'd come to rest than somewhere you'd come to hunt."
+          - voices: [shy]
+            say: "Um, I really like the blue roofs here. Is that a strange thing to say about a town?"
+          - voices: [indifferent]
+            say: "The roofs in Alberta are blue. I don't know why, and I've never thought to ask."
+          - voices: [mean]
+            say: "This town looks far too pleased with itself, with its blue roofs and palm trees."
+
+  # ---- The Central Plaza, where the crowd stands ----
+
+  # A Kafra teleport to Alberta lands at 117,56, the middle of the plaza (rA kafras/functions_kafras.txt:313).
+  - id: alberta.plaza.warp-landing
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [alberta] }
+      place.district: { any: [Central Plaza] }
+    beats:
+      - who: a
+        say:
+          - "I'm going to stand off to the side. Anyone who pays a Kafra to come to Alberta lands right in the middle of this plaza, and I don't want to be in the way."
+          - voices: [teasing]
+            say: "Anyone standing in the middle of this plaza is asking for a Kafra warp to land on their toes, right?"
+          - voices: [easy]
+            say: "Why walk through a whole forest to get to Alberta, when a Kafra will drop you right here in the plaza?"
+          - voices: [direct]
+            say: "I stand to the side, because people warp into the middle here."
+          - voices: [mean]
+            say: "Everyone who warps in here stands in the middle of the plaza like they own it."
+          - voices: [polite-contempt]
+            say: "People do arrive in the middle of this plaza by Kafra, looking so pleased with themselves. It is rather sweet."
+          - voices: [sarcastic]
+            say: "Standing right where the Kafra warps people in is such a relaxing way to wait."
+
+  # The guide beside the Kafra (120,60) marks places on the minimap, the Merchant Guild in red (rA
+  # pre-re/guides/guides_alberta.txt:56-64,159: viewpoint 33,41, colour 0xFF0000); seen in the test world.
+  - id: alberta.plaza.guide
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [alberta] }
+      place.district: { any: [Central Plaza] }
+      place.features: { all: [inn] }
+    beats:
+      - who: a
+        say:
+          - "If you ask the guide by the Kafra, the Merchant Guild comes up as a red mark down in the south-west corner of your map. It's the easiest way to find it the first time."
+          - voices: [gentle]
+            say: "If anyone's looking for the Merchant Guild, the guide next to the Kafra can mark it on your map. It's a long way down in the corner."
+          - voices: [courteous]
+            say: "I'm afraid I'm no good with directions, but the guide by the Kafra will mark the guild, the shops and the inn on your map. The guide knows this town better than I do."
+          - voices: [indifferent]
+            say: "The guide by the Kafra marks things on your map. I know where I'm going."
+          - voices: [cutting]
+            say: "Without the guide's red mark, nobody would ever find the Merchant Guild in that corner."
+          - voices: [arrogant]
+            say: "The Merchant Guild belongs in the middle of town, not tucked away in the south-west corner."
+
+  # The plaza's flower beds and benches, seen in the test world on 2026-12-10 (recordings/batch2-1e/alberta-plaza.jpg).
+  - id: alberta.plaza.benches
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [alberta] }
+      place.district: { any: [Central Plaza] }
+    beats:
+      - who: a
+        say:
+          - "The benches round the flower beds are my favourite place in Alberta to rest my feet. I could sit here half the day and not notice."
+          - voices: [gentle]
+            say: "Would you like to sit down for a while? The benches here by the flowers are a nice place to rest, and I don't mind the company."
+          - voices: [vain]
+            say: "Have you noticed how lovely the flower beds look when someone stands beside them? Someone like me, I mean. You may stay and look, I don't mind!"
+          - voices: [gloomy]
+            say: "I'll sit on one of these benches. Nobody's going to come looking for me."
+          - voices: [sarcastic]
+            say: "Some flower beds are exactly what I need to look at before a dungeon."
+          - voices: [mean]
+            say: "Whoever planted these flower beds wasted space that could have held more benches."
+          - voices: [polite-contempt]
+            say: "The flower beds here are so pretty. Someone clearly cared about them far more than about the rest of Alberta."
+
+  # The weapon shop's door is at 117,38, just south of the plaza (rA warps/cities/alberta.txt:18; guides: "the
+  # southern end of Alberta").
+  - id: alberta.plaza.weapon-shop
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [alberta] }
+      place.district: { any: [Central Plaza] }
+    beats:
+      - who: a
+        say:
+          - "If you're after a new weapon, the shop's just south of the plaza, down at the bottom end of town. It's a short walk from here."
+          - voices: [blunt]
+            say: "Look, if your weapon is falling apart, the shop is a short walk south of here, so just go."
+          - voices: [hearty]
+            say: "If anyone needs a new sword, the weapon shop's right down south of the plaza! I'll walk you there and help you pick one!"
+          - voices: [direct]
+            say: "Does the weapon shop south of here sell anything worth buying at my level?"
+          - voices: [mercenary]
+            say: "The shop south of here charges full price. I'll find you something cheaper, for a cut."
+          - voices: [arrogant]
+            say: "Nothing in the weapon shop south of here beats what a good Blacksmith can forge."
+
+  # From the plaza (117,56): the north docks (190,151) lie north-east, the east quay (x 245) east, the Merchant Guild
+  # (33,42) in the south-west corner, the inn (65,233) at the north end; the Amatsu captain stands on the quay
+  # (245,93) (towns.md, Alberta features).
+  - id: alberta.plaza.directions
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [alberta] }
+      place.district: { any: [Central Plaza] }
+      place.features: { all: [harbour, inn] }
+    beats:
+      - who: a
+        say:
+          - ["Alberta's easy to get around once you know this plaza is the middle of it.", "The north docks are up to the north-east, the Merchant Guild's down in the south-west corner, and the inn is all the way at the north end."]
+          - voices: [precise]
+            say: "The north docks are north-east of the plaza and the east quay is east. If you want a ship to Amatsu, it's the quay, not the docks."
+          - voices: [devoted]
+            say: "I will walk you to the docks, if you do not know the way. It is no trouble."
+          - voices: [cold-certain]
+            say: "The docks are north-east of this plaza, and I go there next for the Sunken Ship."
+          - voices: [mean]
+            say: "Anyone who can't find the docks from here should just follow the smell of fish."
+          - voices: [direct]
+            say: "If you need the docks, they're north-east of here."
+
+  # Quieter than Prontera's fountain: an opinion, and the fork's own layout puts the biggest crowd in Prontera.
+  - id: alberta.plaza.quieter
+    tier: ambient
+    moment: idle
+    reviewed: false
+    elsewhere: prontera
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [alberta] }
+      place.district: { any: [Central Plaza] }
+    beats:
+      - who: a
+        say:
+          - "It's so much quieter here than round Prontera's fountain. You can hear someone talking from the other side of the plaza."
+          - voices: [eager]
+            say: "Is it usually this quiet here? By the fountain in Prontera I can't hear myself think! Do you think people just don't know how nice this plaza is?"
+          - voices: [indifferent]
+            say: "This plaza is quiet enough. I don't mind it either way."
+          - voices: [cutting]
+            say: "Nothing in Alberta draws a crowd, which is why this plaza stays so quiet."
+          - voices: [arrogant]
+            say: "Alberta does not deserve a plaza as pleasant as this one."
+          - voices: [cold-certain]
+            say: "I wait in this plaza. It is the quietest place in Alberta."
+          - voices: [sarcastic]
+            say: "A nice quiet plaza is exactly what a busy port like this needs."
+
+  # ---- Exchanges in Alberta ----
+
+  # The way to the Sunken Ship: the boatman at the north docks for 250 zeny, or the exploration team beside him for
+  # 200 (rA cities/alberta.txt:198-268).
+  - id: alberta.exchange.sunken-ship-way
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [alberta] }
+      place.features: { all: [harbour] }
+    beats:
+      - who: a
+        say:
+          - "How do you get out to the Sunken Ship from here? I've only ever heard people talk about it."
+          - neutral: true
+            say: "Where does the boat for the Sunken Ship leave from?"
+          - voices: [eager]
+            say: "Is it true there's a boat out to the Sunken Ship? Where does it leave from? Is it far?"
+      - who: b
+        wait: 3
+        say:
+          - "There's a boatman at the north docks who'll take you for two hundred and fifty zeny. Or you can pay two hundred to the exploration team standing next to him."
+          - voices: [direct]
+            say: "It's the boatman at the north docks, for two hundred and fifty zeny."
+          - voices: [mercenary]
+            say: "I'd usually charge for that. The boatman at the north docks, two hundred and fifty zeny."
+          - voices: [gloomy]
+            say: "From the north docks, for two hundred and fifty zeny. You won't like it there."
+          - voices: [courteous]
+            say: "The boatman at the north docks will take you, I believe, for two hundred and fifty zeny. I am afraid I have never asked him for a discount."
+      - who: a
+        wait: 3
+        say:
+          - "Then I'd better get some Holy Water ready before I go out there."
+          - neutral: true
+            say: "I'll get some Holy Water ready first, then."
+
+  # A Merchant-family bot changed job at the guild here: a fee of 1,000 zeny, or two payments of 500
+  # (classes.md, Merchant; rA pre-re/jobs/1-1/merchant.txt:294-351). The guild's reason is said in the speaker's words.
+  - id: alberta.exchange.merchant-fee
+    tier: contextual
+    moment: exchange
+    reviewed: false
+    cast:
+      a: { speaker.family: { any: [merchant] } }
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [alberta] }
+    beats:
+      - who: a
+        say:
+          - "This is where I became a Merchant, you know. The guild down in the south-west corner charged me a thousand zeny for the privilege."
+          - neutral: true
+            say: "I changed job at the Merchant Guild here. The fee was a thousand zeny."
+          - voices: [mercenary]
+            say: "The guild here made me a Merchant for a thousand zeny. It was a fair price."
+      - who: b
+        wait: 3
+        say:
+          - "A thousand zeny? I'd have thought they'd pay you to become a Merchant, not the other way round."
+          - voices: [teasing]
+            say: "A thousand zeny just to be allowed to sell things? And here I thought Merchants were the ones who did the charging."
+          - voices: [direct]
+            say: "A thousand zeny? That's a lot for a first job."
+          - voices: [sarcastic]
+            say: "Wow, a thousand zeny to be a Merchant? That must have been a useful lesson."
+          - voices: [indifferent]
+            say: "A thousand zeny? I suppose that's a lot for a Novice."
+      - who: a
+        wait: 3
+        say:
+          - "It's the guild's fee. The way they see it, if you can't earn a thousand zeny, you've no business being a Merchant."
+          - neutral: true
+            say: "That's the fee. The guild expects a Merchant to earn it first."
+
+  # Turtle Island: the sailor at the north end of the east quay (247,122) charges 10,000 zeny
+  # (rA quests/quests_alberta.txt:1202-1205); the Turtle General is deep inside, in the palace (rA
+  # mobs/dungeons/tur_dun.txt:40-42; combat.md, MVPs). A Red Potion costs 50 zeny (item_db).
+  - id: alberta.exchange.turtle-island
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [alberta] }
+      place.features: { all: [harbour] }
+    beats:
+      - who: a
+        say:
+          - "Have you ever thought about paying the sailor on the east quay to take you to Turtle Island? I can't decide if it's worth ten thousand zeny just to have a look."
+          - neutral: true
+            say: "Have you been to Turtle Island? The sailor on the east quay wants ten thousand zeny."
+      - who: b
+        wait: 3
+        say:
+          - "Not yet. I hear the {monster:1312} deep inside is worth the fare, if you take a full party."
+          - voices: [hearty]
+            say: "Not yet! For ten thousand zeny, I hope the ship at least feeds you on the way!"
+          - voices: [devoted]
+            say: "Not yet. If you go, I will go with you, however long {monster:1312} takes."
+          - voices: [precise]
+            say: "Ten thousand zeny is two hundred {item:501} at the Tool Dealer's price, and you'd want most of them on the island anyway."
+          - voices: [cold-certain]
+            say: "Go with a full party, or the {monster:1312} will send you home."
+          - voices: [gloomy]
+            say: "No. I'd spend ten thousand zeny and die on the first floor."
+      - who: a
+        wait: 3
+        say:
+          - "Then let's ask around for a few more people, and stock up before we go."
+          - neutral: true
+            say: "We'll find more people and buy potions first, then."
+
+  # Fresh Fish is sold by the cook's assistant at 167,135 (rA pre-re/merchants/shops.txt:68) and is a food that heals
+  # (item_db, item 579, type Healing).
+  - id: alberta.exchange.fresh-fish
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [alberta] }
+    beats:
+      - who: a
+        say:
+          - "Have you seen the cook's assistant selling {item:579} here in Alberta? I can't work out what anyone does with it."
+          - neutral: true
+            say: "Someone in Alberta sells {item:579}. What is it for?"
+      - who: b
+        wait: 3
+        say:
+          - "Cooking, I think. Somebody who knows recipes could probably do a lot with it."
+          - voices: [hearty]
+            say: "Eat it, of course! Ha ha, what else would you do with a fish?"
+          - voices: [easy]
+            say: "Buy one and eat it, and then you won't have to wonder about it anymore."
+          - voices: [indifferent]
+            say: "You eat it. It heals a little, like any food."
+          - voices: [mean]
+            say: "You eat it. Did you think it was for decoration?"
+      - who: a
+        wait: 3
+        say:
+          - "I suppose I'll buy one and find out."
+          - neutral: true
+            say: "I'll try one, then."

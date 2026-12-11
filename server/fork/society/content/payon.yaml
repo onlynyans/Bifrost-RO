@@ -1,0 +1,684 @@
+# Bifrost fork, living world (spec 01, phase 1e, batch 2): Payon's own lines. Facts from
+# docs/living-world/world/towns.md (Payon) and rAthena at the pinned commit, each sure there unless a comment says
+# otherwise: a highland town in deep forest, built of wood, Korean in style with a large palace (likely); the Central
+# Palace north of the square, open to visitors, where the chief lives and the guard by the door takes a visitor's
+# equipment off (npc/cities/payon.txt:115-127); the Kafra just east of the square; Archer Village up the road off the
+# north edge of town, with the Archer Guild and the way into Payon Cave; forest maps on every side; the TaeKwon Kid job
+# change in town. No Hunter job change here (that is Hugel; only the Hunter maze is in Payon), no sea, river or pond.
+# Bifrost shows falling leaves on Payon, but that is Bifrost's own choice, so no line names them.
+#
+# Places: the town lines need place.town only. The square's lines need the Central Square district. Both of the
+# crowd's spots, round 152,230 and round 152,208, now lie in it (server/fork/towns.mjs gives each spot a Central Square
+# circle), so the bots at either spot say the square's lines as well as the town lines. No bot ever needs the Archer
+# Guild, the Archer test or the Hunter maze (they are second classes and up), so no line tells a listener the way there
+# or coaches them through a test. See town.yaml for how the voices on variants work.
+schema: 1
+cards:
+  # ---- Anywhere in Payon ----
+
+  # Built of wood in deep forest (towns.md, sure); eastern in style (likely).
+  - id: payon.town.wood
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [payon] }
+    beats:
+      - who: a
+        say:
+          - "Does anyone know why Payon builds everything out of wood, even the palace? I suppose with this much forest around, you use what you've got."
+          - voices: [polite-contempt]
+            say: "Everything in Payon is built of wood, even the palace. How charming, in a rustic sort of way."
+          - voices: [indifferent]
+            say: "It's all wood here. I don't mind, I'm only here for the cave."
+          - voices: [sarcastic]
+            say: "Building a whole town out of wood, in the middle of a forest, took real imagination."
+          - voices: [arrogant]
+            say: "Payon builds with its own forest. I would have built it the same way."
+          - voices: [gloomy]
+            say: "All this wood is nice. Someone will set it on fire eventually, though."
+          - voices: [hearty]
+            say: "Everything here's made of wood! Whoever chops it all must be strong as an ox, and I'd love to arm-wrestle them."
+          - voices: [gentle]
+            say: "Do you like it here? I find all the wood very calming, I think. The whole town smells of the forest if you stand still for a moment."
+          - voices: [eager]
+            say: "Is the palace really wood all the way through? Has anyone been inside to check? I keep wanting to knock on a wall and listen!"
+
+  # The chief's account of Payon: self-sufficient for as long as its history goes, its own ways, its people training as
+  # Archers and Hunters; Prontera later sent envoys, troops, Kafras and guards (npc/cities/payon.txt:862-890), sure as
+  # a script fact.
+  - id: payon.town.history
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [payon] }
+    beats:
+      - who: a
+        say:
+          - "Payon looked after itself for a long time before the kingdom sent anyone out here, Kafras included. You can still tell, I think. People here do things their own way."
+          - voices: [cold-certain]
+            say: "Long before the kingdom came, Payon looked after itself, and it still could."
+          - voices: [polite-contempt]
+            say: "How generous of the kingdom to send Payon guards, after it had managed perfectly well alone."
+          - voices: [cutting]
+            say: "Payon got its Kafras late, and it managed perfectly well without them for years."
+          - voices: [arrogant]
+            say: "The kingdom likes to think it made Payon. It did not; Payon ran itself long before."
+          - voices: [direct]
+            say: "Ask the chief about Payon sometime. This town trains its own Archers and Hunters."
+          - voices: [courteous]
+            say: "I'm afraid I admire Payon a great deal, if you'll forgive me saying so. It managed on its own for so long, and it still lets any stranger walk into its palace."
+          - voices: [grand]
+            say: "Payon stood on its own long before the kingdom ever reached it! Somebody ought to write that down properly, so I am going to ask the chief about it myself."
+
+  # Archer Village (pay_arche), with the Archer Guild, up the road from the north edge of town (payon 228,330), sure. The
+  # village has its own Kafra (55,123) and Tool Shop (71,156), and the way into Payon Cave (towns.md, sure); an NPC shop
+  # sells at the item's own price wherever it stands (rA shops.txt, -1 prices).
+  - id: payon.town.archer-guild
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [payon] }
+    beats:
+      - who: a
+        say:
+          - "If you're looking for the Archer Guild, it isn't in Payon itself. Take the road out of the north side of town, up to {map:pay_arche}."
+          - neutral: true
+            say: "The Archer Guild is in {map:pay_arche}, up the road from the north side of town."
+          - voices: [direct]
+            say: "If you need the Archer Guild, it's up the north road in {map:pay_arche}."
+          - voices: [mercenary]
+            say: "{map:pay_arche} has its own Tool Shop at the same prices, so I buy up there."
+          - voices: [caretaker]
+            say: "Anyone walking up to {map:pay_arche}, save with the Kafra up there first, please, so you wake up near the cave if it goes badly."
+          - voices: [shy]
+            say: "If anybody's looking for the Archer Guild, it's up in {map:pay_arche}, not in town. Sorry, I hope that's, um, useful to someone."
+          - voices: [verdict]
+            say: "Putting the Archer Guild up in {map:pay_arche} was a mistake. It's a long walk for a Novice."
+
+  # Most exits of Payon lead through forest maps (pay_fild01, pay_fild08 and on; towns.md "forest round the town",
+  # likely); the west exit is a guild map and the north road leads to Archer Village, so the lines say "most ways out".
+  # Payon's Kafras teleport (writer brief, sure). Wolves on pay_fild02 (rA mobs/fields/payon.txt).
+  - id: payon.town.forest-roads
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [payon] }
+    beats:
+      - who: a
+        say:
+          - "Most ways out of Payon, it's forest for a good long while before it turns into anything else. If you're bad with directions, find someone to walk with."
+          - voices: [cold-certain]
+            say: "The forest round Payon goes on for several maps. Know your route first."
+          - voices: [indifferent]
+            say: "It's forest most ways out of here. I don't mind, I walk it anyway."
+          - voices: [sarcastic]
+            say: ["Lovely, several more maps of forest before I get anywhere.", "At least a Butterfly Wing gets me home if I lose the road."]
+          - voices: [gloomy]
+            say: "I'll save at the Kafra first. I won't find my way back through that forest."
+          - voices: [direct]
+            say: "Most roads out go through forest. Use the Kafra if you're in a hurry."
+          - voices: [mercenary]
+            say: "Paying the Kafra costs less than the hours I'd lose walking through that forest."
+          - voices: [easy]
+            say: "Finding my own way through all that forest sounds like a lot of work. I'll just wait until somebody I know is going my way and follow them."
+          - voices: [ominous]
+            say: "Do stay on the road in the forest, won't you? People who wander off it tend to meet the {monster:1013} packs before they meet anyone helpful."
+          - voices: [devoted]
+            say: "If you are going out through the forest, I will walk with you as far as the next town. I know the way, and I do not mind the walk."
+          - voices: [caretaker]
+            say: "If you're heading into the forest, tell someone which way you're going, please. People get turned around out there, and somebody should know where to look."
+
+  # The cave's undead were mostly Payon's own people once (the Monster Scholar, npc/cities/payon.txt:301-330), and long
+  # ago poor families laid their dead in the cave (the Lady, payon.txt:33-58): sure as script facts, said as what
+  # people here say. Zombies on the cave's first floor (pay_dun00).
+  - id: payon.town.cave-dead
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [payon] }
+    beats:
+      - who: a
+        say:
+          - "People here say most of the undead in the cave were Payon folk once, from back when the town was poor. I try not to think about that while I'm down there."
+          - voices: [polite-contempt]
+            say: "Do mind your manners in the cave, my dear. They say the {monster:1015}s were townspeople once."
+          - voices: [sarcastic]
+            say: "Hunting in a cave full of Payon's own great-grandparents sounds perfectly normal to me."
+          - voices: [cutting]
+            say: "Treating the cave as a training ground is a bit much, when it holds Payon's own dead."
+          - voices: [gloomy]
+            say: "The cave's dead lived in Payon once. I'll think about it all day down there."
+          - voices: [mean]
+            say: "I don't care who the {monster:1015}s used to be. They're in my way now."
+          - voices: [ominous]
+            say: "They say the poor families of Payon laid their dead in the cave, long ago. It explains the {monster:1015}s rather nicely, doesn't it?"
+          - voices: [gentle]
+            say: "The dead in the cave were people from this town, long ago, they say. I'm sorry, it isn't a cheerful thing to say. I just think of it whenever I go down."
+          - voices: [precise]
+            say: "If you're going down for the {monster:1015}s, they're on the first floor with the {monster:1076}s. Bring something holy, they take a lot more from it."
+
+  # Moonlight Flower on the cave's fifth floor (pay_dun04), back an hour after she dies, plus up to ten minutes; her
+  # card makes you walk faster (combat.md, sure) and drops at 0.01% (pre-re mob_db 1150). Nine Tails on the fourth and fifth floors (rA mobs/dungeons/pay_dun.txt).
+  - id: payon.town.moonlight
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [payon] }
+    beats:
+      - who: a
+        say:
+          - "Is anyone going down to the bottom of the cave for {monster:1150}? I'd much rather look for her with a few other people than on my own."
+          - voices: [cold-certain]
+            say: "{monster:1150} is on the fifth floor. I will find her before anyone else does."
+          - voices: [indifferent]
+            say: "{monster:1150}'s card would be nice, but it isn't worth a whole day to me."
+          - voices: [gloomy]
+            say: "{monster:1150}'s card drops one time in ten thousand. I don't expect to ever see one."
+          - voices: [mean]
+            say: "Nobody follows me down to {monster:1150}. I'm not splitting that card with anyone."
+          - voices: [direct]
+            say: "Who's coming after {monster:1150}? I'm leaving in a few minutes."
+          - voices: [mercenary]
+            say: "Two thousand zeny, and I'll come down for {monster:1150} with you."
+          - voices: [vain]
+            say: "Everyone wants {monster:1150}'s card so they can walk faster, but I walk beautifully already. I only go down there so people can watch me do it!"
+          - voices: [eager]
+            say: "Who's going down for {monster:1150}? Is she really right at the bottom of the cave? Can I come if I promise to stay at the back?"
+          - voices: [blunt]
+            say: "I'm not going after {monster:1150} without a Priest. The {monster:1180}s on that floor hit far too hard for that."
+          - voices: [devoted]
+            say: "If you look for {monster:1150} on the fifth floor, I will search the other half of it for you. She wanders, so she is easier to find with two of us looking."
+
+  # Eddga, the tiger, on Payon Field 11 (pay_fild11), an MVP back two hours after it dies (combat.md, sure); tigers in the
+  # forests round Payon are the town's rumour (towns.md, likely).
+  - id: payon.town.tiger
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [payon] }
+    beats:
+      - who: a
+        say:
+          - "If you're hunting out in {map:pay_fild11}, watch out for {monster:1115}. It's a huge tiger, and nobody I know would fight it alone."
+          - voices: [cold-certain]
+            say: "{monster:1115} is in {map:pay_fild11}. You do not fight it alone."
+          - voices: [sarcastic]
+            say: ["Fighting {monster:1115} alone in {map:pay_fild11} sounds like such a relaxing afternoon.", "Take a party, it's a huge tiger."]
+          - voices: [cutting]
+            say: "Most parties that go after {monster:1115} bring far too few Priests for a fight that long."
+          - voices: [arrogant]
+            say: "{monster:1115} should be left to full parties, not to Hunters hoping for a lucky card."
+          - voices: [gloomy]
+            say: "{monster:1115} will find me in {map:pay_fild11} before I ever find it."
+          - voices: [mercenary]
+            say: "{monster:1115}'s card is worth a fortune, and I want it far more than the experience."
+          - voices: [hearty]
+            say: "Who's coming out to {map:pay_fild11} for {monster:1115}? A huge tiger sounds like a proper workout, and dinner's on me after!"
+          - voices: [proud]
+            say: "I will fight {monster:1115} when I have a party worth bringing, and not one day sooner."
+          - voices: [ominous]
+            say: "Oh, {monster:1115} is lovely, as long as it's chewing on someone else. If anyone goes out to it, do let me come and watch from the back."
+
+  # The Tool Dealer standing in the street in the south of town (payon 159,96) sells Arrows, Red Potions, Concentration
+  # Potions, Fly Wings and Butterfly Wings (npc/merchants/shops.txt:238), sure. NPC shops sell at the item's own price,
+  # so his arrows cost what they cost anywhere.
+  - id: payon.town.arrows
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [payon] }
+    beats:
+      - who: a
+        say:
+          - "If anyone needs arrows, the dealer standing out in the street at the south end of town sells them. You don't even have to go into a shop."
+          - voices: [cold-certain]
+            say: "If you use arrows, buy them from the dealer in the south street before you leave."
+          - voices: [indifferent]
+            say: "There's an arrow dealer down south, if that's what you're after."
+          - voices: [cutting]
+            say: "Half the Hunters in Payon carry far more arrows than any hunt could use."
+          - voices: [mean]
+            say: "If you're short of arrows, bother the dealer at the south end, not me."
+          - voices: [direct]
+            say: "If you need arrows, they're sold in the street at the south end."
+          - voices: [mercenary]
+            say: "Arrows are one zeny each from the street dealer, easily the best bargain in Payon."
+          - voices: [precise]
+            say: "The street dealer at the south end sells plain arrows, Red Potions, Concentration Potions and both kinds of wing. For anything else, you'll want the tool shop indoors."
+          - voices: [teasing]
+            say: "Whose turn is it to run out of arrows halfway to the cave? The dealer down south sells them, so buy plenty, all right?"
+          - voices: [blunt]
+            say: "I wish the arrow dealer stood somewhere central. The south end is a long walk from everything."
+
+  # The TaeKwon Kid job change, outdoors in Payon (payon 157,141; classes.md, sure); they fight without weapons, with
+  # kicks (classes.md, likely).
+  - id: payon.town.taekwon
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [payon] }
+    beats:
+      - who: a
+        say:
+          - "Have you seen the TaeKwon kids around town? They change job right here in Payon, and they fight with nothing but their feet."
+          - voices: [polite-contempt]
+            say: "The TaeKwon children kick rather well, I must say. Better than several Knights I could name."
+          - voices: [indifferent]
+            say: "The TaeKwon kids change job here. I've never needed to know more than that."
+          - voices: [sarcastic]
+            say: ["Nothing but their feet to fight with? I'm sure the TaeKwon kids know best.", "They do seem to manage it, somehow."]
+          - voices: [arrogant]
+            say: "Fighting with kicks alone is a fine trick for children and no way to clear a dungeon."
+          - voices: [mean]
+            say: "Somebody should hand those TaeKwon kids a proper weapon. They kick everything they see."
+          - voices: [eager]
+            say: "Do the TaeKwon kids really never use a weapon? How do they fight a {monster:1015} with just their feet?"
+          - voices: [easy]
+            say: "Fighting with just your feet sounds like a lot of effort. The TaeKwon kids can have it, and I'll keep standing at the back where it's comfortable."
+          - voices: [teasing]
+            say: "Have you watched the TaeKwon kids kick a {monster:1002}? Do you think you could do it without falling over?"
+
+  # Every Hunter, Sniper, Bard, Clown, Dancer and Gypsy was an Archer first. The Archer test wants Willow trunks,
+  # graded 5, 3, 2 and 1 points, and 25 points to pass (npc/pre-re/jobs/1-1/archer.txt:139-242; classes.md), sure. A
+  # Willow drops the best trunk at 10% (pre-re mob_db 1010, Tree_Of_Archer_1). Said as the speaker's memory of its test.
+  - id: payon.town.archer-test
+    tier: contextual
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.family: { any: [archer] } }
+    needs:
+      place.town: { any: [payon] }
+    beats:
+      - who: a
+        say:
+          - "Coming back to Payon reminds me of the Archer test, hunting {monster:1010}s for their trunks until I'd scored enough to pass. I was proud of that bag of wood."
+          - voices: [hearty]
+            say: "Remember the Archer test? Smacking {monster:1010}s for trunks until your arms ached! Best training I ever had, and I still miss it a bit."
+          - voices: [precise]
+            say: "The Archer test counted five points for the best trunk and one for the plainest, and I needed twenty-five, with the best kind dropping about one time in ten."
+          - voices: [gloomy]
+            say: "The best Archer test trunks drop one time in ten. I mostly got plain ones."
+          - voices: [direct]
+            say: "I hunted far more {monster:1010}s for the Archer test than I'd expected."
+
+  # The Hunter test: the guild is in Hugel, the maze in Payon; three minutes, only the marked monsters may die, and a
+  # trap or a puddle fails you (classes.md, sure). Snipers were Hunters first.
+  - id: payon.town.hunter-maze
+    tier: contextual
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Hunter, Sniper] } }
+    needs:
+      place.town: { any: [payon] }
+    beats:
+      - who: a
+        say:
+          - "The Hunter test sent me from Hugel back to Payon for the maze, where you get three minutes and may only kill the monsters they've marked. I still dream about it."
+          - voices: [verdict]
+            say: "The Hunter maze here is fair. Three minutes is plenty, if you only hit the marked monsters and keep out of the puddles."
+          - voices: [cold-certain]
+            say: "I finished the maze inside three minutes, and I killed only the marked monsters."
+
+  # Reborn archers: the Valkyrie takes them with no zeny and sends them as High Novices to their first job's town,
+  # Payon (classes.md, Rebirth, sure), and the Archer Guild is up the road in Archer Village, past the cave entrance at
+  # the village's west end (towns.md, sure). The job change with no test is Morroc's line (the Thief Guide), not Payon's.
+  - id: payon.town.reborn
+    tier: contextual
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.family: { any: [archer] }, speaker.reborn: true }
+    needs:
+      place.town: { any: [payon] }
+    beats:
+      - who: a
+        say:
+          - "After my rebirth I walked up to {map:pay_arche} as a High Novice, without a single zeny, and asked the Archer Guild to take me back."
+          - voices: [gloomy]
+            say: "The road up to {map:pay_arche} felt twice as long when I was a High Novice."
+
+  # ---- The Central Square, before the palace ----
+
+  # The Guardsman by the palace door (payon 158,246) takes off the equipment of anyone within three cells of him, with the
+  # palace's rule that visitors behave (npc/cities/payon.txt:115-127, `nude`), sure; seen in the test world 2026-12-10
+  # (recordings/batch2-1e/payon-palace-door.jpg).
+  - id: payon.square.guard
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [payon] }
+      place.district: { any: [Central Square] }
+    beats:
+      - who: a
+        say:
+          - "Careful if you walk up to the palace door. The guard there takes all your equipment off you before you go in, and then you're stuck in the square putting it all back on."
+          - voices: [sarcastic]
+            say: ["Nothing says welcome like a palace guard taking off everything a visitor wears.", "Keep a few steps back from the door if you'd rather stay dressed."]
+          - voices: [direct]
+            say: "Don't stand by the palace guard. He takes your equipment off."
+          - voices: [cutting]
+            say: "Taking every visitor's armor off at the door is a silly rule for a palace open to all."
+          - voices: [polite-contempt]
+            say: "How thorough of the palace guard to take every visitor's armor off. Do keep your distance, won't you?"
+          - voices: [teasing]
+            say: "Bet you a hundred zeny the next Knight who walks up to the palace door comes back holding his armor in his arms. Want to stay and watch?"
+          - voices: [caretaker]
+            say: "Don't wander up to the palace door in your good armor, all right? The guard takes everything off you, and you'll waste ten minutes putting it back on."
+          - voices: [verdict]
+            say: "Keep your distance from the palace door. The guard takes off everything you're wearing once you're within a few steps of him."
+
+  # The palace is open to visitors who behave (the guard, payon.txt:115-127); the chief is inside (payon_in03, towns.md).
+  - id: payon.square.chief
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [payon] }
+      place.district: { any: [Central Square] }
+    beats:
+      - who: a
+        say:
+          - "Has anyone here been in to see the chief? The palace is open to anyone, as long as they behave themselves once they're inside."
+          - voices: [arrogant]
+            say: "The chief lets any stranger into his palace. I would never be so careless."
+          - voices: [polite-contempt]
+            say: "The chief receives absolutely anyone, which is very gracious of him, given some of the visitors."
+          - voices: [cold-certain]
+            say: "The chief is inside, and anyone may see him. Behave once you are in."
+          - voices: [courteous]
+            say: "If you go in to see the chief, please do mind your manners, as the guard asks. It is very generous of them to let strangers in at all."
+          - voices: [grand]
+            say: "Anyone visiting Payon ought to pay their respects to the chief, and I will tell every traveller in this square so! Come along, the door is just up there."
+          - voices: [proud]
+            say: "I will not let a guard take my armor off at the door, not even for the chief."
+
+  # Payon's second Kafra stands at 175,226, east of the square's centre (server/bots/errands.mjs; npc/kafras/kafras.txt:203),
+  # sure; the other is at 181,104 in the south.
+  - id: payon.square.kafra
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [payon] }
+      place.district: { any: [Central Square] }
+    beats:
+      - who: a
+        say:
+          - "There's a Kafra just east of the square, if you need one. It's a lot closer than walking all the way down to the one in the south."
+          - neutral: true
+            say: "If you need the Kafra, she's just east of the square."
+          - voices: [direct]
+            say: "The Kafra just east of here is closer than the southern one."
+          - voices: [mean]
+            say: "Only a fool walks to the south Kafra. There's one right east of the square."
+          - voices: [mercenary]
+            say: "Storage costs sixty zeny at both Kafras in town, so I use whichever is nearer."
+          - voices: [indifferent]
+            say: "I use the Kafra east of the square. It's closer."
+          - voices: [gentle]
+            say: "If anyone's looking for the Kafra, she's just east of the square, only a few steps away. I hope that saves somebody the long walk south."
+          - voices: [courteous]
+            say: "If it's the Kafra you need, she's just east of the square. The one in the south is perfectly good as well, of course, but this one is closer."
+
+  # The square: stone paving between lawns, with trees, seen in the test world 2026-12-10
+  # (recordings/batch2-1e/payon-square.jpg).
+  - id: payon.square.lawns
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [payon] }
+      place.district: { any: [Central Square] }
+    beats:
+      - who: a
+        say:
+          - "The grass in this square is much nicer to sit on than the paving. Anyone who's waiting around might as well use it."
+          - voices: [gloomy]
+            say: "I'll sit on the grass. The cave won't go any better if I hurry."
+          - voices: [indifferent]
+            say: "I'm waiting here a while, so I'll sit wherever there's room."
+          - voices: [mean]
+            say: "Whoever laid this paving never sat on it, I can tell you that."
+          - voices: [arrogant]
+            say: "Sitting on the paving when there is grass right here makes very little sense."
+          - voices: [easy]
+            say: "Why stand on the paving when there's grass right here? I'm sitting down for a while, and nothing out there is in a hurry."
+          - voices: [devoted]
+            say: "If anyone wants to rest on the grass, I will stand here and keep watch over the square for them."
+
+  # The Monster Scholar of the kingdom's monster research, at 132,235, just west of the square, studies the cave's
+  # undead (npc/cities/payon.txt:301-330), sure.
+  - id: payon.square.scholar
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [payon] }
+      place.district: { any: [Central Square] }
+    beats:
+      - who: a
+        say:
+          - "There's a scholar just west of the square who studies the monsters from the cave. If you've got questions about the undead down there, that's who to ask."
+          - voices: [cutting]
+            say: "Going down into the cave without asking the scholar west of here first is plain laziness."
+          - voices: [direct]
+            say: "There's a monster scholar west of the square. Ask him about the cave."
+          - voices: [arrogant]
+            say: "The scholar west of here is the only person in Payon worth asking about the cave."
+          - voices: [precise]
+            say: "The scholar just west of the square studies the cave's undead for the kingdom. Ask him about them before you go down, if you like knowing what you're fighting."
+          - voices: [shy]
+            say: "If anyone's nervous about the cave, there's a scholar just west of here who knows all about it. S-sorry, that's probably common knowledge."
+
+  # The Royal Kitchen, up behind the palace (door 155,327; towns.md), sure.
+  - id: payon.square.kitchen
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.town: { any: [payon] }
+      place.district: { any: [Central Square] }
+    beats:
+      - who: a
+        say:
+          - "There's a royal kitchen up behind the palace, of all things. I'd love to find out what they cook for the chief in there."
+          - voices: [mercenary]
+            say: "If anyone brings food out of the royal kitchen, I'll pay good zeny for it."
+          - voices: [sarcastic]
+            say: ["A royal kitchen up behind the palace, how very grand.", "I'd trade a week of hunting for one meal out of it."]
+          - voices: [gloomy]
+            say: "Whatever they cook in that royal kitchen, none of it will be for us."
+          - voices: [hearty]
+            say: "There's a royal kitchen right behind the palace! Now that's my kind of building! If anyone works out how to get a meal from it, come and find me first!"
+          - voices: [vain]
+            say: "There's a royal kitchen behind the palace, and I'm sure they'd cook for someone like me if I only asked nicely. Look at me, who could refuse?"
+          - voices: [eager]
+            say: "Has anyone been in the royal kitchen up behind the palace? Do you think they'd let us look? What does the chief even eat?"
+
+  # ---- Exchanges in Payon ----
+
+  # Payon Cave: Skeletons and Zombies on the first floor, Sohee on the fourth, Nine Tails on the fourth and fifth
+  # (rA mobs/dungeons/pay_dun.txt), sure.
+  - id: payon.exchange.cave-floor
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [payon] }
+    beats:
+      - who: a
+        say:
+          - "Are you going down into the cave as well? Which floor are you hunting on?"
+          - neutral: true
+            say: "Which floor of the cave are you hunting on?"
+      - who: b
+        wait: 3
+        say:
+          - "The fourth, for the {monster:1170}s. The experience is good, and they don't hit as hard as the {monster:1180}s further down."
+          - voices: [direct]
+            say: "The fourth floor. The {monster:1170}s are worth the walk."
+          - voices: [indifferent]
+            say: "Whichever floor has nobody on it when I get there."
+          - voices: [gloomy]
+            say: "Probably the fourth. The {monster:1180}s are on that floor too, which I don't like."
+          - voices: [easy]
+            say: "Just the first floor. The {monster:1076}s barely bother me, and it's close to the way out when I get bored."
+          - voices: [precise]
+            say: "The fourth. The {monster:1170}s there are about level thirty, so for me it's quick, and the {monster:1180}s only start crowding in on the fifth."
+      - who: a
+        wait: 3
+        say:
+          - "I'll probably see you down there, then. Shout if you need anything."
+          - neutral: true
+            say: "I might see you down there, then."
+
+  # Payon's weapon shop sells seven bows, from a plain Bow up to the Hunter Bow (item 1718; npc/merchants/shops.txt:233),
+  # sure. Only Hunters and Snipers can use the Hunter Bow (pre-re item_db_equip 1718), so b never tells a to buy it; a may
+  # be any class and asks out of curiosity, not for a bow of its own.
+  - id: payon.exchange.bows
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7, speaker.job: { any: [Hunter, Sniper] } }
+    needs:
+      place.town: { any: [payon] }
+    beats:
+      - who: a
+        say:
+          - "Is the weapon shop here any good for bows? Payon's meant to be the place for them."
+          - neutral: true
+            say: "Is the weapon shop here any good for bows?"
+      - who: b
+        wait: 3
+        say:
+          - "It's the best place I know for bows. They sell seven kinds in there."
+          - voices: [verdict]
+            say: "It is. The better bows there are worth their price."
+          - voices: [mercenary]
+            say: "It's good. The bows aren't cheap, but any shop buys them back for half."
+          - voices: [direct]
+            say: "Yes. It's the best bow shop I know."
+          - voices: [precise]
+            say: "Yes, it sells seven kinds of bow, from a plain Bow up to the {item:1718}, though only a Hunter can use that last one."
+      - who: a
+        wait: 3
+        say:
+          - "Good to know. I'll remember that the next time someone asks me about bows."
+          - neutral: true
+            say: "Good to know. I'll remember that."
+
+  # The palace: carved wooden doors and a tiled roof, seen in the test world 2026-12-10
+  # (recordings/batch2-1e/payon-palace-door.jpg); Korean in style (towns.md, likely).
+  - id: payon.exchange.palace-look
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [payon] }
+      place.district: { any: [Central Square] }
+    beats:
+      - who: a
+        say:
+          - "Have you ever stopped to look at the palace properly? The doors are all carved wood, under that big tiled roof. Somebody must have spent years on those carvings."
+          - voices: [polite-contempt]
+            say: "Have you ever looked at the palace properly, my dear? Some of us do appreciate real craft."
+      - who: b
+        wait: 3
+        say:
+          - "I have, once or twice. I like the roof best, with all those tiles."
+          - voices: [blunt]
+            say: "It's a building. A nice one, sure, but I'm not standing here staring at it all day."
+          - voices: [indifferent]
+            say: "Not really. I walk past most buildings without looking at them."
+          - voices: [gentle]
+            say: "I have. I think it might be the loveliest building in the kingdom, the roof most of all."
+      - who: a
+        wait: 3
+        say:
+          - "The doors are what I like, anyway. I could look at them for an hour."
+          - voices: [polite-contempt]
+            say: "The doors are the finest part, I find. Do look at them properly some time."
+
+  # Payon Forest east of town (pay_fild08, through the east exit at 267,89): Poring, Willow, Pupa and Spore
+  # (rA mobs/fields/payon.txt), sure.
+  - id: payon.exchange.east-forest
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    needs:
+      place.town: { any: [payon] }
+    beats:
+      - who: a
+        say:
+          - "I'm going out east to {map:pay_fild08} for a bit, if you want to come. It's only {monster:1010}s and {monster:1014}s out there."
+          - neutral: true
+            say: "I'm going out to {map:pay_fild08} for {monster:1010}s and {monster:1014}s. Do you want to come?"
+      - who: b
+        wait: 3
+        say:
+          - "Yes, all right. Something easy sounds good for a change, and I could use the walk."
+          - voices: [hearty]
+            say: "Sure, buddy! Easy hunting and a walk in the forest, that's my kind of day. Lead the way!"
+          - voices: [mean]
+            say: "{monster:1010}s? Go on your own, I've got real things to hunt."
+          - voices: [direct]
+            say: "No, thanks. I'm going to the cave."
+          - voices: [sarcastic]
+            say: "Hunting {monster:1010}s and {monster:1014}s sounds like quite the adventure. Fine, I'll come, I've nothing better on."
+          - voices: [shy]
+            say: "Oh, um, yes, if you don't mind me tagging along. I'm not very good company, but I'll try to keep up."
+          - voices: [gentle]
+            say: "I'd like that, if you're sure. Would you mind if we went slowly? I'd like to take my time in the forest."
