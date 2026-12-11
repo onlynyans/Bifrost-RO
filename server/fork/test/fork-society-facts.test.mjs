@@ -6,7 +6,9 @@ import test from "node:test"
 import { jobs, roles } from "../../bots/builds.mjs"
 import { cityDistricts } from "../../bots/cities.mjs"
 import { kafras, toolDealers } from "../../bots/errands.mjs"
+import { townZones } from "../../bots/world.mjs"
 import { createLife } from "../../world/life.mjs"
+import { districtRenames, forkAreas } from "../towns.mjs"
 import { weatherForMap } from "../../../client/render/weather.mjs"
 import { loadContent } from "../society/cards.mjs"
 import {
@@ -46,14 +48,47 @@ test("his temperaments and aspirations are read from createLife, and the sample 
 
 test("the vocabulary takes his roles, jobs and districts as they are now", () => {
   const vocab = vocabulary(places)
-  assert.deepEqual([...(vocab.get("speaker.role") ?? [])].sort(), [...roles].sort())
-  assert.deepEqual([...(vocab.get("speaker.job") ?? [])].sort(), jobs.map(job => job.name).sort())
-  for (const district of Object.values(cityDistricts).flat()) {
-    assert.ok(vocab.get("place.district")?.has(district.name))
-    assert.ok(vocab.get("place.districtKind")?.has(district.kind))
+  const set = (/** @type {string} */ fact) => /** @type {Set<string>} */ (vocab.get(fact))
+  assert.deepEqual([...set("speaker.role")].sort(), [...roles].sort())
+  // The fork's own four classes are always in it, so a card naming one passes in the admin process too.
+  assert.deepEqual([...set("speaker.job")].sort(), [...new Set([...jobs.map(job => job.name), "Whitesmith", "Stalker", "Clown", "Gypsy"])].sort())
+  for (const district of [...Object.values(cityDistricts).flat(), ...Object.values(forkAreas).flat()]) {
+    assert.ok(set("place.district").has(district.name))
+    assert.ok(set("place.districtKind").has(district.kind))
   }
-  assert.equal(vocab.get("speaker.voice")?.size, 0, "no voices are named before phase 1e")
-  assert.equal(voiceOf("botaldric"), undefined)
+  assert.equal(set("speaker.voice").size, 27, "the fe-dialogue skill's 27 voices")
+  assert.equal(set("speaker.leaning").size, 30, "and the 30 leanings of its ten newer voices")
+  assert.ok(set("speaker.leaning").has("gloomy.stays"))
+  assert.ok(vocab.get("speaker.carries") instanceof RegExp, "any item id")
+  for (const fact of ["siege.on", "siege.today", "siege.yesterday"]) assert.ok(vocab.has(fact) && vocab.get(fact) === undefined, `${fact} is yes or no`)
+  assert.equal(voiceOf({ username: "botaldric" }), undefined, "no voice before his life record says the temperament")
+})
+
+test("district names: his, with the fork's plain names for the false ones, then the fork's own for what his leave out", () => {
+  const names = (/** @type {string} */ town) => cityDistricts[town].map(district => district.name)
+  for (const [town, renames] of Object.entries(districtRenames)) {
+    for (const [false_, plain] of Object.entries(renames)) {
+      assert.ok(!names(town).includes(false_), `${town}: "${false_}" is gone`)
+      assert.ok(names(town).includes(plain.name), `${town}: "${plain.name}" stands in its place`)
+    }
+  }
+  for (const town of ["lighthalzen", "rachel"]) assert.ok(!names(town).some(name => /fountain/i.test(name)), `${town} names no fountain`)
+  assert.ok(names("prontera").includes("Central Fountain"), "Prontera's fountain is real")
+  // The fork's own names are for Town talk alone: his wanderers and vendors pick from his list, which doesn't hold them.
+  assert.ok(!cityDistricts.prontera.some(district => district.name === "Main Avenue"))
+  // Every cell of every crowd spot of the fork's Prontera lies in a named part of town.
+  for (const zone of townZones.filter(one => one.map === "prontera")) {
+    assert.ok(districtAt(places, "prontera", zone), `${zone.x},${zone.y} lies in a district`)
+    for (let x = zone.x - zone.radius; x <= zone.x + zone.radius; x++) {
+      for (let y = zone.y - zone.radius; y <= zone.y + zone.radius; y++) {
+        if ((x - zone.x) ** 2 + (y - zone.y) ** 2 > zone.radius ** 2) continue
+        assert.ok(districtAt(places, "prontera", { x, y }), `${x},${y}, in the spot round ${zone.x},${zone.y}, lies in a district`)
+      }
+    }
+  }
+  assert.equal(districtAt(places, "prontera", { x: 156, y: 219 })?.name, "Central Fountain", "north of the basin is the fountain too")
+  assert.equal(districtAt(places, "prontera", { x: 205, y: 309 })?.name, "Prontera Sanctuary", "the Priests before the church")
+  assert.deepEqual(placeFacts(places, "prontera", { x: 156, y: 146 })["place.districtKind"], new Set(["avenue"]))
 })
 
 test("the fact sheets cover his 22 towns by map id, both ways", () => {
@@ -64,7 +99,10 @@ test("the fact sheets cover his 22 towns by map id, both ways", () => {
 
 test("fountains are listed only where the evidence is: a district's name alone is not evidence", () => {
   const withFountain = [...places.towns.values()].filter(place => place.features.some(feature => feature.id === "fountain")).map(place => place.town)
-  assert.deepEqual(withFountain, ["prontera"])
+  // Every fountain listed was seen in the test world or rests on rAthena (Geffen's, on its Sign quest and the host's
+  // decision). Lighthalzen's and Rachel's "Central Fountain" districts are names only, and Rachel shows none.
+  assert.ok(withFountain.includes("prontera") && withFountain.includes("geffen") && !withFountain.includes("rachel"))
+  assert.ok(!withFountain.includes("louyang") && !withFountain.includes("payon"))
 })
 
 test("weather kinds match his weatherForMap, for every town and any sheet that records one", () => {
@@ -92,7 +130,11 @@ test("place facts: features near the speaker, in the town, Kafras and Tool Deale
   assert.ok(placeFacts(places, "louyang", kafra)["place.here"]?.has("kafra"))
   assert.ok(placeFacts(places, "prontera", toolDealers.prontera.door)["place.here"]?.has("tool-dealer"), "Prontera's dealer counts at its shop door")
   assert.ok(!placeFacts(places, "morocc", { x: 156, y: 93 })["place.features"]?.has("tool-dealer"), "Morocc's dealer stands in the ruins")
-  assert.equal(placeFacts(places, "prontera", { x: 156, y: 191 })["place.tags"], undefined, "no tags are recorded in phase 1a")
+  assert.deepEqual([...(placeFacts(places, "prontera", { x: 156, y: 191 })["place.tags"] ?? [])], ["capital"], "Prontera's sheet says it is the capital")
+  assert.deepEqual(placeFacts(places, "louyang", { x: 217, y: 100 })["place.tags"], new Set(["eastern"]), "Louyang's sheet gives it its tag")
+  // A sheet with no tags line records none, which is unknown rather than empty.
+  const untagged = [...places.towns.values()].find(place => place.tags === undefined)
+  if (untagged) assert.equal(placeFacts(places, untagged.town, { x: 150, y: 150 })["place.tags"], undefined, "a sheet with no tags records none")
 })
 
 test("place facts outside a town are known and empty, except tags and weather", () => {
@@ -147,6 +189,24 @@ test("recent deeds come from his life memories, and a first visit leaves out hom
   assert.deepEqual(recent({ map: "geffen", home: "geffen" }), ["died"], "home is no first visit")
   assert.deepEqual(recent({ map: "prontera", home: "izlude" }), ["died"], "nor is the first map it ever recorded")
   assert.deepEqual(recent({ map: "geffen", home: "prontera", questDoneAt: now - 5000 }), ["died", "firstVisit", "questDone"])
+  // A class has been to the towns of its job changes, and a reborn one to Juno: no first visit there.
+  assert.deepEqual(recent({ map: "geffen", home: "prontera", job: "Wizard" }), ["died"], "a Wizard changed job in Geffen")
+  assert.deepEqual(recent({ map: "geffen", home: "prontera", job: "Professor" }), ["died"], "so did a Professor, a reborn Sage")
+  assert.deepEqual(recent({ map: "geffen", home: "prontera", job: "Knight" }), ["died", "firstVisit"], "a Knight's towns are Izlude and Prontera")
+  const juno = { ...life, visits: { ...life.visits, yuno: now - 600000 }, memories: [...life.memories, { kind: "discovery", map: "yuno", at: now - 600000 }] }
+  const recentIn = (/** @type {object} */ view) => [...(speakerFacts({ username: "x", life: juno, home: "prontera", map: "yuno", ...view }, now)["speaker.recent"] ?? [])].sort()
+  assert.deepEqual(recentIn({ job: "Stalker" }), ["died"], "a reborn bot began its rebirth in Juno")
+  assert.deepEqual(recentIn({ job: "Rogue" }), ["died", "firstVisit"])
+})
+
+test("reborn: a transcendent class by job id, the fork's four included, unknown without a job", () => {
+  const reborn = (/** @type {object} */ view) => speakerFacts({ username: "x", ...view }, now)["speaker.reborn"]
+  assert.equal(reborn({ job: "Lord Knight" }), true)
+  assert.equal(reborn({ job: "Knight" }), false)
+  // rAthena's e_job: Whitesmith 4011, Stalker 4018, Clown 4020, Gypsy 4021.
+  for (const jobId of [4011, 4018, 4020, 4021]) assert.equal(reborn({ jobId }), true, `job ${jobId}`)
+  assert.equal(reborn({ jobId: 12 }), false, "an Assassin")
+  assert.equal(reborn({}), undefined)
 })
 
 test("feature words are found whole, in any case", () => {

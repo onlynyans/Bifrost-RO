@@ -93,11 +93,39 @@ test("the facts view is plain data his facts can be worked out from", () => {
   bot.sitting = true
   const { look } = watch([bot])
   const view = look(bot).view
-  assert.deepEqual(view, { username: "bot_viewed", job: "Priest", role: "sitter", level: 71, sitting: true, map: "prontera", home: "prontera", life: undefined, questDoneAt: undefined })
+  assert.deepEqual(view, { username: "bot_viewed", job: "Priest", role: "sitter", level: 71, sitting: true, map: "prontera", home: "prontera", life: undefined, questDoneAt: undefined, carries: undefined, jobId: undefined, cast: undefined })
   const facts = speakerFacts(view, Date.now())
   assert.deepEqual([...(/** @type {Set<string>} */ (facts["speaker.family"]))], ["acolyte"])
   assert.deepEqual([...(/** @type {Set<string>} */ (facts["speaker.level"]))], ["61-80"])
   assert.equal(facts["speaker.sitting"], true)
+})
+
+test("a bot of the fork's own classes has its family, from the job's id", () => {
+  const bots = /** @type {[string, number, string][]} */ ([["Whitesmith", 4011, "merchant"], ["Stalker", 4018, "thief"], ["Clown", 4020, "archer"], ["Gypsy", 4021, "archer"]])
+  for (const [job, id, family] of bots) {
+    const bot = /** @type {any} */ (new FakeBot({ name: `A ${job}`, role: "sitter", job, level: 90 }, "prontera", 100, 100))
+    bot.job = { id, name: job }
+    const { look } = watch([bot])
+    const view = look(bot).view
+    assert.equal(view.jobId, id)
+    assert.deepEqual([...(/** @type {Set<string>} */ (speakerFacts(view, Date.now())["speaker.family"]))], [family], `${job} is in the ${family} family`)
+  }
+})
+
+test("what a bot carries is the items in its bag, worn ones and empty stacks left out", () => {
+  const bot = /** @type {any} */ (new FakeBot({ name: "Packer", role: "sitter", job: "Priest", level: 71 }, "prontera", 100, 100))
+  bot.inventory = new Map([
+    [2, { index: 2, id: 717, count: 12 }],
+    [3, { index: 3, id: 2301, count: 1, equipped: 16 }],
+    [4, { index: 4, id: 909, count: 0 }],
+    [5, { index: 5, id: 512, count: 3 }],
+  ])
+  const { look } = watch([bot])
+  const view = look(bot).view
+  assert.deepEqual([...(view.carries ?? [])], [717, 512])
+  assert.deepEqual([...(/** @type {Set<string>} */ (speakerFacts(view, Date.now())["speaker.carries"]))], ["717", "512"])
+  bot.inventory.delete(5)
+  assert.deepEqual([...(/** @type {Set<string>} */ (speakerFacts(look(bot).view, Date.now())["speaker.carries"]))], ["717"], "the bag is read as it is now")
 })
 
 test("questDoneAt is set when a finished quest leaves the Quest Log, not when one is taken, given up or spoiled", () => {

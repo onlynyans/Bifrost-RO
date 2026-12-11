@@ -41,7 +41,7 @@ test("settings: the defaults without a file, a save that changes only what it na
 
   await ask(actions, "save", { settings: { fixedGapSeconds: 0, exchangeShare: 0.5, noRepeatMinutes: 90, playUnreviewed: true, logDays: 3, logMegabytes: 50 } })
   assert.deepEqual(settingsIn(root), { townTalk: true, fixedGapSeconds: 0, exchangeShare: 0.5, noRepeatMinutes: 90, playUnreviewed: true, logDays: 3, logMegabytes: 50, version: 1 })
-  assert.deepEqual((await ask(actions, "live")).saved.settings, { townTalk: true, fixedGapSeconds: 0, noRepeatMinutes: 90, exchangeShare: 0.5, playUnreviewed: true, logDays: 3, logMegabytes: 50 })
+  assert.deepEqual((await ask(actions, "live")).saved.settings, { townTalk: true, fixedGapSeconds: 0, noRepeatMinutes: 90, exchangeShare: 0.5, playUnreviewed: true, logDays: 3, logMegabytes: 50, siegeSchedule: "tuesday 18-21, tuesday 21-23, thursday 18-21, thursday 21-23, saturday 16-18, saturday 21-23", siegeTimeZone: "UTC" })
 })
 
 test("settings: bad input is refused with its reason, and the file stays as it was", async () => {
@@ -260,14 +260,21 @@ test("the content: every card with its lines, what is not checked yet, his lines
     id: "sample.fountain.coins", file: "samples.yaml", his: false, pool: undefined, tier: "ambient", moment: "idle", reviewed: false, retired: undefined, elsewhere: undefined,
     needs: ["place.here all fountain", "a.speaker.role any sitter|wanderer"], struck: false, beats: undefined,
   })
-  assert.deepEqual(coins.beats, [{ who: "a", say: [["Someone threw a {item:909} in the fountain again. Who does that?"], ["Another {item:909} in the fountain. People are strange."]], emote: undefined, wait: undefined }])
+  assert.deepEqual(coins.beats, [{ who: "a", say: [["Someone threw a {item:909} in the fountain again. Who does that?"], ["Another {item:909} in the fountain. People are strange."]], emote: undefined, wait: undefined, voices: [[], []] }])
   const queue = content.cards.find((/** @type {any} */ card) => card.id === "sample.kafra.queue")
   assert.deepEqual(queue.beats.map((/** @type {any} */ beat) => [beat.who, beat.say.length, beat.emote, beat.wait]), [["a", 1, undefined, undefined], ["b", 1, undefined, 3], ["a", 0, "sweat", undefined]])
   const fountain = content.cards.find((/** @type {any} */ card) => card.his && card.beats[0].say[0][0] === "The fountain is busy today.")
   assert.equal(fountain.pool, "wanderer")
   assert.equal(fountain.reviewed, true)
   assert.ok(content.cards.some((/** @type {any} */ card) => card.his && typeof card.retired === "string"), "a line Town talk never chooses says why")
-  assert.equal(content.counts.unchecked, content.cards.filter((/** @type {any} */ card) => !card.his && !card.reviewed).length)
+  assert.equal(content.counts.unchecked, content.cards.filter((/** @type {any} */ card) => !card.his && !card.reviewed && !card.retired).length)
+  assert.equal(content.counts.held, content.cards.filter((/** @type {any} */ card) => !card.his && card.retired).length)
+  assert.ok(content.counts.held > 0, "the held originals are counted apart")
+  assert.equal(content.counts.retired, content.cards.filter((/** @type {any} */ card) => card.his && card.retired).length)
+  // Each variant carries the voices that say it, so the page can show them.
+  const voiced = content.cards.find((/** @type {any} */ card) => card.beats.some((/** @type {any} */ beat) => beat.voices.some((/** @type {string[]} */ ids) => ids.length)))
+  assert.ok(voiced, "a card with a variant written for some voices")
+  for (const beat of voiced.beats) assert.equal(beat.voices.length, beat.say.length)
 
   // A content folder with one file that fails its checks, and a line of his that the tagged copy lacks.
   const folder = mkdtempSync(path.join(os.tmpdir(), "bifrost-content-"))

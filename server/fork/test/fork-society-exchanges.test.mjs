@@ -53,7 +53,7 @@ function scene({ aAt = [100, 100], bAt = [103, 100], player = [104, 104] } = {})
   const heard = createHeard()
   /** @type {import("../society/log.mjs").Line[]} */
   const noted = []
-  const state = { content, on: true, logging: true, hearing: 9, window: 3600000, fixedGap: undefined, playUnreviewed: true, struck: new Set(), exchangeShare: 0.25, names: {}, fix: /** @type {any} */ (undefined) }
+  const state = { content, on: true, logging: true, hearing: 9, window: 3600000, fixedGap: undefined, playUnreviewed: true, struck: new Set(), exchangeShare: 0.25, names: {}, fix: /** @type {any} */ (undefined), world: {}, siege: {} }
   /** @type {[string, string | undefined][]} */
   const ended = []
   const stage = createStage({

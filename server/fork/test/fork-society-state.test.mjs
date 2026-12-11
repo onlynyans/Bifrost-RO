@@ -95,7 +95,7 @@ test("play time: each step adds the wall time passed, at most 10 seconds, and ne
 })
 
 test("settings: the spec's defaults, with Town talk off, when the file is missing", () => {
-  assert.deepEqual(settingsDefaults, { townTalk: false, fixedGapSeconds: 0, noRepeatMinutes: 60, exchangeShare: 0.25, playUnreviewed: false, logDays: 7, logMegabytes: 200, struck: [] })
+  assert.deepEqual(settingsDefaults, { townTalk: false, fixedGapSeconds: 0, noRepeatMinutes: 60, exchangeShare: 0.25, playUnreviewed: false, logDays: 7, logMegabytes: 200, siegeSchedule: "tuesday 18-21, tuesday 21-23, thursday 18-21, thursday 21-23, saturday 16-18, saturday 21-23", siegeTimeZone: "UTC", struck: [] })
   const settings = createSettings()
   assert.deepEqual(settings.get(), settingsDefaults)
   assert.equal(settings.read(undefined), true)
@@ -135,7 +135,9 @@ test("the install's names: maps, monsters, the items the cards name, and the mon
   const names = await loadNames(root, { itemIds: [909, 501], towns: ["prontera", "louyang", "alberta"] })
   assert.equal(names.map?.("prontera"), "Prontera, the Capital of Somewhere")
   assert.deepEqual([names.item?.(909), names.item?.(501)], ["Jellopy", undefined])
-  assert.deepEqual([names.monster?.(1002), names.monster?.(9999)], ["Poring", undefined])
+  assert.deepEqual([names.monster?.(1002), names.monster?.(9999)], ["Poring", undefined], "the leveling table's name comes first")
+  assert.equal(names.monster?.(1157), "Pharaoh", "a boss no leveling spot lists is named from the entities table")
+  assert.equal(names.monster?.(4001), undefined, "a player's view id is no monster")
   assert.deepEqual(names.nearbyMonsters?.("prontera"), [1002, 1063], "a field one walk from Prontera, where his routes start")
   assert.deepEqual(names.nearbyMonsters?.("louyang"), [1517], "a dungeon one step past the last town on its route; three steps past is not near")
   assert.equal(names.nearbyMonsters?.("alberta"), undefined)

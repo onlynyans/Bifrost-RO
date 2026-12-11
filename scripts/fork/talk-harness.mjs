@@ -24,17 +24,29 @@ import { chatMessage } from "../../client/protocol.mjs"
 import { roles, seeded } from "../../server/bots/builds.mjs"
 import { lines } from "../../server/bots/social.mjs"
 import { contentDir as liveContent, loadContent } from "../../server/fork/society/cards.mjs"
-import { chooseCard, countFitting } from "../../server/fork/society/choose.mjs"
+import { chooseCard, countFitting, countSayable } from "../../server/fork/society/choose.mjs"
 import { createDirector, tickEvery } from "../../server/fork/society/director.mjs"
 import { placeFacts, speakerFacts } from "../../server/fork/society/facts.mjs"
 import { createFix } from "../../server/fork/society/fix.mjs"
-import { literalText } from "../../server/fork/society/lines.mjs"
+import { isNewer, literalText, voicesOf } from "../../server/fork/society/lines.mjs"
 import { createHeard, paceDefaults } from "../../server/fork/society/pace.mjs"
 import { createStage } from "../../server/fork/society/play.mjs"
 import { holdLimit } from "../../server/fork/society/script.mjs"
+import { parseSchedule, rathenaSchedule, siegeAt } from "../../server/fork/society/siege.mjs"
 import { createSwap, hearingMargin, speechKinds } from "../../server/fork/society/swap.mjs"
 import { crowdOf, madeUpNames, outOfPlace, outsideBifrost, pointIn, rawSheets, spots, wallStart } from "./talk-crowd.mjs"
 
+
+/** Spec 01 after phase 1a: at least this many cards fit each named spot once phase 1e's lines exist. */
+export const poolLeast = 90
+/**
+ * The floors (phase 1e, after the lead's review): every bot in hearing of a named spot can say at least this many
+ * cards there, by its voice. The first seventeen voices may say the ordinary lines and need 40; the ten newer voices
+ * say only their own and the neutral ones, and speak less often, which suits them: 12 still lets one such bot near a
+ * listener say something new every quarter hour within the hour's no-repeat window.
+ */
+export const sayableLeast = 40
+export const sayableLeastNewer = 12
 /** His chat pacer: a line per map every 11 s, and per bot every 70 s (server/bots.mjs `pacerFor`). */
 const mapGap = 11000
 const ownGap = 70000
@@ -51,7 +63,7 @@ const justArrived = 30000
  * @typedef {import("./talk-crowd.mjs").Member} Member
  * @typedef {import("../../server/fork/society/cards.mjs").Card} Card
  * @typedef {{ name: string, map: string, x: number, y: number, spot: { x: number, y: number }, key: string, present: boolean, since: number, nextChange: number,
- *   nextStep: number, fitting: number, lastHeard: Map<string, number>, heard: number, presentMs: number }} Listener
+ *   nextStep: number, fitting: number, least?: number, leastNewer?: number, speakers?: number, lastHeard: Map<string, number>, heard: number, presentMs: number }} Listener
  * @typedef {object} HarnessOptions
  * @property {number} [bots]  the crowd, planned by his planRoster
  * @property {number} [hours]  play time simulated
@@ -100,6 +112,8 @@ export async function runHarness({ bots = 600, hours = 2, seed = 1, areaSize = 1
     lines: 0, outOfPlace: /** @type {string[]} */ ([]), repeats: /** @type {string[]} */ ([]), overheard: /** @type {string[]} */ ([]),
     chosen: /** @type {Map<string, number>} */ (new Map()), timings: /** @type {number[]} */ ([]), hisSaid: 0, errandsSaid: 0, faced: 0, emoted: 0, listenerSpoke: 0,
     longest: { messages: 0, characters: 0 }, struckPlayed: /** @type {string[]} */ ([]),
+    /** By the speaker's voice: written card lines heard by a listener (not his own lines), and how many were its own. */
+    voices: /** @type {Map<string, { lines: number, own: number }>} */ (new Map()),
   }
 
   const cells = (/** @type {{ x: number, y: number }} */ one, /** @type {{ x: number, y: number }} */ other) => Math.max(Math.abs(one.x - other.x), Math.abs(one.y - other.y))
@@ -150,17 +164,23 @@ export async function runHarness({ bots = 600, hours = 2, seed = 1, areaSize = 1
       const first = card.moment === "exchange" ? byUsername.get(firstOf.get(line.username) ?? "") : undefined
       const at = first?.at ?? { x: line.x, y: line.y }
       if (line.kind !== "card") {
-        const why = outOfPlace(sheets, card, line.text, line.map, at)
+        const why = outOfPlace(sheets, card, line.text, line.map, at, siegeAt(siegeWindows, "UTC", line.at).facts)
         if (why) stats.outOfPlace.push(`his "${line.text}" on ${line.map}: ${why}`)
         return
       }
       stats.lines++
+      if (line.heard > 0 && !((line.part ?? 0) > 0) && !card.pool) {
+        const byVoice = stats.voices.get(line.voice ?? "unknown") ?? { lines: 0, own: 0 }
+        byVoice.lines++
+        if (line.own) byVoice.own++
+        stats.voices.set(line.voice ?? "unknown", byVoice)
+      }
       if ((line.part ?? 0) === 0) stats.chosen.set(card.id, (stats.chosen.get(card.id) ?? 0) + (line.beat === 0 ? 1 : 0))
       if (struck.includes(card.id)) stats.struckPlayed.push(card.id)
       stats.longest.characters = Math.max(stats.longest.characters, line.text.length)
       stats.longest.messages = Math.max(stats.longest.messages, (line.part ?? 0) + 1)
       for (const message of card.beats[line.beat ?? 0]?.say.flat() ?? []) {
-        const why = outOfPlace(sheets, card, literalText(message), line.map, at)
+        const why = outOfPlace(sheets, card, literalText(message), line.map, at, siegeAt(siegeWindows, "UTC", line.at).facts)
         if (why) stats.outOfPlace.push(`${card.id} on ${line.map} at ${at.x},${at.y}: ${why}`)
       }
     },
@@ -222,11 +242,29 @@ export async function runHarness({ bots = 600, hours = 2, seed = 1, areaSize = 1
       next.work()
     }
     now = until
+    // The War of Emperium moves with the simulated clock, on rAthena's schedule.
+    const siege = siegeAt(siegeWindows, "UTC", wallStart + now)
+    ;[state.world, state.siege] = [siege.facts, siege.fill]
   }
 
   const fix = createFix({ lines, roles, content })
+  const siegeWindows = /** @type {{ windows: import("../../server/fork/society/siege.mjs").Window[] }} */ (parseSchedule(rathenaSchedule)).windows
+  const siegeStart = siegeAt(siegeWindows, "UTC", wallStart)
   /** @type {import("../../server/fork/society/swap.mjs").State} */
-  const state = { content, fix, on: true, logging: true, hearing, window, fixedGap, playUnreviewed: true, struck: new Set(struck), exchangeShare, names: madeUpNames }
+  const state = { content, fix, on: true, logging: true, hearing, window, fixedGap, playUnreviewed: true, struck: new Set(struck), exchangeShare, names: madeUpNames, world: siegeStart.facts, siege: siegeStart.fill }
+  // The fewest cards one bot standing within hearing of each spot can say there, on its own: the content plan's floor
+  // (phase 1e), since at rAthena's default hearing a listener has two or three bots in reach.
+  for (const listener of listeners) {
+    const counts = (byMap.get(listener.map) ?? []).filter(member => cells(member.at, listener) <= hearing).map(member => {
+      const facts = speakerFacts(viewOf(member), wallStart)
+      const one = { place: placeFacts(content.places, member.map, member.at, 0, state.world), facts, paired: false }
+      return { newer: isNewer(voicesOf(facts)), count: countSayable(content, [one], { playUnreviewed: true, struck: new Set(struck) }).sayable }
+    })
+    const least = (/** @type {boolean} */ newer) => Math.min(Infinity, ...counts.filter(one => one.newer === newer).map(one => one.count))
+    listener.least = Number.isFinite(least(false)) ? least(false) : undefined
+    listener.leastNewer = Number.isFinite(least(true)) ? least(true) : undefined
+    listener.speakers = counts.length
+  }
   const fits = (/** @type {string} */ name, /** @type {string} */ text) => {
     try {
       chatMessage(name, text)
@@ -293,8 +331,9 @@ export async function runHarness({ bots = 600, hours = 2, seed = 1, areaSize = 1
     const local = (byMap.get(listener.map) ?? []).filter(member => cells(member.at, listener) <= hearing)
     const member = local[Math.floor(probeRandom() * local.length)]
     if (!member) return
-    const moment = { place: placeFacts(content.places, member.map, member.at), cast: { a: { facts: speakerFacts(viewOf(member), wallStart + now), at: member.at } },
-      listeners: [listener.key], heard, now, window, playUnreviewed: true, fill: { town: member.map, cast: { a: member.name }, names: madeUpNames }, random: probeRandom }
+    const facts = speakerFacts(viewOf(member), wallStart + now)
+    const moment = { place: placeFacts(content.places, member.map, member.at, 0, state.world), cast: { a: { facts, at: member.at } },
+      listeners: [listener.key], heard, now, window, playUnreviewed: true, fill: { town: member.map, cast: { a: member.name }, names: madeUpNames, siege: state.siege, features: content.places.towns.get(member.map)?.featureIds, voices: { a: voicesOf(facts) } }, random: probeRandom }
     const started = process.hrtime.bigint()
     chooseCard(content, "idle", moment)
     stats.timings.push(Number(process.hrtime.bigint() - started) / 1000)
@@ -344,6 +383,9 @@ export async function runHarness({ bots = 600, hours = 2, seed = 1, areaSize = 1
     director.tick()
     if (now % 60000 === 0) memory.prune(now, keepFor)
   }
+  // What is still playing when the time runs out plays to its end (an exchange lasts 12 seconds at most), so every
+  // exchange started is counted as finished or cut off.
+  runTimers(end + 15000)
   const played = stage.tally()
   return reportOf({ bots, hours, seed, areaSize, hearing, window, checkWindow, fixedGap, exchangeShare, hold, struck, targetPerHour }, content, stats, {
     spots: listeners.map(listener => ({ listener, gap: director.gapOf(listener.key) })), swap: swap.tally(), director: director.tally(), played,
@@ -371,8 +413,9 @@ function reportOf(options, content, stats, ran) {
     repeats: stats.repeats,
     overheard: stats.overheard,
     struckPlayed: stats.struckPlayed,
+    voices: Object.fromEntries([...stats.voices].sort(([one], [other]) => one.localeCompare(other)).map(([voice, tally]) => [voice, { ...tally, ownShare: tally.own / (tally.lines || 1) }])),
     spots: ran.spots.map(({ listener, gap }) => ({
-      name: listener.name, fitting: listener.fitting, needed: Math.ceil(1.5 * options.targetPerHour), gapSeconds: gap && Number.isFinite(gap) ? Math.round(gap / 1000) : null,
+      name: listener.name, fitting: listener.fitting, needed: poolLeast, least: listener.least, floor: sayableLeast, leastNewer: listener.leastNewer, floorNewer: sayableLeastNewer, speakers: listener.speakers ?? 0, gapSeconds: gap && Number.isFinite(gap) ? Math.round(gap / 1000) : null,
       pacePerHour: gap && Number.isFinite(gap) ? Math.round(3600000 / gap) : 0, heard: listener.heard, perHour: Math.round(listener.heard / (listener.presentMs / 3600000 || 1)),
     })),
     cards: {
@@ -403,8 +446,9 @@ export function formatReport(report) {
     `Cards repeated to a listener within ${o.checkWindow / 60000} min: ${report.repeats.length} (must be 0)`, listed(report.repeats),
     `Cards heard again by a listener arriving mid-exchange: ${report.overheard.length}`, listed(report.overheard),
     `Struck cards played: ${report.struckPlayed.length} (must be 0)`,
-    "Spots (cards that fit the place against the 1.5 x a line a minute needs; the director's gap from what the bots there can say; what was heard):",
-    ...report.spots.map(spot => `  ${spot.name.padEnd(20)} fitting ${String(spot.fitting).padStart(3)} of ${spot.needed} needed, gap ${spot.gapSeconds ?? "none"} s (${spot.pacePerHour}/h), heard ${spot.heard} (${spot.perHour}/h present)`),
+    `Spots (cards that fit the place against the 90 needed; the fewest one bot in hearing can say, against the floors of ${sayableLeast} for the first seventeen voices and ${sayableLeastNewer} for the newer ten; the director's gap; what was heard):`,
+    ...report.spots.map(spot => `  ${spot.name.padEnd(20)} fitting ${String(spot.fitting).padStart(3)} of ${spot.needed} needed, ${spot.speakers} bots in hearing say ${spot.least ?? "-"}+ (floor ${spot.floor}) and newer voices ${spot.leastNewer ?? "-"}+ (floor ${spot.floorNewer}), gap ${spot.gapSeconds ?? "none"} s (${spot.pacePerHour}/h), heard ${spot.heard} (${spot.perHour}/h present)`),
+    `Lines heard in the speaker's own voice, by voice: ${Object.entries(report.voices).map(([voice, tally]) => `${voice} ${tally.own}/${tally.lines}`).join(", ")}`,
     `Cards: ${report.cards.playable} playable, ${report.cards.neverChosen.length} never chosen, ${report.cards.overChosen.length} chosen over 3 x the average`,
     listed(report.cards.neverChosen.map(id => `never: ${id}`)), listed(report.cards.overChosen.map(id => `often: ${id}`)),
     `Choosing a card: ${report.choosing.calls} timed, mean ${report.choosing.meanMicros.toFixed(1)} us, median ${report.choosing.medianMicros.toFixed(1)} us, p99 ${report.choosing.p99Micros.toFixed(1)} us (budget 50 us)`,

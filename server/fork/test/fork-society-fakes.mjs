@@ -87,6 +87,29 @@ export function contentCopy() {
 }
 
 /**
+ * A content folder with only the fact sheets, his tagged lines and the sample cards: for tests that count on the
+ * samples alone (a listener hearing every card there is), which the written lines of phase 1e would swamp.
+ */
+export function samplesOnly() {
+  const folder = mkdtempSync(path.join(os.tmpdir(), "bifrost-samples-"))
+  for (const name of ["towns.yaml", "upstream.yaml", "samples.yaml"]) cpSync(path.join(contentDir, name), path.join(folder, name))
+  return folder
+}
+
+/**
+ * A content folder holding the fact sheets, his tagged lines and one written card: a sitter's single message by the
+ * fountain, so a test that needs a swap knows what it is, whatever the real content holds or in what order.
+ */
+export const oneCardText = "Nice and quiet by the water today, isn't it?"
+export function oneCard() {
+  const folder = mkdtempSync(path.join(os.tmpdir(), "bifrost-one-card-"))
+  for (const name of ["towns.yaml", "upstream.yaml"]) cpSync(path.join(contentDir, name), path.join(folder, name))
+  const card = ["schema: 1", "cards:", "  - id: test.one", "    tier: ambient", "    moment: idle", "    reviewed: true", "    cast:", "      a: { speaker.role: { any: [sitter] } }", "    beats:", "      - who: a", "        say:", `          - { neutral: true, say: "${oneCardText}" }`, ""]
+  writeFileSync(path.join(folder, "test.yaml"), card.join("\n"))
+  return folder
+}
+
+/**
  * A wall clock a test moves by hand, with a `schedule` in place of timers: work set for later runs when the clock
  * passes its time, in order, each at its own time.
  * @param {number} [from]
@@ -137,6 +160,8 @@ export function writeLocale(root) {
       { map: "far_away", kind: "field", monsters: [[1002, 5]], route: [{ by: "npc", to: "louyang" }, { by: "walk", to: "a" }, { by: "walk", to: "b" }, { by: "walk", to: "far_away" }] },
     ],
   }))
+  // Every monster by view id, as the locale build writes it: a boss no leveling spot lists is named here only.
+  writeFileSync(path.join(folder, "entities.json"), JSON.stringify({ 1002: { kind: "monster", name: "Poring (entities)" }, 1157: { kind: "monster", name: "Pharaoh" }, 4001: { kind: "player", sprite: "x" } }))
   writeFileSync(path.join(folder, "items", "index.json"), JSON.stringify({ version: 1, chunkSize: 1000 }))
   writeFileSync(path.join(folder, "items", "0.json"), JSON.stringify({ 909: { id: 909, name: "Jellopy" } }))
 }
