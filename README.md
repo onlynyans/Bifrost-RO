@@ -9,6 +9,8 @@
 > What this fork changes:
 > - **Busier towns.** About seven in ten bots live in a town, in hand-placed crowds round Prontera, Aldebaran, Izlude, Payon and Lighthalzen, and town bots sit, stroll and stay home between outings, so players find them there.
 > - **Up to 2,000 bots** (upstream: 1,000), with rAthena built for 4,096 connections and the game container allowed that many open files.
+> - **Four more bot classes, off by default.** Half of the Blacksmith, Rogue, Bard and Dancer bots (the highest, from Level 70) play as Whitesmiths, Stalkers, Clowns and Gypsies, each with its own way of fighting: Whitesmiths push a cart for Cart Termination, Stalkers hide and Back Stab from behind, Clowns and Gypsies sing for their party and shoot Arrow Vulcan. Battlegrounds get one of each but the Stalker. Turn them on with `node scripts/fork/classes.mjs on`; `off` sets the bots up as their old class again. Either takes effect when the bots next start.
+> - **Bot zeny top-up, off by default.** Each time the bots start, every bot that is signed out and holds less than 5,000,000 Zeny gets back to 5,000,000, so skills that cost Zeny (Mammonite, Cart Termination) never run the bots dry. Turn it on with `node scripts/fork/zeny.mjs on`.
 > - **Smaller fixes:** bot names that match their sex, the iRO client's own item table, Priests who Heal the Undead in a party, Myu's Favor shared out a dozen bots at a time, and the real reason shown when the host fails to start.
 >
 > To run it, clone `https://github.com/onlynyans/Bifrost-RO.git`, check out `mine`, and follow the steps below. Like Bifrost, it is under the [GPL-3.0](LICENSE).
