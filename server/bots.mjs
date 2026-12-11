@@ -2118,6 +2118,7 @@ export async function runBots({
         this.#handleCommand(cmd, sender?.name)
         return
       }
+      if (this.understand?.("party", event)) return // Bifrost fork: Being understood (spec 02) answers a party question it understood, after his leader's commands; false leaves it to his reply (the observer of the fork's society layer sets it).
       if (!llmConfig.enabled) return
       const stripped = event.text.includes(" : ") ? event.text.slice(event.text.indexOf(" : ") + 3).trim() : event.text.trim()
       const speaker = sender?.name || (event.text.includes(" : ") ? event.text.slice(0, event.text.indexOf(" : ")).trim() : "Teammate")
@@ -2140,6 +2141,7 @@ export async function runBots({
         this.session.whisper(event.from, lines.helpReply)
         return
       }
+      if (this.understand?.("whisper", event)) return // Bifrost fork: Being understood (spec 02) answers a whisper it understood, after his party commands and help; false leaves it to his reply (the observer of the fork's society layer sets it).
       const fallback = () => (this.life && memoryGreeting(this.life, event.from)) || socialReply(event.text, this.plan.name, this.plan.job, this.random)
       if (llmConfig.enabled) {
         llm.ask({ bot: this.#llmContext(), speaker: event.from, text: event.text, channel: "whisper" }).then(reply => {
@@ -2161,6 +2163,7 @@ export async function runBots({
       const speaker = this.units.get(event.id)
       if (!speaker || speaker.kind !== 0 || names.has(speaker.name)) return
       if (!this.position || !speaker.position || distance(this.position, speaker.position) > 7) return
+      if (this.understand?.("public", event, speaker)) return // Bifrost fork: Being understood (spec 02) answers a public question it understood, once for every bot that heard it; false leaves it to his reply (the observer of the fork's society layer sets it).
       const mentionsMe = event.text.toLowerCase().includes(this.plan.name.toLowerCase())
       if (!mentionsMe && this.random() > 0.35) return
       if (llmConfig.enabled) {
@@ -5746,7 +5749,7 @@ export async function runBots({
   // Concurrent staggered login waves: smoothly brings up to 1,000 bots online across Rune-Midgarts
   // without overwhelming MariaDB or rAthena's login/char handshake.
   const worldWorker = !battleground ? await createWorldWorker({root,bots,log,onTopology:updateTopology}) : undefined
-  if (worldWorker && !customRoster) import("./fork/society/index.mjs").then(society => society.start({ bots, humanMaps, names, root, log })).catch(error => log(`Town talk did not start: ${error?.message ?? error}`)) // Bifrost fork: Town talk (spec 01) wraps each bot's say; off without a world worker or with a custom roster.
+  if (worldWorker && !customRoster) import("./fork/society/index.mjs").then(society => society.start({ bots, humanMaps, names, root, log, travelGraph, admin: () => ({ llm: llmConfig.enabled, warper: warperConfig }) })).catch(error => { if (error?.code !== "ERR_MODULE_NOT_FOUND" || error.url !== new URL("./fork/society/index.mjs", import.meta.url).href) log(`Town talk did not start: ${error?.message ?? error}`) }) // Bifrost fork: Town talk (spec 01) wraps each bot's say, and Being understood (spec 02) answers questions; it gets his live travel graph and a getter for his AI and Warper settings, which he reassigns every few seconds; off without a world worker or with a custom roster.
   const quiet = roster.length > 16
   const { concurrency, staggerMs, reportEvery } = loginWaveTuning(roster.length)
   let nextIndex = 0

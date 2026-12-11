@@ -17,9 +17,12 @@ export const recordVersion = 1
  * What a line can be marked as. The wrapper can't tell a reply from the other lines his code builds in place, so
  * today it marks both "other"; "reply" is for a caller that knows, such as the director (phase 1d).
  */
-export const kinds = Object.freeze(["idle", "card", "errand", "greeting", "reply", "other"])
-/** The kinds whose text is kept: the fork's own lines and the upstream's fixed idle and errand lines. */
-const textKinds = new Set(["idle", "card", "errand"])
+export const kinds = Object.freeze(["idle", "card", "errand", "greeting", "reply", "other", "answer"])
+/**
+ * The kinds whose text is kept: the fork's own lines and the upstream's fixed idle and errand lines. An answer
+ * (spec 02) keeps the bot's line with the asker's name taken out, never the player's words.
+ */
+const textKinds = new Set(["idle", "card", "errand", "answer"])
 
 /**
  * One line a bot said, or was about to say when the layer dropped it.
@@ -48,6 +51,8 @@ const textKinds = new Set(["idle", "card", "errand"])
  * @property {boolean} [added]  the director added the line near a listener who was due; without it, a card's line took
  *   the place of one of the upstream's own
  * @property {{ tier?: string, matched?: string[], candidates?: number }} [why]  how a card was chosen
+ * @property {string} [intent]  for an answer: what "a player asked" (spec 02's intent), never their words
+ * @property {string} [channel]  for an answer: whisper, public or party
  */
 
 /** The UTC day of a wall-clock time, as the record's files are named. @param {number} at */
@@ -110,6 +115,7 @@ export function createTalkLog({ perMap = logDefaults.perMap, perMapDay = logDefa
         v: recordVersion, play: Math.round(kept.play), at: kept.at, map: kept.map, x: kept.x, y: kept.y, district: kept.district, username: kept.username, name: kept.name,
         kind: kept.kind, pool: kept.pool, moment: kept.moment, card: kept.card, beat: kept.beat, part: kept.part, text: kept.dropped ? undefined : kept.text, heard: kept.heard,
         nothingFit: kept.dropped ? true : undefined, added: kept.added, why: kept.why, voice: kept.voice, own: kept.own,
+        intent: kept.intent, channel: kept.channel,
       }
       const file = `talk/${folderOf(kept.map)}/${dayOf(kept.at)}.jsonl`
       const waiting = pending.get(file)

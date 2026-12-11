@@ -162,3 +162,17 @@ test("more classes (phase A): without the fork, a Whitesmith saved in his roster
   assert.deepEqual(removed.provisionedClasses, [10], "the Blacksmith's class, 10, not the Whitesmith's 4011")
   assert.ok(removed.provisionedClasses.every((/** @type {number} */ id) => his.has(id)))
 })
+
+test("Being understood's three chat hooks: without the fork nothing sets the property, so each hook's call gives undefined and his handler goes on", () => {
+  const hooks = readFileSync(path.join(root, "server", "bots.mjs"), "utf8").split(/\r?\n/).filter(line => line.includes("this.understand"))
+  assert.equal(hooks.length, 3, "whisper, public and party chat")
+  for (const hook of hooks) {
+    const found = /^\s*if \((.*)\) return \/\/ Bifrost fork:/.exec(hook)
+    if (!found) throw new assert.AssertionError({ message: `not one marked if-statement: ${hook}` })
+    // The hook's own condition, run on a bot as his code makes one (no property) and as the fork's observer leaves one.
+    const condition = /** @type {(this: any, event: unknown, speaker: unknown) => boolean} */ (new Function("event", "speaker", `return Boolean(${found[1]})`))
+    assert.equal(condition.call({}, { text: "what level are you" }, {}), false, "no fork: his reply runs")
+    assert.equal(condition.call({ understand: () => false }, {}, {}), false, "the fork leaves it: his reply runs")
+    assert.equal(condition.call({ understand: () => true }, {}, {}), true, "the fork took it")
+  }
+})

@@ -212,6 +212,18 @@ export function createStage({ observer, performer, state, heard, log, playNow, w
       else run.cancel = schedule(() => step(run), script.script.steps[from].at - script.script.steps[from - 1].at)
       return true
     },
+    /**
+     * Ends what one bot is playing, an exchange or a solo thought, so it can answer a player (spec 02: a bot asked in
+     * the middle of a thought or exchange ends it first). Returns whether something was playing.
+     * @param {string} username
+     * @param {string} reason
+     */
+    endFor(username, reason) {
+      const run = playing.get(username)
+      if (!run) return false
+      end(run, reason)
+      return true
+    },
     /** Ends everything that is playing, quietly: when the layer stops. @param {string} [reason] */
     endAll(reason = "stopped") {
       for (const run of new Set(playing.values())) end(run, reason)

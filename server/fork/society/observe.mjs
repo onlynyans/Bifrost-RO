@@ -10,8 +10,16 @@
 // decide what is said (swap.mjs and director.mjs do), keep a bot's values past the moment, or let an error out
 // into his code. For the director it gives plain views of the maps with a player on them, and for the performer
 // the bot behind a username.
-import { levelOf } from "../../bots/builds.mjs"
+//
+// For Being understood (spec 02) it also puts `understand` on each bot it wraps: the function the three marked
+// lines in his chat handlers call. It turns the chat event into plain data and asks the slice (understand/index.mjs)
+// whether it takes the message; it never throws and answers false on any error, so his reply runs. It gives the
+// slice plain views too: the bots and players round a cell, and one bot as an answer reads it.
+import { levelOf, wear } from "../../bots/builds.mjs"
+import { distance } from "../../bots/navigation.mjs"
 import { giverOf, questDone, questFailed } from "../../bots/quests.mjs"
+import { socialReply } from "../../bots/social.mjs"
+import { memoryGreeting } from "../../world/life.mjs"
 import { routineRole } from "../../bots/world.mjs"
 import { listenerKey } from "./pace.mjs"
 
@@ -19,7 +27,24 @@ import { listenerKey } from "./pace.mjs"
  * @typedef {import("./facts.mjs").Cell} Cell
  * @typedef {{ key: string, id: number, name: string, at: Cell }} Player  a player character a bot sees
  * @typedef {(text: string, look: (reach: number) => import("./swap.mjs").Look) => string | undefined} Decide
- * @typedef {{ original: (text: string) => unknown, wrapper: (text: string) => unknown, questDoneAt?: number, done: Map<number, boolean> }} Notes
+ * @typedef {{ original: (text: string) => unknown, wrapper: (text: string) => unknown, understand: (...args: any[]) => boolean, questDoneAt?: number, done: Map<number, boolean> }} Notes
+ *
+ * A chat message as one bot heard it (spec 02), plain: what the slice decides from.
+ * @typedef {object} Heard
+ * @property {"whisper" | "public" | "party"} channel
+ * @property {string} username  the bot that heard it
+ * @property {string} name  its character name
+ * @property {string} map
+ * @property {Cell | undefined} at
+ * @property {string} text  as the packet carries it: "Name : text" in public and party chat
+ * @property {{ name: string, id?: number, accountId?: number, at?: Cell }} from  the speaker
+ * @property {{ name: string, bots: string[], players: number } | undefined} party  for party chat: its name, the roster
+ *   bots in it that are online, and the other online players besides the speaker
+ * @property {boolean} fighting  a target set, or hit in the last 5 seconds
+ * @property {boolean} silent  for a whisper: his code would say nothing to it (no memory greeting, no social reply)
+ *
+ * A bot round a cell, for choosing who answers the crowd.
+ * @typedef {{ username: string, name: string, at: Cell, free: boolean, fighting: boolean }} Near
  *
  * A wrapped bot on a map with a player on it, as the director sees it: plain data, never a bot.
  * @typedef {object} Stand
@@ -52,6 +77,10 @@ import { listenerKey } from "./pace.mjs"
 export function createObserver({ bots, humanMaps, names, castOf }) {
   /** What the layer keeps about each wrapped bot. @type {Map<any, Notes>} */
   const wrapped = new Map()
+  /** Being understood's ear (spec 02): set by the layer at start, so a bot wrapped before it answers false. @type {((heard: Heard) => boolean) | undefined} */
+  let hear
+  /** Where the slice's own errors go. @type {(where: string, error: unknown) => void} */
+  let hearFault = () => {}
   /** The wrapped bots by account name, for the director's and the performer's questions about one bot. @type {Map<string, any>} */
   const byUsername = new Map()
   /** How many of `bots` were looked at; the list only grows. */
@@ -69,6 +98,72 @@ export function createObserver({ bots, humanMaps, names, castOf }) {
     if (!walkFrom || !walkTo || now >= walkEnd || walkEnd <= walkStart) return position ? { x: position.x, y: position.y } : undefined
     const part = Math.max(0, Math.min(1, (now - walkStart) / (walkEnd - walkStart)))
     return { x: Math.round(walkFrom.x + (walkTo.x - walkFrom.x) * part), y: Math.round(walkFrom.y + (walkTo.y - walkFrom.y) * part) }
+  }
+
+  /** His `#withParty`, from the same public fields: some other online member of its party is a player. @param {any} bot */
+  const withPlayers = bot => {
+    if (!bot.party?.members) return false
+    for (const member of bot.party.members.values()) if (member.online && member.accountId !== bot.accountId && !names.has(member.name)) return true
+    return false
+  }
+
+  /** In a fight: a target set, or hit in the last 5 seconds (spec 02, "Which bots act"). @param {any} bot @param {number} now */
+  const fighting = (bot, now) => Boolean(bot.target) || now - (bot.lastHitAt ?? 0) < 5000
+
+  /**
+   * A chat event as plain data (spec 02). Public chat names its speaker by unit id, a whisper by name, party chat by
+   * account id among the party's members.
+   * @param {any} bot
+   * @param {"whisper" | "public" | "party"} channel
+   * @param {any} event
+   * @param {any} [speaker]  his unit for the speaker, which his public handler has already found
+   * @returns {Heard}
+   */
+  function heardOf(bot, channel, event, speaker) {
+    const now = Date.now()
+    const text = String(event?.text ?? "")
+    /** @type {Heard["from"]} */
+    let from
+    /** @type {Heard["party"]} */
+    let party
+    if (channel === "whisper") from = { name: String(event.from ?? "") }
+    else if (channel === "public") {
+      const unit = speaker ?? bot.units?.get(event.id)
+      const cell = unit?.position ?? unit?.to
+      from = { name: String(unit?.name ?? ""), id: event.id, at: cell ? { x: cell.x, y: cell.y } : undefined }
+    } else {
+      const members = bot.party?.members
+      const sender = members?.get(event.accountId)
+      const name = sender?.name ?? (text.includes(" : ") ? text.slice(0, text.indexOf(" : ")).trim() : "")
+      from = { name, accountId: event.accountId }
+      const list = members ? [...members.values()] : []
+      party = {
+        name: String(bot.party?.name ?? ""),
+        bots: list.filter(member => member.online && names.has(member.name)).map(member => member.name),
+        players: list.filter(member => member.online && !names.has(member.name) && member.accountId !== event.accountId).length,
+      }
+    }
+    // His whisper fallback (`#onWhisper`): a memory greeting, else his social reply. Its random pick never decides
+    // whether there is one, so a fixed one is enough to ask.
+    const silent = channel === "whisper" && !(bot.life && memoryGreeting(bot.life, from.name)) && !socialReply(text, bot.plan.name, bot.plan.job, () => 0)
+    return { channel, username: bot.plan.username, name: bot.plan.name, map: bot.map, at: cellOf(bot, now), text, from, party, fighting: fighting(bot, now), silent }
+  }
+
+  /**
+   * The function his chat handlers call (spec 02, "The hooks"): true when the slice took the message. It never
+   * throws; on any error it answers false and his reply runs.
+   * @param {any} bot
+   */
+  const understandFor = bot => (/** @type {any} */ channel, /** @type {any} */ event, /** @type {any} */ speaker) => {
+    try {
+      if (!hear) return false
+      return hear(heardOf(bot, channel, event, speaker)) === true
+    } catch (error) {
+      try {
+        hearFault("the understand hook", error)
+      } catch {}
+      return false
+    }
   }
 
   /**
@@ -174,7 +269,7 @@ export function createObserver({ bots, humanMaps, names, castOf }) {
     if (wrapped.has(bot) || bot.plan?.role === "battleground" || typeof bot.say !== "function") return false
     const original = bot.say
     /** @type {Notes} */
-    const notes = { original, wrapper: original, done: new Map() }
+    const notes = { original, wrapper: original, understand: understandFor(bot), done: new Map() }
     notes.wrapper = function say(/** @type {string} */ text) {
       let line = /** @type {string | undefined} */ (text)
       try {
@@ -188,6 +283,7 @@ export function createObserver({ bots, humanMaps, names, castOf }) {
       return line === undefined ? undefined : original.call(bot, line)
     }
     bot.say = notes.wrapper
+    bot.understand = notes.understand
     wrapped.set(bot, notes)
     byUsername.set(bot.plan.username, bot)
     return true
@@ -208,13 +304,134 @@ export function createObserver({ bots, humanMaps, names, castOf }) {
     },
     /** Gives every bot its own `say` back. */
     unwrap() {
-      for (const [bot, notes] of wrapped) if (bot.say === notes.wrapper) delete bot.say
+      for (const [bot, notes] of wrapped) {
+        if (bot.say === notes.wrapper) delete bot.say
+        if (bot.understand === notes.understand) delete bot.understand
+      }
       wrapped.clear()
       byUsername.clear()
       next = 0
     },
     /** How many bots are wrapped. */
     count: () => wrapped.size,
+    /**
+     * Gives Being understood its ear (spec 02): what the `understand` property of every wrapped bot asks.
+     * @param {(heard: Heard) => boolean} ear
+     * @param {(where: string, error: unknown) => void} fault  the slice's own fault counter
+     */
+    listen(ear, fault) {
+      hear = ear
+      hearFault = fault
+    },
+    /**
+     * The wrapped bots on a map within `reach` cells of a cell, by his Euclidean `distance`, that reach his public
+     * chat handler (signed in, not in a party with a player: his `#event` skips those), and the players there.
+     * @param {string} map
+     * @param {Cell} cell
+     * @param {number} reach
+     * @returns {{ bots: Near[], players: { name: string, at: Cell }[] }}
+     */
+    around(map, cell, reach) {
+      const now = Date.now()
+      /** @type {Near[]} */
+      const near = []
+      /** @type {Map<string, { name: string, at: Cell }>} */
+      const players = new Map()
+      for (const [bot] of wrapped) {
+        if (bot.map !== map || bot.session?.idle) continue
+        const at = cellOf(bot, now)
+        if (!at || distance(at, cell) > reach) continue
+        if (!withPlayers(bot)) near.push({ username: bot.plan.username, name: bot.plan.name, at, free: free(bot, now), fighting: fighting(bot, now) })
+        for (const player of playersSeen(bot)) if (distance(player.at, cell) <= reach) players.set(player.key, { name: player.name, at: player.at })
+      }
+      return { bots: near, players: [...players.values()] }
+    },
+    /**
+     * One wrapped bot as an answer reads it (spec 02, "Truth"), or undefined when it is gone: its gear, level and
+     * class, party and hiring, where it is going, its voice, and its map's size. Gear is undefined until its
+     * inventory has arrived after sign-in, and skills until its skill list has.
+     * @param {string} username
+     */
+    answerView(username) {
+      const bot = byUsername.get(username)
+      const notes = bot && wrapped.get(bot)
+      if (!notes || bot.session?.idle) return undefined
+      const now = Date.now()
+      const position = cellOf(bot, now)
+      if (!position || !bot.map) return undefined
+      const bag = bot.inventory instanceof Map && bot.inventory.size ? [...bot.inventory.values()] : undefined
+      const learned = bot.learnedSkills instanceof Map && bot.learnedSkills.size
+        ? new Map([...bot.learnedSkills].map(([id, value]) => [id, typeof value === "number" ? value : value?.level ?? 0]))
+        : undefined
+      const members = bot.party?.members ? [...bot.party.members.values()].map(member => ({ name: member.name, accountId: member.accountId, online: member.online, leader: member.leader })) : undefined
+      // A hirer is kept as an account and a character id (server/world/service.mjs); while the hirer leads the
+      // companion's party, the party says the name too, so a whispering hirer is known by name.
+      const owner = bot.companion?.owner
+      const ownerName = owner && members?.find(member => member.accountId === owner.accountId)?.name
+      const errand = bot.errand
+      const target = errand?.kind === "mvp" ? errand.campaign?.[Math.max(0, errand.index ?? 0)] : undefined
+      const cast = viewOf(bot, notes).cast
+      return {
+        username, name: bot.plan.name, map: bot.map, position, level: bot.plan.level, jobId: bot.look?.job ?? bot.job?.id, jobLevel: bot.job?.jobLevel,
+        equipped: bag?.filter(item => item.equipped && item.equipped !== wear.arrow).map(item => ({ id: item.id, refine: item.refine ?? 0, location: item.equipped, cards: item.cards ?? [] })),
+        skills: learned, sp: bot.sp, maxSp: bot.maxSp,
+        party: { role: bot.plan.role, accountId: bot.accountId, party: members ? { members } : undefined, companion: bot.companion ? { owner: owner ? { accountId: owner.accountId, name: ownerName } : undefined, benched: Boolean(bot.companion.benched) } : undefined },
+        going: {
+          map: bot.map, home: bot.plan.home?.map,
+          errand: errand ? {
+            kind: errand.kind, step: errand.steps?.[0],
+            giver: errand.giver ? { npc: errand.giver.npc, map: errand.giver.map, mob: errand.giver.mob } : undefined,
+            mvp: target ? { mob: target.mob?.id, map: target.spawn?.map } : undefined, ground: errand.ground?.map,
+          } : undefined,
+          explore: bot.worldExplore?.zone?.map, routeGoal: bot.route?.goal, resting: bot.sitting === true && bot.life?.goal === "rest",
+        },
+        voices: cast ? new Set([cast.voice, ...(cast.leaning ? [cast.leaning] : [])]) : undefined,
+        size: bot.grid?.width && bot.grid?.height ? { width: bot.grid.width, height: bot.grid.height } : undefined,
+      }
+    },
+    /** The account name of a wrapped bot with this character name, or undefined. @param {string} name */
+    usernameOf(name) {
+      for (const [bot] of wrapped) if (bot.plan.name === name) return /** @type {string} */ (bot.plan.username)
+      return undefined
+    },
+    /**
+     * The cells of NPCs by these names that wrapped bots on a map see now (spec 02: Bifrost's Warper, Healer & Buffer
+     * and Job Master are named only where a bot has seen one). An NPC's name may carry a hidden "#suffix", which
+     * the game does not show.
+     * @param {string} map
+     * @param {readonly string[]} shown  the names as the game shows them
+     * @returns {Cell[]}
+     */
+    npcsSeen(map, shown) {
+      /** @type {Map<string, Cell>} */
+      const found = new Map()
+      for (const [bot] of wrapped) {
+        if (bot.map !== map || bot.session?.idle) continue
+        for (const unit of bot.units.values()) {
+          if (unit.kind === 0 || typeof unit.name !== "string") continue
+          const name = unit.name.split("#")[0].trim()
+          const cell = unit.position ?? unit.to
+          if (cell && shown.includes(name)) found.set(`${cell.x},${cell.y}`, { x: cell.x, y: cell.y })
+        }
+        if (found.size) break
+      }
+      return [...found.values()]
+    },
+    /**
+     * Whether a player stands within `reach` of a bot now, by his `distance`, and where: for a crowd answer's check
+     * before it is said (spec 02: the asker may have walked out of hearing).
+     * @param {string} username
+     * @param {number} unitId
+     * @param {number} reach
+     */
+    within(username, unitId, reach) {
+      const bot = byUsername.get(username)
+      if (!bot || bot.session?.idle) return false
+      const unit = bot.units?.get(unitId)
+      const cell = unit?.position ?? unit?.to
+      const at = cellOf(bot, Date.now())
+      return Boolean(cell && at && distance(at, cell) <= reach)
+    },
     /**
      * Notes the quests handed in since the last look: a quest whose kills were all counted has left the bot's
      * Quest Log. One whose giver's favor was spoiled meanwhile (Myu's Wild Roses) only left it, as his own hand-in

@@ -21,7 +21,7 @@ import { checkContent, contentDir as liveContent, describe, loadContent, namePro
 import { createClock } from "./clock.mjs"
 import { createDirector, tickEvery } from "./director.mjs"
 import { createFix, hisLines, untaggedLines } from "./fix.mjs"
-import { itemsNamed, loadNames } from "./install.mjs"
+import { loadInstallTables, namesFrom } from "./install.mjs"
 import { createTalkLog, dayOf } from "./log.mjs"
 import { createMeter } from "./meter.mjs"
 import { createObserver } from "./observe.mjs"
@@ -33,6 +33,7 @@ import { createStore } from "./store.mjs"
 import { parseSchedule, siegeAt } from "./siege.mjs"
 import { createSwap, hearingMargin, speechKinds } from "./swap.mjs"
 import { createVoiceBook } from "./voices.mjs"
+import { createUnderstanding } from "./understand/index.mjs"
 
 /** The layer switches itself off after this many errors within this long (spec 01, "Failing safely"). */
 export const faultLimit = 20
@@ -45,7 +46,7 @@ export const faultWindow = 10 * 60000
  * 200 lines within the hour, which makes the full file some 8 MB, rewritten every 3 seconds, for nobody.
  */
 export const watchedFor = 60000
-export const paces = Object.freeze({ bots: 2000, director: tickEvery, live: 3000, settings: 5000, record: 5000, content: 10000, clock: 30000, heard: 60000, prune: 10 * 60000 })
+export const paces = Object.freeze({ bots: 2000, director: tickEvery, live: 3000, settings: 5000, record: 5000, content: 10000, understood: 10000, clock: 30000, heard: 60000, prune: 10 * 60000 })
 
 /**
  * Starts the layer. Never throws: whatever goes wrong at start leaves the bots as the upstream's.
@@ -61,8 +62,12 @@ export const paces = Object.freeze({ bots: 2000, director: tickEvery, live: 3000
  * @param {{ pid?: number, alive?: (pid: number) => boolean }} [world.lockAs]  for tests: a second process in one
  * @param {(work: () => void, ms: number) => (() => void)} [world.schedule]  for tests: runs an exchange's next step later
  * @param {() => number} [world.random]  for tests
+ * @param {Map<string, readonly any[]>} [world.travelGraph]  his live travel graph, which his `updateTopology` rebuilds in place (spec 02)
+ * @param {() => { llm: boolean, warper?: { enabled?: boolean, mode?: string } }} [world.admin]  his AI and Warper settings now: he reassigns
+ *   them every few seconds, so the start hook hands over a getter (spec 02)
+ * @param {string} [world.understandDir]  for tests: Being understood's content unit
  */
-export async function start({ bots, humanMaps, names, root, log = () => {}, contentDir = liveContent, timers = true, wall = Date.now, lockAs, schedule, random = Math.random }) {
+export async function start({ bots, humanMaps, names, root, log = () => {}, contentDir = liveContent, timers = true, wall = Date.now, lockAs, schedule, random = Math.random, travelGraph, admin = () => ({ llm: false }), understandDir }) {
   const meter = createMeter()
   const store = createStore(root, lockAs)
   // Each bot's voice, kept for good once given; loaded from voices.json at start, before any bot is looked at.
@@ -203,7 +208,32 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
     // A bot that ended an exchange waits its 40 seconds like one that said a line.
     ended: playing => void (playing.kind === "exchange" && Object.values(playing.cast).forEach(actor => director.spoke(actor.username, playNow()))),
   })
-  director = createDirector({ observer, stage, state: () => current, heard, log: talk, fits, playNow, wallNow: wall, hearingMargin, random })
+  // Being understood (spec 02): its own performer, so its faults are counted apart and never switch Town talk off.
+  /** @type {ReturnType<typeof createUnderstanding>} */
+  let understanding
+  const understandFault = (/** @type {string} */ where, /** @type {unknown} */ error) => understanding.fault(where, error)
+  understanding = createUnderstanding({
+    observer, performer: createPerformer({ actor: observer.actor, names, fault: understandFault }), stage, talk, heard,
+    settings: () => settings.get().understood, window: () => settings.get().noRepeatMinutes * 60000, held: () => store.held(),
+    admin: () => {
+      try {
+        return admin()
+      } catch {
+        return { llm: true }
+      }
+    },
+    travelGraph, places: () => (contentGood ? content.places : undefined), names, wall, playNow, random,
+    schedule: (work, ms) => (schedule ?? timeout)(() => {
+      try {
+        meter.time("understood", work)
+      } catch (error) {
+        understandFault("an answer's timer", error)
+      }
+    }, ms),
+    tell, contentDir: understandDir,
+  })
+  observer.listen(heardAs => meter.time("understood", () => understanding.hear(heardAs)), understandFault)
+  director = createDirector({ observer, stage, state: () => current, heard, log: talk, fits, playNow, wallNow: wall, hearingMargin, random, answering: username => understanding.answering(username) })
   const swap = createSwap({ state: () => current, kindOf, heard, log: talk, fits, playNow, wallNow: wall, random, gapOf: director.gapOf, speaking: stage.speaking, spoke: director.spoke, follow: stage.start })
   /** @type {import("./observe.mjs").Decide} */
   const decide = (text, look) => meter.time("wrapper", () => swap.decide(text, look))
@@ -232,7 +262,10 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
       contentAt = wall()
       fix = createFix({ lines, roles, content })
     })
-    install = await loadNames(root, { itemIds: itemsNamed(content.cards.values()), towns: content.places.towns.keys() })
+    // The install's tables are read once, for Town talk's names and Being understood's alike.
+    const tables = await loadInstallTables(root)
+    install = namesFrom(tables, { towns: content.places.towns.keys() })
+    understanding.install(tables)
     nameWarnings = nameProblems(content, install)
     for (const problem of nameWarnings.slice(0, 20)) tell(`content: ${describe(problem)}`)
     refresh()
@@ -256,6 +289,7 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
       switchedOff = undefined
       recent = []
     }
+    understanding.settingsChanged()
     refresh()
   }
 
@@ -283,7 +317,7 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
       players: Object.fromEntries([...players].map(([map, here]) => [map, here.size])),
       // The director's own counts (exchangesCast, solo and the rest) beside the stage's (exchanges, solos, said, holds).
       heard: heard.size(), errors: { ...errors, recent: recent.length }, tally: swap.tally(), director: { ...director.tally(), playing: stage.count(), ...stage.tally() },
-      log: talk.tally(), cpu: meter.report(),
+      log: talk.tally(), cpu: meter.report(), understood: understanding.status(),
       feed: watched ? "every map" : "maps with a player", lines: Object.fromEntries(Object.entries(feed).map(([map, list]) => [map, list.length])),
       maps: watched ? feed : Object.fromEntries(Object.entries(feed).filter(([map]) => players.has(map))),
     })
@@ -325,6 +359,10 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
       await talk.flush(store)
     },
     content: loadContentIfChanged,
+    async understood() {
+      await understanding.load()
+      understanding.prune()
+    },
     async clock() {
       if (!store.held()) return
       if (!(await store.renew())) {
@@ -369,6 +407,7 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
   await run("settings")
   await run("content")
   await run("prune")
+  await run("understood")
   await run("bots")
   const recording = await import("./record.mjs").then(record => record.startRecording({ bots, root, log, playNow, held: store.held, heard, timers })).catch(error => void tell(`the record of events did not start: ${error?.message ?? error}`)) // spec 07, phase A1: the record of events, started with Town talk and switched on its own
   if (store.held()) tell(`ready: ${current.on ? "on" : "off"}, ${content.cards.size} cards, hearing ${current.hearing} cells${contentGood ? "" : ", content refused"}`)
@@ -401,6 +440,7 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
     /** Stops the layer and gives every bot its own `say` back, saving what it keeps. The host has no stop hook: it ends the bot process, which loses at most the last 5 seconds of the record and of heard memory. */
     async stop() {
       clearInterval(timer)
+      understanding.stop()
       stage.endAll()
       await recording?.stop()
       observer.unwrap()
