@@ -131,6 +131,18 @@ export function createStore(root, { pid = process.pid, alive = isAlive, now = Da
       return true
     },
     /**
+     * Writes text to one of the layer's files whole, such as a damaged file kept aside before it is replaced. Does
+     * nothing without the lock.
+     * @param {string} name
+     * @param {string} text
+     */
+    async writeText(name, text) {
+      if (!held) return false
+      await mkdir(path.dirname(at(name)), { recursive: true })
+      await writeFile(at(name), text)
+      return true
+    },
+    /**
      * Adds text to the end of one of the layer's files. Does nothing without the lock.
      * @param {string} name  with forward slashes, such as talk/prontera/2026-12-10.jsonl
      * @param {string} text

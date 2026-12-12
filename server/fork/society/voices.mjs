@@ -215,13 +215,31 @@ export function voiceWeights({ temperament, aspiration, job }) {
  */
 export function castVoice({ username, job, temperament, aspiration }) {
   if (!username || !temperament || !aspiration) return undefined
-  const name = username.toLowerCase()
-  const voice = pickBy(voiceWeights({ temperament, aspiration, job }), fnv1a(`voice:${name}`))
-  const list = leanings[voice]
-  if (!list) return { voice }
-  const weighted = list.map(leaning => /** @type {[string, number]} */ ([leaning.id, 1 + (leaning.nudge === temperament ? leaningNudge : 0)]))
-  return { voice, leaning: `${voice}.${pickBy(weighted, fnv1a(`leaning:${name}`))}` }
+  const voice = pickBy(voiceWeights({ temperament, aspiration, job }), fnv1a(`voice:${username.toLowerCase()}`))
+  const leaning = leaningOf(voice, username, temperament)
+  return leaning ? { voice, leaning } : { voice }
 }
+
+/**
+ * The leaning a bot of this voice and temperament gets, or undefined for a voice without leanings. The same pick
+ * serves a first cast and a saved voice whose leaning the table no longer knows (the 1e merge review, D6).
+ * @param {string} voice
+ * @param {string} username
+ * @param {string} temperament
+ */
+function leaningOf(voice, username, temperament) {
+  const list = leanings[voice]
+  if (!list) return undefined
+  const weighted = list.map(leaning => /** @type {[string, number]} */ ([leaning.id, 1 + (leaning.nudge === temperament ? leaningNudge : 0)]))
+  return `${voice}.${pickBy(weighted, fnv1a(`leaning:${username.toLowerCase()}`))}`
+}
+
+/**
+ * Whether what was read from voices.json is a book at all: a file that is, but holds entries the table no longer
+ * knows, is still read, entry by entry.
+ * @param {unknown} saved
+ */
+export const isVoiceBook = saved => Boolean(saved && typeof saved === "object" && Array.isArray(/** @type {any} */ (saved).bots))
 
 /**
  * @typedef {{ voice: string, leaning?: string }} Cast
@@ -234,19 +252,29 @@ export const bookMost = 20000
 /**
  * The voices given so far, by username (lower case). A bot keeps the voice it was first given, whatever the table
  * says later and whatever class it moves to; the pick is only for a bot not in the book. Saved by the layer as
- * voices.json in its own folder.
+ * voices.json in its own folder. A saved voice whose leaning the table no longer knows keeps its voice and has its
+ * leaning picked again, as a first cast would pick it; a saved entry the table doesn't know at all is left out, and
+ * counted, so the layer can tell the host.
  * @param {unknown} [saved]  what toJSON gave before
  */
 export function createVoiceBook(saved) {
   /** @type {Map<string, Cast>} */
   const book = new Map()
+  /** Saved voices whose leaning must be picked again, once the bot's temperament is known. */
+  const repick = new Set()
   const known = new Set([...voices])
   const leaningKnown = new Set(leaningIds)
   let changed = false
-  const entries = saved && typeof saved === "object" && Array.isArray(/** @type {any} */ (saved).bots) ? /** @type {any} */ (saved).bots : []
+  let skipped = 0
+  const entries = isVoiceBook(saved) ? /** @type {any} */ (saved).bots : []
   for (const entry of entries) {
-    if (!Array.isArray(entry) || typeof entry[0] !== "string" || !known.has(entry[1])) continue
-    book.set(entry[0], { voice: entry[1], ...(leaningKnown.has(entry[2]) ? { leaning: entry[2] } : {}) })
+    if (!Array.isArray(entry) || typeof entry[0] !== "string" || !known.has(entry[1])) {
+      skipped++
+      continue
+    }
+    const fits = leaningKnown.has(entry[2]) && String(entry[2]).startsWith(`${entry[1]}.`)
+    book.set(entry[0], { voice: entry[1], ...(fits ? { leaning: entry[2] } : {}) })
+    if (!fits && leanings[entry[1]]) repick.add(entry[0])
   }
   return {
     /** The bot's voice: the one in the book, or a new pick, remembered. Undefined until its life record is known. @param {Castable} one */
@@ -254,6 +282,13 @@ export function createVoiceBook(saved) {
       if (!one.username) return undefined
       const key = one.username.toLowerCase()
       const kept = book.get(key)
+      if (kept && repick.has(key) && one.temperament) {
+        const again = { voice: kept.voice, leaning: leaningOf(kept.voice, key, one.temperament) }
+        book.set(key, again)
+        repick.delete(key)
+        changed = true
+        return again
+      }
       if (kept) return kept
       const cast = castVoice(one)
       if (!cast) return undefined
@@ -268,7 +303,13 @@ export function createVoiceBook(saved) {
       changed = false
       return was
     },
+    /** Puts the mark back, for a save that failed. */
+    markChanged() {
+      changed = true
+    },
     size: () => book.size,
+    /** How many saved entries were left out because the table doesn't know their voice. */
+    skipped: () => skipped,
     toJSON: () => ({ version: 1, bots: [...book].map(([username, cast]) => (cast.leaning ? [username, cast.voice, cast.leaning] : [username, cast.voice])) }),
   }
 }
