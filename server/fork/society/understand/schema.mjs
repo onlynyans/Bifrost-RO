@@ -47,7 +47,7 @@ export const requiredMoments = Object.freeze([
 export const slotLongest = Object.freeze({
   asker: nameLongest, a: nameLongest, level: 2, job: 24, jobLevel: 2,
   "gear.weapon": 250, "gear.shield": 250, "gear.armor": 250, "gear.garment": 250, "gear.shoes": 250,
-  "gear.accessories": 250, "gear.headgear": 250, "gear.cards": 250, "gear.costume": 90,
+  "gear.accessories": 250, "gear.headgear": 250, "gear.cards": 250, "gear.costume": 90, "gear.pieceCostume": 60, "gear.pieceHidden": 250, "gear.pieceShown": 250, "gear.spot": 17,
   "buff.list": 85, "buff.fresh": 85, "buff.left": 24, "buff.missing": 85, "buff.name": 24,
   "pointer.who": 24, "pointer.where": 48,
   "place.name": 45, "place.direction": 10, "place.distance": 16, "place.where": 48, "place.town": 40,
@@ -64,7 +64,7 @@ export const slotNames = Object.freeze(Object.keys(slotLongest))
  * @type {Readonly<Record<string, readonly string[] | "yesno">>}
  */
 export const answerFacts = Object.freeze({
-  "ask.part": ["weapon", "shield", "armor", "garment", "shoes", "accessory", "headgear", "costume", "cards", "all", "unspecified"],
+  "ask.part": ["weapon", "shield", "armor", "garment", "shoes", "accessory", "headgear", "upper", "middle", "lower", "face", "costume", "cards", "all", "unspecified"],
   "ask.what": ["level", "job", "jobLevel", "trans", "going", "doing", "here"],
   "ask.polarity": ["bot", "human", "either"],
   "ask.follow": "yesno",

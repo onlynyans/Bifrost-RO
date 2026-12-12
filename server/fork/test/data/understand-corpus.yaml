@@ -379,9 +379,14 @@ messages:
   - { say: "hihi! your outfit's so cute!! can i ask what you're wearing?", in: whisper, want: gear, part: all }
   - { say: "hihi! your accs are so cute what are u wearing??", in: whisper, want: gear, part: accessory }
   - { say: "hihi! what's the name of the hat ur wearing?", in: whisper, want: gear, part: headgear }
-  - { say: "what ears are those?", in: whisper, want: gear, part: headgear }
-  - { say: "what's your mouth item?", in: whisper, want: gear, part: headgear }
+  - { say: "what ears are those?", in: whisper, want: gear, part: upper }
+  - { say: "what's your mouth item?", in: whisper, want: gear, part: lower }
   - { say: "what's ylour headgear??", in: whisper, want: gear, part: headgear }
+  - { say: "what glasses are those", in: whisper, want: gear, part: middle }
+  - { say: "whats your mid headgear", in: whisper, want: gear, part: middle }
+  - { say: "what's your upper headgear?", in: whisper, want: gear, part: upper }
+  - { say: "what's on your face?", in: whisper, want: gear, part: face }
+  - { say: "nice glasses", in: whisper, want: none, note: compliment alone }
   - { say: "Juno: omg ur outfit is so cute, what are you wearing?", in: public, want: gear, part: all }
   - { say: "your outfit is so cute", in: whisper, want: none, note: compliment alone }
   - { say: "i love your ears", in: whisper, want: none, note: compliment alone }

@@ -114,28 +114,78 @@ export function gearFacts(equipped, names) {
       facts[part] = null
       continue
     }
-    /** @type {string[]} */
-    const phrases = []
-    for (const item of items) {
-      const name = names.item(item.id)
-      const cards = cardsPhrase(item.cards ?? [], names)
-      if (!name || cards === undefined) {
-        phrases.length = 0
-        break
-      }
-      allCards.push(...(item.cards ?? []))
-      // "Variant Shoes with a Verit Card in them": the same plural test withArticle uses.
-      phrases.push(cards ? `${withArticle(name, item.refine ?? 0)} with ${cards} in ${/[^s]s$/.test(name) ? "them" : "it"}` : withArticle(name, item.refine ?? 0))
-    }
-    facts[part] = phrases.length === items.length ? joinAnd(phrases) : undefined
+    const phrases = items.map(item => itemPhrase(item, names))
+    for (const item of items) allCards.push(...(item.cards ?? []))
+    facts[part] = phrases.every(Boolean) ? joinAnd(/** @type {string[]} */ (phrases)) : undefined
     if (facts[part] === undefined) cardsKnown = false
   }
   const cards = cardsKnown ? cardsPhrase(allCards, names) : undefined
   facts.cards = cards === undefined ? undefined : cards || null
-  const costumes = equipped.filter(item => item.location & costumeMask).sort((a, b) => a.location - b.location)
-  const looks = costumes.map(item => names.item(item.id)?.replace(/^Costume\s+/i, ""))
-  facts.costume = !costumes.length ? null : looks.every(Boolean) ? joinAnd(looks.map(look => withArticle(/** @type {string} */ (look), 0))) : undefined
+  facts.costume = costumePhrase(equipped.filter(item => item.location & costumeMask), names)
   return facts
+}
+
+/**
+ * One worn item as a player types it out: "a +10 Zweihander with two Abysmal Knight Cards in it", "Variant Shoes
+ * with a Verit Card in them" (the same plural test withArticle uses). Undefined when the install doesn't name it.
+ * @param {Worn} item @param {NameLookups} names
+ */
+function itemPhrase(item, names) {
+  const name = names.item(item.id)
+  const cards = cardsPhrase(item.cards ?? [], names)
+  if (!name || cards === undefined) return undefined
+  return cards ? `${withArticle(name, item.refine ?? 0)} with ${cards} in ${/[^s]s$/.test(name) ? "them" : "it"}` : withArticle(name, item.refine ?? 0)
+}
+
+/** Costume pieces, upper first, without the install's "Costume ": null for none, undefined for one it doesn't name. @param {readonly Worn[]} worn @param {NameLookups} names */
+function costumePhrase(worn, names) {
+  if (!worn.length) return null
+  const looks = [...worn].sort((a, b) => a.location - b.location).map(item => names.item(item.id)?.replace(/^Costume\s+/i, ""))
+  return looks.every(Boolean) ? joinAnd(looks.map(look => withArticle(/** @type {string} */ (look), 0))) : undefined
+}
+
+/**
+ * Where on the head a player can ask about, by the game's three headgear positions: upper (ears, ribbons, hats),
+ * middle (glasses), lower (masks, beards), and the face (middle and lower together). Each names its real headgear
+ * slot and its costume slot (server/bots/builds.mjs `wear`), and where it is, in words a line can say.
+ */
+export const headPositions = Object.freeze({
+  // Each place says only that position, so "nothing there" stays true with something worn elsewhere on the head.
+  upper: { real: wear.headTop, costume: wear.costumeTop, spot: "on top of my head" },
+  middle: { real: wear.headMid, costume: wear.costumeMid, spot: "over my eyes" },
+  lower: { real: wear.headLow, costume: wear.costumeLow, spot: "around my mouth" },
+  face: { real: wear.headMid | wear.headLow, costume: wear.costumeMid | wear.costumeLow, spot: "on my face" },
+})
+
+/** Each single headgear position, with its real and costume slots, for telling hidden real headgear from shown. */
+const singlePositions = [headPositions.upper, headPositions.middle, headPositions.lower]
+
+/**
+ * What a bot wears at one position of its head (the face is the middle and lower together): the costume piece a
+ * player sees there; the real headgear a costume hides (in the same single position); and the real headgear that
+ * still shows, where no costume covers it. An item that spans several positions counts at each; one that is covered
+ * in any of them counts as hidden. Undefined when the inventory hasn't arrived or the install doesn't name an item.
+ * @param {readonly Worn[] | undefined} equipped
+ * @param {keyof typeof headPositions} position
+ * @param {NameLookups} names
+ * @returns {{ costume: string | null, hidden: string | null, shown: string | null, spot: string } | undefined}
+ */
+export function headPiece(equipped, position, names) {
+  if (!equipped) return undefined
+  const at = headPositions[position]
+  const costume = costumePhrase(equipped.filter(item => item.location & at.costume), names)
+  const covered = singlePositions.filter(one => (one.real & at.real) && equipped.some(item => item.location & one.costume)).reduce((mask, one) => mask | one.real, 0)
+  const reals = equipped.filter(item => item.location & at.real)
+  /** @param {readonly Worn[]} list */
+  const phrase = list => {
+    if (!list.length) return null
+    const phrases = list.map(item => itemPhrase(item, names))
+    return phrases.every(Boolean) ? joinAnd(/** @type {string[]} */ (phrases)) : undefined
+  }
+  const hidden = phrase(reals.filter(item => item.location & covered))
+  const shown = phrase(reals.filter(item => !(item.location & covered)))
+  if (costume === undefined || hidden === undefined || shown === undefined) return undefined
+  return { costume, hidden, shown, spot: at.spot }
 }
 
 
