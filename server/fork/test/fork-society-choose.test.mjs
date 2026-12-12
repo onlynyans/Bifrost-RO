@@ -9,7 +9,7 @@ import { stringify } from "yaml"
 import { seeded } from "../../bots/builds.mjs"
 import { cityDistricts } from "../../bots/cities.mjs"
 import { checkContent, contentDir, loadContent } from "../society/cards.mjs"
-import { chooseCard, countFitting } from "../society/choose.mjs"
+import { chooseCard, countFitting, ownVoiceWeight } from "../society/choose.mjs"
 import { placeFacts, speakerFacts } from "../society/facts.mjs"
 import { createHeard } from "../society/pace.mjs"
 
@@ -176,4 +176,27 @@ test("choosing a card takes under 50 microseconds", () => {
     fastest = Math.min(fastest, Number(process.hrtime.bigint() - started) / 1000 / rounds)
   }
   assert.ok(fastest < 50, `${fastest.toFixed(1)} us a choice over 300 cards, in the fastest of ${batches} batches`)
+})
+
+test("a card written for the speaker's own voice is picked four times as often as an ordinary one (ownVoiceWeight)", () => {
+  // Two cards alike but for one having a variant in the plain voice: a plain speaker picks it 4 times in 5, and a
+  // speaker of another voice, for whom both are ordinary, picks each about half the time.
+  const content = contentOf(
+    line("test.own", { beats: [{ who: "a", say: [{ voices: ["plain"], say: "I'm off to the fields in a bit." }, { neutral: true, say: "Off to the fields soon." }] }] }),
+    line("test.ordinary", { beats: [{ who: "a", say: [{ neutral: true, say: "Off to the fields later." }] }] }),
+  )
+  const share = (/** @type {string[]} */ voices) => {
+    const random = seeded(23)
+    let own = 0
+    const rounds = 5000
+    for (let round = 0; round < rounds; round++) {
+      if (chooseCard(content, "idle", moment({ random, fill: { voices: { a: new Set(voices) } } }))?.card.id === "test.own") own++
+    }
+    return own / rounds
+  }
+  assert.equal(ownVoiceWeight, 4)
+  const plain = share(["plain"])
+  assert.ok(Math.abs(plain - ownVoiceWeight / (ownVoiceWeight + 1)) < 0.03, `a plain speaker picks its own card ${plain}`)
+  const other = share(["gloomy"])
+  assert.ok(Math.abs(other - 0.5) < 0.03, `another voice picks it ${other}`)
 })

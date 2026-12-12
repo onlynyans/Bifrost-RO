@@ -250,25 +250,33 @@ test("a card rests on a feature being absent only in a town whose sheet is compl
   assert.ok(refused.errors.some(problem => /complete: true once the whole town was checked/.test(problem.message)))
 })
 
-test("by Prontera's fountain, each of the first seventeen voices can say 40 written idle cards and each newer leaning its floor", async () => {
+test("at every crowd spot of the harness, each of the first seventeen voices can say 40 written idle cards and each newer leaning its floor", async () => {
+  // The 1e merge review asked for the floors beyond Prontera's fountain: measured 2026-12-12, the tightest are 47 for
+  // the first seventeen (verdict, at Izlude) and 12 own for the newer ten (cutting.cuts-anyway, at the church and
+  // the south gate).
   const { sayableLeast, sayableLeastNewer } = await import("../../../scripts/fork/talk-harness.mjs")
-  const { holdsAll, placeFacts } = await import("../society/facts.mjs")
+  const { spots } = await import("../../../scripts/fork/talk-crowd.mjs")
+  const { districtAt, holdsAll, placeFacts } = await import("../society/facts.mjs")
   const { voicesOf } = await import("../society/lines.mjs")
   const { voices, leanings } = await import("../society/voices.mjs")
   const content = await loadContent()
-  const place = placeFacts(content.places, "prontera", { x: 156, y: 191 }, 0, { "siege.on": false, "siege.today": false, "siege.yesterday": false, "siege.endedToday": false })
   const names = { map: () => "Somewhere", item: () => "Thing", monster: () => "Poring", nearbyMonsters: () => [1002] }
-  for (const voice of voices) {
-    for (const leaning of leanings[voice]?.map(one => `${voice}.${one.id}`) ?? [undefined]) {
-      // A wanderer of that voice with nothing in its bag and nothing just done: only the cards anyone of that voice can say.
-      const facts = { "speaker.voice": new Set([voice]), "speaker.leaning": new Set(leaning ? [leaning] : []), "speaker.sitting": false, "speaker.recent": new Set(), "speaker.carries": new Set(), "speaker.role": new Set(["wanderer"]) }
-      const fill = { town: "prontera", district: "Central Fountain", cast: { a: "Ann" }, names, siege: { day: "Tuesday", last: "Saturday", hour: "nine" }, voices: { a: voicesOf(facts) } }
-      const sayable = (content.byMoment.get("idle") ?? []).filter(card => !card.pool && card.file !== "samples.yaml" && holdsAll(card.place, place) && holdsAll(card.cast.a, facts) && canFill(card.beats, fill))
-      const floor = leaning ? sayableLeastNewer : sayableLeast
-      // A newer voice says its own lines and the neutral ones; the lead asked that most of what it says be its own.
-      const own = sayable.filter(card => card.named.a.has(voice) || (leaning !== undefined && card.named.a.has(leaning))).length
-      assert.ok(sayable.length >= floor, `${leaning ?? voice} can say ${sayable.length} written cards there, against ${floor}`)
-      if (leaning) assert.ok(own >= floor, `${leaning} has ${own} cards in its own voice there, against ${floor}`)
+  assert.ok(spots.length >= 6)
+  for (const spot of spots) {
+    const place = placeFacts(content.places, spot.map, spot, 0, { "siege.on": false, "siege.today": false, "siege.yesterday": false, "siege.endedToday": false })
+    const district = districtAt(content.places, spot.map, spot)?.name
+    for (const voice of voices) {
+      for (const leaning of leanings[voice]?.map(one => `${voice}.${one.id}`) ?? [undefined]) {
+        // A wanderer of that voice with nothing in its bag and nothing just done: only the cards anyone of that voice can say.
+        const facts = { "speaker.voice": new Set([voice]), "speaker.leaning": new Set(leaning ? [leaning] : []), "speaker.sitting": false, "speaker.recent": new Set(), "speaker.carries": new Set(), "speaker.role": new Set(["wanderer"]) }
+        const fill = { town: spot.map, district, cast: { a: "Ann" }, names, siege: { day: "Tuesday", last: "Saturday", hour: "nine" }, voices: { a: voicesOf(facts) } }
+        const sayable = (content.byMoment.get("idle") ?? []).filter(card => !card.pool && card.file !== "samples.yaml" && holdsAll(card.place, place) && holdsAll(card.cast.a, facts) && canFill(card.beats, fill))
+        const floor = leaning ? sayableLeastNewer : sayableLeast
+        // A newer voice says its own lines and the neutral ones; the lead asked that most of what it says be its own.
+        const own = sayable.filter(card => card.named.a.has(voice) || (leaning !== undefined && card.named.a.has(leaning))).length
+        assert.ok(sayable.length >= floor, `${spot.name}: ${leaning ?? voice} can say ${sayable.length} written cards there, against ${floor}`)
+        if (leaning) assert.ok(own >= floor, `${spot.name}: ${leaning} has ${own} cards in its own voice there, against ${floor}`)
+      }
     }
   }
 })
