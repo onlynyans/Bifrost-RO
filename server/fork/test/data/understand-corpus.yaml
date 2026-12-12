@@ -379,7 +379,7 @@ messages:
   - { say: "hihi! your outfit's so cute!! can i ask what you're wearing?", in: whisper, want: gear, part: all }
   - { say: "hihi! your accs are so cute what are u wearing??", in: whisper, want: gear, part: accessory }
   - { say: "hihi! what's the name of the hat ur wearing?", in: whisper, want: gear, part: headgear }
-  - { say: "what ears are those?", in: whisper, want: gear, part: upper }
+  - { say: "what ears are those?", in: whisper, want: gear, part: headgear }
   - { say: "what's your mouth item?", in: whisper, want: gear, part: lower }
   - { say: "what's ylour headgear??", in: whisper, want: gear, part: headgear }
   - { say: "what glasses are those", in: whisper, want: gear, part: middle }

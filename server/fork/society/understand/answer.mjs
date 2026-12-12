@@ -209,7 +209,7 @@ export function composeAnswer(reading, scene) {
       const part = reading.ask === "all" && (!gear.weapon || !gear.armor) ? "unspecified" : reading.ask ?? "unspecified"
       // One position of the head ("what ears are those?", "what's your mouth item?"): only what is there, the costume
       // a player sees and the real headgear under it.
-      if (Object.hasOwn(headPositions, part)) {
+      if (Object.hasOwn(headPositions, part) && part !== "head") {
         const piece = headPiece(me.equipped, /** @type {keyof typeof headPositions} */ (part), names)
         if (!piece) return undefined
         return { moment: "answer.gear", facts: { ...facts, "ask.part": part }, slots: { ...slots, "gear.pieceCostume": piece.costume, "gear.pieceHidden": piece.hidden, "gear.pieceShown": piece.shown, "gear.spot": piece.spot } }
@@ -218,6 +218,9 @@ export function composeAnswer(reading, scene) {
       // A part whose item has no name on this install is passed to his code (spec 02, "Truth").
       if (gear[slot] === undefined) return undefined
       for (const [key, value] of Object.entries(gear)) slots[`gear.${key}`] = value
+      // The whole head, split as a position is: which costume shows, which real headgear it hides, which still shows.
+      const head = headPiece(me.equipped, "head", names)
+      if (head) Object.assign(slots, { "gear.pieceCostume": head.costume, "gear.pieceHidden": head.hidden, "gear.pieceShown": head.shown })
       return { moment: "answer.gear", facts: { ...facts, "ask.part": part }, slots }
     }
     case "level": {
