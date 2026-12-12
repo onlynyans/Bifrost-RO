@@ -434,12 +434,14 @@ function decideSupport(ctx, allies, mobs, recoveryOnly = false) {
     return { type: "useSkill", skill: skills.magnificat, level: 5, targetId: self.accountId, tag: "magnificat" }
   }
 
+  // Bifrost fork: the forced-buff fix (BR-003), carried until the owner takes it. Forced, a buff cast in the last 20 s counts as fresh (longer than the 8 s command and the 15 s MVP gather), so each buff on everyone is refreshed once; skipping the check outright made the Priest, first in `allies`, Bless herself until her SP ran out.
+  const needs = (id, status, ms) => forceBuff ? !hasStatus(statuses, id, status, now + ms - 24000) : !hasStatus(statuses, id, status, now)
   // Blessing & Increase AGI on self and party members.
   for (const ally of inRangeAllies) {
-    if ((forceBuff || !hasStatus(statuses, ally.id, efst.blessing, now)) && canCast(ctx, skills.blessing, 64)) {
+    if (needs(ally.id, efst.blessing, 220000) && canCast(ctx, skills.blessing, 64)) {
       return { type: "useSkill", skill: skills.blessing, level: 10, targetId: ally.id, tracksStatus: efst.blessing, statusMs: 220000 }
     }
-    if ((forceBuff || !hasStatus(statuses, ally.id, efst.incAgi, now)) && canCast(ctx, skills.agility, 45)) {
+    if (needs(ally.id, efst.incAgi, 220000) && canCast(ctx, skills.agility, 45)) {
       return { type: "useSkill", skill: skills.agility, level: 10, targetId: ally.id, tracksStatus: efst.incAgi, statusMs: 220000 }
     }
   }
@@ -452,7 +454,7 @@ function decideSupport(ctx, allies, mobs, recoveryOnly = false) {
   const defLevel = hasAssumptio ? 5 : 10
   const defPriority = inRangeAllies.filter(a => a.leader || isTankJob(a.job) || a.isSelf || mvp)
   for (const ally of defPriority) {
-    if ((forceBuff || !hasStatus(statuses, ally.id, defStatus, now)) && canCast(ctx, defSkill, 60)) {
+    if (needs(ally.id, defStatus, 90000) && canCast(ctx, defSkill, 60)) {
       return { type: "useSkill", skill: defSkill, level: defLevel, targetId: ally.id, tracksStatus: defStatus, statusMs: 90000 }
     }
   }
