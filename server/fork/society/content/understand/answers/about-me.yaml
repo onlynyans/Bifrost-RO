@@ -174,7 +174,7 @@ cards:
     moment: answer.gear
     reviewed: false
     cast: { a: {} }
-    needs: { ask.part: { any: [headgear, costume] }, gear.costume: true, gear.headgear: true }
+    needs: { ask.part: { any: [headgear, costume] }, gear.costume: true, gear.headgear: true, gear.pieceShown: false }
     beats:
       - who: a
         say:
@@ -212,7 +212,7 @@ cards:
     moment: answer.gear
     reviewed: false
     cast: { a: {} }
-    needs: { ask.part: { any: [upper, middle, lower, face] }, gear.pieceCostume: true, gear.pieceShown: true }
+    needs: { ask.part: { any: [headgear, costume, upper, middle, lower, face] }, gear.pieceCostume: true, gear.pieceShown: true }
     beats:
       - who: a
         say:
@@ -295,6 +295,18 @@ cards:
           - { neutral: true, say: ["My weapon is {gear.weapon}.", "For armor I'm wearing {gear.armor}.", "And on my head I've got {gear.headgear}."] }
           - ["I'm using {gear.weapon}.", "And I'm wearing {gear.armor}, if you wanted that too."]
           - { neutral: true, say: ["My weapon is {gear.weapon}.", "For armor I'm wearing {gear.armor}."] }
+  # The whole look with costume headgear and real headgear both showing on the head: which is which.
+  - id: answer.gear.all.mixed.1
+    tier: answer
+    moment: answer.gear
+    reviewed: false
+    cast: { a: {} }
+    needs: { ask.part: { any: [all] }, gear.weapon: true, gear.armor: true, gear.pieceCostume: true, gear.pieceShown: true }
+    beats:
+      - who: a
+        say:
+          - { neutral: true, say: ["My weapon is {gear.weapon}, and for armor I'm wearing {gear.armor}.", "On my head it's a mix. The costume headgear is {gear.pieceCostume}, and the real headgear is {gear.pieceShown}."] }
+          - ["I'm using {gear.weapon}, and I'm wearing {gear.armor}.", "On my head it's a bit of a mix. The costume headgear is {gear.pieceCostume}, and my real headgear is {gear.pieceShown}."]
   # The whole look with costume headgear on: the costume is what the player sees, so it is named, then the real
   # headgear when it fits in the three messages.
   - id: answer.gear.all.costume.1
@@ -302,7 +314,7 @@ cards:
     moment: answer.gear
     reviewed: false
     cast: { a: {} }
-    needs: { ask.part: { any: [all] }, gear.weapon: true, gear.armor: true, gear.costume: true }
+    needs: { ask.part: { any: [all] }, gear.weapon: true, gear.armor: true, gear.costume: true, gear.pieceShown: false }
     beats:
       - who: a
         say:
@@ -751,3 +763,14 @@ cards:
         say:
           - { neutral: true, say: "It's a mix. The costume headgear is {gear.pieceCostume}, and the real one is {gear.pieceShown}." }
           - "It's a bit of a mix, actually. The costume headgear is {gear.pieceCostume}, and the real one is {gear.pieceShown}."
+  - id: answer.gear.all.mixed.retired.1
+    tier: answer
+    moment: answer.gear
+    reviewed: false
+    retired: "The checker's review of the mixed outfit line (2026-12-12): \"My head is a bit of a mix\" sounds like the bot's head itself is mixed up; rewritten as \"On my head it's a bit of a mix\" in answer.gear.all.mixed.1."
+    cast: { a: {} }
+    needs: { ask.part: { any: [all] }, gear.weapon: true, gear.armor: true, gear.pieceCostume: true, gear.pieceShown: true }
+    beats:
+      - who: a
+        say:
+          - ["I'm using {gear.weapon}, and I'm wearing {gear.armor}.", "My head is a bit of a mix. The costume headgear is {gear.pieceCostume}, and my real headgear is {gear.pieceShown}."]

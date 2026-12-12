@@ -155,6 +155,10 @@ export const headPositions = Object.freeze({
   middle: { real: wear.headMid, costume: wear.costumeMid, spot: "over my eyes" },
   lower: { real: wear.headLow, costume: wear.costumeLow, spot: "around my mouth" },
   face: { real: wear.headMid | wear.headLow, costume: wear.costumeMid | wear.costumeLow, spot: "on my face" },
+  // The whole head, for "what's on your head?" and "what are you wearing?": which costume shows, and which real
+  // headgear still shows beside it (a test world bot wore costume over its upper and lower headgear and real
+  // Sunglasses in plain sight; "it's just costume headgear" was not true of those).
+  head: { real: wear.headTop | wear.headMid | wear.headLow, costume: wear.costumeTop | wear.costumeMid | wear.costumeLow, spot: "on my head" },
 })
 
 /** Each single headgear position, with its real and costume slots, for telling hidden real headgear from shown. */
