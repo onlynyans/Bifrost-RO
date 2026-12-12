@@ -5,6 +5,8 @@
 //   node scripts/fork/test-world.mjs status                                   exits 0 while it runs, 3 when not
 //   node scripts/fork/test-world.mjs stop
 //   node scripts/fork/test-world.mjs account <name> [--admin | --player]      a new test account, or its group
+//   node scripts/fork/test-world.mjs start --owner <checkout> [--dry-run]     the owner's clean code in this slot (owner-world.mjs)
+//   node scripts/fork/test-world.mjs owner-checkout [--ref <ref>]             make or refresh that clean checkout
 //
 // It is the host's own npm start (scripts/host.mjs) with other settings, left running in the background:
 // - Its own Compose project, bifrost-test, so its own containers, images, database volume and accounts. Every
@@ -21,12 +23,13 @@
 // refuses those while the host's world holds them.
 import { spawn, spawnSync } from "node:child_process"
 import {
-  closeSync, copyFileSync, existsSync, mkdirSync, openSync, readFileSync, readSync, realpathSync, rmSync, statSync,
+  closeSync, copyFileSync, existsSync, mkdirSync, openSync, readFileSync, readSync, rmSync, statSync,
   symlinkSync, writeFileSync,
 } from "node:fs"
 import net from "node:net"
 import os from "node:os"
 import path from "node:path"
+import { samePath } from "./owner-mode.mjs"
 
 export const project = "bifrost-test"
 export const ports = Object.freeze({ login: 16900, char: 16121, map: 15121, web: 18099, admin: 18100 })
@@ -51,7 +54,7 @@ export function crowdRefusal(bots, hostUp) {
 }
 
 const root = path.resolve(import.meta.dirname, "..", "..")
-const files = dir => ({
+export const files = dir => ({
   state: path.join(dir, ".bifrost", "test-world.json"),
   log: path.join(dir, ".bifrost", "test-world.log"),
   host: path.join(dir, ".bifrost", "host.json"),
@@ -103,15 +106,7 @@ export function isLauncherOf(commandLine, dir) {
   return flat(commandLine).includes(flat(files(dir).launcher))
 }
 
-const canonical = place => {
-  let resolved = path.resolve(place)
-  try {
-    resolved = realpathSync.native(resolved)
-  } catch {}
-  resolved = resolved.replace(/[\\/]+$/, "")
-  return process.platform === "win32" ? resolved.replaceAll("/", "\\").toLowerCase() : resolved
-}
-export const samePath = (a, b) => canonical(a) === canonical(b)
+export { samePath }
 
 // --bots N: a whole number from 0 to 2,000, 20 when not given; undefined when it is not one.
 export function botCount(args) {
@@ -121,8 +116,8 @@ export function botCount(args) {
   return count <= maxBots ? count : undefined
 }
 
-const flag = (args, name) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined)
-const readJson = file => {
+export const flag = (args, name) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined)
+export const readJson = file => {
   try {
     return JSON.parse(readFileSync(file, "utf8"))
   } catch {
@@ -130,13 +125,13 @@ const readJson = file => {
   }
 }
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
-const say = text => console.log(text)
+export const say = text => console.log(text)
 class Refusal extends Error {}
-const refuse = text => {
+export const refuse = text => {
   throw new Refusal(text)
 }
 
-function alive(pid) {
+export function alive(pid) {
   if (!Number.isInteger(pid) || pid <= 0) return false
   try {
     process.kill(pid, 0)
@@ -154,7 +149,7 @@ function commandLine(pid) {
 }
 
 // The launcher a checkout's state file names, when that process is still running and still that launcher.
-function launcher(dir) {
+export function launcher(dir) {
   const state = readJson(files(dir).state)
   if (!state?.pid || !alive(state.pid)) return { state }
   return { state, pid: isLauncherOf(commandLine(state.pid), dir) ? state.pid : undefined }
@@ -178,7 +173,7 @@ async function endTree(pid) {
 }
 
 // The test project's containers, wherever they were started from (Compose labels each with its folder).
-function containers() {
+export function containers() {
   const format = ["{{.Names}}", "{{.State}}", "{{.Status}}", '{{.Label "com.docker.compose.service"}}', '{{.Label "com.docker.compose.project.working_dir"}}'].join("\t")
   const result = spawnSync("docker", ["ps", "--all", "--filter", `label=com.docker.compose.project=${project}`, "--format", format], { encoding: "utf8", windowsHide: true })
   if (result.error || result.status !== 0) refuse(`Docker did not answer (${(result.stderr || result.error?.message || "").trim()}). Is it running?`)
@@ -266,12 +261,12 @@ function borrowNodeModules(main) {
 
 // The bridge for this checkout's host/ source: the main checkout's copy when it was built from the same source,
 // instead of a download or a Go build. Otherwise the launcher gets one as it always does (server/bridge.mjs).
-async function borrowBridge(main) {
+export async function borrowBridge(main, dir = root) {
   const { bridgeFingerprint, builtFrom } = await import("../../server/bridge.mjs")
   const name = process.platform === "win32" ? "bifrost-host.exe" : "bifrost-host"
-  const here = path.join(root, "host", "bin", name)
+  const here = path.join(dir, "host", "bin", name)
   const there = path.join(main, "host", "bin", name)
-  const source = await bridgeFingerprint(path.join(root, "host"))
+  const source = await bridgeFingerprint(path.join(dir, "host"))
   if ((await builtFrom(here)) === source || !existsSync(there) || (await builtFrom(there)) !== source) return
   mkdirSync(path.dirname(here), { recursive: true })
   copyFileSync(there, here)
@@ -294,7 +289,7 @@ function nameProjectInEnvFile() {
 
 // The Ragnarok Online folder: --assets, BIFROST_GAME_ASSETS, this checkout's saved one, or else the main
 // checkout's. Only that one setting is read from the main checkout.
-function gameFolder(args, main) {
+export function gameFolder(args, main) {
   const given = flag(args, "--assets")
   if (given && !given.startsWith("--")) return given
   const saved = dir => readJson(path.join(dir, ".bifrost", "config.json"))?.assets
@@ -303,7 +298,7 @@ function gameFolder(args, main) {
   return folder
 }
 
-function takeStartLock() {
+export function takeStartLock() {
   const held = readJson(startLock)
   if (held?.pid && held.pid !== process.pid && alive(held.pid)) {
     refuse(`Another test world is starting, from ${held.root}. Wait for it, then see: node scripts/fork/test-world.mjs status`)
@@ -332,7 +327,7 @@ function tail(file, bytes = 256 * 1024) {
 
 const lastBotReport = text => [...text.matchAll(/^\[bots\] (\d+ (?:of|\/) \d+ bots (?:are playing across|online).*)$/gm)].at(-1)?.[1]
 
-function printWorld(dir, host) {
+export function printWorld(dir, host) {
   say(`  Play here:   ${host?.invite ?? "(not yet)"}`)
   say(`  Admin panel: ${host?.admin ?? "(not yet)"}`)
   say(`  Game server: Compose project ${project}, ports ${ports.login}, ${ports.char} and ${ports.map}`)
@@ -340,6 +335,7 @@ function printWorld(dir, host) {
 }
 
 async function start(args) {
+  if (args.includes("--owner")) return (await import("./owner-world.mjs")).ownerStart(args)
   const bots = botCount(args)
   if (bots === undefined) refuse(`--bots takes a number of bot players from 0 to ${maxBots}, for example: start --bots 200.`)
   const crowd = crowdRefusal(bots, bots > maxBotsBesideHost && (await portAnswers(hostWebPort)))
@@ -395,8 +391,8 @@ async function start(args) {
 }
 
 // Passes on the launcher's progress until it is ready and, with bots, until they are all playing.
-async function follow({ child, bots, exited }) {
-  const { log, host: hostFile } = files(root)
+export async function follow({ dir = root, child, bots, exited }) {
+  const { log, host: hostFile } = files(dir)
   let offset = 0
   let pending = ""
   let ready
@@ -430,13 +426,13 @@ async function follow({ child, bots, exited }) {
     if (exited() !== undefined) {
       say(`\nThe test world's launcher ended (status ${exited()})${ready ? " while its bots were signing in" : ""}. The end of its log:`)
       say(tail(log, 4000).trimEnd().split(/\r?\n/).slice(-25).map(line => `  | ${line}`).join("\n"))
-      rmSync(files(root).state, { force: true })
+      rmSync(files(dir).state, { force: true })
       refuse(`${ready ? "It is no longer running" : "It did not start"}. Read ${log}, then run node scripts/fork/test-world.mjs stop to clear what was left.`)
     }
     if (!ready && readJson(hostFile)?.pid === child.pid) {
       ready = Date.now()
       say("\nThe test world is ready.")
-      printWorld(root, readJson(hostFile))
+      printWorld(dir, readJson(hostFile))
       if (!bots) break
       say(`\nSigning in ${bots} bots…`)
     }
@@ -470,15 +466,17 @@ function status() {
     const report = lastBotReport(tail(files(dir).log))
     say(`  Bots:        ${state.bots} asked${report ? `; last report: ${report}` : ""}`)
     say(`  Started:     ${state.started}`)
+    if (state.owner) say(`  Mode:        owner mode, the owner's clean code at ${state.owner.head}`)
   } else if (pid) say(`  Log:         ${files(dir).log}`)
   for (const box of found) say(`  Container:   ${box.name}, ${box.status}`)
   process.exitCode = running ? 0 : 3
 }
 
-async function stop() {
+export async function stop() {
   const found = containers()
   const places = [root, ...found.map(box => box.workingDir).filter(Boolean)]
   const dirs = places.filter((dir, index) => places.findIndex(other => samePath(other, dir)) === index)
+  const owners = []
   for (const dir of dirs) {
     const { state, pid } = launcher(dir)
     if (!state) continue
@@ -490,21 +488,31 @@ async function stop() {
     }
     if (readJson(files(dir).host)?.pid === state.pid) rmSync(files(dir).host, { force: true })
     rmSync(files(dir).state, { force: true })
+    if (state.owner) owners.push({ dir, owner: state.owner })
   }
-  if (found.length) {
+  // Owner mode's containers go down with its own Compose files (owner-world.mjs), from the owner's checkout.
+  const ownerWorld = owners.length ? await import("./owner-world.mjs") : undefined
+  for (const { dir, owner } of owners) ownerWorld?.ownerStop(dir, owner)
+  if (containers().length) {
     say(`Taking down the ${project} game server and database containers (the database volume stays).`)
-    const result = compose(["down"], { stdio: ["ignore", "inherit", "inherit"] })
+    const result = compose(["down", "--remove-orphans"], { stdio: ["ignore", "inherit", "inherit"] })
     if (result.status !== 0) refuse(`docker compose --project-name ${project} down failed (status ${result.status}).`)
   }
   const left = containers()
   if (left.length) refuse(`Still there: ${left.map(box => box.name).join(", ")}.`)
   say("The test world is stopped.")
+  const changed = owners.flatMap(({ owner }) => ownerWorld?.compareHostWorld(owner) ?? [])
+  if (changed.length) refuse("Owner mode is stopped, and the host's world is not as it was before it started; what changed is listed above.")
 }
 
 // scripts/account.mjs against the test world's database.
 async function account(args) {
   const [name] = args
   if (!name || name.startsWith("--")) refuse("Give the account's name: account <name> [--admin | --player]")
+  // While owner mode runs, the account goes into the owner's database, made by his own scripts/account.mjs.
+  const dir = containers().find(box => box.workingDir)?.workingDir
+  const state = dir ? readJson(files(dir).state) : undefined
+  if (state?.owner) return (await import("./owner-world.mjs")).ownerAccount(dir, state.owner, args)
   Object.assign(process.env, worldEnv())
   const { provisionAccount, setAccountGroup } = await import("../account.mjs")
   if (args.includes("--admin") || args.includes("--player")) {
@@ -523,7 +531,13 @@ const usage = `Usage: node scripts/fork/test-world.mjs <command>
   start [--bots N] [--assets <folder>]   start the test world from this checkout (${defaultBots} bots unless told, 0 to ${maxBots}; ${maxBotsBesideHost} at most while the host's world is up)
   status                                 whether it runs, its invite link and its bots (exit status 0 running, 3 not)
   stop                                   stop it, wherever it was started from; its database volume stays
-  account <name> [--admin | --player]    make a test world account, or change its group`
+  account <name> [--admin | --player]    make a test world account, or change its group (in owner mode, in his database)
+
+  start --owner <checkout> [--bots N] [--assets <folder>] [--dry-run]
+                                         the owner's clean code, his own launcher, in the test world's slot (5 bots unless told);
+                                         --dry-run prints its environment, override file and Docker commands, and starts nothing
+  owner-checkout [--ref <ref>] [--place <folder>]
+                                         make or refresh his clean checkout (origin/main unless told) outside the repository`
 
 async function main(argv) {
   const [command, ...args] = argv
@@ -531,11 +545,16 @@ async function main(argv) {
   if (command === "status") return status()
   if (command === "stop") return stop()
   if (command === "account") return account(args)
+  if (command === "owner-checkout") return (await import("./owner-world.mjs")).ownerCheckout(args)
   say(usage)
   process.exitCode = command && !["help", "--help", "-h"].includes(command) ? 1 : 0
 }
 
-if (path.resolve(process.argv[1] ?? "").toLowerCase() === import.meta.filename.toLowerCase()) {
+// owner-world.mjs imports this module back; should Node ever load it a second time under another spelling of its
+// path, the commands still run once.
+const ran = Symbol.for("bifrost.test-world.main")
+if (path.resolve(process.argv[1] ?? "").toLowerCase() === import.meta.filename.toLowerCase() && !globalThis[ran]) {
+  globalThis[ran] = true
   main(process.argv.slice(2)).catch(error => {
     console.error(error instanceof Refusal ? error.message : (error.stack ?? error.message))
     process.exitCode = 1
