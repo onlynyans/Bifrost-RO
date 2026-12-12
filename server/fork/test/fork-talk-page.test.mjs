@@ -67,10 +67,15 @@ test("seam: world.admin is still the admin server's way in, and the hosts wrap i
   assert.match(told[0], /talk\.html/)
 })
 
-test("three hooks, not four: no page of the upstream's links to the draft", () => {
+test("three hooks, and one link: his admin page links to the draft only from one marked line, and only when the fork serves it", () => {
   const marked = (/** @type {string} */ text) => linesOf(text).filter(line => /Bifrost fork: the Town talk page/.test(line)).length
   assert.equal(marked(read("scripts", "host.mjs")) + marked(read("scripts", "admin.mjs")) + marked(read("server", "admin.mjs")), 3)
-  for (const file of ["index.html", "admin.js", "world.html", "world.js"]) assert.ok(!/talk\.html|Town talk/.test(read("server", "admin-ui", file)), `${file} is as the upstream wrote it`)
+  for (const file of ["index.html", "world.html", "world.js"]) assert.ok(!/talk\.html|Town talk/.test(read("server", "admin-ui", file)), `${file} is as the upstream wrote it`)
+  // The host asked for the link (2026-12-12). It asks first whether /talk.html is served, so without the fork his
+  // page shows no link to a page that isn't there, and a failed request draws nothing.
+  const mentions = linesOf(read("server", "admin-ui", "admin.js")).filter(line => /talk\.html|Town talk/.test(line))
+  assert.equal(mentions.length, 1, "one line of admin.js names the page")
+  assert.match(mentions[0], /^fetch\("\/talk\.html", \{ method: "HEAD" \}\)\.then\(found => found\.ok && .*\.catch\(\(\) => \{\}\) \/\/ Bifrost fork: a link to the Town talk page/)
 })
 
 test("the admin server serves the draft behind his own rules, and answers its actions only with the admin token", async t => {
