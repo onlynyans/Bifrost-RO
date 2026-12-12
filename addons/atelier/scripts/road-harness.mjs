@@ -116,7 +116,7 @@ export async function runHarness({ bots: count = 760, seconds = 60, rate = 11.5,
   return {
     bots: count, seconds, events, perBotSecond: +(events / count / seconds).toFixed(2),
     listenerMs: +spent.toFixed(1), usPerEvent: +((spent * 1000) / events).toFixed(3), shareOfCore: +((spent / (seconds * 1000)) * 100).toFixed(3),
-    records: status.log.records, events_: status.events, registry: status.registry,
+    records: status.log.records, events_: status.events, kills: status.kills, registry: status.registry,
   }
 }
 

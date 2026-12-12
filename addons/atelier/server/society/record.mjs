@@ -1,8 +1,8 @@
 // @ts-check
-// Atelier (spec 07, phase A1): starts the record of events in the bot process and connects its
-// modules: the ground test (grounds.mjs), the witness on bots standing on grounds (witness.mjs), the monster
-// registry, last hits and sides (registry.mjs), deaths, revives, levels and drops (events.mjs) and the four
-// folders on disk (eventlog.mjs). Town talk's start-up (index.mjs) calls `startRecording` once, through one line.
+// Atelier (spec 07, phases A1 and A2): starts the record of events in the bot process and connects its modules: the
+// ground test (grounds.mjs), the witness on bots standing on grounds (witness.mjs), the monster registry, last hits
+// and sides (registry.mjs), deaths, revives, levels and drops (events.mjs), kills (tally.mjs) and the four folders
+// on disk (eventlog.mjs). Town talk's start-up (index.mjs) calls `startRecording` once, through one line.
 //
 // The switch: `record` in .bifrost/world/society/road.json, off by default. Until Road talk exists (phase C) it is
 // a switch of its own (`roadTalk.record` in the spec); the file also holds each folder's days and megabytes. With
@@ -15,11 +15,13 @@ import { readFileSync } from "node:fs"
 import { readFile, writeFile, mkdir } from "node:fs/promises"
 import path from "node:path"
 import { performance } from "node:perf_hooks"
+import { isMvpMob } from "../../../../client/mvp.mjs"
 import { loadMvpCatalog } from "../../../../server/bots/mvps.mjs"
 import { createEventLog, dayOf, folders, societyFolder } from "./eventlog.mjs"
 import { createEvents } from "./events.mjs"
 import { createGrounds, mvpMapsOf } from "./grounds.mjs"
 import { createRegistry } from "./registry.mjs"
+import { createTally } from "./tally.mjs"
 import { areaSizeFrom } from "./settings.mjs"
 import { createWitness } from "./witness.mjs"
 
@@ -126,6 +128,7 @@ export async function startRecording({ bots, root, log = () => {}, playNow, held
     switchedOff = { at: wall(), reason: `${faultLimit} errors in ${faultWindow / 60000} minutes, the last in ${where}: ${message}` }
     witness.stop()
     events.clear()
+    tally.clear()
     tell(`switched itself off after ${switchedOff.reason}. Set record in road.json off and on again to try again.`)
   }
 
@@ -135,7 +138,13 @@ export async function startRecording({ bots, root, log = () => {}, playNow, held
   const log2 = createEventLog({ root, held })
   const registry = createRegistry()
   const events = createEvents({ registry, emit: record => log2.add(record), newId, areaSize: () => areaSize })
-  const witness = createWitness({ bots, grounds: { isGround: map => grounds.isGround(map) }, registry, events, play: playNow, areaSize: () => areaSize, fault, wall })
+  // Kills: MVPs are the only bosses, by their job alone (spec 07, "Boss"); a bot that carries a listener counts its own hits.
+  const tally = createTally({
+    isBoss: job => isMvpMob(job), monsterRef: (map, unit) => registry.monsterRef(map, unit), personOf: accountId => registry.personOf(accountId),
+    emit: record => log2.add(record), newId, countsOwn: accountId => witness.countsOwn(accountId),
+    knownHp: (map, unit) => registry.monster(map, unit),
+  })
+  const witness = createWitness({ bots, grounds: { isGround: map => grounds.isGround(map) }, registry, events, tally, play: playNow, areaSize: () => areaSize, fault, wall })
   /** Whether the record was on at the last look, so going off can drop what is open. */
   let wasOn = false
 
@@ -146,6 +155,7 @@ export async function startRecording({ bots, root, log = () => {}, playNow, held
    */
   const forgetHeld = key => {
     events.forget(key)
+    tally.forget(key)
     registry.forget(key)
     if (!heard) return
     const saved = heard.toJSON()
@@ -157,13 +167,17 @@ export async function startRecording({ bots, root, log = () => {}, playNow, held
     look() {
       const recording = on() && held()
       if (recording && !groundsRead) readGrounds()
-      if (!recording && wasOn) events.clear()
+      if (!recording && wasOn) {
+        events.clear()
+        tally.clear()
+      }
       wasOn = recording
       witness.look(recording)
     },
     tick() {
       const now = wall()
       events.tick(now, playNow())
+      tally.prune(now)
       registry.prune(now)
     },
     async flush() {
@@ -210,7 +224,7 @@ export async function startRecording({ bots, root, log = () => {}, playNow, held
   const status = () => ({
     version: 1, at: wall(), play: Math.round(playNow()), on: on(), switchedOff: switchedOff ?? null, areaSize,
     grounds: grounds.maps.size, listening: witness.count(), errors: { ...errors, recent: recent.length },
-    events: events.tally(), log: log2.tally(), registry: registry.size(), cost: witness.cost(),
+    events: events.tally(), kills: tally.tally(), log: log2.tally(), registry: registry.size(), cost: witness.cost(),
   })
   /** Runs one job, with every error caught: a throw in a timer would end the bot process. @param {keyof typeof paces} name */
   async function run(name) {
@@ -250,7 +264,7 @@ export async function startRecording({ bots, root, log = () => {}, playNow, held
     /** The record's state, as record-live.json holds it. */
     status,
     /** For tests and the harness. */
-    parts: { grounds, registry, events, witness, log: log2 },
+    parts: { grounds, registry, events, tally, witness, log: log2 },
     /** Takes every listener away and writes what waits. */
     async stop() {
       clearInterval(timer)

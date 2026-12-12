@@ -22,7 +22,8 @@ export const hitsKept = 8
  * @typedef {{ bot: string } | { player: string } | { mob: number, unit: number, seen: number }} Person  how every record names someone
  * @typedef {{ party: string } | { bot: string } | { lone: string }} Side
  * @typedef {{ unit: number, job: number, seen: number, at: Cell | undefined, hp: number | undefined, maxHp: number | undefined,
- *   lastSeen: number, hits: { source: number, damage: number, at: number }[] }} Monster  `seen` is play time; `lastSeen` and hit times are wall time
+ *   lastSeen: number, hits: { source: number, damage: number, at: number }[], unhurtAt?: number }} Monster  `seen` is play time; `lastSeen`, hit times and `unhurtAt`
+ *   (when it was last seen at full HP: rAthena puts HP in its `entity` packet only while it is hurt, clif.cpp:1166-1171) are wall time
  * @typedef {{ accountId: number, username: string, name: string, party: string | undefined }} BotView  a roster bot, as the witness sees it
  */
 
@@ -60,12 +61,16 @@ export function createRegistry() {
       const here = mapOf(map)
       let monster = here.get(unit)
       if (!monster) {
-        monster = { unit, job, seen: play(), at, hp: undefined, maxHp: undefined, lastSeen: wall, hits: [] }
+        monster = { unit, job, seen: play(), at, hp: undefined, maxHp: undefined, lastSeen: wall, hits: [], unhurtAt: undefined }
         here.set(unit, monster)
       }
       monster.job = job
       if (at) monster.at = at
-      if (typeof maxHp === "number" && maxHp > 0) [monster.hp, monster.maxHp] = [hp, maxHp]
+      if (typeof maxHp === "number" && maxHp > 0) {
+        monster.hp = hp
+        monster.maxHp = maxHp
+        monster.unhurtAt = undefined
+      } else if (monster.hp === undefined) monster.unhurtAt = wall
       monster.lastSeen = wall
       return monster
     },

@@ -12,7 +12,7 @@
 import { performance } from "node:perf_hooks"
 
 /** The event types the record uses; every other type returns at once. */
-export const usedTypes = new Set(["entity", "walk", "stop", "vanish", "attack", "revive", "skillEffect", "itemUsed", "levelUp", "itemAnnounce", "partyPosition", "party", "partyMember", "map", "name"])
+export const usedTypes = new Set(["entity", "walk", "stop", "vanish", "attack", "revive", "skillEffect", "itemUsed", "levelUp", "itemAnnounce", "partyPosition", "party", "partyMember", "map", "name", "health", "skillUnit", "mvp"])
 /** One call in this many is timed, for the meter (spec 07, "the listener in sampled batches"). */
 export const sampleEvery = 16
 /** Resurrection's skill id and the Yggdrasil Leaf's item id (rAthena's pre-renewal databases). */
@@ -30,18 +30,30 @@ const leaf = 610
  * @param {{ isGround: (map: unknown) => boolean }} deps.grounds
  * @param {ReturnType<typeof import("./registry.mjs").createRegistry>} deps.registry
  * @param {ReturnType<typeof import("./events.mjs").createEvents>} deps.events
+ * @param {ReturnType<typeof import("./tally.mjs").createTally>} [deps.tally]  the kill judgement (phase A2)
  * @param {() => number} deps.play  play time, ms
  * @param {() => number} deps.areaSize
  * @param {(where: string, error: unknown) => void} deps.fault
  * @param {() => number} [deps.wall]
  */
-export function createWitness({ bots, grounds, registry, events, play, areaSize, fault, wall = Date.now }) {
+export function createWitness({ bots, grounds, registry, events, tally, play, areaSize, fault, wall = Date.now }) {
   /** The listener on each bot that has one. @type {Map<any, (event: any) => void>} */
   const listening = new Map()
   /** The latest look at every bot, as plain views. @type {View[]} */
   let views = []
   /** The same views by account id. @type {Map<number, View>} */
   let viewOf = new Map()
+  /** The account ids of the bots that carry a listener: each counts its own hits (spec 07, "The witness"). @type {Set<number>} */
+  let listeningIds = new Set()
+  /** Roster bots' homunculi, to their owners: a bot's own homunculus counts to the bot. @type {Map<number, number>} */
+  let homunOwner = new Map()
+  /**
+   * Ground spells' units, to their casters: a ground spell hits under its unit's id. rAthena gives each unit an id from
+   * one counter for the whole map server (`map_get_new_object_id`, skill.cpp:11712), so the id is the key and the map
+   * is checked. Every bot in sight sees each unit appear, so a known one is only touched.
+   * @type {Map<number, { map: string, creator: number, at: number }>}
+   */
+  const casterOf = new Map()
   const cost = { calls: 0, used: 0, sampled: 0, sampledMs: 0, byType: /** @type {Record<string, [number, number]>} */ ({}) }
 
   /**
@@ -70,6 +82,26 @@ export function createWitness({ bots, grounds, registry, events, play, areaSize,
       return { x: Math.round(walk.from.x + (walk.to.x - walk.from.x) * part), y: Math.round(walk.from.y + (walk.to.y - walk.from.y) * part) }
     }
     return unit?.position ? { x: unit.position.x, y: unit.position.y } : undefined
+  }
+
+  /**
+   * Who a hit on a monster came from, as the kill judgement names it: a person (a bot, a bot's own homunculus, a
+   * player bots know by name, or the caster of a ground spell) on their side, or `other` (another's homunculus, a
+   * mercenary, a monster, a ground spell whose caster isn't known).
+   * @param {any} bot @param {number} id @returns {import("./tally.mjs").Source}
+   */
+  const sourceOf = (bot, id) => {
+    let accountId = id
+    const ground = casterOf.get(id)
+    if (ground && ground.map === bot.map) accountId = ground.creator
+    accountId = homunOwner.get(accountId) ?? accountId
+    const isPerson = accountId === bot.accountId || viewOf.has(accountId) || bot.units.get(accountId)?.kind === 0
+    const person = isPerson ? registry.personOf(accountId) : undefined
+    const side = person ? registry.sideOf(accountId) : undefined
+    if (!person || !side) return { kind: "other" }
+    const sideKey = "party" in side ? `party:${side.party}` : "bot" in side ? `bot:${side.bot}` : `lone:${side.lone}`
+    const personKey = "bot" in person ? `bot:${person.bot}` : "player" in person ? `player:${person.player}` : "other"
+    return { kind: "person", person, side, sideKey, personKey }
   }
 
   /** The bots alive within area_size of a cell on a map, by the latest look. @param {string} map @param {Cell | undefined} at */
@@ -104,7 +136,10 @@ export function createWitness({ bots, grounds, registry, events, play, areaSize,
     switch (event.type) {
       case "entity": {
         const at = event.to ?? event.from
-        if (event.kind === 5) registry.seeMonster(map, event.id, event.job, at, event.hp, event.maxHp, now, play)
+        if (event.kind === 5) {
+          registry.seeMonster(map, event.id, event.job, at, event.hp, event.maxHp, now, play)
+          if (tally && event.maxHp > 0) tally.hp(map, event.id, event.hp, event.maxHp, now)
+        }
         else if (event.kind === 0) {
           // Most of these are other bots coming into view; their names and places come from the look instead.
           if (event.name && !viewOf.has(event.id)) {
@@ -136,17 +171,45 @@ export function createWitness({ bots, grounds, registry, events, play, areaSize,
           if (person) {
             const body = event.id === self ? liveCell(bot, now) : unitCell(unit, now)
             events.died({ who: event.id, map, at: body, watcher, died: true, near: nearOf(map, body), wall: now, play: play() })
-          } else registry.monsterDied(map, event.id)
-        } else if (events.isOpen(event.id)) events.vanished(event.id, event.reason, watcher, liveCell(bot, now), now, play())
+            if (event.id === self) tally?.observerLeft(self, "died")
+          } else {
+            const monster = registry.monster(map, event.id)
+            if (tally && monster) tally.died({ map, unit: event.id, job: monster.job, at: monster.at, wall: now, play: play() })
+            registry.monsterDied(map, event.id)
+          }
+        } else if (!person) tally?.lost(map, event.id, self, `vanish ${event.reason}`)
+        else if (events.isOpen(event.id)) events.vanished(event.id, event.reason, watcher, liveCell(bot, now), now, play())
         return
       }
       case "attack": {
-        if (!(event.damage > 0)) return
+        const damage = event.damage
+        if (!damage) return
         const target = event.target
-        if (target === self || bot.units.get(target)?.kind === 0 || registry.botOf(target)) registry.hitPerson(target, event.source, now)
-        else registry.hitMonster(map, target, event.source, event.damage, now)
+        if (target === self || bot.units.get(target)?.kind === 0 || registry.botOf(target)) {
+          if (damage > 0) registry.hitPerson(target, event.source, now)
+          // A monster that hits this bot puts it in the fight: the first bot in a fight is its witness.
+          if (tally && target === self && bot.units.get(event.source)?.kind === 5) tally.engage(map, event.source, self, now)
+          return
+        }
+        if (damage > 0) registry.hitMonster(map, target, event.source, damage, now)
+        if (tally && registry.monster(map, target) && tally.counts(map, target, self, event.source, now)) {
+          tally.hit({ map, unit: target, observer: self, sourceId: event.source, sourceOf: () => sourceOf(bot, event.source), damage, wall: now, land: now + Math.max(0, event.attackMotion || 0) })
+        }
         return
       }
+      case "health":
+        if (tally) tally.hp(map, event.id, event.hp, event.maxHp, now)
+        return
+      case "skillUnit": {
+        if (!event.creator) return
+        const known = casterOf.get(event.id)
+        if (known && known.map === map && known.creator === event.creator) known.at = now
+        else casterOf.set(event.id, { map, creator: event.creator, at: now })
+        return
+      }
+      case "mvp":
+        tally?.banner(map, event.id, now)
+        return
       case "revive":
         events.revived(event.id, map, now, play())
         return
@@ -179,6 +242,7 @@ export function createWitness({ bots, grounds, registry, events, play, areaSize,
         if (event.member?.online === false && events.isOpen(event.member.accountId)) events.partyOffline(event.member.accountId, now, play())
         return
       case "map":
+        tally?.observerLeft(self, "map")
         events.ownMapChange(self, now, play())
         events.watcherLeft(watcher, now)
         return
@@ -253,6 +317,9 @@ export function createWitness({ bots, grounds, registry, events, play, areaSize,
         }
         const wanted = on && signedIn && grounds.isGround(bot.map)
         if (wanted && !listening.has(bot) && Array.isArray(bot.waiters)) {
+          // The players already in sight when the listener arrives: their entity packets came before it, and
+          // server/bots.mjs keeps the name on the unit. Without this a player standing there is `other`.
+          for (const unit of bot.units?.values?.() ?? []) if (unit?.kind === 0 && unit.name && !viewOf.has(unit.id)) registry.seeName(unit.id, unit.name, wall())
           const listener = listenerFor(bot)
           listening.set(bot, listener)
           bot.waiters.push(listener)
@@ -266,6 +333,10 @@ export function createWitness({ bots, grounds, registry, events, play, areaSize,
       views = next
       memberPlace = places
       viewOf = new Map(next.map(view => [view.accountId, view]))
+      listeningIds = new Set([...listening.keys()].map(bot => bot.accountId))
+      homunOwner = new Map(bots.filter(bot => bot.homun?.gid).map(bot => [bot.homun.gid, bot.accountId]))
+      const stale = wall() - 60000
+      for (const [key, entry] of casterOf) if (entry.at < stale) casterOf.delete(key)
       registry.setWorld(next, new Map([...parties].map(([name, members]) => [name, [...members.values()]])))
     },
     /** Takes every listener away. */
@@ -276,6 +347,8 @@ export function createWitness({ bots, grounds, registry, events, play, areaSize,
     count: () => listening.size,
     /** The listener's own cost: calls, calls it used, and the time of the sampled ones scaled to all. */
     cost: () => ({ ...cost, estimatedMs: cost.sampled ? (cost.sampledMs / cost.sampled) * cost.used : 0 }),
+    /** Whether a bot counts its own hits: it carries a listener. @param {number} accountId */
+    countsOwn: accountId => listeningIds.has(accountId),
     /** For tests: the handler itself. */
     handle,
   }
