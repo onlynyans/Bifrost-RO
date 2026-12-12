@@ -50,6 +50,10 @@ const probes = Object.fromEntries((/** @type {const} */ (["gone", "broken", "inn
   const run = without(mode, [path.join("scripts", "fork", "removal-probe.mjs"), savedFile])
   return [mode, run]
 }))
+// The same probe with the fork present.
+const present = spawnSync(process.execPath, [path.join("scripts", "fork", "removal-probe.mjs"), savedFile], {
+  cwd: root, encoding: "utf8", maxBuffer: 1 << 28, windowsHide: true, env: { ...process.env, NODE_TEST_CONTEXT: undefined },
+})
 rmSync(scratch, { recursive: true, force: true })
 const removed = JSON.parse(probes.gone.stdout || "{}")
 
@@ -141,6 +145,21 @@ test("his type check never reaches the fork's files, so deleting them cannot bre
   const files = run.stdout.split(/\r?\n/).map(line => line.replaceAll("\\", "/"))
   assert.ok(files.some(file => file.endsWith("/server/bots/world.mjs")), "his list is checked")
   assert.deepEqual(files.filter(file => file.includes("/server/fork/") || file.includes("/scripts/fork/")), [])
+})
+
+test("with the fork present, his jobs, line-up and decisions are his own: all 26 of his jobs, the fork's own classes gone", () => {
+  assert.equal(present.status, 0, present.stderr)
+  const withFork = JSON.parse(present.stdout)
+  assert.equal(removed.jobs.length, 26)
+  for (const name of ["Whitesmith", "Stalker", "Clown", "Gypsy"]) assert.ok(removed.jobs.some((/** @type {[string, number]} */ [job]) => job === name), `his ${name}`)
+  assert.deepEqual(withFork.jobs, removed.jobs)
+  assert.deepEqual(withFork.battlegroundGroups, removed.battlegroundGroups)
+  assert.deepEqual(withFork.decisions, removed.decisions)
+  assert.ok(removed.decisions.every((/** @type {any[]} */ [, action]) => action), "every job decides something in the probe's fight")
+})
+
+test("without the fork, a Whitesmith saved in his roster is provisioned with his own class id", () => {
+  assert.deepEqual(removed.provisionedClasses, [4011])
 })
 
 test("Being understood's three chat hooks: without the fork nothing sets the property, so each hook's call gives undefined and his handler goes on", () => {

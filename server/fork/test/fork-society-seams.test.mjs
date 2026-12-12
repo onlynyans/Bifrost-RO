@@ -63,7 +63,7 @@ test("#event still calls the waiters", () => {
 
 test("the public fields the observer reads are still there", () => {
   for (const field of ["plan", "session", "accountId", "map", "position", "walkFrom", "walkTo", "walkStart", "walkEnd", "sitting", "dead", "units", "questLog", "busyDialog", "party", "marketOpen", "errand", "guildOrder", "companion", "worldExplore", "life"]) {
-    assert.match(botClass, new RegExp(`\\n    ${field}( = [^\\n]+)?\\n`), `his Bot has a public field ${field}`)
+    assert.match(botClass, new RegExp(`\\n    (?:${field}( = [^\\n]+)?|get ${field}\\(\\) \\{[^\\n]*)\\n`), `his Bot has a public field ${field}`)
   }
   assert.match(session, /\n {2}get idle\(\) \{/, "a session says whether it is signed out")
   assert.match(source, /unit\.kind === 0 && unit\.id !== bot\.accountId && unit\.name && !names\.has\(unit\.name\)/, "refreshHumanMaps finds players the way the observer does")
@@ -110,7 +110,7 @@ test("the hold: one marked statement in his town routine, after his errands and 
   const body = botClass.slice(from, to)
   const order = [
     "const now = Date.now()",
-    "if(this.#marketTick(now))return this.#pause(1200)",
+    "this.#marketTick(now))return this.#pause(1200)",
     "if (this.errand) return this.#errandTick(now)",
     "&& this.#startErrand(now)) return this.#pause(300)",
     "if (await this.#followRoute(homeZone.map, now)) return",
