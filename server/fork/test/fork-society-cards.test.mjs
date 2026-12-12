@@ -288,6 +288,11 @@ test("every card in held.yaml is retired, and says why", async () => {
   assert.ok(held.length > 200)
   for (const card of held) assert.ok(typeof card.retired === "string" && card.retired.trim(), `${card.id} is retired with a reason`)
   for (const card of held) assert.ok(card.id.startsWith("held."), `${card.id} is named as held`)
+  // The bot process never loads this file (cards.mjs heldFiles), so its header must not tell anyone to bring a card
+  // back by taking `retired` off here: that card would still never play.
+  const header = readFileSync(path.join(contentDir, "held.yaml"), "utf8").split(/\r?\n/).filter(line => line.startsWith("#")).join(" ")
+  assert.doesNotMatch(header, /take `retired` off/i)
+  assert.match(header, /move it to a live content file/)
 })
 
 test("an install's name that holds a feature word doesn't fill its slot, so the line is skipped", async () => {
