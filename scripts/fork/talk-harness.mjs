@@ -312,7 +312,7 @@ export async function runHarness({ bots = 600, hours = 2, seed = 1, areaSize = 1
   const hisLine = (member, pool) => {
     const list = /** @type {string[]} */ (lines[pool])
     swap.decide(list[Math.floor(random() * list.length)], reach => ({ username: member.username, name: member.name, map: member.map, at: member.at,
-      busy: member.busyUntil > now, view: viewOf(member), listeners: near(member, reach).map(playerOf) }))
+      busy: member.busyUntil > now, view: viewOf(member), listeners: near(member, reach).map(playerOf), peopled: listeners.some(listener => listener.present && listener.map === member.map) }))
   }
   /** Errands, strolls and changes of seat: what interrupts exchanges. A held bot keeps its place, but not from an errand. @param {Member} member */
   const routine = member => {

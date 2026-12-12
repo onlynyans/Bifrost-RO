@@ -7,6 +7,8 @@
 //   quest lines. That costs one lookup.
 // - With Town talk off, and anywhere outside a town with a fact sheet, his idle or errand line passes too, unless
 //   the always-on fix (fix.mjs) finds its place doesn't fit. That is the whole of the off state.
+// - With Town talk on, on a map with no player, his idle or errand line is dropped on every map, towns and fields
+//   alike, and isn't noted, so that map's feed stays quiet (the host, 2026-12-12, IDEA-001). His other lines pass.
 // - With Town talk on, in a town, his idle or errand line is replaced by a fitting card for the same moment. It is
 //   dropped when the speaker is busy or in the middle of an exchange, when a player within hearing isn't due a
 //   line yet (errand lines too, since 2026-12-12: the host's "never more often than every N seconds" covers them),
@@ -33,6 +35,7 @@ import { gapAfter } from "./script.mjs"
  * @property {boolean} busy  dead, in a party, in an NPC dialog, at a stall, on an errand or signed out
  * @property {import("./facts.mjs").SpeakerView} view
  * @property {{ key: string, at: import("./facts.mjs").Cell }[]} listeners  the players within hearing
+ * @property {boolean} peopled  whether a player is on the speaker's map, as far as the observer knows
  *
  * What the layer is doing right now; index.mjs rebuilds it when settings or content change.
  * @typedef {object} State
@@ -111,6 +114,8 @@ export function createSwap({ state, kindOf, heard, log, fits, playNow, wallNow, 
     kept: 0, outOfPlace: 0,
     /** Town talk: lines swapped for a card, and dropped for each reason. */
     swapped: 0, notDue: 0, nothingFit: 0, busy: 0, tooLong: 0, inExchange: 0,
+    /** With Town talk on, his idle and errand lines dropped on a map with no player, and not noted. */
+    noPlayer: 0,
     /** Each of his place-bound lines: where it was kept and where it was dropped, by map. */
     placeBound: /** @type {Record<string, { kept: Record<string, number>, dropped: Record<string, number> }>} */ ({}),
   }
@@ -154,6 +159,11 @@ export function createSwap({ state, kindOf, heard, log, fits, playNow, wallNow, 
     const kind = moment === "idle" ? "idle" : "errand"
     // A bot between maps has no place yet: nothing can be judged, so his line passes.
     if (!seen.map || !seen.at) return text
+    // Nobody hears a line on a map with no player, so with Town talk on nothing is said there and nothing is noted.
+    if (current.on && !seen.peopled) {
+      tally.noPlayer++
+      return undefined
+    }
     if (!current.on || !town) {
       const verdict = current.fix.check(text, seen.map, seen.at)
       if (verdict.card?.place.length) countPlaceBound(text, seen.map, verdict.keep)

@@ -211,14 +211,15 @@ test("Town talk on: a listener who isn't due yet hears nothing, and other player
   await layer.stop()
 })
 
-test("Town talk on: fields get only the fix, towns without a listener are swapped too, and a busy bot's idle line is dropped", async () => {
+test("Town talk on, on maps with a player: fields get only the fix, towns are swapped out of hearing too, and a busy bot's idle line is dropped", async () => {
   const hunter = new FakeBot({ name: "Field", role: "hunter" }, "prt_fild08", 200, 200)
   const townHunter = new FakeBot({ name: "Idler", role: "hunter" }, "izlude", 128, 114)
   const partied = new FakeBot({ name: "Partied", role: "wanderer" }, "prontera", fountain.x, fountain.y)
   partied.party = /** @type {any} */ ({ name: "Friends" })
   const shopper = new FakeBot({ name: "Shopper", role: "wanderer" }, "prontera", fountain.x, fountain.y)
   shopper.errand = /** @type {any} */ ({ kind: "town" })
-  const { layer } = await layerOver([hunter, townHunter, partied, shopper], { settings: playing })
+  // A player is on each map, out of every bot's hearing (his humanMaps says so).
+  const { layer } = await layerOver([hunter, townHunter, partied, shopper], { settings: playing, humanMaps: ["prt_fild08", "izlude", "prontera"] })
   for (const text of /** @type {string[]} */ (lines.hunter)) hunter.say(text)
   assert.deepEqual(hunter.spoken, lines.hunter, "in a field his lines play as his, the hunting line included")
   townHunter.say("Anyone else hunting down here?")
@@ -260,9 +261,42 @@ test("Town talk on: the host's shortest gap holds the swapped lines back, errand
   await layer.stop()
 })
 
+test("Town talk on, on a map with no player: his idle and errand lines are dropped unsaid and unnoted, in towns and fields; off, they are his (IDEA-001)", async () => {
+  const sitter = new FakeBot({ name: "Lonely", role: "sitter" }, "prontera", fountain.x, fountain.y)
+  const shopper = new FakeBot({ name: "Errander", role: "wanderer" }, "prontera", fountain.x + 2, fountain.y)
+  shopper.errand = /** @type {any} */ ({ kind: "town" })
+  const hunter = new FakeBot({ name: "Afield", role: "hunter" }, "prt_fild08", 200, 200)
+  const bots = [sitter, shopper, hunter]
+  const { layer } = await layerOver(bots, { settings: playing })
+  sitter.say("Buying Jellopy, three Zeny each.")
+  shopper.say("Off to the Tool Dealer, back in a bit.")
+  hunter.say("Anyone else hunting down here?")
+  hunter.say("Bag's full, heading back to town.")
+  assert.deepEqual(bots.map(bot => bot.spoken), [[], [], []], "nobody is there to hear them")
+  const live = layer.live()
+  assert.equal(live.tally.noPlayer, 4)
+  assert.deepEqual([live.maps.prontera ?? [], live.maps.prt_fild08 ?? []], [[], []], "and the feed for those maps stays quiet")
+  // His other lines, such as recruiting for a party, still play there, as his code says them.
+  sitter.say("Party heading to Prontera Field, who's in? Someone?")
+  assert.deepEqual(sitter.spoken, ["Party heading to Prontera Field, who's in? Someone?"])
+  // A player arriving within hearing counts at once, before his humanMaps has seen them.
+  sitter.sees("Arrival", fountain.x + 3, fountain.y)
+  sitter.say("Buying Jellopy, three Zeny each.")
+  assert.equal(sitter.spoken.length, 2, "a line is said again with a player in hearing")
+  await layer.stop()
+  // With Town talk off nothing changes: his lines play where nobody is, as his do.
+  const off = [new FakeBot({ name: "OffTown", role: "sitter" }, "prontera", fountain.x, fountain.y), new FakeBot({ name: "OffField", role: "hunter" }, "prt_fild08", 200, 200)]
+  const { layer: quiet } = await layerOver(off, { settings: { townTalk: false } })
+  off[0].say("Buying Jellopy, three Zeny each.")
+  off[1].say("Anyone else hunting down here?")
+  assert.deepEqual(off.map(bot => bot.spoken), [["Buying Jellopy, three Zeny each."], ["Anyone else hunting down here?"]])
+  assert.equal(quiet.live().tally.noPlayer, 0)
+  await quiet.stop()
+})
+
 test("no line over the chat limit is sent", async () => {
   const bot = new FakeBot({ name: "N".repeat(180), role: "wanderer" }, "prontera", fountain.x, fountain.y)
-  const { layer } = await layerOver([bot], { settings: playing })
+  const { layer } = await layerOver([bot], { settings: playing, humanMaps: ["prontera"] })
   bot.say("Good luck with your refines, everyone!")
   assert.deepEqual(bot.spoken, [], "the game's chat packet takes 200 bytes of \"name : text\"")
   assert.equal(layer.live().tally.tooLong, 1)
