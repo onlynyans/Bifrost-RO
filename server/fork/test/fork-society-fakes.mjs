@@ -97,17 +97,24 @@ export function samplesOnly() {
 }
 
 /**
- * A content folder holding the fact sheets, his tagged lines and one written card: a sitter's single message by the
- * fountain, so a test that needs a swap knows what it is, whatever the real content holds or in what order.
+ * A content folder holding the fact sheets, his tagged lines and two written cards: a sitter's single message by the
+ * fountain each, so a test that needs a swap knows what it is, whatever the real content holds or in what order. His
+ * tagged lines are there for the fix; a test that must hear only these two strikes them (`hisCardIds`).
  */
-export const oneCardText = "Nice and quiet by the water today, isn't it?"
-export function oneCard() {
-  const folder = mkdtempSync(path.join(os.tmpdir(), "bifrost-one-card-"))
+export const namedCardTexts = Object.freeze({ "test.one": "Nice and quiet by the water today, isn't it?", "test.two": "I could sit out here all afternoon." })
+export function namedCards() {
+  const folder = mkdtempSync(path.join(os.tmpdir(), "bifrost-named-cards-"))
   for (const name of ["towns.yaml", "upstream.yaml"]) cpSync(path.join(contentDir, name), path.join(folder, name))
-  const card = ["schema: 1", "cards:", "  - id: test.one", "    tier: ambient", "    moment: idle", "    reviewed: true", "    cast:", "      a: { speaker.role: { any: [sitter] } }", "    beats:", "      - who: a", "        say:", `          - { neutral: true, say: "${oneCardText}" }`, ""]
-  writeFileSync(path.join(folder, "test.yaml"), card.join("\n"))
+  const lines = ["schema: 1", "cards:"]
+  for (const [id, text] of Object.entries(namedCardTexts)) {
+    lines.push(`  - id: ${id}`, "    tier: ambient", "    moment: idle", "    reviewed: true", "    cast:", "      a: { speaker.role: { any: [sitter] } }", "    beats:", "      - who: a", "        say:", `          - { neutral: true, say: "${text}" }`)
+  }
+  writeFileSync(path.join(folder, "test.yaml"), `${lines.join("\n")}\n`)
   return folder
 }
+
+/** The ids of the cards that carry his tagged lines, for a test's struck list. @param {import("../society/cards.mjs").Content} content */
+export const hisCardIds = content => [...content.cards.values()].filter(card => card.pool).map(card => card.id)
 
 /**
  * A wall clock a test moves by hand, with a `schedule` in place of timers: work set for later runs when the clock

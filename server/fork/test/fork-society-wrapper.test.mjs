@@ -14,7 +14,8 @@ import { errandPools, loadContent } from "../society/cards.mjs"
 import { createFix } from "../society/fix.mjs"
 import { start } from "../society/index.mjs"
 import { parseRecords } from "../society/log.mjs"
-import { contentCopy, FakeBot, handClock, oneCard, samplesOnly, tempRoot, writeLocale, writeSettings } from "./fork-society-fakes.mjs"
+import { seeded } from "../../bots/builds.mjs"
+import { contentCopy, FakeBot, handClock, hisCardIds, namedCards, namedCardTexts, samplesOnly, tempRoot, writeLocale, writeSettings } from "./fork-society-fakes.mjs"
 
 const content = await loadContent()
 const fountain = { x: 156, y: 191 }
@@ -182,11 +183,15 @@ test("Town talk on: a listener who isn't due yet hears nothing, and other player
   const bot = new FakeBot({ name: "Pacer", role: "sitter" }, "prontera", fountain.x, fountain.y)
   bot.sees("Listener", 150, 191)
   // Only one-message lines: a thought of several messages would still be speaking ten seconds on, which this test
-  // doesn't ask about, so the content is one named card and his own lines rather than whatever the real files hold.
-  const { layer } = await layerOver([bot], { settings: playing, humanMaps: ["prontera"], wall: clock.now, contentDir: oneCard() })
+  // doesn't ask about. So the content is two named cards, with his tagged lines struck, and the picks are seeded: what
+  // is said never depends on the real files, their order or his tags.
+  const named = /** @type {string[]} */ (Object.values(namedCardTexts))
+  const settings = { ...playing, struck: hisCardIds(content) }
+  const { layer } = await layerOver([bot], { settings, humanMaps: ["prontera"], wall: clock.now, contentDir: namedCards(), random: seeded(5) })
   bot.say("Buying Jellopy, three Zeny each.")
   assert.equal(bot.spoken.length, 1)
-  assert.equal(layer.live().tally.swapped, 1, "swapped for a line of one message: the one card, or one of his own")
+  assert.ok(named.includes(bot.spoken[0]), `swapped for one of the named cards: ${bot.spoken[0]}`)
+  assert.equal(layer.live().tally.swapped, 1)
   await pass(layer, clock, 10000)
   bot.say("Buying Jellopy, three Zeny each.")
   assert.equal(bot.spoken.length, 1, "ten seconds later the listener isn't due (the gap is 15 seconds)")
@@ -202,6 +207,7 @@ test("Town talk on: a listener who isn't due yet hears nothing, and other player
   await pass(layer, clock, 10000)
   bot.say("Buying Jellopy, three Zeny each.")
   assert.equal(bot.spoken.length, 5, "and due again once the gap has passed")
+  assert.deepEqual([bot.spoken[4], bot.spoken[0]].sort(), [...named].sort(), "with the other named card, since the first was heard")
   await layer.stop()
 })
 
