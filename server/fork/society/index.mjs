@@ -32,7 +32,7 @@ import { areaSizeFrom, createSettings, hearingOf } from "./settings.mjs"
 import { createStore } from "./store.mjs"
 import { parseSchedule, siegeAt } from "./siege.mjs"
 import { createSwap, hearingMargin, speechKinds } from "./swap.mjs"
-import { createVoiceBook } from "./voices.mjs"
+import { createVoiceBook, isVoiceBook } from "./voices.mjs"
 import { createUnderstanding } from "./understand/index.mjs"
 
 /** The layer switches itself off after this many errors within this long (spec 01, "Failing safely"). */
@@ -325,10 +325,50 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
     })
   }
 
+  /** Whether voices.json may be written: not after it couldn't be read at all, since that would lose what it holds. */
+  let voicesWritable = true
+  /** Saves heard memory and the voices. A mark is put back when its write fails, so the next save tries again. */
   const saveHeard = async () => {
     heardChanged = false
-    await store.writeJson("heard.json", meter.timedJson("heard", /** @type {any} */ (heard.toJSON())))
-    if (voiceBook.takeChanged()) await store.writeJson("voices.json", voiceBook.toJSON())
+    try {
+      await store.writeJson("heard.json", meter.timedJson("heard", /** @type {any} */ (heard.toJSON())))
+    } catch (error) {
+      heardChanged = true
+      throw error
+    }
+    if (!voicesWritable || !voiceBook.takeChanged()) return
+    try {
+      if (!(await store.writeJson("voices.json", voiceBook.toJSON()))) voiceBook.markChanged()
+    } catch (error) {
+      voiceBook.markChanged()
+      throw error
+    }
+  }
+  /**
+   * Reads voices.json at start. A file that isn't a voice book is kept aside as voices.unreadable.json and the host
+   * is told, before the bots are given voices from the table again and the file is written anew (the 1e merge
+   * review, D6); a file that can't be read at all is never written over in this run.
+   */
+  async function readVoices() {
+    /** @type {string | undefined} */
+    let text
+    try {
+      text = await store.readText(store.path("voices.json"))
+    } catch (error) {
+      voicesWritable = false
+      tell(`voices.json could not be read (${error instanceof Error ? error.message : error}), so bots are given voices from the table for now and the file is left as it is`)
+      return undefined
+    }
+    if (text === undefined) return undefined
+    /** @type {unknown} */
+    let saved
+    try {
+      saved = JSON.parse(text)
+    } catch {}
+    if (isVoiceBook(saved)) return saved
+    await store.writeText("voices.unreadable.json", text)
+    tell("voices.json is not a voice book, so it is kept as voices.unreadable.json and bots are given voices from the table again")
+    return undefined
   }
   let liveAt = 0
   /** @type {Record<keyof typeof paces, () => unknown>} */
@@ -403,7 +443,8 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
   if (store.held()) {
     clock = createClock(await store.readJson("clock.json"), wall())
     heard.load(await store.readJson("heard.json"))
-    voiceBook = createVoiceBook(await store.readJson("voices.json"))
+    voiceBook = createVoiceBook(await readVoices())
+    if (voiceBook.skipped()) tell(`voices.json: ${voiceBook.skipped()} saved voices the table no longer knows were left out, and those bots are given voices from the table again`)
   }
   refresh()
   await run("settings")

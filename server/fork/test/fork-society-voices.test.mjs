@@ -3,6 +3,8 @@
 // aspiration and class, and never changes; over a whole world the shares stay close to the fe-dialogue skill's
 // casting page: plain the most common single voice, the strong voices rare. Names here are made up.
 import assert from "node:assert/strict"
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import path from "node:path"
 import test from "node:test"
 import { jobs } from "../../bots/builds.mjs"
 import { createLife } from "../../world/life.mjs"
@@ -250,4 +252,82 @@ test("a variant written for some voices is said only by a speaker of one of them
   const bad = checkContent([towns, { name: "test.yaml", text: stringify({ schema: 1, cards: [{ ...card, beats: [{ who: "a", say: [{ voices: ["whispery"], say: "Hello there.", tone: 1 }] }] }] }) }])
   assert.ok(bad.errors.some(problem => /unknown voice or leaning whispery/.test(problem.message)))
   assert.ok(bad.errors.some(problem => /unknown key tone/.test(problem.message)))
+})
+
+test("a saved leaning the table no longer knows is picked again, as a first cast picks it; the voice stays (the 1e merge review, D6)", () => {
+  const bot = { username: "Made_Up_Repick", job: "Knight", temperament: "bold", aspiration: "hunt" }
+  for (const saved of [["made_up_repick", "gloomy", "gloomy.renamed"], ["made_up_repick", "gloomy"], ["made_up_repick", "gloomy", "mean.no-reason"]]) {
+    const book = createVoiceBook({ version: 1, bots: [saved] })
+    assert.equal(book.takeChanged(), false)
+    assert.deepEqual(book.castOf({ ...bot, temperament: undefined }), { voice: "gloomy" }, "until its temperament is known it keeps the voice alone")
+    const cast = /** @type {{ voice: string, leaning?: string }} */ (book.castOf(bot))
+    assert.equal(cast.voice, "gloomy", JSON.stringify(saved))
+    assert.ok(cast.leaning && leaningIds.includes(cast.leaning) && cast.leaning.startsWith("gloomy."), `${JSON.stringify(saved)} gets ${cast.leaning}`)
+    assert.equal(cast.leaning, createVoiceBook({ version: 1, bots: [saved] }).castOf(bot)?.leaning, "the same pick every time")
+    assert.equal(book.takeChanged(), true, "and the book is saved again")
+    assert.deepEqual(book.castOf({ ...bot, temperament: "patient" }), cast, "once picked, it is kept")
+  }
+  // A voice without leanings keeps no leaning; an unknown voice is left out and counted.
+  assert.deepEqual(createVoiceBook({ bots: [["x", "plain", "gloomy.stays"]] }).castOf({ username: "x", temperament: "bold", aspiration: "hunt" }), { voice: "plain" })
+  const mixed = createVoiceBook({ bots: [["x", "whispery"], ["y", "plain"], "junk"] })
+  assert.deepEqual([mixed.size(), mixed.skipped()], [1, 2])
+})
+
+/** A layer in a fresh folder over one sitter by Prontera's fountain with a player in hearing, Town talk on. */
+async function voicedLayer(/** @type {string} */ root, /** @type {string} */ name = "Voiced") {
+  const { start } = await import("../society/index.mjs")
+  const { FakeBot, handClock, namedCards, writeLocale, writeSettings } = await import("./fork-society-fakes.mjs")
+  writeSettings(root, { townTalk: true, playUnreviewed: true, fixedGapSeconds: 15 })
+  writeLocale(root)
+  const bot = new FakeBot({ name, role: "sitter" }, "prontera", 156, 191)
+  bot.life = /** @type {any} */ ({ temperament: "bold", aspiration: "hunt", memories: [], visits: {} })
+  bot.sees("Listener", 158, 191)
+  /** @type {string[]} */
+  const logged = []
+  const clock = handClock()
+  const layer = await start({ bots: [bot], humanMaps: new Set(["prontera"]), names: new Set([name]), root, log: message => logged.push(message), contentDir: namedCards(), timers: false, wall: clock.now })
+  await layer.run("bots")
+  return { layer, bot, logged }
+}
+const voicesFile = (/** @type {string} */ root, name = "voices.json") => path.join(root, ".bifrost", "world", "society", name)
+
+test("voices.json is written, read back across a restart, and the observer speaks with the saved voice, not a fresh pick", async () => {
+  const { tempRoot } = await import("./fork-society-fakes.mjs")
+  const root = tempRoot()
+  const first = await voicedLayer(root)
+  first.bot.say("Buying Jellopy, three Zeny each.")
+  await first.layer.run("heard")
+  await first.layer.stop()
+  const saved = JSON.parse(readFileSync(voicesFile(root), "utf8"))
+  const entry = saved.bots.find((/** @type {any[]} */ one) => one[0] === "bot_voiced")
+  assert.ok(entry, "the bot's first voice is saved")
+  // Another voice for the same bot, as if the table had changed since: the saved one is what it speaks with.
+  const other = entry[1] === "gloomy" ? ["bot_voiced", "mean", "mean.grudging-yes"] : ["bot_voiced", "gloomy", "gloomy.stays"]
+  writeFileSync(voicesFile(root), JSON.stringify({ version: 1, bots: [other] }))
+  const again = await voicedLayer(root)
+  again.bot.say("Buying Jellopy, three Zeny each.")
+  const line = again.layer.live().maps.prontera.at(-1)
+  assert.equal(line.kind, "card")
+  assert.equal(line.voice, other[1], "the voice the observer passed is the book's")
+  await again.layer.stop()
+})
+
+test("a damaged voices.json is kept aside and the host told before it is written anew; a failed write is tried again", async () => {
+  const { tempRoot } = await import("./fork-society-fakes.mjs")
+  const root = tempRoot()
+  mkdirSync(path.dirname(voicesFile(root)), { recursive: true })
+  writeFileSync(voicesFile(root), "{\"version\": 1, \"bots\": [[\"bot_voi")
+  const { layer, bot, logged } = await voicedLayer(root)
+  assert.ok(logged.some(message => /voices\.json is not a voice book, so it is kept as voices\.unreadable\.json/.test(message)), logged.join("\n"))
+  assert.equal(readFileSync(voicesFile(root, "voices.unreadable.json"), "utf8"), "{\"version\": 1, \"bots\": [[\"bot_voi")
+  bot.say("Buying Jellopy, three Zeny each.")
+  // The write fails once (a folder stands where the file goes): the voices are still marked to save.
+  rmSync(voicesFile(root))
+  mkdirSync(voicesFile(root))
+  await layer.run("heard")
+  assert.ok(layer.live().errors.total >= 1, "the failed write is counted")
+  rmSync(voicesFile(root), { recursive: true })
+  await layer.run("heard")
+  assert.ok(JSON.parse(readFileSync(voicesFile(root), "utf8")).bots.some((/** @type {any[]} */ one) => one[0] === "bot_voiced"), "and written at the next save")
+  await layer.stop()
 })
