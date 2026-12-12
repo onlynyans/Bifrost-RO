@@ -332,8 +332,19 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
 
   /** Whether voices.json may be written: not after it couldn't be read at all, since that would lose what it holds. */
   let voicesWritable = true
-  /** Saves heard memory and the voices. A mark is put back when its write fails, so the next save tries again. */
-  const saveHeard = async () => {
+  /**
+   * Saves heard memory and the voices, one save after another: the record job and the heard job both save, and two
+   * saves running at once could land an older snapshot last (the fix round's review). Each takes its snapshot when its
+   * turn comes, and a failed save never stops the next.
+   */
+  let saving = Promise.resolve()
+  const saveHeard = () => {
+    const next = saving.catch(() => {}).then(saveNow)
+    saving = next
+    return next
+  }
+  /** One save. A mark is put back when its write fails, so the next save tries again. */
+  const saveNow = async () => {
     heardChanged = false
     try {
       await store.writeJson("heard.json", meter.timedJson("heard", /** @type {any} */ (heard.toJSON())))
