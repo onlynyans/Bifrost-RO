@@ -119,3 +119,25 @@ test("more bots than names: the names come round again with a number, after any 
   assert.match(last, /^[A-Za-z]+2$/)
   assert.ok(botNames.includes(last.slice(0, -1)))
 })
+
+test("a full saved roster of 22 jobs takes in his four new ones: the bots he adds never reuse a saved or benched bot's account, and a Clown or Gypsy gets a name of its sex", async () => {
+  const { jobOf } = await import("../../bots/builds.mjs")
+  const { nameSex } = await import("../names.mjs")
+  const newJobs = ["Whitesmith", "Stalker", "Clown", "Gypsy"]
+  // A roster planned before his four jobs existed, as every other host of the fork has one, made ready and full.
+  for (const size of [132, 1000]) {
+    const saved = planRoster(size).filter(bot => !newJobs.includes(bot.job)).map(bot => ({ ...bot, ready: true }))
+    const roster = planRoster(saved.length, saved, {})
+    const savedUsers = new Set(saved.map(bot => bot.username.toLowerCase()))
+    const savedNames = new Set(saved.map(bot => bot.name.toLowerCase()))
+    const added = roster.filter(bot => !savedUsers.has(bot.username.toLowerCase()))
+    assert.equal(roster.length, saved.length)
+    assert.deepEqual(added.map(bot => bot.job).sort(), [...newJobs].sort(), "his planner adds one of each new job")
+    assert.equal(saved.filter(bot => !roster.some(plan => plan.username === bot.username)).length, 4, "and benches four")
+    for (const bot of added) {
+      assert.ok(!savedNames.has(bot.name.toLowerCase()), `${bot.name} is not a saved bot's name`)
+      const sex = jobOf(bot.job)?.sex
+      if (sex) assert.ok([sex, undefined].includes(nameSex(bot.name)), `${bot.job} ${bot.name} has a name of its sex`)
+    }
+  }
+})
