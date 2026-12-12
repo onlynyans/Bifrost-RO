@@ -350,11 +350,21 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
     }
   }
   /**
-   * Reads voices.json at start. A file that isn't a voice book is kept aside as voices.unreadable.json and the host
-   * is told, before the bots are given voices from the table again and the file is written anew (the 1e merge
-   * review, D6); a file that can't be read at all is never written over in this run.
+   * Reads voices.json at start. A file that isn't a voice book is kept aside as voices.unreadable-<time>.json (a later
+   * damaged file never overwrites an earlier copy) and the host is told, before the bots are given voices from the
+   * table again and the file is written anew (the 1e merge review, D6). It never throws: a file that can't be read,
+   * or a copy that can't be written, leaves voices.json unwritten in this run, says so once, and the layer goes on.
    */
   async function readVoices() {
+    try {
+      return await readVoicesFile()
+    } catch (error) {
+      voicesWritable = false
+      tell(`voices.json could not be kept aside (${error instanceof Error ? error.message : error}), so bots are given voices from the table for now and the file is left as it is`)
+      return undefined
+    }
+  }
+  async function readVoicesFile() {
     /** @type {string | undefined} */
     let text
     try {
@@ -371,8 +381,9 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
       saved = JSON.parse(text)
     } catch {}
     if (isVoiceBook(saved)) return saved
-    await store.writeText("voices.unreadable.json", text)
-    tell("voices.json is not a voice book, so it is kept as voices.unreadable.json and bots are given voices from the table again")
+    const aside = `voices.unreadable-${new Date(wall()).toISOString().replace(/[:.]/g, "-")}.json`
+    await store.writeText(aside, text)
+    tell(`voices.json is not a voice book, so it is kept as ${aside} and bots are given voices from the table again`)
     return undefined
   }
   let liveAt = 0
