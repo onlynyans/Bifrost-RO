@@ -274,7 +274,7 @@ test("a saved leaning the table no longer knows is picked again, as a first cast
 })
 
 /** A layer in a fresh folder over one sitter by Prontera's fountain with a player in hearing, Town talk on. */
-async function voicedLayer(/** @type {string} */ root, /** @type {string} */ name = "Voiced") {
+async function voicedLayer(/** @type {string} */ root, /** @type {string} */ name = "Voiced", from = Date.UTC(2026, 11, 10, 12)) {
   const { start } = await import("../society/index.mjs")
   const { FakeBot, handClock, namedCards, writeLocale, writeSettings } = await import("./fork-society-fakes.mjs")
   writeSettings(root, { townTalk: true, playUnreviewed: true, fixedGapSeconds: 15 })
@@ -284,7 +284,7 @@ async function voicedLayer(/** @type {string} */ root, /** @type {string} */ nam
   bot.sees("Listener", 158, 191)
   /** @type {string[]} */
   const logged = []
-  const clock = handClock()
+  const clock = handClock(from)
   const layer = await start({ bots: [bot], humanMaps: new Set(["prontera"]), names: new Set([name]), root, log: message => logged.push(message), contentDir: namedCards(), timers: false, wall: clock.now })
   await layer.run("bots")
   return { layer, bot, logged }
@@ -318,8 +318,8 @@ test("a damaged voices.json is kept aside and the host told before it is written
   mkdirSync(path.dirname(voicesFile(root)), { recursive: true })
   writeFileSync(voicesFile(root), "{\"version\": 1, \"bots\": [[\"bot_voi")
   const { layer, bot, logged } = await voicedLayer(root)
-  assert.ok(logged.some(message => /voices\.json is not a voice book, so it is kept as voices\.unreadable\.json/.test(message)), logged.join("\n"))
-  assert.equal(readFileSync(voicesFile(root, "voices.unreadable.json"), "utf8"), "{\"version\": 1, \"bots\": [[\"bot_voi")
+  assert.ok(logged.some(message => /voices\.json is not a voice book, so it is kept as voices\.unreadable-2026-12-10T12-00-00-000Z\.json/.test(message)), logged.join("\n"))
+  assert.equal(readFileSync(voicesFile(root, "voices.unreadable-2026-12-10T12-00-00-000Z.json"), "utf8"), "{\"version\": 1, \"bots\": [[\"bot_voi")
   bot.say("Buying Jellopy, three Zeny each.")
   // The write fails once (a folder stands where the file goes): the voices are still marked to save.
   rmSync(voicesFile(root))
@@ -330,4 +330,43 @@ test("a damaged voices.json is kept aside and the host told before it is written
   await layer.run("heard")
   assert.ok(JSON.parse(readFileSync(voicesFile(root), "utf8")).bots.some((/** @type {any[]} */ one) => one[0] === "bot_voiced"), "and written at the next save")
   await layer.stop()
+})
+
+test("reading voices.json fails open: a file that can't be read, or a copy that can't be kept aside, leaves it unwritten and the layer on (the fix round's review)", async () => {
+  const { tempRoot } = await import("./fork-society-fakes.mjs")
+  // A folder where the file goes: reading it fails.
+  const unreadable = tempRoot()
+  mkdirSync(voicesFile(unreadable), { recursive: true })
+  const one = await voicedLayer(unreadable)
+  assert.ok(one.logged.some(message => /voices\.json could not be read/.test(message)), one.logged.join("\n"))
+  one.bot.say("Buying Jellopy, three Zeny each.")
+  assert.equal(one.layer.live().mode, "on")
+  await one.layer.run("heard")
+  assert.equal(one.layer.live().errors.total, 0, "and nothing tries to write over it")
+  await one.layer.stop()
+  // A damaged file whose copy can't be written (a folder stands where the copy goes): the start goes on.
+  const blocked = tempRoot()
+  mkdirSync(voicesFile(blocked, "voices.unreadable-2026-12-10T12-00-00-000Z.json"), { recursive: true })
+  writeFileSync(voicesFile(blocked), "not json")
+  const two = await voicedLayer(blocked)
+  assert.ok(two.logged.some(message => /voices\.json could not be kept aside/.test(message)), two.logged.join("\n"))
+  two.bot.say("Buying Jellopy, three Zeny each.")
+  assert.equal(two.layer.live().mode, "on", "Town talk still plays")
+  await two.layer.run("heard")
+  assert.equal(readFileSync(voicesFile(blocked), "utf8"), "not json", "and the damaged file is not written over")
+  await two.layer.stop()
+})
+
+test("a second damaged voices.json gets its own copy, so an earlier copy is never overwritten", async () => {
+  const { tempRoot } = await import("./fork-society-fakes.mjs")
+  const root = tempRoot()
+  mkdirSync(path.dirname(voicesFile(root)), { recursive: true })
+  writeFileSync(voicesFile(root), "first damage")
+  const first = await voicedLayer(root, "Voiced", Date.UTC(2026, 11, 10, 12))
+  await first.layer.stop()
+  writeFileSync(voicesFile(root), "second damage")
+  const second = await voicedLayer(root, "Voiced", Date.UTC(2026, 11, 11, 9, 30))
+  await second.layer.stop()
+  assert.equal(readFileSync(voicesFile(root, "voices.unreadable-2026-12-10T12-00-00-000Z.json"), "utf8"), "first damage")
+  assert.equal(readFileSync(voicesFile(root, "voices.unreadable-2026-12-11T09-30-00-000Z.json"), "utf8"), "second damage")
 })
