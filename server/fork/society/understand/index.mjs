@@ -16,6 +16,7 @@
 // It loads its own content unit (content.mjs) and reads the install's tables the layer read once. It must not reach
 // into bots: the observer and the performer do.
 import { districtAt } from "../facts.mjs"
+import { lineLimit } from "../lines.mjs"
 import { chooseAnswer, composeAnswer } from "./answer.mjs"
 import { createClaims } from "./claims.mjs"
 import { lexiconFrom, loadUnderstandContent, unitStamp, understandDir } from "./content.mjs"
@@ -196,10 +197,17 @@ export function createUnderstanding(deps) {
     if (!scene) return undefined
     const composed = moment ? { moment, facts: {}, slots: { asker: heardAs.from.name } } : reading && composeAnswer(reading, scene)
     if (!composed) return undefined
-    const answer = chooseAnswer(playable, {
-      ...composed, voices: self.voices, listener: listenerOf(heardAs.from.name), heard, now: playNow(), window: deps.window(), playUnreviewed: s.playUnreviewed, random,
-    })
-    return answer ? { answer, self, moment: composed.moment } : undefined
+    const asked = { voices: self.voices, listener: listenerOf(heardAs.from.name), heard, now: playNow(), window: deps.window(), playUnreviewed: s.playUnreviewed, random }
+    const answer = chooseAnswer(playable, { ...composed, ...asked })
+    if (!answer) return undefined
+    // A question that opens with a compliment ("so cute!! what are you wearing?") is thanked first, in the bot's
+    // voice: as a message of its own when the answer has room, else at the start of its first message.
+    const thanks = reading?.compliment ? chooseAnswer(playable, { moment: "answer.thanks", facts: {}, slots: composed.slots, ...asked })?.messages[0] : undefined
+    if (thanks && answer.messages.length < 3) return { answer: { ...answer, messages: [thanks, ...answer.messages] }, self, moment: composed.moment }
+    if (thanks && thanks.length + 1 + answer.messages[0].length <= lineLimit) {
+      return { answer: { ...answer, messages: [`${thanks} ${answer.messages[0]}`, ...answer.messages.slice(1)] }, self, moment: composed.moment }
+    }
+    return { answer, self, moment: composed.moment }
   }
 
   /**

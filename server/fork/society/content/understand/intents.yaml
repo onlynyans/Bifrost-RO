@@ -236,9 +236,10 @@ intents:
     groups:
       - [what, you, using]
       - [what, you, use]
-      - [what, you, wearing]
-      - [what, you, wear]
-      - [what, you, have, on]
+      # "What are you wearing?" asks about the whole look, so it lists every part, costume headgear included.
+      - { words: [what, you, wearing], ask: all }
+      - { words: [what, you, wear], ask: all }
+      - { words: [what, you, have, on], ask: all }
       - [what, you, equipped]
       - [what, is, your, "{part}"]
       - [what, your, "{part}"]
@@ -261,8 +262,13 @@ intents:
       - [is, your, "{part}", refined]
       - [how, refined, your, "{part}"]
       - [what, refine, your, "{part}"]
+      # "Is that a costume?": what a player asks about the costume headgear a bot wears over its own.
+      - { words: [is, that, "{part}"], ask: costume }
+      - { words: [is, it, "{part}"], ask: costume }
+      - { words: [you, wearing, "{part}"], ask: costume }
     whole: ["your {part} ?", "what {part} ?", "what {part}"]
-    block: ["@past", "@thirdPerson", "@negation", my, mine, myself, am, need, should, nice, cool, love, like, pretty, awesome, cute, wow, sell, buy, selling, buying, trade, price, much, cost, best, for, want, wanna, drop, drops, dropped, farm, get, make, craft, tonight]
+    # Compliments don't block it: "so cute!! what are you wearing?" is a question, and the bot thanks the player first.
+    block: ["@past", "@thirdPerson", "@negation", my, mine, myself, am, need, should, like, sell, buy, selling, buying, trade, price, much, cost, best, for, want, wanna, drop, drops, dropped, farm, get, make, craft, tonight]
 
   - id: going
     form: question

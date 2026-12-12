@@ -57,6 +57,15 @@ test("the gear formatter: refine, name and counted cards per part; nothing on a 
   assert.equal(gearFacts([], names)?.cards, null)
 })
 
+test("costume headgear is a fact of its own: what a player sees on the bot's head, upper first, without the word Costume", () => {
+  const worn = [{ id: 2234, refine: 4, location: 256 }, { id: 32173, location: 2048 }, { id: 32101, location: 1024 }]
+  const gear = gearFacts(worn, names)
+  assert.equal(gear?.costume, "a Bunny Band and Glasses")
+  assert.equal(gear?.headgear, "a +4 Tiara", "the real headgear is still its own part")
+  assert.equal(gearFacts([{ id: 2234, location: 256 }], names)?.costume, null)
+  assert.equal(gearFacts([{ id: 32999, location: 1024 }], names)?.costume, undefined, "a costume the install doesn't name")
+})
+
 test("a list of what a bot has joins with and; what it lacks joins with or", () => {
   assert.equal(joinAnd(["Blessing", "Increase AGI", "Gloria"]), "Blessing, Increase AGI and Gloria")
   assert.equal(joinOr(["Increase AGI", "Gloria"]), "Increase AGI or Gloria")

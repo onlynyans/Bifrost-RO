@@ -58,6 +58,7 @@ export const entityKinds = Object.freeze(["buff", "place", "part", "refine"])
  * @property {string} intent
  * @property {string | undefined} ask  what it asks: a part, level or job, going or here, bot or human
  * @property {boolean} follow  "follow me", "come with me"
+ * @property {boolean} [compliment]  a gear question that opens with a compliment ("so cute!! what are you wearing?")
  * @property {string[]} buffs  buff ids, in the order asked
  * @property {string | undefined} place
  * @property {string | undefined} from  where a route starts, when the message says "from" a town
@@ -94,6 +95,7 @@ export function createMatcher(lexicon, { roster = [], gameWords = new Set() } = 
   const shorthand = compileShorthand(lexicon.shorthand, known)
   const questionWords = new Set(lexicon.lists.question ?? [])
   const requestWords = new Set(lexicon.lists.request ?? [])
+  const complimentWords = lexicon.lists.compliment ?? []
   const intents = lexicon.intents.map(intent => ({
     ...intent,
     vetoed: new Set(intent.veto),
@@ -290,6 +292,7 @@ export function createMatcher(lexicon, { roster = [], gameWords = new Set() } = 
       crowd: !whisper && !addressedTo,
       ask: both ? "either" : reading.ask ?? ask,
       follow: typeof group?.ask === "object" && group.ask !== null && group.ask.follow === true,
+      compliment: intent.id === "gear" && complimentWords.some(word => present.has(word)),
     }
   }
 

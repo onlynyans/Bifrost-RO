@@ -24,7 +24,10 @@ import { isReborn } from "../facts.mjs"
 
 /** The gear parts a player can ask about, in the order "show me everything" lists them. */
 export const gearParts = Object.freeze(["weapon", "shield", "armor", "garment", "shoes", "accessories", "headgear"])
-/** Which of his wear masks (server/bots/builds.mjs `wear`) make each part; costumes and arrows are left out, as in his `worldView`. */
+/**
+ * Which of his wear masks (server/bots/builds.mjs `wear`) make each part; costumes and arrows are left out, as in his
+ * `worldView`. Costumes are a fact of their own (`costume`), since they are what a player sees on a bot's head.
+ */
 const partMasks = Object.freeze({
   weapon: wear.rightHand,
   shield: wear.leftHand,
@@ -82,10 +85,16 @@ export function joinOr(list) {
   return `${list.slice(0, -1).join(", ")} or ${list.at(-1)}`
 }
 
+/** The costume headgear slots, upper, middle and lower: Pre-Renewal has no costume garments (builds.mjs `costumes`). */
+const costumeMask = wear.costumeTop | wear.costumeMid | wear.costumeLow
+
 /**
  * The gear formatter: each part's phrase (refine, name, counted cards), null for a part with nothing on it, and
  * `cards` for every card in the gear. Undefined when the inventory hasn't arrived yet after sign-in; a part whose
- * item has no name on this install is undefined, so an answer about it passes to his code.
+ * item has no name on this install is undefined, so an answer about it passes to his code. `costume` names the
+ * costume headgear it wears, upper first, without the install's "Costume " ("a Bunny Band and Sunglasses"): Bifrost's
+ * bots wear look-only copies of Pre-Renewal headgear in the costume slots (builds.mjs `costumeFor`), and that is
+ * what a player sees on a bot's head, not its real headgear.
  * @param {readonly Worn[] | undefined} equipped
  * @param {NameLookups} names
  * @returns {Record<string, string | null | undefined> | undefined}
@@ -123,6 +132,9 @@ export function gearFacts(equipped, names) {
   }
   const cards = cardsKnown ? cardsPhrase(allCards, names) : undefined
   facts.cards = cards === undefined ? undefined : cards || null
+  const costumes = equipped.filter(item => item.location & costumeMask).sort((a, b) => a.location - b.location)
+  const looks = costumes.map(item => names.item(item.id)?.replace(/^Costume\s+/i, ""))
+  facts.costume = !costumes.length ? null : looks.every(Boolean) ? joinAnd(looks.map(look => withArticle(/** @type {string} */ (look), 0))) : undefined
   return facts
 }
 

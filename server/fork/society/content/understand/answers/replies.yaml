@@ -253,3 +253,19 @@ cards:
       - who: a
         say:
           - { neutral: true, say: "I just answered that a moment ago, it should be a little way up in your chat." }
+
+  # A gear question that opens with a compliment ("your outfit's so cute!! what are you wearing?"): the bot thanks
+  # the player first, then answers. Said before the answer, as its own message or at the start of the first one.
+  - id: answer.thanks.1
+    tier: answer
+    moment: answer.thanks
+    reviewed: false
+    cast: { a: {} }
+    needs: {}
+    beats:
+      - who: a
+        say:
+          - { neutral: true, say: "Thanks." }
+          - "Aw, thank you!"
+          - "Oh, thank you!"
+          - "Thanks, that's really sweet of you."
