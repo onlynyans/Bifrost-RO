@@ -11,7 +11,7 @@
 // clock and the random function are passed in; it must not reach into bots, read files or read a clock.
 import { lineLimit, messagesMost, variantsFor } from "../lines.mjs"
 import { placeFacts, whereInTown } from "./places.mjs"
-import { gearFacts, goingFacts, joinAnd, joinOr, keepsWhereaboutsPrivate, levelFacts, partyAnswer } from "./truth.mjs"
+import { gearFacts, goingFacts, headPiece, headPositions, joinAnd, joinOr, keepsWhereaboutsPrivate, levelFacts, partyAnswer } from "./truth.mjs"
 
 /**
  * @typedef {import("./schema.mjs").AnswerCard} AnswerCard
@@ -207,6 +207,13 @@ export function composeAnswer(reading, scene) {
       // The whole outfit is listed from a weapon and an armor; a bot missing either answers as to "what are you
       // using", weapon first, which has a line for no weapon too.
       const part = reading.ask === "all" && (!gear.weapon || !gear.armor) ? "unspecified" : reading.ask ?? "unspecified"
+      // One position of the head ("what ears are those?", "what's your mouth item?"): only what is there, the costume
+      // a player sees and the real headgear under it.
+      if (Object.hasOwn(headPositions, part)) {
+        const piece = headPiece(me.equipped, /** @type {keyof typeof headPositions} */ (part), names)
+        if (!piece) return undefined
+        return { moment: "answer.gear", facts: { ...facts, "ask.part": part }, slots: { ...slots, "gear.pieceCostume": piece.costume, "gear.pieceHidden": piece.hidden, "gear.pieceShown": piece.shown, "gear.spot": piece.spot } }
+      }
       const slot = part === "accessory" ? "accessories" : part === "unspecified" || part === "all" ? "weapon" : part
       // A part whose item has no name on this install is passed to his code (spec 02, "Truth").
       if (gear[slot] === undefined) return undefined

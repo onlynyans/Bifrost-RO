@@ -16,6 +16,16 @@ shorthand:
   yu: you
   ur: your
   yer: your
+  # The three headgear positions as players name them.
+  upper headgear: upperhead
+  top headgear: upperhead
+  upper hg: upperhead
+  mid headgear: midhead
+  middle headgear: midhead
+  mid hg: midhead
+  lower headgear: lowerhead
+  low headgear: lowerhead
+  lower hg: lowerhead
   # Typos of "your" players make, typing fast ("what's ylour headgear??").
   ylour: your
   yuor: your
@@ -192,9 +202,14 @@ parts:
   garment: [garment, cape, manteau, muffler, hood, cloak]
   shoes: [shoes, shoe, boots, boot, footgear, sandals]
   accessory: [accessory, accessories, acc, accs, ring, rings, clip, clips, glove, gloves, necklace, earring, brooch]
-  # Upper, middle and lower headgear by what players see: ears and ribbons up top, glasses on the face, masks and
-  # beards at the mouth ("what ears are those?", "what's your mouth item?").
-  headgear: [headgear, hat, helm, helmet, head, hair, headgears, ears, ear, ribbon, glasses, goggles, shades, sunglasses, mask, beard, mouth, face]
+  headgear: [headgear, hat, helm, helmet, head, hair, headgears]
+  # One position of the head, by what players see there: ears and ribbons up top, glasses in the middle, masks and
+  # beards at the mouth, and the face for the middle and lower together ("what ears are those?", "what's your mouth
+  # item?"). "Upper headgear" and the like are shorthand for the first words of each.
+  upper: [ears, ear, ribbon, hairband, headband, upperhead]
+  middle: [glasses, goggles, shades, sunglasses, eyepatch, midhead]
+  lower: [mask, beard, mouth, lowerhead]
+  face: [face]
   # Bifrost's bots wear costume headgear over their real headgear (server/bots/builds.mjs `costumes`).
   costume: [costume, costumes]
   cards: [cards, card, carded, compound, compounded]
