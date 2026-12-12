@@ -43,7 +43,8 @@ function checkoutFacts(/** @type {string} */ dir) {
   const facts = { isMain: Boolean(main && refusal), gitRefusal: main ? undefined : refusal, forkFolders: /** @type {string[]} */ ([]), markedFiles: /** @type {string[]} */ ([]), forkCommits: /** @type {number | undefined} */ (undefined), changed: /** @type {string[]} */ ([]) }
   if (!main) return facts
   facts.forkFolders = ["server/fork", "scripts/fork", "client/fork"].filter(folder => existsSync(path.join(dir, folder)))
-  const marked = git(dir, "grep", "-I", "-l", "Bifrost fork")
+  // The fork marks every line it adds to his files "Bifrost fork:"; his own prose may say "Bifrost fork" otherwise.
+  const marked = git(dir, "grep", "-I", "-l", "Bifrost fork:")
   if (marked.status === 0) facts.markedFiles = marked.stdout.split(/\r?\n/).filter(Boolean)
   else if (marked.status !== 1) facts.gitRefusal = `git grep failed in ${dir}: ${marked.stderr.trim()}`
   const count = (/** @type {string[]} */ ...refs) => {
@@ -228,7 +229,7 @@ export async function ownerStart(/** @type {string[]} */ args) {
 
 async function dryRunReport(/** @type {{ checkout: string, head: string, goVersion: string, bots: number, hostArgs: string[] }} */ { checkout, head, goVersion, bots, hostArgs }) {
   say("Owner mode, dry run: nothing is started, and nothing is written in his checkout.")
-  say(`\nHis checkout: ${checkout}\n  ${head}\n  Clean: no fork folders, no "Bifrost fork" text, no commit of mine, no changes of its own.`)
+  say(`\nHis checkout: ${checkout}\n  ${head}\n  Clean: no fork folders, no "Bifrost fork:" marker, no commit of mine, no changes of its own.`)
   const found = containers()
   const runningFrom = found.find(box => box.state === "running")?.workingDir
   say(runningFrom ? `\nThe test world is running, from ${runningFrom}: a start would be refused.` : "\nThe test world is not running.")
