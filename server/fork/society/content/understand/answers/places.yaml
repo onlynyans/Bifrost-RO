@@ -1,16 +1,17 @@
 # Being understood (spec 02, "Where is ...?"): the first any-voice cards for where a place is. Written with the
-# fe-dialogue skill in plain speech. Every fact comes through a slot from places.mjs: the place's name, which way,
-# how far in words ("just over there", "a short walk", "a fair walk"), the part of town, the town it is reached from,
-# and for another map only the first step of the way, when it is one the fork vouches for. A Kafra, a Tool Dealer
-# or a helper NPC is named bare ("Kafra"); a job change place or a dungeon carries its own article ("the Chivalry").
-# "I don't know" is answer.unknown, in replies.yaml. Every card is reviewed: false until the host reads it.
+# fe-dialogue skill in plain speech. Every fact comes through a slot from places.mjs: the place's name, which way, how
+# far in words ("just over there", "a short walk", "a fair walk"), the part of town, the town it is reached from, and
+# for another map only the first step of the way, when it is one the fork vouches for. A Kafra, a Tool Dealer or a
+# helper NPC is named bare ("Kafra"); a job change place or a dungeon carries its own article ("the Chivalry"). "I
+# don't know" is answer.unknown, in replies.yaml. The host read every card and approved them on 2026-12-12, so the
+# cards that play are reviewed: true; retired ones stay unreviewed and never play.
 schema: 1
 cards:
   # A Kafra, a Tool Dealer or a helper NPC on this map.
   - id: answer.where.service.you.1
     tier: answer
     moment: answer.where
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { place.type: { any: [service, helper] }, place.kind: { any: [here] }, place.fromPlayer: true, place.direction: true, place.where: true, place.others: false }
     beats:
@@ -20,7 +21,7 @@ cards:
   - id: answer.where.service.here.1
     tier: answer
     moment: answer.where
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { place.type: { any: [service, helper] }, place.kind: { any: [here] }, place.fromPlayer: false, place.direction: true, place.where: true, place.others: false }
     beats:
@@ -30,7 +31,7 @@ cards:
   - id: answer.where.service.you.others.1
     tier: answer
     moment: answer.where
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { place.type: { any: [service, helper] }, place.kind: { any: [here] }, place.fromPlayer: true, place.direction: true, place.where: true, place.others: true }
     beats:
@@ -40,7 +41,7 @@ cards:
   - id: answer.where.service.here.others.1
     tier: answer
     moment: answer.where
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { place.type: { any: [service, helper] }, place.kind: { any: [here] }, place.fromPlayer: false, place.direction: true, place.where: true, place.others: true }
     beats:
@@ -50,7 +51,7 @@ cards:
   - id: answer.where.service.you.nowhere.1
     tier: answer
     moment: answer.where
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { place.type: { any: [service, helper] }, place.kind: { any: [here] }, place.fromPlayer: true, place.direction: true, place.where: false }
     beats:
@@ -60,7 +61,7 @@ cards:
   - id: answer.where.service.here.nowhere.1
     tier: answer
     moment: answer.where
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { place.type: { any: [service, helper] }, place.kind: { any: [here] }, place.fromPlayer: false, place.direction: true, place.where: false }
     beats:
@@ -70,7 +71,7 @@ cards:
   - id: answer.where.service.beside.1
     tier: answer
     moment: answer.where
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { place.type: { any: [service, helper] }, place.kind: { any: [here] }, place.direction: false, place.fromPlayer: true }
     beats:
@@ -81,7 +82,7 @@ cards:
   - id: answer.where.service.beside.here.1
     tier: answer
     moment: answer.where
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { place.type: { any: [service, helper] }, place.kind: { any: [here] }, place.direction: false, place.fromPlayer: false }
     beats:
@@ -92,7 +93,7 @@ cards:
   - id: answer.where.service.door.you.1
     tier: answer
     moment: answer.where
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { place.type: { any: [service] }, place.kind: { any: [door] }, place.fromPlayer: true, place.direction: true, place.where: true }
     beats:
@@ -102,7 +103,7 @@ cards:
   - id: answer.where.service.door.here.1
     tier: answer
     moment: answer.where
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { place.type: { any: [service] }, place.kind: { any: [door] }, place.fromPlayer: false, place.direction: true, place.where: true }
     beats:
@@ -112,7 +113,7 @@ cards:
   - id: answer.where.service.door.nowhere.1
     tier: answer
     moment: answer.where
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { place.type: { any: [service] }, place.kind: { any: [door] }, place.direction: true, place.where: false }
     beats:
@@ -136,7 +137,7 @@ cards:
   - id: answer.where.job.door.1
     tier: answer
     moment: answer.where
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { place.type: { any: [job] }, place.kind: { any: [door] }, place.fromPlayer: false, place.direction: true, place.where: true, place.needs: true }
     beats:
@@ -147,7 +148,7 @@ cards:
   - id: answer.where.job.door.you.1
     tier: answer
     moment: answer.where
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { place.type: { any: [job] }, place.kind: { any: [door] }, place.fromPlayer: true, place.direction: true, place.where: true, place.needs: true }
     beats:
@@ -157,7 +158,7 @@ cards:
   - id: answer.where.job.here.1
     tier: answer
     moment: answer.where
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { place.type: { any: [job] }, place.kind: { any: [here] }, place.fromPlayer: false, place.direction: true, place.where: true, place.needs: true }
     beats:
@@ -168,7 +169,7 @@ cards:
   - id: answer.where.job.here.you.1
     tier: answer
     moment: answer.where
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { place.type: { any: [job] }, place.kind: { any: [here] }, place.fromPlayer: true, place.direction: true, place.where: true, place.needs: true }
     beats:
@@ -190,7 +191,7 @@ cards:
   - id: answer.where.job.town.1
     tier: answer
     moment: answer.where
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { place.type: { any: [job] }, place.kind: { any: [town] }, place.needs: true }
     beats:
@@ -244,7 +245,7 @@ cards:
   - id: answer.where.dungeon.town.1
     tier: answer
     moment: answer.where
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { place.type: { any: [dungeon] }, place.kind: { any: [town] } }
     beats:
@@ -254,7 +255,7 @@ cards:
   - id: answer.where.dungeon.already.1
     tier: answer
     moment: answer.where
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { place.type: { any: [dungeon] }, place.kind: { any: [already] }, place.fromPlayer: true }
     beats:
@@ -265,7 +266,7 @@ cards:
   - id: answer.where.dungeon.already.me.1
     tier: answer
     moment: answer.where
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { place.type: { any: [dungeon] }, place.kind: { any: [already] }, place.fromPlayer: false, route.fromHere: true }
     beats:
@@ -330,7 +331,7 @@ cards:
   - id: answer.where.town.already.1
     tier: answer
     moment: answer.where
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { place.type: { any: [town] }, place.kind: { any: [already] }, place.fromPlayer: true }
     beats:
@@ -340,7 +341,7 @@ cards:
   - id: answer.where.town.already.me.1
     tier: answer
     moment: answer.where
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { place.type: { any: [town] }, place.kind: { any: [already] }, place.fromPlayer: false, route.fromHere: true }
     beats:
@@ -353,7 +354,7 @@ cards:
   - id: answer.where.service.route.2
     tier: answer
     moment: answer.where
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { place.type: { any: [service] }, place.kind: { any: [route] }, route.fromHere: true, route.arrives: true }
     beats:
@@ -363,7 +364,7 @@ cards:
   - id: answer.where.service.route.short.2
     tier: answer
     moment: answer.where
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { place.type: { any: [service] }, place.kind: { any: [route] }, route.fromHere: true, route.arrives: false }
     beats:
@@ -373,7 +374,7 @@ cards:
   - id: answer.where.job.route.2
     tier: answer
     moment: answer.where
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { place.type: { any: [job] }, place.kind: { any: [route] }, place.needs: true, route.fromHere: true }
     beats:
@@ -383,7 +384,7 @@ cards:
   - id: answer.where.dungeon.route.2
     tier: answer
     moment: answer.where
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { place.type: { any: [dungeon] }, place.kind: { any: [route] }, route.arrives: false, route.fromHere: true }
     beats:
@@ -393,7 +394,7 @@ cards:
   - id: answer.where.dungeon.route.arrives.2
     tier: answer
     moment: answer.where
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { place.type: { any: [dungeon] }, place.kind: { any: [route] }, route.arrives: true, route.fromHere: true }
     beats:
@@ -404,7 +405,7 @@ cards:
   - id: answer.where.town.route.2
     tier: answer
     moment: answer.where
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { place.type: { any: [town] }, place.kind: { any: [route] }, route.arrives: false, route.fromHere: true }
     beats:
@@ -415,7 +416,7 @@ cards:
   - id: answer.where.town.route.arrives.2
     tier: answer
     moment: answer.where
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { place.type: { any: [town] }, place.kind: { any: [route] }, route.arrives: true, route.fromHere: true }
     beats:
@@ -426,7 +427,7 @@ cards:
   - id: answer.where.town.town.1
     tier: answer
     moment: answer.where
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { place.type: { any: [town] }, place.kind: { any: [town] }, route.fromHere: true }
     beats:
@@ -437,7 +438,7 @@ cards:
   - id: answer.where.elsewhere.town.town.1
     tier: answer
     moment: answer.where
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { place.type: { any: [town] }, place.kind: { any: [town] }, route.fromHere: false }
     beats:
@@ -450,7 +451,7 @@ cards:
   - id: answer.where.job.route.short.1
     tier: answer
     moment: answer.where
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { place.type: { any: [job] }, place.kind: { any: [route] }, route.fromHere: true }
     beats:
@@ -460,7 +461,7 @@ cards:
   - id: answer.where.job.town.short.1
     tier: answer
     moment: answer.where
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { place.type: { any: [job] }, place.kind: { any: [town] }, place.needs: false }
     beats:
@@ -470,7 +471,7 @@ cards:
   - id: answer.where.job.door.short.1
     tier: answer
     moment: answer.where
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { place.type: { any: [job] }, place.kind: { any: [door] }, place.needs: false, place.fromPlayer: false, place.direction: true, place.where: true }
     beats:
@@ -481,7 +482,7 @@ cards:
   - id: answer.where.job.door.short.you.1
     tier: answer
     moment: answer.where
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { place.type: { any: [job] }, place.kind: { any: [door] }, place.needs: false, place.fromPlayer: true, place.direction: true, place.where: true }
     beats:
@@ -491,7 +492,7 @@ cards:
   - id: answer.where.job.here.short.1
     tier: answer
     moment: answer.where
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { place.type: { any: [job] }, place.kind: { any: [here] }, place.needs: false, place.fromPlayer: false, place.direction: true, place.where: true }
     beats:
@@ -502,7 +503,7 @@ cards:
   - id: answer.where.job.here.short.you.1
     tier: answer
     moment: answer.where
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { place.type: { any: [job] }, place.kind: { any: [here] }, place.needs: false, place.fromPlayer: true, place.direction: true, place.where: true }
     beats:
@@ -515,7 +516,7 @@ cards:
   - id: answer.where.elsewhere.job.1
     tier: answer
     moment: answer.where
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { place.type: { any: [job] }, place.kind: { any: [route] }, route.fromHere: false }
     beats:
@@ -525,7 +526,7 @@ cards:
   - id: answer.where.elsewhere.dungeon.1
     tier: answer
     moment: answer.where
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { place.type: { any: [dungeon] }, place.kind: { any: [route] }, route.fromHere: false }
     beats:
@@ -535,7 +536,7 @@ cards:
   - id: answer.where.elsewhere.town.1
     tier: answer
     moment: answer.where
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { place.type: { any: [town] }, place.kind: { any: [route] }, route.fromHere: false, route.arrives: false }
     beats:
@@ -546,7 +547,7 @@ cards:
   - id: answer.where.elsewhere.town.arrives.1
     tier: answer
     moment: answer.where
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { place.type: { any: [town] }, place.kind: { any: [route] }, route.fromHere: false, route.arrives: true }
     beats:
@@ -556,7 +557,7 @@ cards:
   - id: answer.where.elsewhere.service.1
     tier: answer
     moment: answer.where
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { place.type: { any: [service, helper] }, place.kind: { any: [town] }, place.town: true }
     beats:

@@ -1,15 +1,16 @@
-# Being understood (spec 02): the first any-voice cards for party questions, "do you have" a buff, the buff
-# request before phase 2c, and the short lines every answer path may need: "I don't know", the whisper hint, the
-# busy line, "I just told you" and the fallback when sending the built line fails. Written with the fe-dialogue
-# skill in plain speech any bot can say; every fact comes through a slot. A reason given is always the true one
-# (spec 02, rule 2). Every card is reviewed: false until the host reads it.
+# Being understood (spec 02): the first any-voice cards for party questions, "do you have" a buff, the buff request
+# before phase 2c, and the short lines every answer path may need: "I don't know", the whisper hint, the busy line, "I
+# just told you" and the fallback when sending the built line fails. Written with the fe-dialogue skill in plain
+# speech any bot can say; every fact comes through a slot. A reason given is always the true one (spec 02, rule 2).
+# The host read every card and approved them on 2026-12-12, so the cards that play are reviewed: true; retired ones
+# stay unreviewed and never play.
 schema: 1
 cards:
   # Will you party with me: yes only when the bot would join and stay (truth.mjs `partyAnswer`).
   - id: answer.party.yes.1
     tier: answer
     moment: answer.party
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { party.answer: { any: [yes] }, ask.follow: false }
     beats:
@@ -20,7 +21,7 @@ cards:
   - id: answer.party.withyou.1
     tier: answer
     moment: answer.party
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { party.answer: { any: [withYou] } }
     beats:
@@ -30,7 +31,7 @@ cards:
   - id: answer.party.no.1
     tier: answer
     moment: answer.party.no
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { party.answer: { any: [inParty] } }
     beats:
@@ -41,7 +42,7 @@ cards:
   - id: answer.party.battleground.1
     tier: answer
     moment: answer.party.no
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { party.answer: { any: [battleground] } }
     beats:
@@ -51,7 +52,7 @@ cards:
   - id: answer.party.hired.1
     tier: answer
     moment: answer.party.hired
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: {}
     beats:
@@ -61,7 +62,7 @@ cards:
   - id: answer.party.follow.1
     tier: answer
     moment: answer.party.follow
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: {}
     beats:
@@ -74,7 +75,7 @@ cards:
   - id: answer.hasbuff.yes.1
     tier: answer
     moment: answer.hasBuff
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { hasBuff.has: true, buff.name: true }
     beats:
@@ -85,7 +86,7 @@ cards:
   - id: answer.hasbuff.no.1
     tier: answer
     moment: answer.hasBuff
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { ask.crowd: false, hasBuff.has: false, buff.name: true }
     beats:
@@ -96,7 +97,7 @@ cards:
   - id: answer.hasbuff.list.1
     tier: answer
     moment: answer.hasBuff
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { hasBuff.has: true, buff.name: false, buff.list: true, buff.missing: false }
     beats:
@@ -106,7 +107,7 @@ cards:
   - id: answer.hasbuff.some.1
     tier: answer
     moment: answer.hasBuff
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { hasBuff.has: true, buff.name: false, buff.list: true, buff.missing: true }
     beats:
@@ -116,7 +117,7 @@ cards:
   - id: answer.hasbuff.missing.1
     tier: answer
     moment: answer.hasBuff
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { hasBuff.has: false, buff.name: false, buff.missing: true }
     beats:
@@ -129,7 +130,7 @@ cards:
   - id: answer.hasbuff.none.1
     tier: answer
     moment: answer.hasBuff
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { hasBuff.has: false, buff.name: false, buff.missing: false }
     beats:
@@ -140,7 +141,7 @@ cards:
   - id: answer.hasbuff.nobody.1
     tier: answer
     moment: answer.hasBuff
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { ask.crowd: true, hasBuff.has: false, buff.name: true }
     beats:
@@ -153,7 +154,7 @@ cards:
   - id: answer.buff.notnow.1
     tier: answer
     moment: answer.buff.notNow
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: {}
     beats:
@@ -166,7 +167,7 @@ cards:
   - id: answer.unknown.1
     tier: answer
     moment: answer.unknown
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: {}
     beats:
@@ -178,7 +179,7 @@ cards:
   - id: answer.hint.1
     tier: answer
     moment: answer.hint
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: {}
     beats:
@@ -189,7 +190,7 @@ cards:
   - id: answer.busy.1
     tier: answer
     moment: answer.busy
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: {}
     beats:
@@ -199,7 +200,7 @@ cards:
   - id: answer.toldyou.1
     tier: answer
     moment: answer.toldYou
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: {}
     beats:
@@ -209,7 +210,7 @@ cards:
   - id: answer.fallback.1
     tier: answer
     moment: answer.fallback
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: {}
     beats:
@@ -259,7 +260,7 @@ cards:
   - id: answer.thanks.1
     tier: answer
     moment: answer.thanks
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: {}
     beats:
