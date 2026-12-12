@@ -157,13 +157,16 @@ export function createSwap({ state, kindOf, heard, log, fits, playNow, wallNow, 
     }
     const moment = /** @type {Record<string, string>} */ (errandPools)[pool] ?? "idle"
     const kind = moment === "idle" ? "idle" : "errand"
-    // A bot between maps has no place yet: nothing can be judged, so his line passes.
-    if (!seen.map || !seen.at) return text
+    // A bot with no map at all is between maps: nothing can be judged, so his line passes, as it always has.
+    if (!seen.map) return text
     // Nobody hears a line on a map with no player, so with Town talk on nothing is said there and nothing is noted.
+    // Asked before the bot's cell, so a bot whose position isn't known yet is silent on an empty map too.
     if (current.on && !seen.peopled) {
       tally.noPlayer++
       return undefined
     }
+    // A bot with a map but no cell yet can't be placed: his line passes.
+    if (!seen.at) return text
     if (!current.on || !town) {
       const verdict = current.fix.check(text, seen.map, seen.at)
       if (verdict.card?.place.length) countPlaceBound(text, seen.map, verdict.keep)

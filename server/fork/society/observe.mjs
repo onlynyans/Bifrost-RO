@@ -92,6 +92,8 @@ export function createObserver({ bots, humanMaps, names, castOf }) {
   const byUsername = new Map()
   /** How many of `bots` were looked at; the list only grows. */
   let next = 0
+  /** The maps where a signed-in bot sees a player, from the last pass over his list, and when it was taken (wall ms). */
+  let peopled = { at: -Infinity, maps: /** @type {Set<string>} */ (new Set()) }
 
   /**
    * Where a bot is now. Its `position` is where its walk ends, so a walking bot is placed part-way along the
@@ -264,10 +266,36 @@ export function createObserver({ bots, humanMaps, names, castOf }) {
       username: plan.username, name: plan.name, map: bot.map, at, busy: busy(bot), view: viewOf(bot, notes),
       // Not asked of his `humanMaps`: that set is up to 3 seconds behind a player who has just arrived.
       listeners,
-      // A player within reach, or his `humanMaps` (every 3 seconds) naming the map. That set also holds a map where a
-      // bot's party has a player somewhere else, which errs toward his behaviour: such a bot is busy anyway.
-      peopled: listeners.length > 0 || Boolean(bot.map && humanMaps.has(bot.map)),
+      // A player within reach, or one some bot on the map sees. Not his `humanMaps`: it also names the map of every bot
+      // whose party holds a player anywhere, which would keep an empty map chattering (the fix round's review). Asked
+      // only with a reach, as the players are: the swap asks with none when it only applies the fix.
+      peopled: reach > 0 && (listeners.length > 0 || Boolean(bot.map && peopledMaps(now).has(bot.map))),
     }
+  }
+
+  /** How old the maps with a seen player may be, ms: his `humanMaps` is refreshed this often too, so a player who has just arrived waits no longer than there. */
+  const peopledFor = 3000
+  /**
+   * The maps where a signed-in bot sees a player, taken again when older than `peopledFor`. The pass looks at every
+   * bot, not only those on his `humanMaps`, which would add its own 3 seconds to a new player's wait; a map is
+   * looked at only until one bot there sees someone. It runs only when a line is decided on a map with no listener.
+   * @param {number} now  wall clock, ms
+   */
+  function peopledMaps(now) {
+    if (now - peopled.at < peopledFor) return peopled.maps
+    /** @type {Set<string>} */
+    const maps = new Set()
+    for (const bot of bots) {
+      if (!bot.map || maps.has(bot.map) || bot.session?.idle) continue
+      for (const unit of bot.units.values()) {
+        if (unit.kind === 0 && unit.id !== bot.accountId && unit.name && !names.has(unit.name)) {
+          maps.add(bot.map)
+          break
+        }
+      }
+    }
+    peopled = { at: now, maps }
+    return maps
   }
 
   /**

@@ -109,6 +109,8 @@ test("one writer: a second bot process finds the lock, runs the fix alone and wr
   writeSettings(root, playing)
   writeLocale(root)
   const first = new FakeBot({ name: "First" }, "prontera", 156, 191)
+  // A player on the map, out of hearing: the first process's Town talk speaks there.
+  first.sees("Faraway", 190, 191)
   const second = new FakeBot({ name: "Second" }, "prontera", 156, 191)
   const other = new FakeBot({ name: "SecondFar" }, "louyang", 217, 100)
   /** @type {string[]} */
