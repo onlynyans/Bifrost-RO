@@ -191,6 +191,66 @@ cards:
         say:
           - { neutral: true, say: "It's costume headgear, {gear.costume}. I'm not wearing any real headgear." }
           - "It's just costume headgear, {gear.costume}. I don't actually have any real headgear on right now."
+  # One position of the head ("what ears are those?", "what's your mouth item?", "what's your mid headgear?"): only
+  # what is there, the costume piece a player sees and the real headgear in the same place. {gear.spot} says the
+  # place ("on top of my head", "over my eyes", "around my mouth", "on my face").
+  - id: answer.gear.piece.costume.1
+    tier: answer
+    moment: answer.gear
+    reviewed: false
+    cast: { a: {} }
+    needs: { ask.part: { any: [upper, middle, lower, face] }, gear.pieceCostume: true, gear.pieceHidden: true, gear.pieceShown: false }
+    beats:
+      - who: a
+        say:
+          - { neutral: true, say: ["It's costume headgear, {gear.pieceCostume}.", "My real headgear in that spot is {gear.pieceHidden}."] }
+          - ["Oh, it's just costume headgear, {gear.pieceCostume}, so it only changes how I look.", "My real one in that spot is {gear.pieceHidden}."]
+  # The face with a costume in one position and real headgear showing in the other (costume Glasses over the eyes, a
+  # real Gangster Mask): it says which is which, never that it is all costume.
+  - id: answer.gear.piece.mixed.1
+    tier: answer
+    moment: answer.gear
+    reviewed: false
+    cast: { a: {} }
+    needs: { ask.part: { any: [upper, middle, lower, face] }, gear.pieceCostume: true, gear.pieceShown: true }
+    beats:
+      - who: a
+        say:
+          - { neutral: true, say: "It's a mix. The costume headgear is {gear.pieceCostume}, and the real headgear is {gear.pieceShown}." }
+          - "It's a bit of a mix, actually. The costume headgear is {gear.pieceCostume}, and my real headgear is {gear.pieceShown}."
+  - id: answer.gear.piece.costume.only.1
+    tier: answer
+    moment: answer.gear
+    reviewed: false
+    cast: { a: {} }
+    needs: { ask.part: { any: [upper, middle, lower, face] }, gear.pieceCostume: true, gear.pieceHidden: false, gear.pieceShown: false }
+    beats:
+      - who: a
+        say:
+          - { neutral: true, say: "It's costume headgear, {gear.pieceCostume}." }
+          - "Oh, it's just costume headgear, {gear.pieceCostume}, so it only changes how I look."
+  - id: answer.gear.piece.real.1
+    tier: answer
+    moment: answer.gear
+    reviewed: false
+    cast: { a: {} }
+    needs: { ask.part: { any: [upper, middle, lower, face] }, gear.pieceCostume: false, gear.pieceShown: true }
+    beats:
+      - who: a
+        say:
+          - { neutral: true, say: "It's {gear.pieceShown}." }
+          - "Oh, that's {gear.pieceShown}."
+  - id: answer.gear.piece.none.1
+    tier: answer
+    moment: answer.gear
+    reviewed: false
+    cast: { a: {} }
+    needs: { ask.part: { any: [upper, middle, lower, face] }, gear.pieceCostume: false, gear.pieceShown: false }
+    beats:
+      - who: a
+        say:
+          - { neutral: true, say: "I'm not wearing anything {gear.spot} right now." }
+          - "I don't have anything {gear.spot} at the moment, actually."
   - id: answer.gear.costume.none.1
     tier: answer
     moment: answer.gear
@@ -667,3 +727,27 @@ cards:
         say:
           - { neutral: true, say: ["My weapon is {gear.weapon}.", "For armor I'm wearing {gear.armor}.", "On my head it's costume headgear, {gear.costume}, and my real headgear is {gear.headgear}."] }
           - ["I'm using {gear.weapon}, and I'm wearing {gear.armor}.", "What you see on my head is costume headgear, {gear.costume}. My real headgear is {gear.headgear}."]
+  - id: answer.gear.piece.costume.retired.1
+    tier: answer
+    moment: answer.gear
+    reviewed: false
+    retired: "The checker's review of the head-position lines (2026-12-11): \"my real headgear there\" was vague; rewritten as \"in that spot\" in answer.gear.piece.costume.1, and a face with costume and real pieces showing got answer.gear.piece.mixed.1."
+    cast: { a: {} }
+    needs: { ask.part: { any: [upper, middle, lower, face] }, gear.pieceCostume: true, gear.pieceHidden: true }
+    beats:
+      - who: a
+        say:
+          - { neutral: true, say: ["It's costume headgear, {gear.pieceCostume}.", "My real headgear there is {gear.pieceHidden}."] }
+          - ["Oh, it's just costume headgear, {gear.pieceCostume}, so it only changes how I look.", "My real headgear there is {gear.pieceHidden}."]
+  - id: answer.gear.piece.mixed.retired.1
+    tier: answer
+    moment: answer.gear
+    reviewed: false
+    retired: "The checker's review of the mixed face line (2026-12-11): \"the real one is\" breaks when two real pieces show; rewritten with \"headgear\" in answer.gear.piece.mixed.1."
+    cast: { a: {} }
+    needs: { ask.part: { any: [upper, middle, lower, face] }, gear.pieceCostume: true, gear.pieceShown: true }
+    beats:
+      - who: a
+        say:
+          - { neutral: true, say: "It's a mix. The costume headgear is {gear.pieceCostume}, and the real one is {gear.pieceShown}." }
+          - "It's a bit of a mix, actually. The costume headgear is {gear.pieceCostume}, and the real one is {gear.pieceShown}."
