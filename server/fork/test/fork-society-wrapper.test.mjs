@@ -218,7 +218,10 @@ test("Town talk on, on maps with a player: fields get only the fix, towns are sw
   partied.party = /** @type {any} */ ({ name: "Friends" })
   const shopper = new FakeBot({ name: "Shopper", role: "wanderer" }, "prontera", fountain.x, fountain.y)
   shopper.errand = /** @type {any} */ ({ kind: "town" })
-  // A player is on each map, out of every bot's hearing (his humanMaps says so).
+  // A player is on each map, out of every bot's hearing, and the bots there see them.
+  hunter.sees("FieldPlayer", 230, 200)
+  townHunter.sees("TownPlayer", 158, 114)
+  partied.sees("PlazaPlayer", fountain.x + 30, fountain.y)
   const { layer } = await layerOver([hunter, townHunter, partied, shopper], { settings: playing, humanMaps: ["prt_fild08", "izlude", "prontera"] })
   for (const text of /** @type {string[]} */ (lines.hunter)) hunter.say(text)
   assert.deepEqual(hunter.spoken, lines.hunter, "in a field his lines play as his, the hunting line included")
@@ -294,8 +297,31 @@ test("Town talk on, on a map with no player: his idle and errand lines are dropp
   await quiet.stop()
 })
 
+test("a map counts as having a player only where a bot sees one: not a party bot's map whose player is elsewhere, and not a bot with no cell yet", async () => {
+  // His humanMaps names prontera because a bot there is in a party with a player who is somewhere else.
+  const partyBot = new FakeBot({ name: "Partner", role: "wanderer" }, "prontera", fountain.x, fountain.y)
+  partyBot.party = /** @type {any} */ ({ name: "Away", members: new Map([[1, { name: "AwayPlayer", online: true, accountId: 1 }]]) })
+  const sitter = new FakeBot({ name: "Alone", role: "sitter" }, "prontera", fountain.x + 4, fountain.y)
+  // A bot whose position isn't known yet, on another empty map.
+  const arriving = new FakeBot({ name: "Arriving", role: "wanderer" }, "izlude", 128, 114)
+  arriving.position = /** @type {any} */ (undefined)
+  const { layer } = await layerOver([partyBot, sitter, arriving], { settings: playing, humanMaps: ["prontera", "izlude"] })
+  sitter.say("Buying Jellopy, three Zeny each.")
+  arriving.say("Looking for a party, I can help clear.")
+  assert.deepEqual([sitter.spoken, arriving.spoken, layer.live().tally.noPlayer], [[], [], 2], "nobody is on either map")
+  // A player another bot on the map sees, out of the speaker's own sight, makes the map peopled once the pass is taken again.
+  const watcher = new FakeBot({ name: "Watcher", role: "sitter" }, "prontera", fountain.x + 60, fountain.y)
+  watcher.sees("FarPlayer", fountain.x + 62, fountain.y)
+  const { layer: seen } = await layerOver([sitter, watcher], { settings: playing, humanMaps: ["prontera"] })
+  sitter.say("Buying Jellopy, three Zeny each.")
+  assert.equal(sitter.spoken.length, 1, "a player seen anywhere on the map counts")
+  await layer.stop()
+  await seen.stop()
+})
+
 test("no line over the chat limit is sent", async () => {
   const bot = new FakeBot({ name: "N".repeat(180), role: "wanderer" }, "prontera", fountain.x, fountain.y)
+  bot.sees("Reader", fountain.x + 2, fountain.y)
   const { layer } = await layerOver([bot], { settings: playing, humanMaps: ["prontera"] })
   bot.say("Good luck with your refines, everyone!")
   assert.deepEqual(bot.spoken, [], "the game's chat packet takes 200 bytes of \"name : text\"")
