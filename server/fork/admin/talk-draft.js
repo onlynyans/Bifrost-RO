@@ -52,7 +52,7 @@ const tallyWords = {
   busy: "Not said: the bot was busy", tooLong: "Not said: the line was too long for one chat message",
 }
 const settingWords = {
-  townTalk: "The Town talk switch", fixedGapSeconds: "The fixed gap", noRepeatMinutes: "The time before a line repeats", exchangeShare: "The share of conversations",
+  townTalk: "The Town talk switch", fixedGapSeconds: "The fixed gap", shortestGapSeconds: "The shortest gap when matching the writing", noRepeatMinutes: "The time before a line repeats", exchangeShare: "The share of conversations",
   playUnreviewed: "Playing unchecked lines", logDays: "The days the record is kept", logMegabytes: "The record's size",
   siegeSchedule: "The War of Emperium's weekly hours", siegeTimeZone: "The game server's time zone",
 }
@@ -101,7 +101,7 @@ const numberIn = id => ($(id).value.trim() === "" ? null : Number($(id).value))
 function readForm() {
   const share = numberIn("set-exchanges")
   return {
-    townTalk: $("set-on").checked, fixedGapSeconds: $("set-pace-fixed").checked ? numberIn("set-gap") : 0, noRepeatMinutes: numberIn("set-repeat"),
+    townTalk: $("set-on").checked, fixedGapSeconds: $("set-pace-fixed").checked ? numberIn("set-gap") : 0, shortestGapSeconds: numberIn("set-shortest"), noRepeatMinutes: numberIn("set-repeat"),
     exchangeShare: share === null ? null : Math.round(share * 10) / 1000, playUnreviewed: $("set-unchecked").checked, logDays: numberIn("set-days"), logMegabytes: numberIn("set-megabytes"),
     siegeSchedule: $("set-siege").value.trim(), siegeTimeZone: $("set-siege-zone").value.trim(),
   }
@@ -112,6 +112,7 @@ function fillForm(settings) {
   $("set-pace-fixed").checked = fixed
   $("set-pace-match").checked = !fixed
   $("set-gap").value = fixed ? settings.fixedGapSeconds : ""
+  $("set-shortest").value = settings.shortestGapSeconds
   $("set-repeat").value = settings.noRepeatMinutes
   $("set-exchanges").value = Math.round(settings.exchangeShare * 1000) / 10
   $("set-unchecked").checked = settings.playUnreviewed === true
@@ -397,6 +398,7 @@ $("settings-undo").addEventListener("click", () => {
   if (live) drawSettings()
 })
 $("set-gap").addEventListener("input", () => { $("set-pace-fixed").checked = true })
+$("set-shortest").addEventListener("input", () => { $("set-pace-match").checked = true })
 $("feed-map").addEventListener("change", () => {
   mapPicked = true
   feedDrawn = ""

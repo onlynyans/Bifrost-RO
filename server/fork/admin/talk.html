@@ -42,7 +42,8 @@
       <p><label><input id="set-on" type="checkbox"> <strong>Town talk on</strong></label><br>
         <span class="small">On: near a player in a town, bots say lines that fit the place and the speaker. Off: bots speak as they did before Town talk. Either way, a line that names something its place lacks is dropped.</span></p>
       <p>How often a player hears a line:<br>
-        <label><input id="set-pace-match" type="radio" name="pace"> Match the writing: the more lines are written, the more often bots speak</label><br>
+        <label><input id="set-pace-match" type="radio" name="pace"> Match the writing: the more lines are written, the more often bots speak,</label>
+        <label>but never more often than every <input id="set-shortest" type="number"> seconds (15 to 3600)</label><br>
         <label><input id="set-pace-fixed" type="radio" name="pace"> A fixed gap of <input id="set-gap" type="number"> seconds between lines (15 to 3600)</label></p>
       <p><label>A player doesn't hear the same line again within <input id="set-repeat" type="number"> minutes (1 to 1440)</label></p>
       <p><label>Conversations between two bots: <input id="set-exchanges" type="number" step="any"> % of the times bots speak (0 to 100)</label></p>

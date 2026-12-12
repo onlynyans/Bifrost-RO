@@ -12,7 +12,7 @@ export const tokenKey = "bifrost-admin-token"
  * The nine Town talk settings, by the names the settings file uses (server/fork/society/settings.mjs). Being
  * understood's section of the same file (`understood`) has a block and an action of its own.
  */
-export const settingNames = Object.freeze(["townTalk", "fixedGapSeconds", "noRepeatMinutes", "exchangeShare", "playUnreviewed", "logDays", "logMegabytes", "siegeSchedule", "siegeTimeZone"])
+export const settingNames = Object.freeze(["townTalk", "fixedGapSeconds", "shortestGapSeconds", "noRepeatMinutes", "exchangeShare", "playUnreviewed", "logDays", "logMegabytes", "siegeSchedule", "siegeTimeZone"])
 
 /**
  * The admin token of this tab: from the address (#admin=...), which is then cleaned and remembered for the tab as

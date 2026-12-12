@@ -267,7 +267,7 @@ export async function runHarness({ bots = 600, hours = 2, seed = 1, areaSize = 1
   const siegeWindows = /** @type {{ windows: import("../../server/fork/society/siege.mjs").Window[] }} */ (parseSchedule(rathenaSchedule)).windows
   const siegeStart = siegeAt(siegeWindows, "UTC", wallStart)
   /** @type {import("../../server/fork/society/swap.mjs").State} */
-  const state = { content, fix, on: true, logging: true, hearing, window, fixedGap, playUnreviewed: true, struck: new Set(struck), exchangeShare, names: madeUpNames, world: siegeStart.facts, siege: siegeStart.fill }
+  const state = { content, fix, on: true, logging: true, hearing, window, fixedGap, shortest: paceDefaults.shortest, playUnreviewed: true, struck: new Set(struck), exchangeShare, names: madeUpNames, world: siegeStart.facts, siege: siegeStart.fill }
   // The fewest cards one bot standing within hearing of each spot can say there, on its own: the content plan's floor
   // (phase 1e), since at rAthena's default hearing a listener has two or three bots in reach.
   for (const listener of listeners) {

@@ -113,7 +113,7 @@ export function createDirector({ observer, stage, state, heard, log, fits, playN
       }), current)
     }
     listener.retryAt = 0
-    return (listener.pace = { gap: gapFor(counted?.sayable ?? 0, { window: current.window, fixedGap: current.fixedGap }), sayable: counted?.sayable, addable: counted?.addable,
+    return (listener.pace = { gap: gapFor(counted?.sayable ?? 0, { window: current.window, fixedGap: current.fixedGap, shortest: current.shortest }), sayable: counted?.sayable, addable: counted?.addable,
       at: listener.at, when: now, state: current })
   }
 

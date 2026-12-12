@@ -18,6 +18,14 @@ test("matching the writing, the gap is the window times 1.5 over the fitting car
   assert.equal(paceDefaults.window, hour)
 })
 
+test("the host's shortest gap: matching the writing never gives less, and a fixed gap replaces it (IDEA-002)", () => {
+  assert.equal(gapFor(1000, { shortest: 30000 }), 30000, "never more often than every 30 seconds")
+  assert.equal(gapFor(100, { shortest: 60000 }), 60000, "it raises a gap the writing would set lower")
+  assert.equal(gapFor(10, { shortest: 60000 }), 540000, "and leaves a longer one alone")
+  assert.equal(gapFor(1000, { fixedGap: 20000, shortest: 60000 }), 20000, "a fixed gap replaces the matching, floor and all")
+  assert.equal(gapFor(0, { shortest: 30000 }), Infinity)
+})
+
 test("a listener is due once their gap has passed since the last line they heard", () => {
   assert.ok(isDue(undefined, 0, 54000), "a listener who heard nothing is due")
   assert.ok(!isDue(1000, 54999, 54000))
