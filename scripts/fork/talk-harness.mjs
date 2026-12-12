@@ -113,6 +113,9 @@ export async function runHarness({ bots = 600, hours = 2, seed = 1, areaSize = 1
     byMap.set(member.map, [...(byMap.get(member.map) ?? []), member])
     byUsername.set(member.username, member)
   }
+  // One player stands on the busiest map without a fact sheet, out of every bot's hearing and never a listener, so
+  // his lines there still go through the always-on fix: with Town talk on, a map with no player hears nothing.
+  const fieldWithPlayer = [...byMap].filter(([map]) => !content.places.towns.has(map)).sort((one, other) => other[1].length - one[1].length || one[0].localeCompare(other[0]))[0]?.[0]
   const keepFor = Math.max(window, content.longestRepeat)
   const end = hours * 3600000
   /** Play time, ms: the main loop and the timers move it. */
@@ -312,7 +315,7 @@ export async function runHarness({ bots = 600, hours = 2, seed = 1, areaSize = 1
   const hisLine = (member, pool) => {
     const list = /** @type {string[]} */ (lines[pool])
     swap.decide(list[Math.floor(random() * list.length)], reach => ({ username: member.username, name: member.name, map: member.map, at: member.at,
-      busy: member.busyUntil > now, view: viewOf(member), listeners: near(member, reach).map(playerOf), peopled: listeners.some(listener => listener.present && listener.map === member.map) }))
+      busy: member.busyUntil > now, view: viewOf(member), listeners: near(member, reach).map(playerOf), peopled: member.map === fieldWithPlayer || listeners.some(listener => listener.present && listener.map === member.map) }))
   }
   /** Errands, strolls and changes of seat: what interrupts exchanges. A held bot keeps its place, but not from an errand. @param {Member} member */
   const routine = member => {
@@ -404,7 +407,7 @@ export async function runHarness({ bots = 600, hours = 2, seed = 1, areaSize = 1
   runTimers(end + 15000)
   const played = stage.tally()
   return reportOf({ bots, hours, seed, areaSize, hearing, window, checkWindow, fixedGap, exchangeShare, hold, struck, targetPerHour }, content, stats, {
-    spots: listeners.map(listener => ({ listener, gap: director.gapOf(listener.key) })), swap: swap.tally(), director: director.tally(), played,
+    spots: listeners.map(listener => ({ listener, gap: director.gapOf(listener.key) })), swap: swap.tally(), director: director.tally(), played, fieldWithPlayer,
   })
 }
 
@@ -413,7 +416,7 @@ export async function runHarness({ bots = 600, hours = 2, seed = 1, areaSize = 1
  * @param {Record<string, any>} options
  * @param {import("../../server/fork/society/cards.mjs").Content} content
  * @param {any} stats
- * @param {{ spots: { listener: Listener, gap: number | undefined }[], swap: Record<string, any>, director: Record<string, any>, played: ReturnType<ReturnType<typeof createStage>["tally"]> }} ran
+ * @param {{ spots: { listener: Listener, gap: number | undefined }[], swap: Record<string, any>, director: Record<string, any>, played: ReturnType<ReturnType<typeof createStage>["tally"]>, fieldWithPlayer: string | undefined }} ran
  */
 function reportOf(options, content, stats, ran) {
   const timings = [...stats.timings].sort((one, other) => one - other)
@@ -444,7 +447,7 @@ function reportOf(options, content, stats, ran) {
     solos,
     holds,
     longest: stats.longest,
-    his: { said: stats.hisSaid, errandsSaid: stats.errandsSaid, ...ran.swap, fixKept: ran.swap.kept, fixDropped: ran.swap.outOfPlace, placeBound: undefined },
+    fieldWithPlayer: ran.fieldWithPlayer, his: { said: stats.hisSaid, errandsSaid: stats.errandsSaid, ...ran.swap, fixKept: ran.swap.kept, fixDropped: ran.swap.outOfPlace, placeBound: undefined },
     director: directed,
     staging: { faced: stats.faced, emoted: stats.emoted, listenerSpoke: stats.listenerSpoke },
   }

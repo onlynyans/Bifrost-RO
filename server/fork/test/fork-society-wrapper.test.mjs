@@ -361,6 +361,25 @@ test("heard memory is saved one save after another, so an older snapshot never l
   await layer.stop()
 })
 
+test("the shortest gap goes from settings.json through the layer to the director's gap for a listener (IDEA-002)", async () => {
+  const clock = handClock()
+  const bots = [0, 1, 2].map(index => new FakeBot({ name: `Pacer${index}`, role: index ? "wanderer" : "sitter" }, "prontera", fountain.x + index, fountain.y + 1))
+  // One player, seen by all three bots.
+  const id = bots[0].sees("Listener", fountain.x, fountain.y)
+  for (const bot of bots.slice(1)) bot.units.set(id, bots[0].units.get(id))
+  // Matching the writing with a no-repeat window of one minute: the real writing alone would set a gap of a few seconds.
+  const gapWith = async (/** @type {Record<string, unknown>} */ more) => {
+    const { layer } = await layerOver(bots, { settings: { townTalk: true, playUnreviewed: true, noRepeatMinutes: 1, ...more }, humanMaps: ["prontera"], wall: clock.now })
+    await layer.run("director")
+    const pace = layer.live().director.pace
+    await layer.stop()
+    return pace.map((/** @type {{ gapSeconds: number | null }} */ one) => one.gapSeconds)
+  }
+  assert.deepEqual(await gapWith({}), [15], "15 seconds by default")
+  assert.deepEqual(await gapWith({ shortestGapSeconds: 45 }), [45], "the host's 45")
+  assert.deepEqual(await gapWith({ shortestGapSeconds: 45, fixedGapSeconds: 20 }), [20], "a fixed gap replaces it")
+})
+
 test("no line over the chat limit is sent", async () => {
   const bot = new FakeBot({ name: "N".repeat(180), role: "wanderer" }, "prontera", fountain.x, fountain.y)
   bot.sees("Reader", fountain.x + 2, fountain.y)
