@@ -7,8 +7,8 @@
 # class services the bot has (a Blessing, Devotion), never an item it isn't known to carry. See town.yaml for how
 # the voices on variants work.
 #
-# The fork's own classes (server/fork/classes/builds.mjs) start from their parent's build, so a Whitesmith says the
-# Blacksmith's lines, a Stalker the Rogue's, a Clown the Bard's and a Gypsy the Dancer's; each was that class before
+# The owner's four transcendent jobs (`advancedJob` in server/bots/builds.mjs) keep their parent's skills, so a
+# Whitesmith says the Blacksmith's lines, a Stalker the Rogue's, a Clown the Bard's and a Gypsy the Dancer's; each was that class before
 # rebirth and took its job test. The family-wide cards (swordman.front, mage.geffen-tower, merchant.mammonite,
 # thief.test) and one card each for Hunters, Bards and Dancers, Priests and Monks carry a variant for every one of
 # the ten newer voices, so a cold, mean or gloomy bot of any class has a line of its own about its class.

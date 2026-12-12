@@ -159,7 +159,8 @@ export function roleFor(index, job) {
   if (job?.buffer) return "buffer"
   if (index < 12) return index % 4 === 3 ? "hunter" : index % 3 === 0 ? "sitter" : "wanderer"
   const roll = (Math.imul(index + 1, 2654435761) >>> 0) % 1000
-  // Buffers already make about one in eleven bots, so hunters take a third of the rest for three in ten overall.
+  // Buffers (Priests and High Priests, two of his 26 jobs) already make about one in thirteen bots, so hunters take a
+  // third of the rest for about three in ten overall.
   if (roll < (index < 1000 ? 330 : 660)) return "hunter"
   return roll % 5 < 2 ? "sitter" : "wanderer"
 }

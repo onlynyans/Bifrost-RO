@@ -1,6 +1,6 @@
 // @ts-check
-// Bifrost fork, bot classes (the host's request, 2026-12-10): a bot's zeny is set back to 5,000,000 each time the bot
-// process starts, so no bot runs dry on potions, wings or zeny-costing skills between the owner's setups. His code
+// Bifrost fork, the zeny refill (the host's request, 2026-12-10): a bot's zeny is set back to 5,000,000 each time the
+// bot process starts, so no bot runs dry on potions, wings, supplies or Mammonite between the owner's setups. His code
 // gives every bot 5,000,000 when it sets the bot up and never again; bots earn little from loot (they sell it at a
 // Tool Dealer on their town trips), so every hunter slowly spends its purse.
 //
