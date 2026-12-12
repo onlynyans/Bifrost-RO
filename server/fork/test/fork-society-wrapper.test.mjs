@@ -237,6 +237,29 @@ test("Town talk on: fields get only the fix, towns without a listener are swappe
   await layer.stop()
 })
 
+test("Town talk on: the host's shortest gap holds the swapped lines back, errand lines too (IDEA-002)", async () => {
+  const clock = handClock()
+  const bot = new FakeBot({ name: "Floor", role: "wanderer" }, "prontera", fountain.x, fountain.y)
+  bot.sees("Listener", 158, 191)
+  // Matching the writing with a no-repeat window of one minute: the real writing at the fountain sets a gap of well
+  // under 15 seconds, so the floor of 30 decides.
+  const settings = { townTalk: true, playUnreviewed: true, noRepeatMinutes: 1, shortestGapSeconds: 30 }
+  const { layer } = await layerOver([bot], { settings, humanMaps: ["prontera"], wall: clock.now, schedule: clock.schedule, random: seeded(3) })
+  bot.say("Good luck with your refines, everyone!")
+  assert.equal(layer.live().tally.swapped, 1)
+  await pass(layer, clock, 20000)
+  bot.say("Good luck with your refines, everyone!")
+  assert.deepEqual([layer.live().tally.swapped, layer.live().tally.notDue], [1, 1], "20 seconds on the listener isn't due: the floor is 30")
+  // A bot leaving on an errand says nothing while the listener isn't due: "never more often than every N seconds".
+  bot.errand = /** @type {any} */ ({ kind: "town" })
+  bot.say("Off to the Tool Dealer, back in a bit.")
+  assert.deepEqual([layer.live().tally.swapped, layer.live().tally.notDue], [1, 2], "an errand line waits for the gap too")
+  await pass(layer, clock, 10000)
+  bot.say("Off to the Tool Dealer, back in a bit.")
+  assert.equal(layer.live().tally.swapped, 2, "and is said once the listener is due")
+  await layer.stop()
+})
+
 test("no line over the chat limit is sent", async () => {
   const bot = new FakeBot({ name: "N".repeat(180), role: "wanderer" }, "prontera", fountain.x, fountain.y)
   const { layer } = await layerOver([bot], { settings: playing })

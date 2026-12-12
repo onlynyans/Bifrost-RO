@@ -41,7 +41,7 @@ test("settings: the defaults without a file, a save that changes only what it na
 
   await ask(actions, "save", { settings: { fixedGapSeconds: 0, exchangeShare: 0.5, noRepeatMinutes: 90, playUnreviewed: true, logDays: 3, logMegabytes: 50 } })
   assert.deepEqual(settingsIn(root), { townTalk: true, fixedGapSeconds: 0, exchangeShare: 0.5, noRepeatMinutes: 90, playUnreviewed: true, logDays: 3, logMegabytes: 50, version: 1 })
-  assert.deepEqual((await ask(actions, "live")).saved.settings, { townTalk: true, fixedGapSeconds: 0, noRepeatMinutes: 90, exchangeShare: 0.5, playUnreviewed: true, logDays: 3, logMegabytes: 50, siegeSchedule: "tuesday 18-21, tuesday 21-23, thursday 18-21, thursday 21-23, saturday 16-18, saturday 21-23", siegeTimeZone: "UTC", understood: { on: false, crowd: true, requestsPer10Minutes: 6, perMinute: 10, perHour: 120, spReserve: 0.25, hint: true, playUnreviewed: false } })
+  assert.deepEqual((await ask(actions, "live")).saved.settings, { townTalk: true, fixedGapSeconds: 0, shortestGapSeconds: 15, noRepeatMinutes: 90, exchangeShare: 0.5, playUnreviewed: true, logDays: 3, logMegabytes: 50, siegeSchedule: "tuesday 18-21, tuesday 21-23, thursday 18-21, thursday 21-23, saturday 16-18, saturday 21-23", siegeTimeZone: "UTC", understood: { on: false, crowd: true, requestsPer10Minutes: 6, perMinute: 10, perHour: 120, spReserve: 0.25, hint: true, playUnreviewed: false } })
 })
 
 test("settings: bad input is refused with its reason, and the file stays as it was", async () => {
@@ -54,6 +54,7 @@ test("settings: bad input is refused with its reason, and the file stays as it w
   await refused(ask(actions, "save", { settings: { townTalk: "yes" } }), 400, /townTalk is true or false$/)
   await refused(ask(actions, "save", { settings: { fixedGapSeconds: 5 } }), 400, /fixedGapSeconds is a whole number from 15 to 3600, or 0 to match the writing$/)
   await refused(ask(actions, "save", { settings: { fixedGapSeconds: null } }), 400, /fixedGapSeconds/)
+  await refused(ask(actions, "save", { settings: { shortestGapSeconds: 10 } }), 400, /shortestGapSeconds is a whole number from 15 to 3600$/)
   await refused(ask(actions, "save", { settings: { noRepeatMinutes: 1.5 } }), 400, /noRepeatMinutes/)
   await refused(ask(actions, "save", { settings: { exchangeShare: 2 } }), 400, /exchangeShare is a number from 0 to 1$/)
   await refused(ask(actions, "save", { settings: { townTalk: false, logDays: 0 } }), 400, /logDays/)

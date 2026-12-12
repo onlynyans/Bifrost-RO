@@ -95,7 +95,7 @@ test("play time: each step adds the wall time passed, at most 10 seconds, and ne
 })
 
 test("settings: the spec's defaults, with Town talk off, when the file is missing", () => {
-  assert.deepEqual(settingsDefaults, { townTalk: false, fixedGapSeconds: 0, noRepeatMinutes: 60, exchangeShare: 0.25, playUnreviewed: false, logDays: 7, logMegabytes: 200, siegeSchedule: "tuesday 18-21, tuesday 21-23, thursday 18-21, thursday 21-23, saturday 16-18, saturday 21-23", siegeTimeZone: "UTC", struck: [], understood: { on: false, crowd: true, requestsPer10Minutes: 6, perMinute: 10, perHour: 120, spReserve: 0.25, hint: true, playUnreviewed: false } })
+  assert.deepEqual(settingsDefaults, { townTalk: false, fixedGapSeconds: 0, shortestGapSeconds: 15, noRepeatMinutes: 60, exchangeShare: 0.25, playUnreviewed: false, logDays: 7, logMegabytes: 200, siegeSchedule: "tuesday 18-21, tuesday 21-23, thursday 18-21, thursday 21-23, saturday 16-18, saturday 21-23", siegeTimeZone: "UTC", struck: [], understood: { on: false, crowd: true, requestsPer10Minutes: 6, perMinute: 10, perHour: 120, spReserve: 0.25, hint: true, playUnreviewed: false } })
   const settings = createSettings()
   assert.deepEqual(settings.get(), settingsDefaults)
   assert.equal(settings.read(undefined), true)
@@ -116,6 +116,16 @@ test("settings: a broken file keeps the settings read before it, and a bad value
   assert.ok(settings.problems().includes("unknown setting townTalkk"))
   for (const raw of [null, [], "on", 3]) assert.deepEqual(checkSettings(raw), { settings: settingsDefaults, problems: ["the settings file holds a map of settings"] })
   assert.deepEqual(checkSettings({ fixedGapSeconds: 0, exchangeShare: 0, logDays: 365 }).problems, [])
+})
+
+test("settings: the shortest gap when matching the writing, 15 to 3600 whole seconds, 15 by default (IDEA-002)", () => {
+  assert.deepEqual(checkSettings({ shortestGapSeconds: 30 }), { settings: { ...settingsDefaults, shortestGapSeconds: 30, struck: [] }, problems: [] })
+  assert.equal(checkSettings({ shortestGapSeconds: 3600 }).settings.shortestGapSeconds, 3600)
+  for (const bad of [7, 14, 30.5, 3601, 0, "30", null]) {
+    const checked = checkSettings({ shortestGapSeconds: bad })
+    assert.equal(checked.settings.shortestGapSeconds, 15, String(bad))
+    assert.deepEqual(checked.problems, ["shortestGapSeconds is a whole number from 15 to 3600; using 15"], String(bad))
+  }
 })
 
 test("hearing comes from the game server's area_size, which the host sets in its custom battle_conf", () => {

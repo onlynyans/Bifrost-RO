@@ -9,7 +9,8 @@
 //   the always-on fix (fix.mjs) finds its place doesn't fit. That is the whole of the off state.
 // - With Town talk on, in a town, his idle or errand line is replaced by a fitting card for the same moment. It is
 //   dropped when the speaker is busy or in the middle of an exchange, when a player within hearing isn't due a
-//   line yet (idle lines only), and when no card fits; his own text is never said there. A card's line may be a
+//   line yet (errand lines too, since 2026-12-12: the host's "never more often than every N seconds" covers them),
+//   and when no card fits; his own text is never said there. A card's line may be a
 //   thought of up to three messages: the first is said in his line's place, and the rest are handed on to be said
 //   after it (play.mjs).
 //
@@ -42,6 +43,7 @@ import { gapAfter } from "./script.mjs"
  * @property {number} hearing  how far chat is heard, in cells each way
  * @property {number} window  the no-repeat window, ms
  * @property {number | undefined} fixedGap  the host's fixed gap, ms, or undefined to match the writing
+ * @property {number} [shortest]  matching the writing, the shortest gap a listener has, ms (`paceDefaults.shortest` when left out)
  * @property {boolean} playUnreviewed
  * @property {ReadonlySet<string>} struck  the ids of the cards the host struck, which are never chosen
  * @property {number} exchangeShare  the share of the director's moments that are two-bot exchanges
@@ -171,18 +173,18 @@ export function createSwap({ state, kindOf, heard, log, fits, playNow, wallNow, 
     const midway = speaking?.(seen.username) === true
     if (kind === "idle" && midway) return drop("inExchange")
     const now = playNow()
-    if (kind === "idle") {
-      for (const listener of seen.listeners) {
-        // The director's gap counts the cards a free bot near the listener can say. A listener it hasn't met yet (it
-        // looks every 2 seconds) gets the count by place alone, and so does one where its count found nothing: this
-        // speaker may stand a few cells past the bots it counted and still be heard, and Town talk must never leave
-        // a spot quieter than the upstream's own bots would.
-        const directed = gapOf?.(listener.key)
-        const gap = directed !== undefined && Number.isFinite(directed) ? directed
-          : gapFor(countFitting(content, placeFacts(content.places, seen.map, listener.at, current.hearing, current.world), { playUnreviewed: current.playUnreviewed, struck: current.struck, moments: ["idle"] }),
-            { window: current.window, fixedGap: current.fixedGap })
-        if (!isDue(heard.lastLine(listener.key), now, gap)) return drop("notDue")
-      }
+    // Every listener within hearing must be due, for an errand line as for an idle one: the host's shortest gap is
+    // "never more often than every N seconds" (IDEA-002), and a bot leaving on an errand may leave without a word.
+    for (const listener of seen.listeners) {
+      // The director's gap counts the cards a free bot near the listener can say. A listener it hasn't met yet (it
+      // looks every 2 seconds) gets the count by place alone, and so does one where its count found nothing: this
+      // speaker may stand a few cells past the bots it counted and still be heard, and Town talk must never leave
+      // a spot quieter than the upstream's own bots would.
+      const directed = gapOf?.(listener.key)
+      const gap = directed !== undefined && Number.isFinite(directed) ? directed
+        : gapFor(countFitting(content, placeFacts(content.places, seen.map, listener.at, current.hearing, current.world), { playUnreviewed: current.playUnreviewed, struck: current.struck, moments: ["idle"] }),
+          { window: current.window, fixedGap: current.fixedGap, shortest: current.shortest })
+      if (!isDue(heard.lastLine(listener.key), now, gap)) return drop("notDue")
     }
     const facts = speakerFacts(seen.view, wallNow())
     const fill = { town: seen.map, district: districtAt(content.places, seen.map, seen.at)?.name, cast: { a: seen.name }, names: current.names, siege: current.siege, features: content.places.towns.get(seen.map)?.featureIds, voices: { a: voicesOf(facts) } }

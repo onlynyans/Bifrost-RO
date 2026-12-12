@@ -11,7 +11,7 @@
 export const paceDefaults = Object.freeze({
   /** No card is played to a listener twice within this, ms. */
   window: 60 * 60000,
-  /** The shortest gap matching the writing gives, ms. */
+  /** The shortest gap matching the writing gives, ms, unless the host sets another (`shortestGapSeconds`). */
   shortest: 15000,
   /** The window is spread over this many times the fitting cards, so a spot never runs dry within it. */
   spread: 1.5,
@@ -22,15 +22,16 @@ export const paceDefaults = Object.freeze({
 
 /**
  * The gap between lines a listener hears, ms: the host's fixed gap when set, otherwise the window times 1.5 over
- * the cards a free bot near the listener can say, and never under 15 seconds. With about 100 such cards that is a
- * line a minute, and twice the writing halves it. Infinity when nothing fits.
+ * the cards a free bot near the listener can say, and never under the host's shortest gap (15 seconds unless they
+ * set another). With about 100 such cards that is a line a minute, and twice the writing halves it. Infinity when
+ * nothing fits.
  * @param {number} fitting  cards a free bot nearby can say (choose.mjs `countSayable`)
- * @param {{ window?: number, fixedGap?: number }} [settings]
+ * @param {{ window?: number, fixedGap?: number, shortest?: number }} [settings]
  */
-export function gapFor(fitting, { window = paceDefaults.window, fixedGap } = {}) {
+export function gapFor(fitting, { window = paceDefaults.window, fixedGap, shortest = paceDefaults.shortest } = {}) {
   if (fixedGap !== undefined && fixedGap > 0) return fixedGap
   if (!(fitting > 0)) return Infinity
-  return Math.max(paceDefaults.shortest, (window * paceDefaults.spread) / fitting)
+  return Math.max(shortest, (window * paceDefaults.spread) / fitting)
 }
 
 /**

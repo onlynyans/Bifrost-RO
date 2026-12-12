@@ -11,7 +11,7 @@ import { knownZone, parseSchedule, rathenaSchedule } from "./siege.mjs"
 import { checkUnderstood, understoodDefaults } from "./understand/settings.mjs"
 
 /**
- * @typedef {{ townTalk: boolean, fixedGapSeconds: number, noRepeatMinutes: number, exchangeShare: number, playUnreviewed: boolean,
+ * @typedef {{ townTalk: boolean, fixedGapSeconds: number, shortestGapSeconds: number, noRepeatMinutes: number, exchangeShare: number, playUnreviewed: boolean,
  *   logDays: number, logMegabytes: number, siegeSchedule: string, siegeTimeZone: string, struck: string[],
  *   understood: import("./understand/settings.mjs").Understood }} Settings  `understood`: Being understood's own (spec 02)
  */
@@ -29,6 +29,11 @@ export const settingsDefaults = Object.freeze({
   townTalk: false,
   /** A fixed gap between the lines a listener hears, in seconds; 0 matches the pace to the writing. */
   fixedGapSeconds: 0,
+  /**
+   * Matching the writing, a listener never hears lines more often than this, in seconds (the host, 2026-12-12,
+   * IDEA-002). A fixed gap replaces the matching, and this with it.
+   */
+  shortestGapSeconds: 15,
   /** No card is played to a listener twice within this many minutes. */
   noRepeatMinutes: 60,
   /** The share of the director's moments that are two-bot exchanges (phase 1d). */
@@ -54,6 +59,7 @@ export const settingsDefaults = Object.freeze({
 /** What each number may be: lowest, highest, and whether it is whole. A fixed gap may also be 0, for "match". */
 const ranges = /** @type {const} */ ({
   fixedGapSeconds: [15, 3600, true],
+  shortestGapSeconds: [15, 3600, true],
   noRepeatMinutes: [1, 1440, true],
   exchangeShare: [0, 1, false],
   logDays: [1, 365, true],

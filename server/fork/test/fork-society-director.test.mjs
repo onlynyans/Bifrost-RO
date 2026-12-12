@@ -243,6 +243,17 @@ test("a line is added only when a listener is due and none came, and every liste
   assert.equal(two.started.length, 2)
 })
 
+test("matching the writing, the director adds no line sooner than the host's shortest gap (IDEA-002)", () => {
+  // A no-repeat window of 10 seconds makes the writing's own gap a fraction of a second, so the floor sets the pace.
+  const bots = () => [stand("Ann", 101, 100), stand("Ben", 102, 100), stand("Cid", 103, 100)]
+  const standard = directing(bots(), { state: { fixedGap: undefined, window: 10000 } })
+  standard.run(60000)
+  assert.equal(standard.started.length, 4, "15 seconds by default")
+  const slower = directing(bots(), { state: { fixedGap: undefined, window: 10000, shortest: 30000 } })
+  slower.run(60000)
+  assert.deepEqual([slower.started.length, slower.director.gapOf(listener.key)], [2, 30000], "every 30 seconds with the floor at 30")
+})
+
 test("a bot says a fork line at most once every 40 seconds outside an exchange, counting the wrapper's lines and an exchange's end", () => {
   const one = directing([stand("Ann", 101, 100)])
   one.run(tickEvery)
