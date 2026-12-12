@@ -54,12 +54,31 @@ const isMap = (/** @type {unknown} */ value) => value !== null && typeof value =
 export const describe = problem => `${problem.file}: ${problem.where}: ${problem.message}`
 
 /**
- * Reads every `.yaml` file in `dir` and checks it.
- * @param {string} [dir]
+ * The held file: every line the host asked to keep that may never play, all retired (a test keeps it so). It is
+ * about two thirds of the content, so the bot process leaves it out: checking it stalled the bot process's one
+ * thread for some 0.4 s at start and on every content change (the 1e merge review, D4). The tests and the Town talk
+ * page still read it, so its ids are still checked against the rest.
  */
-export async function loadContent(dir = contentDir) {
-  const names = (await readdir(dir)).filter(name => name.endsWith(".yaml")).sort()
-  return checkContent(await Promise.all(names.map(async name => ({ name, text: await readFile(path.join(dir, name), "utf8") }))))
+export const heldFiles = Object.freeze(["held.yaml"])
+
+/**
+ * Reads every `.yaml` file in `dir`, in name order, but the ones named in `skip`.
+ * @param {string} [dir]
+ * @param {{ skip?: readonly string[] }} [options]
+ * @returns {Promise<{ name: string, text: string }[]>}
+ */
+export async function readContentFiles(dir = contentDir, { skip = [] } = {}) {
+  const names = (await readdir(dir)).filter(name => name.endsWith(".yaml") && !skip.includes(name)).sort()
+  return Promise.all(names.map(async name => ({ name, text: await readFile(path.join(dir, name), "utf8") })))
+}
+
+/**
+ * Reads every `.yaml` file in `dir` (but the ones named in `skip`) and checks it.
+ * @param {string} [dir]
+ * @param {{ skip?: readonly string[] }} [options]
+ */
+export async function loadContent(dir = contentDir, options) {
+  return checkContent(await readContentFiles(dir, options))
 }
 
 /**

@@ -17,7 +17,7 @@ import { performance } from "node:perf_hooks"
 import { chatMessage } from "../../../client/protocol.mjs"
 import { roles } from "../../bots/builds.mjs"
 import { lines } from "../../bots/social.mjs"
-import { checkContent, contentDir as liveContent, describe, loadContent, nameProblems } from "./cards.mjs"
+import { checkContent, contentDir as liveContent, describe, heldFiles, nameProblems, readContentFiles } from "./cards.mjs"
 import { createClock } from "./clock.mjs"
 import { createDirector, tickEvery } from "./director.mjs"
 import { createFix, hisLines, untaggedLines } from "./fix.mjs"
@@ -240,15 +240,20 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
   /** @type {import("./observe.mjs").Decide} */
   const decide = (text, look) => meter.time("wrapper", () => swap.decide(text, look))
 
-  /** Loads the content when its files changed; content with an error is refused and the last good content stays. */
+  /**
+   * Loads the content when its files changed; content with an error is refused and the last good content stays.
+   * The held file is left out (cards.mjs `heldFiles`): none of it plays, and a change to it reloads nothing. The
+   * check holds the thread, so it is metered: an async job is counted only up to its first await.
+   */
   async function loadContentIfChanged() {
-    const files = (await readdir(contentDir)).filter(name => name.endsWith(".yaml")).sort()
+    const files = (await readdir(contentDir)).filter(name => name.endsWith(".yaml") && !heldFiles.includes(name)).sort()
     const marks = await Promise.all(files.map(async name => {
       const info = await stat(path.join(contentDir, name))
       return `${name}:${info.mtimeMs}:${info.size}`
     }))
     if (marks.join("|") === contentSeen) return
-    const loaded = await loadContent(contentDir)
+    const read = await readContentFiles(contentDir, { skip: heldFiles })
+    const loaded = meter.time("content", () => checkContent(read))
     contentSeen = marks.join("|")
     meter.time("content", () => {
       contentProblems = loaded.errors
@@ -268,7 +273,7 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
     const tables = await loadInstallTables(root)
     install = namesFrom(tables, { towns: content.places.towns.keys() })
     understanding.install(tables)
-    nameWarnings = nameProblems(content, install)
+    nameWarnings = meter.time("content", () => nameProblems(content, install))
     for (const problem of nameWarnings.slice(0, 20)) tell(`content: ${describe(problem)}`)
     refresh()
   }
