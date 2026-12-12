@@ -25,14 +25,14 @@ export const moments = Object.freeze([
   "answer.buff.notNow", "answer.buff.withSomeone", "answer.buff.comeCloser", "answer.buff.comeFind",
   "answer.buff.oneAtATime", "answer.buff.justDid", "answer.buff.leaving",
   "answer.party.no", "answer.party.hired", "answer.party.follow",
-  "answer.withSomeone", "answer.unknown", "answer.hint", "answer.busy", "answer.toldYou", "answer.fallback",
+  "answer.withSomeone", "answer.unknown", "answer.hint", "answer.busy", "answer.toldYou", "answer.fallback", "answer.thanks",
   "notice.thanks", "notice.level", "notice.job", "notice.sit", "notice.emote", "notice.remembered", "notice.remembered.private",
 ])
 /** The moments phase 2b plays: each needs an ordinary variant every bot of the first voices may say, and a neutral one for the newer voices. */
 export const requiredMoments = Object.freeze([
   "answer.gear", "answer.level", "answer.where", "answer.going", "answer.here", "answer.party", "answer.bot", "answer.hasBuff",
   "answer.buff.notNow", "answer.party.no", "answer.party.hired", "answer.party.follow", "answer.withSomeone",
-  "answer.unknown", "answer.hint", "answer.busy", "answer.toldYou", "answer.fallback",
+  "answer.unknown", "answer.hint", "answer.busy", "answer.toldYou", "answer.fallback", "answer.thanks",
 ])
 
 /**
@@ -47,7 +47,7 @@ export const requiredMoments = Object.freeze([
 export const slotLongest = Object.freeze({
   asker: nameLongest, a: nameLongest, level: 2, job: 24, jobLevel: 2,
   "gear.weapon": 250, "gear.shield": 250, "gear.armor": 250, "gear.garment": 250, "gear.shoes": 250,
-  "gear.accessories": 250, "gear.headgear": 250, "gear.cards": 250,
+  "gear.accessories": 250, "gear.headgear": 250, "gear.cards": 250, "gear.costume": 90,
   "buff.list": 85, "buff.fresh": 85, "buff.left": 24, "buff.missing": 85, "buff.name": 24,
   "pointer.who": 24, "pointer.where": 48,
   "place.name": 45, "place.direction": 10, "place.distance": 16, "place.where": 48, "place.town": 40,
@@ -64,7 +64,7 @@ export const slotNames = Object.freeze(Object.keys(slotLongest))
  * @type {Readonly<Record<string, readonly string[] | "yesno">>}
  */
 export const answerFacts = Object.freeze({
-  "ask.part": ["weapon", "shield", "armor", "garment", "shoes", "accessory", "headgear", "cards", "all", "unspecified"],
+  "ask.part": ["weapon", "shield", "armor", "garment", "shoes", "accessory", "headgear", "costume", "cards", "all", "unspecified"],
   "ask.what": ["level", "job", "jobLevel", "trans", "going", "doing", "here"],
   "ask.polarity": ["bot", "human", "either"],
   "ask.follow": "yesno",

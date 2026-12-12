@@ -215,6 +215,21 @@ test("a route asked from another town says from there, never from here", () => {
   assert.match(said, /From there/)
 })
 
+test("asked about its head, a bot in costume headgear names the costume and then its real headgear", () => {
+  const dressed = scene()
+  dressed.self.equipped = [{ id: 1631, refine: 9, location: 2, cards: [4035] }, { id: 2234, refine: 0, location: 256, cards: [] }, { id: 32101, refine: 0, location: 1024, cards: [] }]
+  for (const part of ["headgear", "costume"]) {
+    const composed = composeAnswer(reading({ intent: "gear", ask: part }), dressed)
+    if (!composed) throw new assert.AssertionError({ message: "no answer composed" })
+    const said = chooseAnswer(unit.byMoment, ask({ ...composed }))
+    assert.equal(said?.card.id, "answer.gear.costume.1", part)
+    assert.match(said?.messages.join(" ") ?? "", /a Bunny Band.*a Tiara/)
+  }
+  const plain = composeAnswer(reading({ intent: "gear", ask: "costume" }), scene())
+  if (!plain) throw new assert.AssertionError({ message: "no answer composed" })
+  assert.equal(chooseAnswer(unit.byMoment, ask({ ...plain }))?.card.id, "answer.gear.costume.none.1")
+})
+
 test("a job change place in town is measured from the player asking in public, and from the bot otherwise", () => {
   const inPublic = composeAnswer(reading({ intent: "where", place: "job:knight" }), scene())
   if (!inPublic) throw new assert.AssertionError({ message: "no answer composed" })

@@ -16,6 +16,11 @@ shorthand:
   yu: you
   ur: your
   yer: your
+  # Typos of "your" players make, typing fast ("what's ylour headgear??").
+  ylour: your
+  yuor: your
+  yoru: your
+  yur: your
   youre: you are
   r: are
   ru: are you
@@ -166,6 +171,9 @@ shorthand:
   kaf: kafra
 
 lists:
+  # A compliment before a gear question ("your outfit's so cute!! what are you wearing?"): the bot thanks the
+  # player before it answers. Never a question on its own.
+  compliment: [cute, nice, cool, pretty, awesome, lovely, adorable, gorgeous, beautiful, love, wow, omg, cutest, prettiest]
   # A question needs one of these, or a "?" (spec 02, step 7).
   question: [what, which, where, how, who, when, why, are, is, do, does, can, could, will, would, have, got]
   # A request needs one of these, or a message made only of entities of its kind ("agi?", "bless agi").
@@ -184,9 +192,13 @@ parts:
   garment: [garment, cape, manteau, muffler, hood, cloak]
   shoes: [shoes, shoe, boots, boot, footgear, sandals]
   accessory: [accessory, accessories, acc, accs, ring, rings, clip, clips, glove, gloves, necklace, earring, brooch]
-  headgear: [headgear, hat, helm, helmet, head, hair, headgears]
+  # Upper, middle and lower headgear by what players see: ears and ribbons up top, glasses on the face, masks and
+  # beards at the mouth ("what ears are those?", "what's your mouth item?").
+  headgear: [headgear, hat, helm, helmet, head, hair, headgears, ears, ear, ribbon, glasses, goggles, shades, sunglasses, mask, beard, mouth, face]
+  # Bifrost's bots wear costume headgear over their real headgear (server/bots/builds.mjs `costumes`).
+  costume: [costume, costumes]
   cards: [cards, card, carded, compound, compounded]
-  all: [gear, everything, setup]
+  all: [gear, everything, setup, outfit, outfits]
 
 conditional:
   ar:
