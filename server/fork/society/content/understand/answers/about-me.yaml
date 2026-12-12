@@ -150,7 +150,7 @@ cards:
     moment: answer.gear
     reviewed: false
     cast: { a: {} }
-    needs: { ask.part: { any: [headgear] }, gear.headgear: true }
+    needs: { ask.part: { any: [headgear] }, gear.headgear: true, gear.costume: false }
     beats:
       - who: a
         say:
@@ -161,11 +161,47 @@ cards:
     moment: answer.gear
     reviewed: false
     cast: { a: {} }
-    needs: { ask.part: { any: [headgear] }, gear.headgear: false }
+    needs: { ask.part: { any: [headgear] }, gear.headgear: false, gear.costume: false }
     beats:
       - who: a
         say:
           - { neutral: true, say: "I'm not wearing anything on my head right now." }
+  # Costume headgear: Bifrost's bots wear look-only copies of Pre-Renewal headgear in the costume slots, and that is
+  # what a player sees on a bot's head (server/bots/builds.mjs `costumes`), so a question about its head names the
+  # costume first and the real headgear after. "Costume headgear" holds for one piece or several.
+  - id: answer.gear.costume.1
+    tier: answer
+    moment: answer.gear
+    reviewed: false
+    cast: { a: {} }
+    needs: { ask.part: { any: [headgear, costume] }, gear.costume: true, gear.headgear: true }
+    beats:
+      - who: a
+        say:
+          - { neutral: true, say: ["It's costume headgear, {gear.costume}.", "My real headgear is {gear.headgear}."] }
+          - ["Oh, it's just costume headgear, {gear.costume}, so it only changes how I look.", "My real headgear is {gear.headgear}."]
+  - id: answer.gear.costume.only.1
+    tier: answer
+    moment: answer.gear
+    reviewed: false
+    cast: { a: {} }
+    needs: { ask.part: { any: [headgear, costume] }, gear.costume: true, gear.headgear: false }
+    beats:
+      - who: a
+        say:
+          - { neutral: true, say: "It's costume headgear, {gear.costume}. I'm not wearing any real headgear." }
+          - "It's just costume headgear, {gear.costume}. I don't actually have any real headgear on right now."
+  - id: answer.gear.costume.none.1
+    tier: answer
+    moment: answer.gear
+    reviewed: false
+    cast: { a: {} }
+    needs: { ask.part: { any: [costume] }, gear.costume: false }
+    beats:
+      - who: a
+        say:
+          - { neutral: true, say: "I'm not wearing any costume right now." }
+          - "I'm not wearing a costume right now, so what you see is my real gear."
   - id: answer.gear.cards.plain.1
     tier: answer
     moment: answer.gear
@@ -192,13 +228,27 @@ cards:
     moment: answer.gear
     reviewed: false
     cast: { a: {} }
-    needs: { ask.part: { any: [all] }, gear.weapon: true, gear.armor: true }
+    needs: { ask.part: { any: [all] }, gear.weapon: true, gear.armor: true, gear.costume: false }
     beats:
       - who: a
         say:
           - { neutral: true, say: ["My weapon is {gear.weapon}.", "For armor I'm wearing {gear.armor}.", "And on my head I've got {gear.headgear}."] }
           - ["I'm using {gear.weapon}.", "And I'm wearing {gear.armor}, if you wanted that too."]
           - { neutral: true, say: ["My weapon is {gear.weapon}.", "For armor I'm wearing {gear.armor}."] }
+  # The whole look with costume headgear on: the costume is what the player sees, so it is named, then the real
+  # headgear when it fits in the three messages.
+  - id: answer.gear.all.costume.1
+    tier: answer
+    moment: answer.gear
+    reviewed: false
+    cast: { a: {} }
+    needs: { ask.part: { any: [all] }, gear.weapon: true, gear.armor: true, gear.costume: true }
+    beats:
+      - who: a
+        say:
+          - { neutral: true, say: ["My weapon is {gear.weapon}, and for armor I'm wearing {gear.armor}.", "On my head it's costume headgear, {gear.costume}.", "My real headgear is {gear.headgear}."] }
+          - { neutral: true, say: ["My weapon is {gear.weapon}.", "For armor I'm wearing {gear.armor}.", "On my head it's costume headgear, {gear.costume}."] }
+          - ["I'm using {gear.weapon}, and I'm wearing {gear.armor}.", "The thing on my head is just costume headgear, {gear.costume}.", "My real headgear is {gear.headgear}."]
 
   # Level and class. "a level" carries its own article, so the class name needs none.
   - id: answer.level.plain.1
@@ -592,3 +642,28 @@ cards:
         say:
           - "Not much, really. I'm just spending a little time in town."
           - { neutral: true, say: "Nothing in particular. I'm staying in town for now." }
+  - id: answer.gear.costume.retired.1
+    tier: answer
+    moment: answer.gear
+    reviewed: false
+    retired: "The checker's review of the costume lines (2026-12-11): \"That's\" points at nothing when the player asked \"are you wearing a costume?\", so the neutral lines open with \"It's\"; the plain line said \"just\" and \"only for looks\" twice over, and \"what I'm actually wearing\" was untrue, since the bot wears the costume too. Rewritten in answer.gear.costume.1 and answer.gear.costume.only.1."
+    cast: { a: {} }
+    needs: { ask.part: { any: [headgear, costume] }, gear.costume: true }
+    beats:
+      - who: a
+        say:
+          - { neutral: true, say: ["That's costume headgear, {gear.costume}.", "My real headgear is {gear.headgear}."] }
+          - ["Oh, that's just costume headgear, {gear.costume}. It's only for looks.", "What I'm actually wearing is {gear.headgear}."]
+          - { neutral: true, say: "That's costume headgear, {gear.costume}. I'm not wearing any real headgear." }
+  - id: answer.gear.all.costume.retired.1
+    tier: answer
+    moment: answer.gear
+    reviewed: false
+    retired: "The checker's review of the costume lines (2026-12-11): at the longest fills the last message ran past the chat limit, and a costume list inside commas was hard to follow; rewritten in answer.gear.all.costume.1 with the real headgear in a message of its own."
+    cast: { a: {} }
+    needs: { ask.part: { any: [all] }, gear.weapon: true, gear.armor: true, gear.costume: true }
+    beats:
+      - who: a
+        say:
+          - { neutral: true, say: ["My weapon is {gear.weapon}.", "For armor I'm wearing {gear.armor}.", "On my head it's costume headgear, {gear.costume}, and my real headgear is {gear.headgear}."] }
+          - ["I'm using {gear.weapon}, and I'm wearing {gear.armor}.", "What you see on my head is costume headgear, {gear.costume}. My real headgear is {gear.headgear}."]

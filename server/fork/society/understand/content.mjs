@@ -21,7 +21,7 @@ export const schema = 1
 /** The eight intents of spec 02, in its order. */
 export const intentIds = Object.freeze(["buff", "party", "where", "level", "gear", "going", "bot", "hasBuff"])
 /** The gear parts the matcher knows, with "all" for the whole outfit. */
-export const partIds = Object.freeze(["weapon", "shield", "armor", "garment", "shoes", "accessory", "headgear", "cards", "all"])
+export const partIds = Object.freeze(["weapon", "shield", "armor", "garment", "shoes", "accessory", "headgear", "costume", "cards", "all"])
 const tableFiles = Object.freeze(["words.yaml", "intents.yaml", "propernouns.yaml", "buffs.yaml", "places.yaml"])
 /** The towns a place may be reached from: his city maps and his Warper's towns. */
 const townMaps = new Set([...allCityMaps, ...Object.keys(warperTownPatterns)])

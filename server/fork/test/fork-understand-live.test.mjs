@@ -418,3 +418,12 @@ test("review 3: the slice's own jobs count faults on its own counter; an answer 
   assert.equal(understanding.status().errors.total, 1)
   assert.match(String(understanding.status().errors.last?.where), /install/)
 })
+
+test("a gear question that opens with a compliment is thanked first; with no armor on, 'what are you wearing' names the weapon", async () => {
+  const mira = new AnswerBot({ name: "Mira" }, "prontera", 150, 180)
+  const { clock, layer } = await world([mira])
+  assert.equal(mira.ask("whisper", { from: "Tester", text: "hihi! your outfit's so cute!! can i ask what you're wearing?" }), true)
+  clock.pass(8000)
+  assert.match(mira.whispers.join(" | "), /^Tester: (Thanks|Aw, thank you|Oh, thank you|Thanks, that's really sweet).*Zweihander/)
+  await layer.stop()
+})

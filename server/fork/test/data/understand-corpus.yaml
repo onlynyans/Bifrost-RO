@@ -355,6 +355,12 @@ messages:
   - { say: "what hat is that", in: whisper, want: gear, part: headgear }
   - { say: "what headgear is that", in: whisper, want: gear, part: headgear }
   - { say: "whats on your head", in: whisper, want: gear, part: headgear }
+  - { say: "is that a costume?", in: whisper, want: gear, part: costume }
+  - { say: "are you wearing a costume", in: whisper, want: gear, part: costume }
+  - { say: "what costume are you wearing", in: whisper, want: gear, part: costume }
+  - { say: "Juno: is that a costume?", in: public, want: gear, part: costume }
+  - { say: "nice costume", in: whisper, want: none, note: compliment }
+  - { say: "i want a costume like that", in: whisper, want: none, note: wish }
   - { say: "what cards u got", in: whisper, want: gear, part: cards }
   - { say: "what cards are in your weapon", in: whisper, want: gear, part: cards }
   - { say: "ur eq?", in: whisper, want: gear, part: all }
@@ -369,7 +375,17 @@ messages:
   - { say: "wat u using", in: whisper, want: gear, part: unspecified }
   - { say: "is ur weapon refined", in: whisper, want: gear, part: weapon }
   - { say: "is that wep +7", in: whisper, want: gear, part: weapon }
-  - { say: "what are you wearing", in: whisper, want: gear, part: unspecified }
+  - { say: "what are you wearing", in: whisper, want: gear, part: all }
+  - { say: "hihi! your outfit's so cute!! can i ask what you're wearing?", in: whisper, want: gear, part: all }
+  - { say: "hihi! your accs are so cute what are u wearing??", in: whisper, want: gear, part: accessory }
+  - { say: "hihi! what's the name of the hat ur wearing?", in: whisper, want: gear, part: headgear }
+  - { say: "what ears are those?", in: whisper, want: gear, part: headgear }
+  - { say: "what's your mouth item?", in: whisper, want: gear, part: headgear }
+  - { say: "what's ylour headgear??", in: whisper, want: gear, part: headgear }
+  - { say: "Juno: omg ur outfit is so cute, what are you wearing?", in: public, want: gear, part: all }
+  - { say: "your outfit is so cute", in: whisper, want: none, note: compliment alone }
+  - { say: "i love your ears", in: whisper, want: none, note: compliment alone }
+  - { say: "cute hat", in: whisper, want: none, note: compliment alone }
   - { say: "can i see ur equip", in: whisper, want: gear, part: all }
 
   # going: where the bot is going, what it is doing, where it is

@@ -204,7 +204,9 @@ export function composeAnswer(reading, scene) {
     case "gear": {
       const gear = gearFacts(me.equipped, names)
       if (!gear) return undefined
-      const part = reading.ask ?? "unspecified"
+      // The whole outfit is listed from a weapon and an armor; a bot missing either answers as to "what are you
+      // using", weapon first, which has a line for no weapon too.
+      const part = reading.ask === "all" && (!gear.weapon || !gear.armor) ? "unspecified" : reading.ask ?? "unspecified"
       const slot = part === "accessory" ? "accessories" : part === "unspecified" || part === "all" ? "weapon" : part
       // A part whose item has no name on this install is passed to his code (spec 02, "Truth").
       if (gear[slot] === undefined) return undefined
