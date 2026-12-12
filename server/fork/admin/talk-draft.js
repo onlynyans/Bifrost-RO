@@ -101,8 +101,11 @@ function drawState() {
 const numberIn = id => ($(id).value.trim() === "" ? null : Number($(id).value))
 function readForm() {
   const share = numberIn("set-exchanges")
+  // The shortest gap belongs to matching the writing: with a fixed gap chosen it isn't sent, so the saved value stays
+  // and an emptied box can't block saving the fixed gap.
+  const shortest = $("set-pace-fixed").checked ? {} : { shortestGapSeconds: numberIn("set-shortest") }
   return {
-    townTalk: $("set-on").checked, fixedGapSeconds: $("set-pace-fixed").checked ? numberIn("set-gap") : 0, shortestGapSeconds: numberIn("set-shortest"), noRepeatMinutes: numberIn("set-repeat"),
+    townTalk: $("set-on").checked, fixedGapSeconds: $("set-pace-fixed").checked ? numberIn("set-gap") : 0, ...shortest, noRepeatMinutes: numberIn("set-repeat"),
     exchangeShare: share === null ? null : Math.round(share * 10) / 1000, playUnreviewed: $("set-unchecked").checked, logDays: numberIn("set-days"), logMegabytes: numberIn("set-megabytes"),
     siegeSchedule: $("set-siege").value.trim(), siegeTimeZone: $("set-siege-zone").value.trim(),
   }

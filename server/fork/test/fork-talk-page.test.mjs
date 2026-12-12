@@ -239,3 +239,18 @@ test("the War of Emperium hint states the schedule the code uses by default, bot
   for (const window of read_.windows) assert.match(hint, new RegExp(`${names[window.day]}[^"]*\\b${window.start} to ${window.end}\\b`), `${names[window.day]} ${window.start} to ${window.end}`)
   assert.doesNotMatch(hint, /tuesday 21-23, thursday 21-23, saturday 16-18" \(rAthena's\)/, "the first edition alone isn't called rAthena's")
 })
+
+test("the form sends the shortest gap only when matching the writing is chosen, so an emptied box can't block saving a fixed gap", () => {
+  // The draft's own readForm, run over stand-in inputs: the page has no build step and no module to import it from.
+  const source = read("server", "fork", "admin", "talk-draft.js")
+  const numberIn = /^const numberIn = .*$/m.exec(source)?.[0]
+  const readForm = /^function readForm\(\) \{[\s\S]*?^\}$/m.exec(source)?.[0]
+  assert.ok(numberIn && readForm)
+  const read_ = (/** @type {Record<string, { value?: string, checked?: boolean }>} */ inputs) => new Function("$", `${numberIn}\n${readForm}\nreturn readForm()`)((/** @type {string} */ id) => ({ value: "", checked: false, ...inputs[id] }))
+  const base = { "set-on": { checked: true }, "set-repeat": { value: "60" }, "set-exchanges": { value: "25" }, "set-days": { value: "7" }, "set-megabytes": { value: "200" }, "set-siege": { value: "none" }, "set-siege-zone": { value: "UTC" } }
+  const fixed = read_({ ...base, "set-pace-fixed": { checked: true }, "set-gap": { value: "30" }, "set-shortest": { value: "" } })
+  assert.equal(fixed.fixedGapSeconds, 30)
+  assert.ok(!("shortestGapSeconds" in fixed), "a fixed gap leaves the shortest gap as it was saved")
+  const matching = read_({ ...base, "set-pace-match": { checked: true }, "set-shortest": { value: "45" } })
+  assert.deepEqual([matching.fixedGapSeconds, matching.shortestGapSeconds], [0, 45])
+})
