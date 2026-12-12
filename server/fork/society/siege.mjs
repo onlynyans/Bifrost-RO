@@ -147,7 +147,9 @@ export function siegeAt(windows, zone, at, practiceUntil = 0) {
     facts: { "siege.on": on, "siege.today": today, "siege.yesterday": yesterday, "siege.endedToday": endedToday },
     fill: next && last ? {
       ...(next.day === now.day ? {} : { day: dayNames[next.day] }),
-      ...(last.day === now.day && lastAgo < 24 ? {} : { last: dayNames[last.day] }),
+      // Withheld on its own weekday even when it was a week ago: with one siege a week, "the last one was on
+      // Saturday" said on a Saturday is false until that day's siege is over, and odd after (the 1e merge review, D5).
+      ...(last.day === now.day ? {} : { last: dayNames[last.day] }),
       hour: hourWords[next.start % 12],
     } : {},
   }

@@ -72,6 +72,17 @@ test("two sieges on a Saturday, the week's wrap, a one-siege week, and hours 0 a
   assert.deepEqual(fillAt(at(3, 9), noon), { day: "Sunday", last: "Sunday", hour: "twelve" })
 })
 
+test("one siege a week, on its own weekday: neither {siege.day} nor {siege.last} names today before, during or after it", () => {
+  // The 1e merge review's D5: the most recent siege that ended was a week ago on this same weekday, so "the last one
+  // was Saturday" was said on a Saturday until that day's siege ended.
+  const weekly = /** @type {any} */ (parseSchedule("saturday 16-18")).windows
+  for (const hour of [0, 10, 15]) assert.deepEqual(fillAt(at(6, hour), weekly), { hour: "four" }, `Saturday ${hour}:00, before it`)
+  assert.deepEqual(fillAt(at(6, 17), weekly), { hour: "four" }, "during it")
+  assert.deepEqual(fillAt(at(6, 19), weekly), { hour: "four" }, "after it")
+  assert.deepEqual(fillAt(at(7, 1), weekly), { day: "Saturday", last: "Saturday", hour: "four" }, "Sunday names it both ways")
+  assert.deepEqual(fillAt(at(5, 12), weekly), { day: "Saturday", last: "Saturday", hour: "four" }, "and Friday too")
+})
+
 test("the game server's time zone decides the day and the hour", () => {
   // Tuesday 14:00 UTC is Tuesday 22:00 in Manila: a siege on Manila's clock, none yet on UTC's (it starts at 18:00).
   assert.equal(siegeAt(rathena, "Asia/Manila", at(2, 14)).facts["siege.on"], true)
@@ -147,5 +158,22 @@ test("the layer moves its siege facts and slots when the hour turns", async () =
   clock.pass(60000)
   await layer.run("settings")
   assert.deepEqual([layer.live().siege["siege.on"], layer.live().siege.day], [true, "Thursday"], "the settings job looks again, and the hour has turned")
+  await layer.stop()
+})
+
+test("a fault inside the siege clock is caught: the siege facts are unknown, its slots empty, and the layer goes on", async t => {
+  const { start } = await import("../society/index.mjs")
+  const { handClock, tempRoot, writeSettings } = await import("./fork-society-fakes.mjs")
+  const clock = handClock(at(2, 12))
+  const root = tempRoot()
+  writeSettings(root, { townTalk: true })
+  // siege.mjs reads the weekday and hour through a formatter it keeps for each zone; here that read throws.
+  t.mock.method(Intl.DateTimeFormat.prototype, "formatToParts", () => {
+    throw new Error("no clock")
+  })
+  const layer = await start({ bots: [], humanMaps: new Set(), names: new Set(), root, timers: false, wall: clock.now })
+  const { siege } = layer.live()
+  assert.deepEqual([siege["siege.on"], siege["siege.today"], siege.day, siege.last, siege.hour], [undefined, undefined, undefined, undefined, undefined])
+  assert.equal(layer.live().errors.total, 0, "it is no error of the layer's: a card needing a siege fact simply doesn't fit")
   await layer.stop()
 })

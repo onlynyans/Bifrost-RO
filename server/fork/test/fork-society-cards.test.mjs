@@ -234,6 +234,8 @@ test("voices, leanings and what a bot carries are facts a part may need", () => 
   refuses(/not what it lacks/, card({ cast: { a: { "speaker.carries": { none: [909] } } } }))
   refuses(/a part needs speaker facts; world facts go in needs/, card({ cast: { a: { "siege.on": true } } }))
   assert.deepEqual(errors(card({ needs: { "siege.on": false, "siege.yesterday": true } })), [])
+  assert.deepEqual(errors(card({ needs: { "siege.today": true, "siege.endedToday": false } })), [], "siege.today and siege.endedToday are world facts too")
+  refuses(/siege\.endedToday is yes or no/, card({ needs: { "siege.endedToday": { any: ["yes"] } } }))
   refuses(/siege\.on is yes or no/, card({ needs: { "siege.on": { any: ["yes"] } } }))
 })
 
