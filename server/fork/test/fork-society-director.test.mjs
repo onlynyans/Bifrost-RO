@@ -368,7 +368,7 @@ test("the wrapper never drops the upstream's line because the director's count f
     fixedGap: undefined, playUnreviewed: true, struck: new Set(), exchangeShare: 0.25, names: {} })
   const swap = createSwap({ state: () => state, kindOf: () => ({ kind: "other" }), heard, log: { note() {} }, fits: () => true, playNow: () => now, wallNow: () => now, random: () => 0, gapOf: () => directed })
   // A wanderer 10 cells from the player: heard, though past the bots the director counts (hearing less one).
-  const look = () => ({ username: "bot_w", name: "Wanderer", map: "prontera", at: { x: 110, y: 100 }, busy: false, view: { username: "bot_w", role: "wanderer" }, listeners: [{ key: listener.key, at: listener.at }] })
+  const look = () => ({ username: "bot_w", name: "Wanderer", map: "prontera", at: { x: 110, y: 100 }, busy: false, view: { username: "bot_w", role: "wanderer" }, listeners: [{ key: listener.key, at: listener.at }], peopled: true })
   const said = swap.decide(hisLine, look)
   assert.equal(typeof said, "string", "a card is said in place of his line, as after phase 1b")
   assert.deepEqual([swap.tally().swapped, swap.tally().notDue], [1, 0])

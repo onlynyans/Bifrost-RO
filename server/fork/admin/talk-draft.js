@@ -50,6 +50,7 @@ const tallyWords = {
   outOfPlace: "Original lines dropped because they named something the place lacks", swapped: "Original lines replaced by a card",
   notDue: "Not said: a player nearby had heard a line too recently", nothingFit: "Not said: no card fit the bot and the place",
   busy: "Not said: the bot was busy", tooLong: "Not said: the line was too long for one chat message",
+  noPlayer: "Not said: Town talk is on and no player was on the map",
 }
 const settingWords = {
   townTalk: "The Town talk switch", fixedGapSeconds: "The fixed gap", shortestGapSeconds: "The shortest gap when matching the writing", noRepeatMinutes: "The time before a line repeats", exchangeShare: "The share of conversations",

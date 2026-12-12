@@ -31,7 +31,9 @@ test("a short run: no line out of place, no card repeated within the hour, a typ
   assert.deepEqual(report.spots.map(spot => spot.name), spots.map(spot => spot.name))
   for (const spot of report.spots) assert.ok(spot.fitting > 0, `${spot.name} has cards that fit`)
   assert.ok(report.spots.some(spot => spot.heard > 0))
-  assert.ok(report.his.fixDropped > 0 && report.his.fixKept > 0, "his lines in fields went through the fix")
+  // With Town talk on, his lines on maps with no listener are dropped unsaid (IDEA-001); the fix is the wrapper
+  // tests' to check, on maps with a player.
+  assert.ok(report.his.noPlayer > 0, "his lines on maps with no player were dropped")
   assert.ok(report.exchanges.started > 0, "exchanges were tried")
   assert.ok(report.solos.started > 0 && report.longest.messages >= 2, "thoughts of several messages were said whole")
   assert.ok(report.his.swapped > 0 && report.director.solo > 0, "his lines were swapped, and the director added more")

@@ -259,10 +259,14 @@ export function createObserver({ bots, humanMaps, names, castOf }) {
     const now = Date.now()
     const at = cellOf(bot, now)
     const plan = bot.plan
+    const listeners = reach > 0 && at ? playersSeen(bot, at, reach) : []
     return {
       username: plan.username, name: plan.name, map: bot.map, at, busy: busy(bot), view: viewOf(bot, notes),
       // Not asked of his `humanMaps`: that set is up to 3 seconds behind a player who has just arrived.
-      listeners: reach > 0 && at ? playersSeen(bot, at, reach) : [],
+      listeners,
+      // A player within reach, or his `humanMaps` (every 3 seconds) naming the map. That set also holds a map where a
+      // bot's party has a player somewhere else, which errs toward his behaviour: such a bot is busy anyway.
+      peopled: listeners.length > 0 || Boolean(bot.map && humanMaps.has(bot.map)),
     }
   }
 
