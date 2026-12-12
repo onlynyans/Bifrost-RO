@@ -303,6 +303,29 @@ test("no line over the chat limit is sent", async () => {
   await layer.stop()
 })
 
+test("the bot process leaves the held file out: its retired cards aren't loaded, a change to it reloads nothing, and the check is metered (the 1e merge review, D4)", async () => {
+  const clock = handClock()
+  const contentDir = namedCards()
+  const heldCard = ["schema: 1", "cards:", "  - id: test.held", "    tier: ambient", "    moment: idle", "    reviewed: true", "    retired: \"kept word for word\"", "    cast:", "      a: {}", "    beats:", "      - who: a", "        say:", "          - \"A line kept, never said.\"", ""]
+  writeFileSync(path.join(contentDir, "held.yaml"), heldCard.join("\n"))
+  assert.ok((await loadContent(contentDir)).cards.has("test.held"), "the whole folder, as the tests and the page read it, holds the held card")
+  const bot = new FakeBot({ name: "Heldout", role: "sitter" }, "prontera", fountain.x, fountain.y)
+  const { layer } = await layerOver([bot], { settings: playing, contentDir, wall: clock.now })
+  const before = layer.live().content
+  assert.equal(before.cards, (await loadContent(contentDir, { skip: ["held.yaml"] })).cards.size, "the bot process loads all but the held file")
+  clock.pass(60000)
+  writeFileSync(path.join(contentDir, "held.yaml"), `${heldCard.join("\n")}# a note the host added\n`)
+  await layer.run("content")
+  assert.equal(layer.live().content.loadedAt, before.loadedAt, "a change to the held file reloads nothing")
+  await layer.stop()
+  // The real content's check takes a good part of a second; the meter counts it under "content", where it once
+  // counted only the few statements after it.
+  const live = await layerOver([new FakeBot({ name: "Metered", role: "sitter" }, "prontera", fountain.x, fountain.y)], { settings: playing })
+  const part = live.layer.live().cpu.parts.content
+  assert.ok(part && part.ms > 20, `the content check is metered: ${part?.ms} ms`)
+  await live.layer.stop()
+})
+
 test("content reloads when a file changes; content that fails its checks is refused and the last good content stays", async () => {
   const contentDir = contentCopy()
   const bot = new FakeBot({ name: "Reader" }, "louyang", 217, 100)
