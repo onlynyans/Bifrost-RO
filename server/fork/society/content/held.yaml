@@ -1,7 +1,8 @@
 # Bifrost fork, living world (spec 01, phase 1e): cards written for batch 1 and kept, as the host asked, though they
 # don't play yet. Each is retired with its reason: most need a skill no bot's build has today (`jobs` in
 # server/bots/builds.mjs), and come back when a build gives bots that skill (the bot classes track, or a change to
-# the builds). Take `retired` off a card once its reason no longer holds, and have the checker read it again first.
+# the builds). Once a card's reason no longer holds, move it to a live content file without `retired` (the bot
+# process never reads this file: cards.mjs `heldFiles`), and have the checker read it again first.
 # The text is as first written; families.yaml holds what plays in their place.
 schema: 1
 cards:
