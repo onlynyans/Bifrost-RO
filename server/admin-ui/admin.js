@@ -1080,3 +1080,4 @@ async function refreshWoe(action) {
 $("#woe-start")?.addEventListener("click", () => refreshWoe("start"))
 $("#woe-stop")?.addEventListener("click", () => refreshWoe("stop"))
 document.querySelector('[data-tab="battlegrounds"]')?.addEventListener("click", () => refreshWoe())
+fetch("/talk.html", { method: "HEAD" }).then(found => found.ok && document.querySelector('.top-actions a[href="/world.html"]')?.after(Object.assign(document.createElement("a"), { className: "btn", href: "/talk.html", textContent: "Town talk" }))).catch(() => {}) // Bifrost fork: a link to the Town talk page (spec 01), shown only when the fork serves it, so the page stays as his without the fork.
