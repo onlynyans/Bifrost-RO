@@ -5,7 +5,8 @@
 // lines are swapped for fitting cards in towns, nothing repeats to a listener within the window, and fields get
 // only the fix. Lines always go through the `say` the wrapper captured, and never over the chat limit.
 import assert from "node:assert/strict"
-import { readFileSync, writeFileSync } from "node:fs"
+import fs, { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { syncBuiltinESMExports } from "node:module"
 import path from "node:path"
 import test from "node:test"
 import { roles } from "../../bots/builds.mjs"
@@ -317,6 +318,47 @@ test("a map counts as having a player only where a bot sees one: not a party bot
   assert.equal(sitter.spoken.length, 1, "a player seen anywhere on the map counts")
   await layer.stop()
   await seen.stop()
+})
+
+test("heard memory is saved one save after another, so an older snapshot never lands last, and a failed save is tried again (the fix round's review)", async t => {
+  const clock = handClock()
+  const bot = new FakeBot({ name: "Saver", role: "sitter" }, "prontera", fountain.x, fountain.y)
+  bot.sees("Listener", 158, 191)
+  const settings = { ...playing, struck: hisCardIds(content) }
+  const { layer, root } = await layerOver([bot], { settings, humanMaps: ["prontera"], wall: clock.now, contentDir: namedCards(), random: seeded(5) })
+  const heardFile = path.join(root, ".bifrost", "world", "society", "heard.json")
+  const cardsSaved = () => JSON.parse(readFileSync(heardFile, "utf8")).listeners[0][2].map((/** @type {any[]} */ pair) => pair[0])
+  bot.say("Buying Jellopy, three Zeny each.")
+  // The first save's rename into heard.json is slow, so a second save started meanwhile would finish first.
+  const rename = fs.promises.rename
+  let slow = true
+  t.mock.method(fs.promises, "rename", async (/** @type {string} */ from, /** @type {string} */ to) => {
+    if (slow && String(to).endsWith("heard.json")) {
+      slow = false
+      await new Promise(resolve => setTimeout(resolve, 150))
+    }
+    return rename(from, to)
+  })
+  syncBuiltinESMExports()
+  t.after(() => {
+    t.mock.restoreAll()
+    syncBuiltinESMExports()
+  })
+  const older = layer.run("heard")
+  await pass(layer, clock, 20000)
+  bot.say("Buying Jellopy, three Zeny each.")
+  const newer = layer.run("record")
+  await Promise.all([older, newer])
+  assert.equal(cardsSaved().length, 2, "the newer snapshot, with both cards, is what heard.json holds")
+  // A save that fails puts its mark back, so the record job, which saves only what changed, writes it next.
+  rmSync(heardFile)
+  mkdirSync(heardFile)
+  await layer.run("heard")
+  assert.ok(layer.live().errors.total >= 1, "the failed save is counted")
+  rmSync(heardFile, { recursive: true })
+  await layer.run("record")
+  assert.equal(cardsSaved().length, 2, "and heard.json is written at the record job's next save")
+  await layer.stop()
 })
 
 test("no line over the chat limit is sent", async () => {
