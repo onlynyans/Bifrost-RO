@@ -16,6 +16,7 @@ import { withTownTalk } from "../admin/talk-actions.mjs"
 // @ts-ignore: a browser script with no types of its own; it runs here against a made-up fetch.
 import { createTalkData, layerState, pageToken, settingNames, settingsApplied, tokenKey } from "../admin/talk-data.js"
 import { settingsDefaults } from "../society/settings.mjs"
+import { parseSchedule, rathenaSchedule } from "../society/siege.mjs"
 import { createWorldService } from "../../world/service.mjs"
 import { tempRoot } from "./fork-society-fakes.mjs"
 
@@ -226,4 +227,15 @@ test("the draft says it is a draft, takes nothing from the admin page's styles, 
   for (const [, group] of script.matchAll(/for \(const id of \[([^\]]+)\]\)/g)) for (const [, id] of group.matchAll(/"([^"]+)"/g)) asked.add(id)
   assert.ok(asked.size >= 30, "the lookups are found")
   for (const id of asked) assert.ok(ids.has(id), `talk.html has no element with the id ${id}`)
+})
+
+test("the War of Emperium hint states the schedule the code uses by default, both of rAthena's editions", () => {
+  // The hint once called the first edition alone "rAthena's" (the inbox, 2026-12-12; the 1e merge review's D7).
+  const page = read("server", "fork", "admin", "talk.html")
+  const hint = linesOf(page).find(line => line.includes('id="set-siege"'))
+  assert.ok(hint, "the schedule's input and its hint")
+  const read_ = /** @type {{ windows: { day: number, start: number, end: number }[] }} */ (parseSchedule(rathenaSchedule))
+  const names = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+  for (const window of read_.windows) assert.match(hint, new RegExp(`${names[window.day]}[^"]*\\b${window.start} to ${window.end}\\b`), `${names[window.day]} ${window.start} to ${window.end}`)
+  assert.doesNotMatch(hint, /tuesday 21-23, thursday 21-23, saturday 16-18" \(rAthena's\)/, "the first edition alone isn't called rAthena's")
 })
