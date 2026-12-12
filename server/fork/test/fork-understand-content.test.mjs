@@ -247,6 +247,14 @@ test("asked about one position of its head, a bot names only what is there, and 
   dressed.self.equipped = [{ id: 32173, refine: 0, location: 2048, cards: [] }, { id: 2276, refine: 0, location: 1, cards: [] }]
   assert.match(said("face"), /mix\. The costume headgear is Glasses, and (the|my) real headgear is Angled Glasses/)
   assert.match(said("lower"), /Angled Glasses/)
+  // The whole head and the whole outfit say which is which too (the test world's Cassia: costume over her upper and
+  // lower headgear, real Sunglasses in plain sight), never "it's just costume headgear".
+  dressed.self.equipped = [{ id: 1631, refine: 9, location: 2, cards: [4035] }, { id: 2376, refine: 0, location: 16, cards: [] }, { id: 2234, refine: 0, location: 256, cards: [] }, { id: 32101, refine: 0, location: 1024, cards: [] }, { id: 2276, refine: 0, location: 512, cards: [] }]
+  for (const part of ["headgear", "costume", "all"]) {
+    const line = said(part)
+    assert.match(line, /mix\. The costume headgear is a Bunny Band, and (the|my) real headgear is Angled Glasses/, part)
+    assert.doesNotMatch(line, /just costume/, part)
+  }
 })
 
 test("a job change place in town is measured from the player asking in public, and from the bot otherwise", () => {

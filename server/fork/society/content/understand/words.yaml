@@ -202,11 +202,13 @@ parts:
   garment: [garment, cape, manteau, muffler, hood, cloak]
   shoes: [shoes, shoe, boots, boot, footgear, sandals]
   accessory: [accessory, accessories, acc, accs, ring, rings, clip, clips, glove, gloves, necklace, earring, brooch]
-  headgear: [headgear, hat, helm, helmet, head, hair, headgears]
-  # One position of the head, by what players see there: ears and ribbons up top, glasses in the middle, masks and
-  # beards at the mouth, and the face for the middle and lower together ("what ears are those?", "what's your mouth
-  # item?"). "Upper headgear" and the like are shorthand for the first words of each.
-  upper: [ears, ear, ribbon, hairband, headband, upperhead]
+  # Ears are the whole head: they can be upper headgear (Kitty Band) or middle (Elven Ears, Evil Wing Ears), as a
+  # bot in the test world showed.
+  headgear: [headgear, hat, helm, helmet, head, hair, headgears, ears, ear]
+  # One position of the head, by what players see there: ribbons and bands up top, glasses in the middle, masks and
+  # beards at the mouth, and the face for the middle and lower together ("what's your mouth item?"). "Upper
+  # headgear" and the like are shorthand for the first words of each.
+  upper: [ribbon, hairband, headband, upperhead]
   middle: [glasses, goggles, shades, sunglasses, eyepatch, midhead]
   lower: [mask, beard, mouth, lowerhead]
   face: [face]
