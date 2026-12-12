@@ -39,8 +39,8 @@ test("the unit loads clean: its tables, the eight intents, and an ordinary and a
     assert.ok(variants.some(variant => !variant.voices), `${moment}: an ordinary variant`)
     assert.ok(variants.some(variant => variant.neutral), `${moment}: a neutral variant, for the newer voices`)
   }
-  // Written cards wait for the host: none is marked reviewed yet, and retired ones keep their lines with a reason.
-  for (const card of unit.cards.values()) assert.equal(card.reviewed, false, card.id)
+  // The host approved every card that plays (2026-12-12); retired ones keep their lines with a reason, unreviewed.
+  for (const card of unit.cards.values()) assert.equal(card.reviewed, !card.retired, card.id)
   assert.ok([...unit.cards.values()].some(card => card.retired))
   for (const card of unit.cards.values()) if (card.retired) assert.ok(!unit.byMoment.get(card.moment)?.includes(card), card.id)
 })
@@ -133,7 +133,9 @@ test("splitting a long line at sentence ends, into at most three messages", () =
 const ask = change => ({ moment: "answer.level", facts: { "ask.what": "level" }, slots: { level: "92", job: "Knight" }, listener: "Tester", now: 100000, window: 60000, playUnreviewed: true, random: () => 0, ...change })
 
 test("choosing: unchecked cards only where allowed, the bot's voice first, then the most needs, then fresh ones, and always an answer", () => {
-  assert.equal(chooseAnswer(unit.byMoment, ask({ playUnreviewed: false })), undefined, "every card waits for the host")
+  assert.ok(chooseAnswer(unit.byMoment, ask({ playUnreviewed: false })), "the host approved the cards, so they play everywhere")
+  const unread = new Map([...unit.byMoment].map(([moment, cards]) => [moment, cards.map(card => ({ ...card, reviewed: false }))]))
+  assert.equal(chooseAnswer(unread, ask({ playUnreviewed: false })), undefined, "a card the host hasn't read plays only where unchecked cards may")
   const any = chooseAnswer(unit.byMoment, ask({}))
   assert.ok(any && /level 92 Knight/.test(any.messages[0]))
   // A card with variants in the bot's own voice is preferred, and says them; another voice gets the ordinary ones.

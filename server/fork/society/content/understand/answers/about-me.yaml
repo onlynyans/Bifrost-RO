@@ -1,8 +1,8 @@
 # Being understood (spec 02): the first any-voice answer cards about the bot itself: its gear, its level and class,
-# where it is going or what it is doing, where it is, and whether it is a bot. Written with the fe-dialogue skill
-# in plain, natural speech any bot can say; every fact comes through a slot, filled from the bot's real state
-# (truth.mjs). Voice cards come in phase 2d. Every card is reviewed: false until the host reads it, so they play
-# only where unchecked cards may play.
+# where it is going or what it is doing, where it is, and whether it is a bot. Written with the fe-dialogue skill in
+# plain, natural speech any bot can say; every fact comes through a slot, filled from the bot's real state
+# (truth.mjs). Voice cards come in phase 2d. The host read every card and approved them on 2026-12-12, so the cards
+# that play are reviewed: true; retired ones stay unreviewed and never play.
 schema: 1
 cards:
   # Gear. The gear formatter's phrase carries its article and cards: "a +10 Zweihander with two Abysmal Knight
@@ -10,7 +10,7 @@ cards:
   - id: answer.gear.weapon.plain.1
     tier: answer
     moment: answer.gear
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { ask.part: { any: [weapon, unspecified] }, gear.weapon: true }
     beats:
@@ -22,7 +22,7 @@ cards:
   - id: answer.gear.weapon.none.1
     tier: answer
     moment: answer.gear
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { ask.part: { any: [weapon, unspecified] }, gear.weapon: false }
     beats:
@@ -33,7 +33,7 @@ cards:
   - id: answer.gear.shield.plain.1
     tier: answer
     moment: answer.gear
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { ask.part: { any: [shield] }, gear.shield: true }
     beats:
@@ -44,7 +44,7 @@ cards:
   - id: answer.gear.shield.none.1
     tier: answer
     moment: answer.gear
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { ask.part: { any: [shield] }, gear.shield: false }
     beats:
@@ -54,7 +54,7 @@ cards:
   - id: answer.gear.armor.plain.1
     tier: answer
     moment: answer.gear
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { ask.part: { any: [armor] }, gear.armor: true }
     beats:
@@ -76,7 +76,7 @@ cards:
   - id: answer.gear.armor.none.1
     tier: answer
     moment: answer.gear
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { ask.part: { any: [armor] }, gear.armor: false }
     beats:
@@ -87,7 +87,7 @@ cards:
   - id: answer.gear.garment.plain.1
     tier: answer
     moment: answer.gear
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { ask.part: { any: [garment] }, gear.garment: true }
     beats:
@@ -98,7 +98,7 @@ cards:
   - id: answer.gear.garment.none.1
     tier: answer
     moment: answer.gear
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { ask.part: { any: [garment] }, gear.garment: false }
     beats:
@@ -108,7 +108,7 @@ cards:
   - id: answer.gear.shoes.plain.1
     tier: answer
     moment: answer.gear
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { ask.part: { any: [shoes] }, gear.shoes: true }
     beats:
@@ -118,7 +118,7 @@ cards:
   - id: answer.gear.shoes.none.1
     tier: answer
     moment: answer.gear
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { ask.part: { any: [shoes] }, gear.shoes: false }
     beats:
@@ -128,7 +128,7 @@ cards:
   - id: answer.gear.accessories.plain.1
     tier: answer
     moment: answer.gear
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { ask.part: { any: [accessory] }, gear.accessories: true }
     beats:
@@ -138,7 +138,7 @@ cards:
   - id: answer.gear.accessories.none.1
     tier: answer
     moment: answer.gear
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { ask.part: { any: [accessory] }, gear.accessories: false }
     beats:
@@ -148,7 +148,7 @@ cards:
   - id: answer.gear.headgear.plain.1
     tier: answer
     moment: answer.gear
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { ask.part: { any: [headgear] }, gear.headgear: true, gear.costume: false }
     beats:
@@ -159,7 +159,7 @@ cards:
   - id: answer.gear.headgear.none.1
     tier: answer
     moment: answer.gear
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { ask.part: { any: [headgear] }, gear.headgear: false, gear.costume: false }
     beats:
@@ -172,7 +172,7 @@ cards:
   - id: answer.gear.costume.1
     tier: answer
     moment: answer.gear
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { ask.part: { any: [headgear, costume] }, gear.costume: true, gear.headgear: true, gear.pieceShown: false }
     beats:
@@ -183,7 +183,7 @@ cards:
   - id: answer.gear.costume.only.1
     tier: answer
     moment: answer.gear
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { ask.part: { any: [headgear, costume] }, gear.costume: true, gear.headgear: false }
     beats:
@@ -197,7 +197,7 @@ cards:
   - id: answer.gear.piece.costume.1
     tier: answer
     moment: answer.gear
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { ask.part: { any: [upper, middle, lower, face] }, gear.pieceCostume: true, gear.pieceHidden: true, gear.pieceShown: false }
     beats:
@@ -210,7 +210,7 @@ cards:
   - id: answer.gear.piece.mixed.1
     tier: answer
     moment: answer.gear
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { ask.part: { any: [headgear, costume, upper, middle, lower, face] }, gear.pieceCostume: true, gear.pieceShown: true }
     beats:
@@ -221,7 +221,7 @@ cards:
   - id: answer.gear.piece.costume.only.1
     tier: answer
     moment: answer.gear
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { ask.part: { any: [upper, middle, lower, face] }, gear.pieceCostume: true, gear.pieceHidden: false, gear.pieceShown: false }
     beats:
@@ -232,7 +232,7 @@ cards:
   - id: answer.gear.piece.real.1
     tier: answer
     moment: answer.gear
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { ask.part: { any: [upper, middle, lower, face] }, gear.pieceCostume: false, gear.pieceShown: true }
     beats:
@@ -243,7 +243,7 @@ cards:
   - id: answer.gear.piece.none.1
     tier: answer
     moment: answer.gear
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { ask.part: { any: [upper, middle, lower, face] }, gear.pieceCostume: false, gear.pieceShown: false }
     beats:
@@ -254,7 +254,7 @@ cards:
   - id: answer.gear.costume.none.1
     tier: answer
     moment: answer.gear
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { ask.part: { any: [costume] }, gear.costume: false }
     beats:
@@ -265,7 +265,7 @@ cards:
   - id: answer.gear.cards.plain.1
     tier: answer
     moment: answer.gear
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { ask.part: { any: [cards] }, gear.cards: true }
     beats:
@@ -275,7 +275,7 @@ cards:
   - id: answer.gear.cards.none.1
     tier: answer
     moment: answer.gear
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { ask.part: { any: [cards] }, gear.cards: false }
     beats:
@@ -286,7 +286,7 @@ cards:
   - id: answer.gear.all.plain.1
     tier: answer
     moment: answer.gear
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { ask.part: { any: [all] }, gear.weapon: true, gear.armor: true, gear.costume: false }
     beats:
@@ -299,7 +299,7 @@ cards:
   - id: answer.gear.all.mixed.1
     tier: answer
     moment: answer.gear
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { ask.part: { any: [all] }, gear.weapon: true, gear.armor: true, gear.pieceCostume: true, gear.pieceShown: true }
     beats:
@@ -312,7 +312,7 @@ cards:
   - id: answer.gear.all.costume.1
     tier: answer
     moment: answer.gear
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { ask.part: { any: [all] }, gear.weapon: true, gear.armor: true, gear.costume: true, gear.pieceShown: false }
     beats:
@@ -326,7 +326,7 @@ cards:
   - id: answer.level.plain.1
     tier: answer
     moment: answer.level
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { ask.what: { any: [level, job] }, job: true }
     beats:
@@ -337,7 +337,7 @@ cards:
   - id: answer.level.nojob.1
     tier: answer
     moment: answer.level
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { ask.what: { any: [level, job] }, job: false }
     beats:
@@ -347,7 +347,7 @@ cards:
   - id: answer.level.joblevel.1
     tier: answer
     moment: answer.level
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { ask.what: { any: [jobLevel] }, jobLevel: true }
     beats:
@@ -357,7 +357,7 @@ cards:
   - id: answer.level.trans.yes.1
     tier: answer
     moment: answer.level
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { ask.what: { any: [trans] }, level.trans: true, job: true }
     beats:
@@ -367,7 +367,7 @@ cards:
   - id: answer.level.trans.no.1
     tier: answer
     moment: answer.level
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { ask.what: { any: [trans] }, level.trans: false, job: true }
     beats:
@@ -379,7 +379,7 @@ cards:
   - id: answer.going.shop.1
     tier: answer
     moment: answer.going
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { going.kind: { any: [shop] } }
     beats:
@@ -390,7 +390,7 @@ cards:
   - id: answer.going.storage.1
     tier: answer
     moment: answer.going
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { going.kind: { any: [storage] } }
     beats:
@@ -400,7 +400,7 @@ cards:
   - id: answer.going.save.1
     tier: answer
     moment: answer.going
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { going.kind: { any: [save] } }
     beats:
@@ -410,7 +410,7 @@ cards:
   - id: answer.going.quest.1
     tier: answer
     moment: answer.going
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { going.kind: { any: [quest] } }
     beats:
@@ -420,7 +420,7 @@ cards:
   - id: answer.going.mvp.1
     tier: answer
     moment: answer.going
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { going.kind: { any: [mvp] } }
     beats:
@@ -430,7 +430,7 @@ cards:
   - id: answer.going.hunt.1
     tier: answer
     moment: answer.going
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { going.kind: { any: [hunt] } }
     beats:
@@ -440,7 +440,7 @@ cards:
   - id: answer.going.explore.1
     tier: answer
     moment: answer.going
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { going.kind: { any: [explore] } }
     beats:
@@ -450,7 +450,7 @@ cards:
   - id: answer.going.travel.1
     tier: answer
     moment: answer.going
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { going.kind: { any: [travel] } }
     beats:
@@ -460,7 +460,7 @@ cards:
   - id: answer.going.home.1
     tier: answer
     moment: answer.going
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { going.kind: { any: [home] } }
     beats:
@@ -470,7 +470,7 @@ cards:
   - id: answer.going.rest.1
     tier: answer
     moment: answer.going
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { going.kind: { any: [rest] } }
     beats:
@@ -480,7 +480,7 @@ cards:
   - id: answer.going.nothing.1
     tier: answer
     moment: answer.going
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { going.kind: { any: [nothing] }, ask.what: { any: [going] } }
     beats:
@@ -491,7 +491,7 @@ cards:
   - id: answer.doing.nothing.1
     tier: answer
     moment: answer.going
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { going.kind: { any: [nothing] }, ask.what: { any: [doing] } }
     beats:
@@ -502,7 +502,7 @@ cards:
   - id: answer.going.unknown.1
     tier: answer
     moment: answer.going
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { going.kind: { any: [unknown] } }
     beats:
@@ -514,7 +514,7 @@ cards:
   - id: answer.here.where.1
     tier: answer
     moment: answer.here
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { here.town: true, here.where: true }
     beats:
@@ -524,7 +524,7 @@ cards:
   - id: answer.here.town.1
     tier: answer
     moment: answer.here
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { here.town: true, here.where: false }
     beats:
@@ -534,7 +534,7 @@ cards:
   - id: answer.with-someone.1
     tier: answer
     moment: answer.withSomeone
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: {}
     beats:
@@ -546,7 +546,7 @@ cards:
   - id: answer.bot.yes.1
     tier: answer
     moment: answer.bot
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { ask.polarity: { any: [bot] } }
     beats:
@@ -558,7 +558,7 @@ cards:
   - id: answer.bot.human.no.1
     tier: answer
     moment: answer.bot
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { ask.polarity: { any: [human] } }
     beats:
@@ -570,7 +570,7 @@ cards:
   - id: answer.bot.either.1
     tier: answer
     moment: answer.bot
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { ask.polarity: { any: [either] } }
     beats:
