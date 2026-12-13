@@ -6,7 +6,7 @@
 // tables are read once, by understand/install.mjs, for Town talk and Being understood alike. It only reads them; it
 // must not write anything or reach into bots.
 import { loadInstallTables } from "./understand/install.mjs"
-export { gameWords, installNames, loadInstallTables, readInstallTables } from "./understand/install.mjs" // Being understood (spec 02) reads skill, job and full item names beside these
+export { loadInstallTables } from "./understand/install.mjs"
 
 /** How many steps past a town a hunting ground may lie and still count as near it. */
 export const nearbyReach = 2
@@ -60,19 +60,9 @@ export function namesFrom(tables, { towns = [] } = {}) {
  * monster's name comes from the leveling table, then the entities table, which names every monster (a boss or a
  * dungeon's own, such as Pharaoh); a player's view id there is no monster.
  * @param {string} root  the checkout, which holds .bifrost
- * @param {{ itemIds?: Iterable<number>, towns?: Iterable<string> }} [wanted]  the towns with a fact sheet; every item is read
+ * @param {{ towns?: Iterable<string> }} [wanted]  the towns with a fact sheet; every item is read
  * @returns {Promise<import("./lines.mjs").Names>}
  */
 export async function loadNames(root, { towns = [] } = {}) {
   return namesFrom(await loadInstallTables(root), { towns })
-}
-
-/**
- * The item ids a set of cards names in its lines, so only their names are read.
- * @param {Iterable<import("./cards.mjs").Card>} cards
- */
-export function itemsNamed(cards) {
-  const ids = new Set()
-  for (const card of cards) for (const beat of card.beats) for (const message of beat.say.flat()) for (const part of message.parts) if ("slot" in part && part.slot === "item") ids.add(part.id)
-  return ids
 }

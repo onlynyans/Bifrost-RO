@@ -137,12 +137,12 @@ test("hearing comes from the game server's area_size, which the host sets in its
   assert.deepEqual([hearingOf(14), hearingOf(24)], [9, 19], "chat reaches area_size - 5 cells (rAthena clif_send, AREA_CHAT_WOC)")
 })
 
-test("the install's names: maps, monsters, the items the cards name, and the monsters near a town", async () => {
+test("the install's names: maps, items, monsters, and the monsters near a town", async () => {
   const root = tempRoot()
-  const none = await loadNames(root, { itemIds: [909], towns: ["prontera"] })
+  const none = await loadNames(root, { towns: ["prontera"] })
   assert.deepEqual([none.map?.("prontera"), none.item?.(909), none.monster?.(1002), none.nearbyMonsters?.("prontera")], [undefined, undefined, undefined, undefined], "an install without text tables names nothing")
   writeLocale(root)
-  const names = await loadNames(root, { itemIds: [909, 501], towns: ["prontera", "louyang", "alberta"] })
+  const names = await loadNames(root, { towns: ["prontera", "louyang", "alberta"] })
   assert.equal(names.map?.("prontera"), "Prontera, the Capital of Somewhere")
   assert.deepEqual([names.item?.(909), names.item?.(501)], ["Jellopy", undefined])
   assert.deepEqual([names.monster?.(1002), names.monster?.(9999)], ["Poring", undefined], "the leveling table's name comes first")
