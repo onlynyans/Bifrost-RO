@@ -4,6 +4,7 @@
 // sprite for, the hairstyles the GRF has head sprites for, and the look tables, built by the host's own builder (server/locale/equipment.mjs) from the GRF's
 // Lua tables. Only the parts the previewer uses are made; every other table is empty.
 import { buildEquipment } from "../../../server/locale/equipment.mjs"
+import { readGarmentLayers } from "../../../server/locale/garment-layers.mjs"
 import { decodeCp949 } from "../../../server/lua/cp949.mjs"
 
 // The game's inventory icon folder, data/texture/<interface>/item/, spelled with code points.
@@ -71,6 +72,9 @@ export async function grfTables(grf, { items, jobs, generatedAt }) {
   }
 
   const equipment = await buildEquipment({ read: name => grf.read(name).catch(() => undefined), catalog: { hasAsset: grf.has }, names: grf.names() })
+  // Whether each garment is drawn over or under the body, as the host's locale build reads it.
+  const garmentLayers = await readGarmentLayers({ read: name => grf.read(name).catch(() => undefined), robes: Object.keys(equipment.robes), jobs: Object.keys(shown) })
+  if (garmentLayers) equipment.garmentLayers = garmentLayers
   const tables = { manifest: { generatedAt }, "items/index": index, jobs: shown, appearance: { hairStyles: readHairStyles([...grf.names()]), equipment } }
   for (const [chunk, entries] of Object.entries(chunks)) tables[`items/${chunk}`] = entries
   return tables
