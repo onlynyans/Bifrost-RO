@@ -12,7 +12,7 @@ All are read by Compose from the environment or the checkout's `.env`:
 | `BIFROST_POPULATION_COUNT` | 1 to 30000 | The most shells at once (`population_engine_max_count`). Unset, `bifrost.conf` gives 1000. | A game server restart. |
 | `BIFROST_RULESET` | `pre-re` (default) | Which data layer the mod gets. `re` is refused until Bifrost supports Renewal. | A rebuild. |
 
-Shells fill in at 100 every 10 seconds after each start. In game, an administrator can use `@populate` (see `doc/population_engine.txt` in the patch).
+Shells fill in at 100 every 10 seconds after each start. At each start, `start.sh` scales the spawn profiles' targets to the chosen count, leaving room for the vendors. The mod fills its profiles in file order and opens shops only when all of them are full, so a count below the preset's 4,000 would otherwise leave later towns empty and open no shops. The vendors are the two vendor profiles in the mod's `population_vendor_pop.yml`: 18 shops on Prontera's south avenue. In game, an administrator can use `@populate` (see `doc/population_engine.txt` in the patch).
 
 ## What is here
 
@@ -37,7 +37,27 @@ Bifrost's bots tell each other from humans by name. Shells have account ids from
 
 - rAthena runs monster AI at full rate near every player, and shells count as players. The mod limits only its own shells' thinking, so many shells cost the single-threaded map server CPU. Keep the count modest and watch the map server.
 - Shells are not in the character table: the admin page's online count leaves them out, while `@who` counts them.
-- The gear sets and skill rules are shared with Renewal. On Pre-Renewal, the mod drops entries whose items or skills do not exist, with a warning in the map server's log at start.
+- The mod's own data is shared with Renewal. Bifrost's `pre-re/` layer fixes it for Pre-Renewal; each file's opening comment says what changed and why:
+  - gear sets: no Eden Group or Renewal gear, nothing above the shells' levels, instruments for Bards and whips for Dancers;
+  - skill rules: Pre-Renewal skill trees, levels and statuses;
+  - vendors: on Prontera's south avenue in place of the unreachable `prt_mk`.
+- Shells skip skills' weapon and item requirements (the mod's change to `skill.cpp`), so Gemstones are never used up. Knights carry both swords and spears, and their rules use the skills of both.
+
+## Checking the data
+
+`check.mjs` checks the mod's data as Bifrost installs it against Pre-Renewal's own databases. It reports:
+- items that don't exist, or are in the wrong slot;
+- items a job cannot wear, or that need a higher level than the shells have;
+- skills that don't exist or aren't in the job's tree;
+- maps that don't exist, and vendors placed where players can't go.
+
+Run it after changing anything in `pre-re/` or re-cutting the patch, on an rAthena tree at `RATHENA_REF` with the patch applied (the tree `cut.sh` fetched works once the patch is applied to it):
+
+```
+node rathena/addons/population-engine/check.mjs <rathena-tree>
+```
+
+It should end with no errors and no warnings. Its info lines list rules for third jobs, which never run on Pre-Renewal.
 
 ## Updating or removing
 

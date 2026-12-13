@@ -69,7 +69,7 @@ test("the patch leaves out the mod's packet version, its server's import files a
 test("the Dockerfile builds the mod in only when the switch is on, and start.sh runs its part only when built in", () => {
   const dockerfile = readFileSync(path.join(root, "rathena", "Dockerfile"), "utf8").replaceAll("\r\n", "\n")
   assert.match(dockerfile, /ARG BIFROST_POPULATION=off/)
-  assert.match(dockerfile, /on\) bash \/tmp\/population-engine\/install\.sh "\$BIFROST_RULESET"/)
+  assert.match(dockerfile, /on\) sed -i .s\/\\r\$\/\/. \/tmp\/population-engine\/install\.sh && bash \/tmp\/population-engine\/install\.sh "\$BIFROST_RULESET"/, "install.sh runs with Windows line endings stripped")
   // The mod must be in the source before rAthena compiles.
   assert.ok(dockerfile.indexOf("install.sh") < dockerfile.indexOf("make -j"))
   const start = readFileSync(path.join(root, "rathena", "start.sh"), "utf8").replaceAll("\r\n", "\n")

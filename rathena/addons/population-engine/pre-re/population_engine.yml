@@ -1,0 +1,153 @@
+# Bifrost fork: Bifrost's Pre-Renewal override of five Population Engine profiles from the prerenewal_4000 preset
+# (db/population_presets/prerenewal_4000/population_engine.yml, which install.sh installs as db/population_engine.yml).
+#
+# How it loads: install.sh copies this file to db/import/population_engine.yml, which the preset's file imports last.
+# A Profile entry here replaces the preset's profile of the same name whole (population_store_shell_profile erases
+# the jobs the earlier definition gave it), so each profile below is the preset's, copied unchanged except Jobs.
+#
+# Why: the preset gives first jobs (levels 10-55) the same gear sets as second and transcendent jobs (40-99), and
+# Super Novices (45-99) the Novices' set. A shell gets nothing in a slot whose item needs a higher level than its own
+# or belongs to another job, so a shared set can hold only what its lowest-level, narrowest wearer can use: level 1
+# weapons for Wizards and High Priests, novice gear for Super Novices. Pointing first jobs and Super Novices at
+# Bifrost's own sets (bifrost_* in pre-re/population_gear_sets.yml) lets the shared sets carry second-job gear.
+# Swordsmen keep para_swordsman, which only first jobs use.
+#
+# pve_archer and pve_transcended are overridden too: the preset gave Bards, Dancers, Clowns and Gypsies the bow set,
+# but their songs, dances, Musical Strike, Throw Arrow and Arrow Vulcan need an instrument (Bard, Clown) or a whip
+# (Dancer, Gypsy) in hand, as the original game has it. They now use bifrost_bard and bifrost_dancer; the profiles'
+# setarrow still gives them arrows. pre-re/population_pvp.yml does the same for the arena's pvp_archer.
+
+Header:
+  Type: POPULATION_ENGINE_DB
+  Version: 2
+
+Body:
+
+  - Profile: combat_pve           # All six first jobs; no second-job overlap
+    Jobs:
+      Swordsman: para_swordsman
+      Mage     : bifrost_mage
+      Archer   : bifrost_archer
+      Acolyte  : bifrost_acolyte
+      Merchant : bifrost_merchant
+      Thief    : bifrost_thief
+    NameProfile: default
+    ChatProfile: default
+    Hair: [0, 42]
+    HairColor: [0, 131]
+    ClothesColor: [0, 699]
+    BaseLevel: [10, 55]
+    JobLevel: [1, 50]
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_MERCHANT) setcart;
+
+  - Profile: pve_high_first
+    Jobs:
+      HighSwordsman: para_swordsman
+      HighMage: bifrost_mage
+      HighArcher: bifrost_archer
+      HighAcolyte: bifrost_acolyte
+      HighMerchant: bifrost_merchant
+      HighThief: bifrost_thief
+    NameProfile: default
+    ChatProfile: default
+    Hair: [0, 42]
+    HairColor: [0, 131]
+    ClothesColor: [0, 699]
+    BaseLevel: [10, 55]
+    JobLevel: [1, 50]
+    Flags: [mortal]
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_MERCHANT_HIGH) setcart;
+
+  - Profile: pve_super_novice
+    Jobs:
+      SuperNovice: bifrost_super_novice
+    NameProfile: default
+    ChatProfile: default
+    Hair: [0, 42]
+    HairColor: [0, 131]
+    ClothesColor: [0, 699]
+    BaseLevel: [45, 99]
+    JobLevel: [1, 99]
+    Str: [30, 60]
+    Agi: [40, 70]
+    Vit: [20, 50]
+    Int: [30, 60]
+    Dex: [50, 80]
+    Luk: [20, 50]
+    Flags: [mortal]
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+
+  - Profile: pve_archer           # Hunter / Bard / Dancer PvE template
+    Jobs:
+      Hunter: para_bow
+      Bard  : bifrost_bard
+      Dancer: bifrost_dancer
+    NameProfile: default
+    ChatProfile: default
+    Hair: [0, 42]
+    HairColor: [0, 131]
+    ClothesColor: [0, 699]
+    BaseLevel: [40, 70]
+    JobLevel: [20, 50]
+    Str: [1, 10]
+    Agi: [60, 90]
+    Vit: [10, 30]
+    Int: [10, 30]
+    Dex: [60, 90]
+    Luk: [40, 70]
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setarrow;
+
+  - Profile: pve_transcended
+    Jobs:
+      LordKnight: para_knight_base
+      HighPriest: para_mage
+      HighWizard: para_mage
+      Whitesmith: para_merchant
+      Sniper: para_bow
+      AssassinCross: para_assassin_katar
+      Paladin: para_crusader
+      Champion: para_monk
+      Professor: para_mage
+      Stalker: para_thief
+      Creator: para_merchant
+      Clown: bifrost_bard
+      Gypsy: bifrost_dancer
+    NameProfile: default
+    ChatProfile: default
+    Hair: [0, 42]
+    HairColor: [0, 131]
+    ClothesColor: [0, 699]
+    BaseLevel: [70, 99]
+    JobLevel: [30, 70]
+    Str: [35, 80]
+    Agi: [35, 80]
+    Vit: [35, 70]
+    Int: [35, 80]
+    Dex: [60, 90]
+    Luk: [20, 50]
+    Flags: [mortal, boss_avoid]
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_LORD_KNIGHT || Class == JOB_PALADIN) setriding;
+      if (Class == JOB_WHITESMITH || Class == JOB_CREATOR) setcart;
+      if (Class == JOB_SNIPER || Class == JOB_CLOWN || Class == JOB_GYPSY) setarrow;

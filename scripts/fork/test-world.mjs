@@ -45,7 +45,7 @@ export const slots = Object.freeze({
  * The slot for this run: --slot, else BIFROST_TEST_SLOT, else the slot whose project this checkout's .env names, else 1.
  * @param {string[]} argv
  * @param {Record<string, string | undefined>} env
- * @param {string} dir the checkout
+ * @param {string | undefined} dir the checkout, whose .env is read last; undefined skips it
  */
 export function chooseSlot(argv, env, dir) {
   const given = argv.includes("--slot") ? argv[argv.indexOf("--slot") + 1] : env.BIFROST_TEST_SLOT
@@ -53,12 +53,16 @@ export function chooseSlot(argv, env, dir) {
     if (!(given in slots)) throw new Error(`There are test world slots 1 and 2, not "${given}".`)
     return Number(given)
   }
+  if (dir === undefined) return 1
   const file = path.join(dir, ".env")
   const named = existsSync(file) ? readFileSync(file, "utf8").match(/^[ \t]*COMPOSE_PROJECT_NAME[ \t]*=[ \t]*(\S*)[ \t\r]*$/m)?.[1] : undefined
   return Number(Object.keys(slots).find(key => slots[/** @type {1 | 2} */ (Number(key))].project === named) ?? 1)
 }
 
-export const slot = chooseSlot(process.argv.slice(2), process.env, path.resolve(import.meta.dirname, "..", ".."))
+// The checkout's .env counts only for this command itself: a module that imports this one (a test, the benchmark)
+// gets slot 1 unless its own command line or BIFROST_TEST_SLOT says otherwise, so a checkout in slot 2 still tests slot 1's values.
+const ranAsCommand = path.resolve(process.argv[1] ?? "").toLowerCase() === import.meta.filename.toLowerCase()
+export const slot = chooseSlot(process.argv.slice(2), process.env, ranAsCommand ? path.resolve(import.meta.dirname, "..", "..") : undefined)
 export const project = slots[/** @type {1 | 2} */ (slot)].project
 export const ports = slots[/** @type {1 | 2} */ (slot)].ports
 // The host's world: never published, listened on or signed into from here.

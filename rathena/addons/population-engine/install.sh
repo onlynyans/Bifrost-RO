@@ -31,9 +31,31 @@ if [ "$ruleset" = pre-re ]; then
     done
 fi
 
+# The mod's gear sets that Bifrost's override replaces come out of the installed copy of the mod's file. The override
+# would replace them anyway (an import's GearSetName replaces the set whole), but the server reads the mod's file
+# first and logs an error for every item in them it lacks, about 200 lines at every start on Pre-Renewal, which would
+# hide real errors. The patch keeps the mod's file whole; only this build's copy changes.
+if [ -f "$here/$ruleset/population_gear_sets.yml" ]; then
+    replaced="$(sed -n 's/^  - GearSetName: *\([^ #]*\).*/\1/p' "$here/$ruleset/population_gear_sets.yml" | tr -d '\r' | tr '\n' ' ')"
+    awk -v names="$replaced" '
+        BEGIN { count = split(names, list, " "); for (i = 1; i <= count; i++) drop[list[i]] = 1 }
+        /^  - / { skip = ($2 == "GearSetName:" && ($3 in drop)) }
+        /^[A-Za-z]/ { skip = 0 }
+        !skip
+    ' db/population_gear_sets.yml > db/population_gear_sets.yml.new
+    mv db/population_gear_sets.yml.new db/population_gear_sets.yml
+fi
+
 mkdir -p db/import
 for file in "$here/$ruleset"/population_*.yml; do
     [ -e "$file" ] || continue
+    # Spawn targets are scaled at every start (start.sh), which writes db/import/population_spawn.yml itself and adds
+    # Bifrost's own spawn changes after its scaled entries.
+    if [ "$(basename "$file")" = population_spawn.yml ]; then
+        mkdir -p conf/population_engine
+        sed 's/\r$//' "$file" > conf/population_engine/spawn_override.yml
+        continue
+    fi
     sed 's/\r$//' "$file" > "db/import/$(basename "$file")"
 done
 

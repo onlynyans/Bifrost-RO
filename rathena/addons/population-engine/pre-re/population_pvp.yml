@@ -1,0 +1,43 @@
+# Bifrost fork: Bifrost's Pre-Renewal override of one arena profile from the Population Engine's prerenewal_4000
+# preset (db/population_presets/prerenewal_4000/population_pvp.yml, which install.sh installs as
+# db/population_pvp.yml).
+#
+# How it loads: install.sh copies this file to db/import/population_pvp.yml, which the preset's file imports last.
+# A Profile entry here replaces the preset's profile of the same name whole, so pvp_archer below is the preset's,
+# copied unchanged except Jobs.
+#
+# Why: the preset gave Clowns and Gypsies the bow set, but their songs, dances, Throw Arrow and Arrow Vulcan need an
+# instrument (Clown) or a whip (Gypsy) in hand, as the original game has it. They now use Bifrost's bifrost_bard and
+# bifrost_dancer (pre-re/population_gear_sets.yml); the profile's setarrow still gives them arrows.
+
+Header:
+  Type: POPULATION_ENGINE_DB
+  Version: 2
+
+Body:
+
+  - Profile: pvp_archer           # Agi/Dex bow: Hunter, Sniper, Bard, Clown, Dancer, Gypsy
+    Jobs:
+      Sniper: para_bow
+      Clown : bifrost_bard
+      Gypsy : bifrost_dancer
+    NameProfile: default
+    ChatProfile: pvp
+    Hair: [0, 42]
+    HairColor: [0, 131]
+    ClothesColor: [0, 699]
+    BaseLevel: [90, 99]
+    JobLevel: [40, 50]
+    Str: [1, 10]
+    Agi: [90, 99]
+    Vit: [1, 10]
+    Int: [1, 10]
+    Dex: [90, 99]
+    Luk: [90, 99]
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setarrow;

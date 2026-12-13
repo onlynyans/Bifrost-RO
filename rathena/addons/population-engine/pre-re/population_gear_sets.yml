@@ -1,0 +1,912 @@
+# Bifrost fork: Bifrost's Pre-Renewal override of the Population Engine's gear sets (db/population_gear_sets.yml).
+#
+# How it loads: install.sh copies this file to db/import/population_gear_sets.yml, which the mod's gear set file
+# imports last. An entry here with the same GearSetName replaces the mod's whole set (population_config.cpp:
+# m_gear_sets[name] = the new set), so every set below lists all ten slots; 0 leaves a slot empty. Sets named
+# bifrost_* are Bifrost's own; pre-re/population_engine.yml points profiles at them.
+#
+# Why: the mod's sets are shared with Renewal. On Pre-Renewal they named Eden Group gear (Para_Team_*) and Eden
+# weapons (P_*), which Pre-Renewal's item_db does not have or players never wore, a Renewal costume (C_BeginnerMark),
+# and level 90 accessories (Ring_, Necklace_) on level 40-70 shells, so shells went without armor or weapons.
+#
+# Rules every set here follows (check.mjs in this folder checks the last two):
+# - Every item is classic Pre-Renewal gear players of that class really wore at that level: shop gear and common
+#   drops, as the original game had them. No Eden Group gear, Renewal-era or costume items, or cash-shop oddities.
+# - Every item can be worn by every job whose profile uses the set (engine and pvp presets, vendor_pop), because
+#   rAthena's pc_equipitem runs pc_isequip and a shell that cannot wear an item simply gets nothing in that slot.
+# - No item needs a higher level (EquipLevelMin) than the lowest BaseLevel of any profile using the set. That is why
+#   first-job sets (shells 10-55) hold only level 1 weapons and a Clip: Pre-Renewal's level 2 weapons need level 12
+#   or more, and Ring, Earring, Necklace, Glove and Rosary need level 20.
+# - A set with a Shield pool holds only one-handed weapons. The mod equips the weapon first and the shield second,
+#   and rAthena takes a two-handed weapon off when a shield goes on, so mixing them would leave some shells unarmed.
+# - Ammunition is left as the mod has it: no set sets Arrow, so the built-in arrow and bullet pass still runs where a
+#   profile has no Script, and profiles with setarrow in their Script keep it.
+
+Header:
+  Type: POPULATION_ENGINE_DB
+  Version: 2
+
+Body:
+
+  # Novices and High Novices, levels 1-9: the training grounds' novice gear and the cheapest shop gear.
+  # Novice Falchion and Novice Mace need level 2, so they are gone; the Renewal Beginner's Mark is gone.
+  - GearSetName: novice_set
+    HeadTop:
+      - Novice_Egg_Cap
+      - Bandana
+      - Hat
+      - Hair_Band
+    HeadMid: 0
+    HeadBottom: 0
+    Armor:
+      - N_Adventurer's_Suit
+      - Novice_Plate
+      - Cotton_Shirt
+    Weapon:
+      - N_Cutter
+      - N_Main_Gauche
+      - Novice_Knife
+      - Knife
+      - Cutter
+    Shield:
+      - Novice_Guard
+      - Guard
+    Garment:
+      - Novice_Hood
+      - Hood
+    Shoes:
+      - Novice_Boots
+      - Sandals
+    AccL:
+      - Novice_Armlet
+      - Clip
+    AccR:
+      - Novice_Armlet
+      - Clip
+
+  # Bifrost's: Super Novices, levels 45-99, which the mod gave novice_set. The Angel set made for Novices and Super
+  # Novices, the Novice Shield, Manteau and Shoes, and the Super Novice weapons (Cinquedea, Town Sword, Hypnotist's
+  # Staff) next to Stiletto, Dirk and Smasher.
+  - GearSetName: bifrost_super_novice
+    HeadTop:
+      - Hat
+      - Ribbon
+      - Bandana
+      - Sahkkat
+      - Cat_Hairband
+    HeadMid:
+      - Sunglasses
+      - Glasses
+      - Spinning_Eyes
+    HeadBottom:
+      - Flu_Mask
+      - Pierrot_Nose
+      - Granpa_Beard
+    Armor:
+      - Angel's_Protection
+      - Novice_Breast
+      - Adventure_Suit
+    Weapon:
+      - Cinquedea
+      - Town_Sword
+      - Hypnotist's_Staff
+      - Stiletto
+      - Dirk
+      - Smasher
+    Shield:
+      - Angel's_Safeguard
+      - Novice_Shield
+      - Guard
+    Garment:
+      - Angel's_Warmth
+      - Novice_Manteau
+      - Hood
+    Shoes:
+      - Angel's_Arrival
+      - Novice_Shoes
+      - Sandals
+    AccL:
+      - Clip
+      - Belt
+    AccR:
+      - Clip
+      - Belt
+
+  # Swordsmen and High Swordsmen, levels 10-55: Helm or Cap, Padded Armor or Chain Mail, a level 1 sword or Pike
+  # with a Guard, Buckler or Shield, Muffler or Hood, Boots, a Clip.
+  - GearSetName: para_swordsman
+    HeadTop:
+      - Helm
+      - Cap
+      - Bandana
+      - Sahkkat
+      - Hat
+    HeadMid: 0
+    HeadBottom:
+      - Centimental_Flower
+      - Centimental_Leaf
+      - Cigar
+    Armor:
+      - Padded_Armor
+      - Chain_Mail
+      - Wooden_Mail
+      - Adventure_Suit
+    Weapon:
+      - Blade
+      - Falchion
+      - Sword
+      - Pike
+    Shield:
+      - Guard
+      - Buckler
+      - Shield
+    Garment:
+      - Muffler
+      - Hood
+      - Manteau
+    Shoes:
+      - Boots
+      - Shoes
+      - Sandals
+    AccL:
+      - Clip
+    AccR:
+      - Clip
+
+  # Bifrost's: Mages and High Mages, levels 10-55 (the mod gave them para_mage with second jobs): a Rod and Guard,
+  # Silk or Silver Robe, a Circlet or ribbon.
+  - GearSetName: bifrost_mage
+    HeadTop:
+      - Circlet
+      - Ribbon
+      - Big_Sis'_Ribbon
+      - Hat
+      - Bandana
+    HeadMid:
+      - Luxury_Sunglasses
+      - Spinning_Eyes
+      - Glasses
+    HeadBottom:
+      - Centimental_Flower
+      - Centimental_Leaf
+      - Granpa_Beard
+    Armor:
+      - Silk_Robe
+      - Silver_Robe
+      - Coat
+    Weapon:
+      - Rod
+      - Rod_
+    Shield:
+      - Guard
+      - Guard_
+    Garment:
+      - Hood
+      - Muffler
+    Shoes:
+      - Sandals
+      - Shoes
+    AccL:
+      - Clip
+    AccR:
+      - Clip
+
+  # Bifrost's: Acolytes and High Acolytes, levels 10-55: Biretta, Monk Hat or Circlet, Saint's Robe or Scapulare,
+  # a Mace, Club or Rod with a Guard or Buckler.
+  - GearSetName: bifrost_acolyte
+    HeadTop:
+      - Biretta
+      - Holy_Bonnet
+      - Circlet
+      - Ribbon
+    HeadMid:
+      - Glasses
+      - Luxury_Sunglasses
+    HeadBottom:
+      - Centimental_Flower
+      - Centimental_Leaf
+      - Flu_Mask
+    Armor:
+      - Saint_Robe
+      - Scapulare
+      - Silk_Robe
+    Weapon:
+      - Mace
+      - Club
+      - Rod
+    Shield:
+      - Guard
+      - Buckler
+    Garment:
+      - Hood
+      - Muffler
+    Shoes:
+      - Sandals
+      - Shoes
+    AccL:
+      - Clip
+    AccR:
+      - Clip
+
+  # Bifrost's: Archers and High Archers, levels 10-55: Bow or Composite Bow, Jacket or Adventurer's Suit, Boots.
+  - GearSetName: bifrost_archer
+    HeadTop:
+      - Cap
+      - Bandana
+      - Hat
+      - Ribbon
+      - Big_Sis'_Ribbon
+    HeadMid:
+      - Luxury_Sunglasses
+      - Spinning_Eyes
+      - Sunglasses
+    HeadBottom:
+      - Centimental_Flower
+      - Centimental_Leaf
+      - Cigar
+      - Granpa_Beard
+    Armor:
+      - Leather_Jacket
+      - Adventure_Suit
+      - Coat
+      - Mantle
+    Weapon:
+      - Bow
+      - Bow_
+      - Composite_Bow
+    Shield: 0
+    Garment:
+      - Hood
+      - Muffler
+    Shoes:
+      - Boots
+      - Shoes
+      - Sandals
+    AccL:
+      - Clip
+    AccR:
+      - Clip
+
+  # Bifrost's: Merchants and High Merchants, levels 10-55: an Axe, Orcish Axe, Club or Mace with a Buckler or Guard,
+  # Padded Armor, Chain Mail or Wooden Mail.
+  - GearSetName: bifrost_merchant
+    HeadTop:
+      - Cap
+      - Bandana
+      - Sahkkat
+      - Hat
+    HeadMid: 0
+    HeadBottom:
+      - Centimental_Flower
+      - Centimental_Leaf
+      - Cigar
+    Armor:
+      - Padded_Armor
+      - Chain_Mail
+      - Wooden_Mail
+      - Leather_Jacket
+    Weapon:
+      - Axe
+      - Orcish_Axe
+      - Club
+      - Mace
+    Shield:
+      - Buckler
+      - Guard
+    Garment:
+      - Hood
+      - Muffler
+      - Manteau
+    Shoes:
+      - Boots
+      - Shoes
+      - Sandals
+    AccL:
+      - Clip
+    AccR:
+      - Clip
+
+  # Bifrost's: Thieves and High Thieves, levels 10-55: Knife, Cutter or Main Gauche with a Guard or Buckler,
+  # Thief Clothes or a Jacket.
+  - GearSetName: bifrost_thief
+    HeadTop:
+      - Bandana
+      - Cap
+      - Sahkkat
+      - Hat
+    HeadMid: 0
+    HeadBottom:
+      - Centimental_Flower
+      - Centimental_Leaf
+    Armor:
+      - Thief_Clothes
+      - Leather_Jacket
+      - Padded_Armor
+      - Adventure_Suit
+    Weapon:
+      - Knife
+      - Cutter
+      - Main_Gauche
+      - Main_Gauche_
+    Shield:
+      - Guard
+      - Buckler
+    Garment:
+      - Hood
+      - Muffler
+      - Manteau
+    Shoes:
+      - Boots
+      - Shoes
+      - Sandals
+    AccL:
+      - Clip
+    AccR:
+      - Clip
+
+  # Priests, Wizards, Sages and Soul Linkers, levels 40-70, and High Priests, High Wizards and Professors, 70-99
+  # (High Mages and High Acolytes in the arena too): staves every one of them can hold (Arc Wand, Wand, Staff,
+  # Survivor's Rod, Wand of Occult) with a Guard, Silk Robe or Mink Coat, a Circlet, Golden Gear or ribbon,
+  # Necklace, Earring or Rosary.
+  - GearSetName: para_mage
+    HeadTop:
+      - Circlet
+      - Ribbon
+      - Big_Sis'_Ribbon
+      - Golden_Gear
+      - Sweet_Gents
+    HeadMid:
+      - Luxury_Sunglasses
+      - Spinning_Eyes
+      - Glasses
+      - One_Eyed_Glass
+    HeadBottom:
+      - Centimental_Flower
+      - Centimental_Leaf
+      - Cigar
+      - Granpa_Beard
+      - Smoking_Pipe
+    Armor:
+      - Silk_Robe
+      - Silk_Robe_
+      - Mink_Coat
+      - Formal_Suit
+    Weapon:
+      - Arc_Wand
+      - Wand
+      - Staff
+      - Survival_Rod
+      - Blessed_Wand
+    Shield:
+      - Guard
+      - Guard_
+    Garment:
+      - Muffler
+      - Muffler_
+      - Hood
+      - Ragamuffin_Cape
+    Shoes:
+      - Shoes
+      - Sandals
+      - High_Fashion_Sandals
+    AccL:
+      - Necklace
+      - Earring
+      - Rosary
+    AccR:
+      - Necklace
+      - Earring
+      - Rosary
+
+  # Hunters, Bards and Dancers, levels 40-70, and Snipers, Clowns and Gypsies, 70-99 (High Archers in the arena):
+  # Great Bow, Crossbow, Arbalest or Gakkung, Feather Bonnet or Cap, Mink Coat, Glove, Earring or Ring.
+  # Binoculars (level 50) and Apple of Archer (level 30) are gone.
+  - GearSetName: para_bow
+    HeadTop:
+      - Feather_Bonnet
+      - Cap
+      - Big_Sis'_Ribbon
+      - Bandana
+      - Sahkkat
+    HeadMid:
+      - Luxury_Sunglasses
+      - Spinning_Eyes
+      - Sunglasses
+      - Eye_Bandage
+    HeadBottom:
+      - Centimental_Flower
+      - Centimental_Leaf
+      - Cigar
+      - Granpa_Beard
+    Armor:
+      - Mink_Coat
+      - Formal_Suit
+      - Adventure_Suit
+      - Leather_Jacket_
+    Weapon:
+      - Great_Bow
+      - CrossBow
+      - Arbalest
+      - Kakkung
+      - Composite_Bow_
+    Shield: 0
+    Garment:
+      - Muffler
+      - Hood
+      - Ragamuffin_Cape
+    Shoes:
+      - Boots
+      - Boots_
+      - Shoes
+    AccL:
+      - Glove
+      - Earring
+      - Ring
+    AccR:
+      - Glove
+      - Earring
+      - Ring
+
+  # Blacksmiths and Alchemists, levels 30-60, Whitesmiths and Creators, 70-99, and the vendor Merchants: Orcish Axe,
+  # Chain or Morning Star, or a two-handed Hammer, Buster or Two-Handed Axe (no shield, as the mod had it),
+  # Gemmed Sallet, Orc Helm or Cap, Chain Mail, Mink Coat, Ring or Earring.
+  - GearSetName: para_merchant
+    HeadTop:
+      - Cap
+      - Gemmed_Sallet
+      - Viking_Helm
+      - Sahkkat
+      - Bandana
+    HeadMid: 0
+    HeadBottom:
+      - Centimental_Flower
+      - Centimental_Leaf
+      - Cigar
+      - Smoking_Pipe
+    Armor:
+      - Chain_Mail
+      - Padded_Armor
+      - Wooden_Mail
+      - Mink_Coat
+    Weapon:
+      - Orcish_Axe
+      - Chain
+      - Morning_Star
+      - Hammer
+      - Buster
+      - Two_Handed_Axe
+    Shield: 0
+    Garment:
+      - Manteau
+      - Muffler
+      - Hood
+    Shoes:
+      - Boots
+      - Iron_Boots01
+      - Shoes
+    AccL:
+      - Ring
+      - Earring
+    AccR:
+      - Ring
+      - Earring
+
+  # Rogues, levels 40-70, and Stalkers, 70-99 (High Thieves and Assassin Crosses in the arena): Damascus, Gladius,
+  # Stiletto or Dirk, Thief Clothes or Chain Mail, Bandana, Sakkat or Gemmed Sallet, Ring, Earring or Glove.
+  - GearSetName: para_thief
+    HeadTop:
+      - Bandana
+      - Sahkkat
+      - Cap
+      - Gemmed_Sallet
+    HeadMid: 0
+    HeadBottom:
+      - Centimental_Flower
+      - Centimental_Leaf
+      - Cigar
+    Armor:
+      - Thief_Clothes
+      - Chain_Mail
+      - Padded_Armor
+      - Mink_Coat
+    Weapon:
+      - Damascus
+      - Gladius
+      - Stiletto
+      - Dirk
+    Shield: 0
+    Garment:
+      - Manteau
+      - Muffler
+      - Hood
+    Shoes:
+      - Boots
+      - Shoes
+      - Iron_Boots01
+    AccL:
+      - Ring
+      - Earring
+      - Glove
+    AccR:
+      - Ring
+      - Earring
+      - Glove
+
+  # Knights, levels 40-70, and Lord Knights, 70-99, who ride Peco Pecos: Claymore, Two-Handed Sword, Bastard Sword,
+  # Slayer, Lance or Halberd, Full Plate, Helm, Majestic Goat or Orc Helm, Ring, Belt or Earring. Bone Helm,
+  # Goibne's Helmet, Fin Helm, Elven Ears and the wing ears need level 54-70, and Ring_ level 90; all are gone.
+  - GearSetName: para_knight_base
+    HeadTop:
+      - Helm_
+      - Magestic_Goat
+      - Viking_Helm
+      - Gemmed_Sallet
+      - Sahkkat
+    HeadMid:
+      - Sunglasses
+      - Eye_Bandage
+      - Luxury_Sunglasses
+    HeadBottom:
+      - Centimental_Flower
+      - Centimental_Leaf
+      - Cigar
+      - Smoking_Pipe
+    Armor:
+      - Plate_Armor
+      - Chain_Mail_
+      - Padded_Armor_
+      - Mink_Coat
+    Weapon:
+      - Claymore
+      - Two_Hand_Sword
+      - Bastard_Sword
+      - Slayer
+      - Lance
+      - Halberd
+    Shield: 0
+    Garment:
+      - Manteau
+      - Muffler_
+      - Hood
+    Shoes:
+      - Boots
+      - Boots_
+      - Iron_Boots01
+    AccL:
+      - Ring
+      - Belt
+      - Earring
+    AccR:
+      - Ring
+      - Belt
+      - Earring
+
+  # Crusaders, levels 40-70, and Paladins, 70-99, who ride Peco Pecos: Saber, Tsurugi, Haedonggum, Flamberge or Pike
+  # with a Shield, Mirror Shield or Buckler, Full Plate, Helm, Majestic Goat or a beret, Necklace, Rosary or Belt.
+  # Holy Guard (level 68), Necklace_ (level 90) and the level 50-70 headgear are gone.
+  - GearSetName: para_crusader
+    HeadTop:
+      - Helm_
+      - Magestic_Goat
+      - Viking_Helm
+      - Feather_Beret
+      - Beret
+      - Gemmed_Sallet
+    HeadMid:
+      - Sunglasses
+      - Glasses
+      - Luxury_Sunglasses
+    HeadBottom:
+      - Centimental_Flower
+      - Centimental_Leaf
+      - Cigar
+      - Smoking_Pipe
+    Armor:
+      - Plate_Armor
+      - Chain_Mail_
+      - Padded_Armor_
+      - Mink_Coat
+    Weapon:
+      - Saber
+      - Tsurugi
+      - Haedonggum
+      - Flamberge
+      - Pike
+    Shield:
+      - Shield
+      - Shield_
+      - Mirror_Shield
+      - Mirror_Shield_
+      - Buckler_
+    Garment:
+      - Manteau
+      - Muffler_
+      - Hood
+    Shoes:
+      - Boots
+      - Boots_
+      - Iron_Boots01
+    AccL:
+      - Necklace
+      - Rosary
+      - Belt
+    AccR:
+      - Necklace
+      - Rosary
+      - Belt
+
+  # Monks, levels 40-70, and Champions, 70-99: knuckles (Fist, Claw, Finger, Studded Knuckles) or a Morning Star or
+  # Stunner, Saint's Robe or Silk Robe, Biretta or Monk Hat, Rosary or Glove.
+  - GearSetName: para_monk
+    HeadTop:
+      - Biretta
+      - Holy_Bonnet
+      - Bandana
+      - Sahkkat
+      - Circlet
+    HeadMid: 0
+    HeadBottom: 0
+    Armor:
+      - Saint_Robe
+      - Silk_Robe
+      - Mink_Coat
+    Weapon:
+      - Fist
+      - Claw
+      - Finger
+      - Hora
+      - Morning_Star
+      - Stunner
+    Shield: 0
+    Garment:
+      - Muffler
+      - Hood
+      - Ragamuffin_Cape
+    Shoes:
+      - Sandals
+      - Shoes
+      - High_Fashion_Sandals
+    AccL:
+      - Rosary
+      - Glove
+    AccR:
+      - Rosary
+      - Glove
+
+  # Assassins, levels 40-70, and Assassin Crosses, 70-99, with katars: Jur, Katar or Jamadhar, Thief Clothes or
+  # Chain Mail, Sakkat or Bandana, Ring, Earring or Glove.
+  - GearSetName: para_assassin_katar
+    HeadTop:
+      - Sahkkat
+      - Bandana
+      - Gemmed_Sallet
+      - Cap
+    HeadMid:
+      - Luxury_Sunglasses
+      - Eye_Bandage
+      - Sunglasses
+    HeadBottom:
+      - Centimental_Flower
+      - Centimental_Leaf
+      - Cigar
+    Armor:
+      - Thief_Clothes
+      - Chain_Mail
+      - Padded_Armor
+      - Mink_Coat
+    Weapon:
+      - Jur
+      - Jur_
+      - Katar
+      - Katar_
+      - Jamadhar
+    Shield: 0
+    Garment:
+      - Manteau
+      - Muffler
+      - Hood
+    Shoes:
+      - Boots
+      - Shoes
+      - Iron_Boots01
+    AccL:
+      - Ring
+      - Earring
+      - Glove
+    AccR:
+      - Ring
+      - Earring
+      - Glove
+
+  # Taekwon Kids and Star Gladiators, levels 40-70: they fight with kicks, so no weapon, as the mod had it.
+  # Mink Coat or a Jacket, Manteau or Muffler, Boots, Ring or Glove.
+  - GearSetName: para_taekwon
+    HeadTop:
+      - Bandana
+      - Sahkkat
+      - Hat
+      - Magestic_Goat
+    HeadMid: 0
+    HeadBottom: 0
+    Armor:
+      - Mink_Coat
+      - Leather_Jacket
+      - Adventure_Suit
+      - Formal_Suit
+    Weapon: 0
+    Shield: 0
+    Garment:
+      - Manteau
+      - Muffler
+      - Hood
+    Shoes:
+      - Boots
+      - Shoes
+      - Sandals
+    AccL:
+      - Ring
+      - Glove
+    AccR:
+      - Ring
+      - Glove
+
+  # Gunslingers, levels 40-70: revolvers, as the mod had (Six Shooter, Crimson Bolt), Mink Coat or a Jacket,
+  # Sakkat or a hat, Ring or Glove.
+  - GearSetName: para_gun
+    HeadTop:
+      - Sahkkat
+      - Hat
+      - Bandana
+    HeadMid: 0
+    HeadBottom:
+      - Centimental_Flower
+      - Cigar
+    Armor:
+      - Mink_Coat
+      - Leather_Jacket
+      - Formal_Suit
+    Weapon:
+      - Six_Shooter
+      - Six_Shooter_
+      - Crimson_Bolt
+      - Crimson_Bolt_
+    Shield: 0
+    Garment:
+      - Muffler
+      - Hood
+    Shoes:
+      - Boots
+      - Shoes
+    AccL:
+      - Ring
+      - Glove
+    AccR:
+      - Ring
+      - Glove
+
+  # Ninjas, levels 40-70: daggers, as the mod had (Asura, Murasame, Jitte, Damascus, Gladius), Thief Clothes,
+  # Bandana or Sakkat, Ring or Glove.
+  - GearSetName: para_ninja
+    HeadTop:
+      - Bandana
+      - Sahkkat
+    HeadMid: 0
+    HeadBottom: 0
+    Armor:
+      - Thief_Clothes
+      - Thief_Clothes_
+      - Mink_Coat
+    Weapon:
+      - Asura
+      - Murasame
+      - Jitte
+      - Damascus
+      - Gladius
+    Shield: 0
+    Garment:
+      - Muffler
+      - Hood
+    Shoes:
+      - Shoes
+      - Sandals
+    AccL:
+      - Ring
+      - Glove
+    AccR:
+      - Ring
+      - Glove
+
+  # Bifrost's: Bards, levels 40-70, and Clowns, 70-99 (in the arena too), which the mod gave para_bow. Their songs,
+  # Musical Strike and Arrow Vulcan need an instrument in hand, so they hold Guitar, Harp, Lute, Mandolin or
+  # Gumoongoh (male-only, as Bards and Clowns are). The profiles' setarrow gives them arrows for Musical Strike,
+  # Throw Arrow and Arrow Vulcan (src/custom/script.inc's setarrow accepts instruments and whips).
+  - GearSetName: bifrost_bard
+    HeadTop:
+      - Feather_Bonnet
+      - Sweet_Gents
+      - Cap
+      - Sahkkat
+      - Bandana
+    HeadMid:
+      - Luxury_Sunglasses
+      - Sunglasses
+      - Glasses
+    HeadBottom:
+      - Centimental_Flower
+      - Centimental_Leaf
+      - Cigar
+      - Smoking_Pipe
+    Armor:
+      - Mink_Coat
+      - Formal_Suit
+      - Leather_Jacket_
+      - Adventure_Suit
+    Weapon:
+      - Guitar
+      - Harp
+      - Lute
+      - Mandolin
+      - Guh_Moon_Goh
+    Shield: 0
+    Garment:
+      - Muffler
+      - Hood
+      - Ragamuffin_Cape
+    Shoes:
+      - Boots
+      - Boots_
+      - Shoes
+    AccL:
+      - Glove
+      - Earring
+      - Ring
+    AccR:
+      - Glove
+      - Earring
+      - Ring
+
+  # Bifrost's: Dancers, levels 40-70, and Gypsies, 70-99 (in the arena too), which the mod gave para_bow. Their
+  # dances, Throw Arrow and Arrow Vulcan need a whip in hand, so they hold Rante Whip, Tail Whip, Whip, Wire Whip or
+  # the plain whip (Line), female-only as Dancers and Gypsies are. setarrow gives them arrows, as for Bards.
+  - GearSetName: bifrost_dancer
+    HeadTop:
+      - Feather_Bonnet
+      - Big_Sis'_Ribbon
+      - Ribbon
+      - Fancy_Flower
+      - Flower_Hairband
+    HeadMid:
+      - Luxury_Sunglasses
+      - Sunglasses
+      - Glasses
+    HeadBottom:
+      - Centimental_Flower
+      - Centimental_Leaf
+    Armor:
+      - Mink_Coat
+      - Formal_Suit
+      - Leather_Jacket_
+      - Adventure_Suit
+    Weapon:
+      - Rante
+      - Tail
+      - Whip
+      - Wire
+      - Line
+    Shield: 0
+    Garment:
+      - Muffler
+      - Hood
+      - Ragamuffin_Cape
+    Shoes:
+      - Boots
+      - Boots_
+      - Sandals
+    AccL:
+      - Glove
+      - Earring
+      - Ring
+    AccR:
+      - Glove
+      - Earring
+      - Ring

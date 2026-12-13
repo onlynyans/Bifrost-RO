@@ -1,0 +1,203 @@
+# Bifrost fork: the Population Engine's vendor shells for Pre-Renewal (rathena/addons/population-engine/install.sh
+# copies this file to db/import/, which the mod loads after db/population_vendors.yml). Each VendorKey here replaces
+# the mod's entry of the same key whole (population_config.cpp: PopulationVendorDatabase::parseBodyNode builds a fresh
+# entry), so every key is repeated in full. Made from the mod's file with three changes:
+# - Placement in Prontera's south avenue, from the south gate to the fountain (x 146-166, y 70-165, 99% walkable in
+#   the server's map cache), where Pre-Renewal players set up their shops. The mod places every vendor on prt_mk, the
+#   later "Market place" map, which no rAthena script warps to, so no player could ever reach those shops.
+# - At most 44 vendors in all (the mod allows 100 per key, 600), so the shops fit the avenue and leave shells for the
+#   fields; MinSpacing 3 keeps a lane between stalls.
+# - Two items under their Pre-Renewal names (db/pre-re/item_db_usable.yml): Aloebera (606) for Aloevera and
+#   Spectacles (611, the Magnifier) for Magnifier, which the map server could not find and dropped.
+
+Header:
+  Type: POPULATION_VENDORS_DB
+  Version: 1
+Body:
+  - VendorKey: potions
+    Title: "[Potions]"
+    Type: Static
+    Stock:
+      - Item: Red_Potion
+        Amount: 500
+      - Item: Orange_Potion
+        Amount: 300
+      - Item: Yellow_Potion
+        Amount: 200
+      - Item: White_Potion
+        Amount: 100
+      - Item: Green_Potion
+        Amount: 300
+      - Item: Blue_Potion
+        Amount: 150
+      - Item: Wing_Of_Fly
+        Amount: 200
+      - Item: Wing_Of_Butterfly
+        Amount: 100
+      - Item: Anodyne
+        Amount: 200
+      - Item: Aloebera
+        Amount: 200
+      - Item: Center_Potion
+        Amount: 50
+      - Item: Awakening_Potion
+        Amount: 50
+    VendorPlacement:
+      Map: prontera
+      MinSpacing: 3
+      MaxVendors: 10
+      Area:
+        X1: 146
+        Y1: 70
+        X2: 166
+        Y2: 165
+  - VendorKey: buff_shop
+    Title: "[Buff Items]"
+    Type: Static
+    Stock:
+      - Item: Center_Potion
+        Amount: 80
+      - Item: Awakening_Potion
+        Amount: 80
+      - Item: Berserk_Potion
+        Amount: 50
+      - Item: Poison_Bottle
+        Amount: 30
+      - Item: Holy_Water
+        Amount: 200
+      - Item: Panacea
+        Amount: 100
+      - Item: Spectacles
+        Amount: 100
+    VendorPlacement:
+      Map: prontera
+      MinSpacing: 3
+      MaxVendors: 4
+      Area:
+        X1: 146
+        Y1: 70
+        X2: 166
+        Y2: 165
+  - VendorKey: ammo_shop
+    Title: "[Ammo & Arrows]"
+    Type: Static
+    Stock:
+      - Item: Arrow
+        Amount: 5000
+      - Item: Silver_Arrow
+        Amount: 3000
+      - Item: Fire_Arrow
+        Amount: 3000
+      - Item: Wind_Arrow_Container
+        Amount: 3000
+      - Item: Stone_Arrow
+        Amount: 3000
+      - Item: Shadow_Arrow_Container
+        Amount: 3000
+      - Item: Crystal_Arrow
+        Amount: 3000
+      - Item: Holy_Arrow
+        Amount: 3000
+      - Item: Steel_Arrow
+        Amount: 2000
+      - Item: Rusty_Arrow
+        Amount: 1000
+      - Item: Iron_Arrow
+        Amount: 2000
+      - Item: Iron_Arrow_Container
+        Amount: 1000
+    VendorPlacement:
+      Map: prontera
+      MinSpacing: 3
+      MaxVendors: 6
+      Area:
+        X1: 146
+        Y1: 70
+        X2: 166
+        Y2: 165
+  - VendorKey: equip_shop
+    Title: "[Equipment]"
+    Type: Static
+    MaxSlots: 12
+    Stock:
+      - Item: Knife
+        Amount: 1
+        Price: 500
+      - Item: Sword
+        Amount: 1
+        Price: 1200
+      - Item: Guard
+        Amount: 1
+        Price: 800
+      - Item: Buckler
+        Amount: 1
+        Price: 1500
+      - Item: Cotton_Shirt
+        Amount: 1
+        Price: 200
+      - Item: Sandals
+        Amount: 1
+        Price: 150
+      - Item: Hood
+        Amount: 1
+        Price: 300
+      - Item: Apple
+        Amount: 200
+        Price: 10
+    VendorPlacement:
+      Map: prontera
+      MinSpacing: 3
+      MaxVendors: 6
+      Area:
+        X1: 146
+        Y1: 70
+        X2: 166
+        Y2: 165
+  - VendorKey: field_drops
+    Title: Field Loots
+    Type: Dynamic
+    MaxSlots: 12
+    MaxAmount:
+      - 1
+      - 30000
+    PriceMultiplier: 130
+    SourceCategory: field
+    RandomizePerShell: true
+    ItemFlags:
+      AllowEquipment: false
+      AllowCards: false
+      AllowEtc: true
+      AllowUsable: true
+    VendorPlacement:
+      Map: prontera
+      MinSpacing: 3
+      MaxVendors: 10
+      Area:
+        X1: 146
+        Y1: 70
+        X2: 166
+        Y2: 165
+  - VendorKey: dungeon_drops
+    Title: Dungeon Loots
+    Type: Dynamic
+    MaxSlots: 12
+    MaxAmount:
+      - 1
+      - 30000
+    PriceMultiplier: 160
+    SourceCategory: dungeon
+    RandomizePerShell: true
+    ItemFlags:
+      AllowEquipment: true
+      AllowCards: false
+      AllowEtc: true
+      AllowUsable: true
+    VendorPlacement:
+      Map: prontera
+      MinSpacing: 3
+      MaxVendors: 8
+      Area:
+        X1: 146
+        Y1: 70
+        X2: 166
+        Y2: 165

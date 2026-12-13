@@ -29,7 +29,7 @@ ARG BIFROST_POPULATION=off
 COPY addons/population-engine /tmp/population-engine/
 RUN if [ "$BIFROST_RULESET" != pre-re ]; then echo "Bifrost builds Pre-Renewal only (BIFROST_RULESET=pre-re), not '$BIFROST_RULESET'." >&2; exit 1; fi \
     && case "$BIFROST_POPULATION" in \
-        on) bash /tmp/population-engine/install.sh "$BIFROST_RULESET" ;; \
+        on) sed -i 's/\r$//' /tmp/population-engine/install.sh && bash /tmp/population-engine/install.sh "$BIFROST_RULESET" ;; \
         off) ;; \
         *) echo "BIFROST_POPULATION must be on or off, not '$BIFROST_POPULATION'." >&2; exit 1 ;; \
     esac
