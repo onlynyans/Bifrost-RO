@@ -6,7 +6,7 @@
 // item, monster, skill and job name. Kept apart from ../install.mjs while Town talk's phase 1e changes that file;
 // one line there will re-export these readers once 1e lands. It only reads those tables; it must not write anything
 // or reach into bots.
-import { readdir, readFile } from "node:fs/promises"
+import { readFile } from "node:fs/promises"
 import path from "node:path"
 
 /**
@@ -44,9 +44,8 @@ export async function readInstallTables(folder) {
     }
   }
   const index = await read("items/index.json")
-  // The build lists its chunks in the index; an index without the list (an older build, a test's tables) has its
-  // chunk files read as they are found.
-  const listed = index?.chunks ? Object.keys(index.chunks) : (await readdir(path.join(folder, "items")).catch(() => [])).filter(name => /^\d+\.json$/.test(name)).map(name => name.slice(0, -5))
+  // The build lists its chunks in the index (server/locale/build.mjs); an index without the list names none.
+  const listed = index?.chunks ? Object.keys(index.chunks) : []
   /** @type {Record<string, unknown>[]} */
   const chunks = []
   for (const chunk of listed) {

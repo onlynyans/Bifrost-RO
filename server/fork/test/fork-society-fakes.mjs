@@ -169,6 +169,6 @@ export function writeLocale(root) {
   }))
   // Every monster by view id, as the locale build writes it: a boss no leveling spot lists is named here only.
   writeFileSync(path.join(folder, "entities.json"), JSON.stringify({ 1002: { kind: "monster", name: "Poring (entities)" }, 1157: { kind: "monster", name: "Pharaoh" }, 4001: { kind: "player", sprite: "x" } }))
-  writeFileSync(path.join(folder, "items", "index.json"), JSON.stringify({ version: 1, chunkSize: 1000 }))
+  writeFileSync(path.join(folder, "items", "index.json"), JSON.stringify({ version: 1, chunkSize: 1000, count: 1, chunks: { 0: 1 } }))
   writeFileSync(path.join(folder, "items", "0.json"), JSON.stringify({ 909: { id: 909, name: "Jellopy" } }))
 }
