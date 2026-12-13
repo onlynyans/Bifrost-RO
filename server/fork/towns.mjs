@@ -214,7 +214,7 @@ export function homeScore(zone, load, job, jitter) {
  * itself claims the false thing (a "market" with no market), and then to one his vending spots treat the same way
  * (`pickVendingSpot` in server/bots/cities.mjs prefers market, avenue, plaza and gate alike), so no bot moves.
  * Names marked unsure there are replaced too where they name a feature: dropping a claim is harmless, saying a
- * wrong one is the bug. A look in game can give a name back. Offered upstream with the rest of the fix.
+ * wrong one is the bug. A look in game can give a name back. Not offered upstream (the host's decision, 2026-12-10).
  * @type {Record<string, Record<string, { name: string, kind?: string }>>}
  */
 export const districtRenames = {
