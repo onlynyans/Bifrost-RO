@@ -53,7 +53,7 @@ const tallyWords = {
   noPlayer: "Not said: Town talk is on and no player was on the map",
 }
 const settingWords = {
-  townTalk: "The Town talk switch", fixedGapSeconds: "The fixed gap", shortestGapSeconds: "The shortest gap when matching the writing", noRepeatMinutes: "The time before a line repeats", exchangeShare: "The share of conversations",
+  townTalk: "The Town talk switch", fixedGapSeconds: "The fixed gap", shortestGapSeconds: "The shortest gap when matching the writing", noRepeatMinutes: "The time before a line repeats", exchangeShare: "The share of conversations", askedShare: "The share of lines that are asked about",
   playUnreviewed: "Playing unchecked lines", logDays: "The days the record is kept", logMegabytes: "The record's size",
   siegeSchedule: "The War of Emperium's weekly hours", siegeTimeZone: "The game server's time zone",
 }
@@ -101,12 +101,13 @@ function drawState() {
 const numberIn = id => ($(id).value.trim() === "" ? null : Number($(id).value))
 function readForm() {
   const share = numberIn("set-exchanges")
+  const asked = numberIn("set-asked")
   // The shortest gap belongs to matching the writing: with a fixed gap chosen it isn't sent, so the saved value stays
   // and an emptied box can't block saving the fixed gap.
   const shortest = $("set-pace-fixed").checked ? {} : { shortestGapSeconds: numberIn("set-shortest") }
   return {
     townTalk: $("set-on").checked, fixedGapSeconds: $("set-pace-fixed").checked ? numberIn("set-gap") : 0, ...shortest, noRepeatMinutes: numberIn("set-repeat"),
-    exchangeShare: share === null ? null : Math.round(share * 10) / 1000, playUnreviewed: $("set-unchecked").checked, logDays: numberIn("set-days"), logMegabytes: numberIn("set-megabytes"),
+    exchangeShare: share === null ? null : Math.round(share * 10) / 1000, askedShare: asked === null ? null : Math.round(asked * 10) / 1000, playUnreviewed: $("set-unchecked").checked, logDays: numberIn("set-days"), logMegabytes: numberIn("set-megabytes"),
     siegeSchedule: $("set-siege").value.trim(), siegeTimeZone: $("set-siege-zone").value.trim(),
   }
 }
@@ -119,6 +120,7 @@ function fillForm(settings) {
   $("set-shortest").value = settings.shortestGapSeconds
   $("set-repeat").value = settings.noRepeatMinutes
   $("set-exchanges").value = Math.round(settings.exchangeShare * 1000) / 10
+  $("set-asked").value = Math.round(settings.askedShare * 1000) / 10
   $("set-unchecked").checked = settings.playUnreviewed === true
   $("set-days").value = settings.logDays
   $("set-megabytes").value = settings.logMegabytes
@@ -161,7 +163,7 @@ async function saveSettings(event) {
     list("settings-problems", error.message.split("; ").map(part => {
       const key = settingNames.find(name => part.startsWith(`${name} `))
       const reason = key ? `${settingWords[key]}${part.slice(key.length).replace(", or 0 to match the writing", "")}` : part
-      return `Not saved. ${key === "exchangeShare" ? "The share of conversations is a number from 0 to 100" : reason}.`
+      return `Not saved. ${key === "exchangeShare" ? "The share of conversations is a number from 0 to 100" : key === "askedShare" ? "The share of lines that are asked about is a number from 0 to 100" : reason}.`
     }))
     $("settings-problems").hidden = false
   }
@@ -193,6 +195,7 @@ function lineEntry(line) {
   const why = [line.kind === "card" ? `Card ${line.card ?? ""}` : `${kindWords[line.kind] ?? line.kind}${line.pool ? `, from the pool ${line.pool}` : ""}`]
   if (line.kind !== "card" && line.card) why.push(`tagged as ${line.card}`)
   if (line.moment && line.kind !== "idle") why.push(`said for: ${momentWords[line.moment] ?? line.moment}`)
+  if (line.lead) why.push(line.beat === 0 ? `another bot asking about the card's line (lead-in ${line.lead})` : `the card's line, said as the answer (lead-in ${line.lead})`)
   if (line.why?.tier) why.push(`tier: ${line.why.tier}`)
   if (line.why?.matched?.length) why.push(`it fit because: ${line.why.matched.join("; ")}`)
   if (Number.isInteger(line.why?.candidates)) why.push(line.why.candidates === 0 ? "no card could have played" : `${count(line.why.candidates, "card")} could have played`)

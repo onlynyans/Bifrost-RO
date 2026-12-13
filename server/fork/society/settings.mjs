@@ -10,7 +10,7 @@ import { knownZone, parseSchedule, rathenaSchedule } from "./siege.mjs"
 import { checkUnderstood, understoodDefaults } from "./understand/settings.mjs"
 
 /**
- * @typedef {{ townTalk: boolean, fixedGapSeconds: number, shortestGapSeconds: number, noRepeatMinutes: number, exchangeShare: number, playUnreviewed: boolean,
+ * @typedef {{ townTalk: boolean, fixedGapSeconds: number, shortestGapSeconds: number, noRepeatMinutes: number, exchangeShare: number, askedShare: number, playUnreviewed: boolean,
  *   logDays: number, logMegabytes: number, siegeSchedule: string, siegeTimeZone: string, struck: string[],
  *   understood: import("./understand/settings.mjs").Understood }} Settings  `understood`: Being understood's own (spec 02)
  */
@@ -37,6 +37,12 @@ export const settingsDefaults = Object.freeze({
   noRepeatMinutes: 60,
   /** The share of the director's moments that are two-bot exchanges (phase 1d). */
   exchangeShare: 0.25,
+  /**
+   * How often a line is asked about when a bot that can ask stands near its speaker: the share of those times
+   * another bot says a lead-in first and the line comes as the answer (the host, 2026-12-13: half the time). 0 turns
+   * asked moments off, and so does an exchange share of 0.
+   */
+  askedShare: 0.5,
   /** Whether cards nobody has read yet may play; on only in the test world. */
   playUnreviewed: false,
   /** How long the record of what players heard is kept, and how large it may grow. */
@@ -61,6 +67,7 @@ const ranges = /** @type {const} */ ({
   shortestGapSeconds: [15, 3600, true],
   noRepeatMinutes: [1, 1440, true],
   exchangeShare: [0, 1, false],
+  askedShare: [0, 1, false],
   logDays: [1, 365, true],
   logMegabytes: [1, 10000, true],
 })
