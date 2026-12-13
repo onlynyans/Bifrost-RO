@@ -8,14 +8,15 @@
 # particular classes (the other may leave some out, so nobody asks about their own class), and a speaker of the ten
 # newer voices says only its own variants, so every newer-voice opener has a closer in that voice.
 #
-# Every card here is `reviewed: false`: the checker agents and the host's sample come first.
+# Every card here is `reviewed: true`: two checker agents read the batch over three rounds, and the host approved
+# its sample on 2026-12-13.
 schema: 1
 cards:
   # classes.md, Knight: seven examiners in the Chivalry; Lady Amy examines manners (rA jobs/2-1/knight.txt), sure.
   - id: lives.knight.lady-amy
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Knight, Lord Knight] } }
     beats:
@@ -47,7 +48,7 @@ cards:
   - id: lives.swordman.course
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.family: { any: [swordman] } }
     beats:
@@ -76,7 +77,7 @@ cards:
   - id: lives.merchant.parcel
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.family: { any: [merchant] } }
     beats:
@@ -108,7 +109,7 @@ cards:
   - id: lives.alchemist.flower
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Alchemist, Creator] } }
     beats:
@@ -139,7 +140,7 @@ cards:
   - id: lives.rogue.blue-tiles
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Rogue, Stalker] } }
     beats:
@@ -170,7 +171,7 @@ cards:
   - id: lives.monk.passage
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Monk, Champion] } }
     beats:
@@ -201,7 +202,7 @@ cards:
   - id: lives.priest.golden-thief-bug
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Priest, High Priest] } }
     beats:
@@ -233,7 +234,7 @@ cards:
   - id: lives.caster.mistress-card
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Wizard, High Wizard, Sage, Professor, Priest, High Priest] } }
     beats:
@@ -262,7 +263,7 @@ cards:
   - id: lives.wizard.frozen-wind
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Wizard, High Wizard] } }
     beats:
@@ -291,7 +292,7 @@ cards:
   - id: lives.sage.berserk-potion
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Sage, Professor] } }
     beats:
@@ -318,7 +319,7 @@ cards:
   - id: lives.priest.heal-undead
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Priest, High Priest] } }
     beats:
@@ -350,7 +351,7 @@ cards:
   - id: lives.whitesmith.shattering-strike
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Whitesmith] } }
     beats:
@@ -379,7 +380,7 @@ cards:
   - id: lives.alchemist.acid-bottles
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Alchemist, Creator] }, speaker.carries: { all: [7136] } }
     beats:
@@ -406,7 +407,7 @@ cards:
   - id: lives.rules.weight
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     beats:
@@ -441,7 +442,7 @@ cards:
   - id: lives.rules.mvp-manners
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     beats:
@@ -474,7 +475,7 @@ cards:
   - id: lives.rules.ghosts
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.family: { any: [swordman, thief, merchant, archer] } }
     beats:
@@ -505,7 +506,7 @@ cards:
   - id: lives.rules.pet-and-death
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     beats:
@@ -536,7 +537,7 @@ cards:
   - id: lives.priest.kyrie-assumptio
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Priest, High Priest] } }
     beats:
@@ -569,7 +570,7 @@ cards:
   - id: lives.priest.pneuma-wall
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Priest, High Priest] } }
     beats:
@@ -596,7 +597,7 @@ cards:
   - id: lives.mage.byalan-bolts
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Wizard, High Wizard, Sage, Professor] } }
     beats:
@@ -625,7 +626,7 @@ cards:
   - id: lives.wizard.storm-gust-undead
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Wizard, High Wizard] } }
     beats:
@@ -650,7 +651,7 @@ cards:
   - id: lives.swordman.provoke-undead
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Knight, Lord Knight, Crusader, Paladin] } }
     beats:
@@ -677,7 +678,7 @@ cards:
   - id: lives.alchemist.embryo
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Alchemist, Creator] } }
     beats:
@@ -704,7 +705,7 @@ cards:
   - id: lives.thief.insects
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Assassin, Assassin Cross, Stalker] } }
     beats:
@@ -730,7 +731,7 @@ cards:
   - id: lives.rules.porings
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     beats:
@@ -757,7 +758,7 @@ cards:
   - id: lives.rules.card-odds
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     beats:
@@ -786,7 +787,7 @@ cards:
   - id: lives.rules.shining-plant
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     beats:
@@ -814,7 +815,7 @@ cards:
   - id: lives.rules.old-blue-box
     tier: ambient
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.carries: { all: [603] } }
     beats:
@@ -841,7 +842,7 @@ cards:
   - id: lives.siege.emperium-hits
     tier: contextual
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -867,7 +868,7 @@ cards:
   - id: lives.siege.assumptio-outside
     tier: contextual
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [High Priest] } }
     needs:
@@ -894,7 +895,7 @@ cards:
   - id: lives.siege.no-knockback
     tier: contextual
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Knight, Lord Knight] } }
     needs:
@@ -918,7 +919,7 @@ cards:
   - id: lives.siege.allies-out
     tier: contextual
     moment: idle
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
     needs:
@@ -944,7 +945,7 @@ cards:
   - id: lives.exchange.rogue.bag
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { none: [Rogue, Stalker] } }
       b: { near: a, within: 7, speaker.job: { any: [Rogue, Stalker] } }
@@ -998,7 +999,7 @@ cards:
   - id: lives.exchange.hunter.falcon
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { none: [Hunter, Sniper] } }
       b: { near: a, within: 7, speaker.job: { any: [Hunter] } }
@@ -1043,7 +1044,7 @@ cards:
   - id: lives.exchange.blacksmith.refine
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.family: { none: [merchant] } }
       b: { near: a, within: 7, speaker.job: { any: [Blacksmith, Whitesmith] } }
@@ -1095,7 +1096,7 @@ cards:
   - id: lives.exchange.refine.plus-seven
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -1141,7 +1142,7 @@ cards:
   - id: lives.exchange.rebirth.hold-zeny
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.reborn: false, speaker.level: { any: [81-99] } }
       b: { near: a, within: 7 }
@@ -1197,7 +1198,7 @@ cards:
   - id: lives.exchange.assassin.test
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { none: [Assassin, Assassin Cross] } }
       b: { near: a, within: 7, speaker.job: { any: [Assassin, Assassin Cross] } }
@@ -1247,7 +1248,7 @@ cards:
   - id: lives.exchange.crusader.test
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { none: [Crusader, Paladin] } }
       b: { near: a, within: 7, speaker.job: { any: [Crusader, Paladin] } }
@@ -1299,7 +1300,7 @@ cards:
   - id: lives.exchange.priest.curse
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.family: { none: [acolyte] } }
       b: { near: a, within: 7, speaker.job: { any: [Priest, High Priest] } }
@@ -1349,7 +1350,7 @@ cards:
   - id: lives.exchange.awakening-potion
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { none: [Priest, High Priest, Bard, Dancer, Clown, Gypsy] } }
       b: { near: a, within: 7, speaker.job: { any: [Priest, High Priest, Bard, Dancer, Clown, Gypsy] } }
@@ -1399,7 +1400,7 @@ cards:
   - id: lives.exchange.tank.storm-gust
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.family: { any: [swordman] } }
       b: { near: a, within: 7, speaker.family: { none: [mage] } }
@@ -1446,7 +1447,7 @@ cards:
   - id: lives.exchange.recent.fair-price
     tier: contextual
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.recent: { any: [traded] } }
       b: { near: a, within: 7 }
@@ -1487,7 +1488,7 @@ cards:
   - id: lives.exchange.skill-wish
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.family: { none: [acolyte] } }
       b: { near: a, within: 7, speaker.family: { none: [acolyte, merchant] } }
@@ -1530,7 +1531,7 @@ cards:
   - id: lives.exchange.wizard.reputation
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Wizard, High Wizard] } }
       b: { near: a, within: 7, speaker.family: { none: [mage] } }
@@ -1577,7 +1578,7 @@ cards:
   - id: lives.exchange.levels.when-it-stops
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.level: { any: [31-60] } }
       b: { near: a, within: 7, speaker.level: { any: [81-99] } }
@@ -1626,7 +1627,7 @@ cards:
   - id: lives.exchange.party.size
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -1669,7 +1670,7 @@ cards:
   - id: lives.exchange.assassin.cloak
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { none: [Assassin, Assassin Cross] } }
       b: { near: a, within: 7, speaker.job: { any: [Assassin, Assassin Cross] } }
@@ -1713,7 +1714,7 @@ cards:
   - id: lives.exchange.card-wish
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -1757,7 +1758,7 @@ cards:
   - id: lives.exchange.performer.comodo
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     elsewhere: comodo
     cast:
       a: { speaker.job: { none: [Bard, Dancer, Clown, Gypsy] } }
@@ -1802,7 +1803,7 @@ cards:
   - id: lives.exchange.wizard.tower
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     elsewhere: geffen
     cast:
       a: { speaker.family: { none: [mage] } }
@@ -1847,7 +1848,7 @@ cards:
   - id: lives.exchange.kyrie-or-assumptio
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Priest, High Priest] } }
       b: { near: a, within: 7, speaker.family: { none: [acolyte] } }
@@ -1895,7 +1896,7 @@ cards:
   - id: lives.exchange.bard.frost-joke
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Bard, Clown] } }
       b: { near: a, within: 7, speaker.family: { none: [archer] } }
@@ -1948,7 +1949,7 @@ cards:
   - id: lives.exchange.blacksmith.power-thrust
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.job: { any: [Blacksmith, Whitesmith] } }
       b: { near: a, within: 7, speaker.job: { any: [Knight, Lord Knight, Crusader, Paladin, Rogue, Stalker] } }
@@ -1998,7 +1999,7 @@ cards:
   - id: lives.exchange.poison-bottle
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.family: { none: [thief] } }
       b: { near: a, within: 7, speaker.job: { any: [Assassin Cross] }, speaker.carries: { all: [678] } }
@@ -2042,7 +2043,7 @@ cards:
   - id: lives.exchange.pet.weaken-first
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.carries: { all: [619] } }
       b: { near: a, within: 7 }
@@ -2088,7 +2089,7 @@ cards:
   - id: lives.exchange.pet.feeding
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
@@ -2130,7 +2131,7 @@ cards:
   - id: lives.exchange.levels.tag-along
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.level: { any: [61-80] } }
       b: { near: a, within: 7, speaker.level: { any: [81-99] } }
@@ -2174,7 +2175,7 @@ cards:
   - id: lives.exchange.dead-branch
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: { speaker.carries: { all: [604] } }
       b: { near: a, within: 7 }
@@ -2219,7 +2220,7 @@ cards:
   - id: lives.exchange.luck.drops
     tier: ambient
     moment: exchange
-    reviewed: false
+    reviewed: true
     cast:
       a: {}
       b: { near: a, within: 7 }
