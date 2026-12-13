@@ -127,7 +127,8 @@ A costume you leave out keeps its item id, so if you take it back later it comes
 ## Updating or removing a patch
 
 - **Got a newer version of the other client?** Run the same command as in step 2 again. Costumes you already had keep their item ids, so nobody loses what they own; only new looks get new ids.
-- **Remove a patch:** stop the host, delete its folder from `.bifrost\patch\`, and start the host again. Characters keep the items, but they're no longer drawn or named.
+- **Remove a patch:** stop the host, delete its folder from `.bifrost\patch\`, and start the host again. Characters keep the items, which show as "Unknown Item" until the patch is back; nothing breaks.
+- **Bring a removed patch back:** make it again with the same command. Every costume gets its old item id back, in whatever order you make your patches, so characters see their costumes again. Bifrost keeps a record of every id it ever gave in `.bifrost\patch-ids.json`; don't delete that file, and copy it along if you move your patches to another Bifrost folder.
 - **See your patches:** `npm run patch -- --list`.
 
 ## Questions
@@ -166,6 +167,8 @@ Any whose files aren't locked: jRO, kRO installs like the one this was made with
 | `looks.json` | Everything the patch worked out: its costumes and their ids, the colours it copied and replaced. Made by the patch; don't edit it, as making the patch again rewrites it. |
 | `names.json` | Your own names. Never touched by the patch. |
 | `choose.json` | What you left out (`skip`) or kept only (`only`): costume file names or `hairstyle <number>`. Never touched by the patch. |
+
+`.bifrost/patch-ids.json` is the lasting id record: the block each patch name holds and the item id and look id every look was ever given, by kind and file name. It lives outside the patch folders so deleting one doesn't lose it. A look made again, by any patch, gets its recorded ids back, and ids and blocks once given are never given to anything else.
 
 The host also writes `.bifrost/patch-server/items.yml` at each start: every patch's costume items, for the game server. None of these are committed; git ignores `.bifrost/`.
 

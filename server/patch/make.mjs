@@ -48,6 +48,27 @@ const firstItem = 100000
 const firstLook = 30001
 const lastLook = 65535
 
+/**
+ * The host's lasting record of patch ids (.bifrost/patch-ids.json), kept outside the patch folders so it survives
+ * deleting one: which block each patch name holds, and the item id and look id every look was ever given, by
+ * "<kind>|<sprite>". A look made again, by any patch and in any order, gets its recorded ids back, so a character's
+ * costume never turns into another; ids and blocks once given are never given to anything else.
+ */
+export const idRecordFile = root => path.join(root, ".bifrost", "patch-ids.json")
+
+async function readIdRecord(root) {
+  const record = await readFile(idRecordFile(root), "utf8").then(JSON.parse).catch(() => ({}))
+  return { patches: record.patches ?? {}, looks: record.looks ?? {} }
+}
+
+const lookKey = look => `${look.kind}|${String(look.sprite).toLowerCase()}`
+
+// Adds a patch's block and looks to the record, keeping whatever the record already holds.
+function recordPatch(record, name, looks) {
+  if (looks.block !== undefined) record.patches[name] ??= { block: looks.block }
+  for (const look of looks.looks ?? []) record.looks[lookKey(look)] ??= { id: look.id, view: look.view, patch: name }
+}
+
 /** Where the host keeps its patches. */
 export const patchRoot = root => path.join(root, ".bifrost", "patch")
 
@@ -285,21 +306,26 @@ export async function makePatch({ root, name, from, host, renewal = [], taken = 
       ...[...offered.garments].filter(sprite => !have.garments.has(sprite)).sort().map(sprite => ({ kind: "garment", sprite })),
     ]
 
-    // The patch's block: its own from before, or the first one no other patch holds.
-    const usedBlocks = new Set(others.map(patch => patch.raw.block))
-    let block = previous?.block
+    // The lasting id record, filled in first from every patch the host has, so patches made before it existed count.
+    const record = await readIdRecord(root)
+    for (const patch of others) recordPatch(record, patch.name, patch.raw)
+    if (previous) recordPatch(record, name, previous)
+    // The patch's block: the one recorded for its name, or the first one no other name holds.
+    const usedBlocks = new Set([...others.map(patch => patch.raw.block), ...Object.entries(record.patches).filter(([owner]) => owner !== name).map(([, held]) => held.block)])
+    let block = record.patches[name]?.block ?? previous?.block
     if (block === undefined || usedBlocks.has(block)) for (block = 0; usedBlocks.has(block); block++);
     if (firstLook + (block + 1) * blockSize - 1 > lastLook) throw new Error("There is no room for another patch: every block of look ids is taken.")
     const byAegis = new Map(renewal.map(item => [String(item.AegisName).toLowerCase(), item]))
     const byId = new Map(renewal.map(item => [item.Id, item]))
     const origins = await readOrigins(source, names, byId)
     const colours = colourCodes(renewal)
-    const keep = new Map((previous?.looks ?? []).map(look => [`${look.kind}|${look.sprite}`, look]))
+    // Every look keeps the ids the record gave it, whichever patch it was in; nothing reuses a recorded id.
+    const keep = new Map(Object.entries(record.looks))
     const usedIds = new Set([...taken, ...others.flatMap(patch => (patch.raw.items ?? []).map(item => item.Id))])
     const usedViews = { headgear: new Set(), garment: new Set() }
-    for (const look of keep.values()) {
-      usedIds.add(look.id)
-      usedViews[look.kind].add(look.view)
+    for (const [key, held] of keep) {
+      usedIds.add(held.id)
+      usedViews[key.split("|")[0]]?.add(held.view)
     }
     const nextId = () => {
       for (let id = firstItem + block * blockSize; id < firstItem + (block + 1) * blockSize; id++) if (!usedIds.has(id)) return usedIds.add(id), id
@@ -323,7 +349,7 @@ export async function makePatch({ root, name, from, host, renewal = [], taken = 
     const result = { name, source: path.resolve(from), block, accessories: {}, robes: {}, icons: {}, looks, items: [] }
     let copied = 0
     for (const look of fresh) {
-      const known = keep.get(`${look.kind}|${look.sprite}`)
+      const known = keep.get(lookKey(look))
       let drawn = false
       let icon = false
       for (const file of filesFor(look, names, all)) {
@@ -419,6 +445,8 @@ export async function makePatch({ root, name, from, host, renewal = [], taken = 
     // Written last: a patch without its looks.json is not read, so an interrupted run leaves nothing half-made.
     await mkdir(folder, { recursive: true })
     await writeFile(path.join(folder, "looks.json"), `${JSON.stringify(result, null, 1)}\n`)
+    recordPatch(record, name, result)
+    await writeFile(idRecordFile(root), `${JSON.stringify(record, null, 1)}\n`)
     const named = applyNames(result, await readNames(folder))
     return { folder, block, palettes: result.palettes, paletteFiles: result.paletteFiles, replaces: result.replaces, hairstyles: result.hairstyles, hairFiles: result.hairFiles, looks: looks.map(look => ({ ...look, name: named.items.find(item => item.Id === look.id)?.Name ?? look.name })), copied }
   } finally {
