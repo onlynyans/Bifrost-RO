@@ -5,6 +5,7 @@
 // Lua tables. Only the parts the previewer uses are made; every other table is empty.
 import { buildEquipment } from "../../../server/locale/equipment.mjs"
 import { readGarmentLayers } from "../../../server/locale/garment-layers.mjs"
+import { readLayerPriority } from "../../../server/locale/layer-priority.mjs"
 import { decodeCp949 } from "../../../server/lua/cp949.mjs"
 
 // The game's inventory icon folder, data/texture/<interface>/item/, spelled with code points.
@@ -75,6 +76,8 @@ export async function grfTables(grf, { items, jobs, generatedAt }) {
   // Whether each garment is drawn over or under the body, as the host's locale build reads it.
   const garmentLayers = await readGarmentLayers({ read: name => grf.read(name).catch(() => undefined), robes: Object.keys(equipment.robes), jobs: Object.keys(shown) })
   if (garmentLayers) equipment.garmentLayers = garmentLayers
+  const layerPriority = await readLayerPriority({ read: name => grf.read(name).catch(() => undefined) })
+  if (layerPriority) equipment.layerPriority = layerPriority
   const tables = { manifest: { generatedAt }, "items/index": index, jobs: shown, appearance: { hairStyles: readHairStyles([...grf.names()]), equipment } }
   for (const [chunk, entries] of Object.entries(chunks)) tables[`items/${chunk}`] = entries
   return tables

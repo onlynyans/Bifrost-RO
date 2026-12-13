@@ -5,7 +5,7 @@
 // parts, so the game's portrait code stays as the game needs it.
 import { parseAct } from "../../formats/act.mjs"
 import { parseSpr } from "../../formats/spr.mjs"
-import { garmentOnTop, layerOrder } from "../../render/actor.mjs"
+import { garmentOnTop, layerOrder, lookPriority } from "../../render/actor.mjs"
 import { lookPalettes, lookSprites } from "../../render/look.mjs"
 
 const sprites = new Map()
@@ -76,7 +76,7 @@ export async function drawLook(canvas, { assets, locale, look, direction = 0, cr
   // The garment's side, as the client decides it for this action, facing and frame (garmentOnTop).
   const act = sheets.body.act.actions[action * 8 + direction] ? action * 8 + direction : direction
   const robeOnTop = look.robe ? garmentOnTop(locale.garmentLayers, { robe: look.robe, sex: look.sex, job: look.job, act, frame: frame % Math.max(1, actionOf(sheets.body)?.frames.length ?? 1) }) : undefined
-  for (const part of robeOnTop === undefined ? layerOrder(direction) : layerOrder(direction, robeOnTop)) {
+  for (const part of layerOrder(direction, robeOnTop ?? undefined, lookPriority(locale.layerPriority, look, direction))) {
     if (bust && (part === "weapon" || part === "shield")) continue
     if (only && !only.includes(part)) continue
     const sheet = sheets[part]
