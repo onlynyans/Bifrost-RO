@@ -7,7 +7,7 @@
 // A patch folder holds data/... (the copied sprites and icons), the host's own names.json (server/patch/names.mjs)
 // and looks.json:
 //   { name, source, block, accessories: { view: "_sprite" }, robes: { view: folder }, icons: { itemId: resource },
-//     items: [rAthena item rows] }
+//     items: [rAthena item rows], palettes: [job names whose clothes colours it copies], paletteFiles: n }
 // server/patch/assets.mjs reads the files after the host's install, server/patch/locale.mjs adds the looks and
 // items to the English text tables, and server/patch/server.mjs hands the items to the game server. The rest of
 // Bifrost reaches patches only through those three.
@@ -22,6 +22,9 @@ const accessories = "\uc545\uc138\uc0ac\ub9ac"
 const robes = "\ub85c\ube0c"
 const sexes = ["\ub0a8", "\uc5ec"]
 const ui = "\uc720\uc800\uc778\ud130\ud398\uc774\uc2a4"
+// The clothes palette folder ("body"): a job's colours are data/palette/<body>/<its body sprite's file>_<n>.pal,
+// as client/render/look.mjs looks them up.
+const bodyPalettes = "\ubab8"
 
 // Each patch takes one block of ids, the nth patch the nth block: item ids from 100000 (far from Bifrost's own
 // items at 32101 and up and from the ids Gravity gives official items) and look ids from 30001 (far above the
@@ -149,19 +152,38 @@ function filesFor(look, names) {
 }
 
 /**
+ * The clothes palette stems ("<body sprite file>") of the jobs whose names contain one of `wanted` (case aside),
+ * from the host's job table (.bifrost/locale/en/jobs.json): "Royal Guard" takes every Royal Guard body, the
+ * gryphon and lion ones too.
+ */
+export function paletteStems(jobs, wanted) {
+  const stems = new Set()
+  const terms = wanted.map(term => term.trim().toLowerCase()).filter(Boolean)
+  for (const job of Object.values(jobs ?? {})) {
+    if (!terms.some(term => String(job.name ?? "").toLowerCase().includes(term))) continue
+    for (const body of Object.values(job.bodySprite ?? {})) if (typeof body === "string") stems.add(body.slice(body.lastIndexOf("/") + 1))
+  }
+  return stems
+}
+
+/**
  * Makes (or remakes) the patch `name` from the install at `from`. The host's own install (`host`, a folder) and
  * the host's other patches decide which looks are new. `renewal` is rAthena's Renewal equipment database (for
  * names), `taken` the item ids already used (rAthena's database and Bifrost's item table). A look the patch had
- * before keeps its look id and item id, so characters keep what they own.
+ * before keeps its look id and item id, so characters keep what they own. `palettes` names jobs whose clothes
+ * colours the patch copies where the host lacks them (`jobs` is the host's job table); without it a remake keeps the
+ * patch's earlier choice.
  */
-export async function makePatch({ root, name, from, host, renewal = [], taken = new Set(), log = () => {} }) {
+export async function makePatch({ root, name, from, host, renewal = [], taken = new Set(), palettes, jobs = {}, log = () => {} }) {
   if (!/^[a-z0-9][a-z0-9-]*$/.test(name)) throw new Error(`A patch name is lower-case letters, digits and dashes: ${name}`)
   const folder = path.join(patchRoot(root), name)
   const others = (await listPatches(root)).filter(patch => patch.name !== name)
   const previous = await readFile(path.join(folder, "looks.json"), "utf8").then(JSON.parse).catch(() => undefined)
 
   const hostAssets = await openAssets(host)
-  const have = looksIn(hostAssets.names())
+  const hostNames = [...hostAssets.names()]
+  const have = looksIn(hostNames)
+  const hostPalettes = new Set(hostNames.filter(file => file.startsWith(`data/palette/${bodyPalettes}/`)))
   await hostAssets.close()
   for (const patch of others) {
     for (const sprite of Object.values(patch.looks.accessories ?? {})) have.headgear.add(sprite.replace(/^_/, ""))
@@ -238,11 +260,27 @@ export async function makePatch({ root, name, from, host, renewal = [], taken = 
       if (icon) result.icons[id] = look.sprite
       result.items.push(costumeRow({ id, view, name: itemName, slots, patch: name, sprite: look.sprite }))
     }
+    // Clothes colours for the jobs asked for, where the host lacks them.
+    result.palettes = palettes ?? previous?.palettes ?? []
+    result.paletteFiles = 0
+    const stems = paletteStems(jobs, result.palettes)
+    if (result.palettes.length && !stems.size) log(`No job of this host is called ${result.palettes.join(" or ")}; no palettes copied.`)
+    for (const file of names) {
+      const match = new RegExp(`^data/palette/${bodyPalettes}/(.+)_\\d+\\.pal$`).exec(file)
+      if (!match || !stems.has(match[1]) || hostPalettes.has(file)) continue
+      const bytes = await source.read(file).catch(() => undefined)
+      if (!bytes) continue
+      const target = path.join(folder, ...file.split("/"))
+      await mkdir(path.dirname(target), { recursive: true })
+      await writeFile(target, bytes)
+      copied++
+      result.paletteFiles++
+    }
     // Written last: a patch without its looks.json is not read, so an interrupted run leaves nothing half-made.
     await mkdir(folder, { recursive: true })
     await writeFile(path.join(folder, "looks.json"), `${JSON.stringify(result, null, 1)}\n`)
     const named = applyNames(result, await readNames(folder))
-    return { folder, block, looks: looks.map(look => ({ ...look, name: named.items.find(item => item.Id === look.id)?.Name ?? look.name })), copied }
+    return { folder, block, palettes: result.palettes, paletteFiles: result.paletteFiles, looks: looks.map(look => ({ ...look, name: named.items.find(item => item.Id === look.id)?.Name ?? look.name })), copied }
   } finally {
     await source.close()
   }

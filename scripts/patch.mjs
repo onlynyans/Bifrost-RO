@@ -1,11 +1,14 @@
 // Makes a look patch (server/patch/make.mjs): the headgear and garment looks another Ragnarok install has and
 // this host's install lacks, offered as costumes after the next start.
 //
-//   node scripts/patch.mjs --from <folder> [--name <name>]     (npm run patch -- --from <folder>)
+//   node scripts/patch.mjs --from <folder> [--name <name>] [--palettes "Royal Guard,Assassin Cross"]
+//                                                               (npm run patch -- --from <folder>)
 //   node scripts/patch.mjs --list
 //
 // The name defaults to the folder's name ("RagnarokJP" is "ragnarokjp"). Making a patch again with the same name
-// keeps the ids of the looks it already had. Restart the host afterwards.
+// keeps the ids of the looks it already had. --palettes also copies the clothes colours of the jobs named (as the
+// host's job table names them) where the host lacks them; a remake without it keeps the earlier choice. Restart
+// the host afterwards.
 import { execFile } from "node:child_process"
 import { mkdtemp, readFile, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
@@ -55,13 +58,24 @@ async function renewalItems() {
   }
 }
 
+const wanted = flag("--palettes")?.split(",").map(job => job.trim()).filter(Boolean)
+// The host's job table, built at its last start, maps job names to the body sprites their palettes are named after.
+const jobs = await readFile(path.join(root, ".bifrost", "locale", "en", "jobs.json"), "utf8").then(JSON.parse).catch(() => undefined)
+if (wanted?.length && !jobs) {
+  console.error("--palettes needs the host's job table. Start the host once with npm start, then make the patch.")
+  process.exit(1)
+}
+
 console.log(`Making look patch "${name}" from ${from}…`)
 const result = await makePatch({
   root, name, from, host,
   renewal: await renewalItems(),
   taken: new Set((await takenItemIds(root)).keys()),
-  log: message => /Skipped|No readable/.test(message) && console.log(`  ${message}`),
+  palettes: wanted,
+  jobs: jobs ?? {},
+  log: message => /Skipped|No readable|No job/.test(message) && console.log(`  ${message}`),
 })
 const headgear = result.looks.filter(look => look.kind === "headgear").length
 console.log(`Found ${result.looks.length} looks this host lacks (${headgear} headgear, ${result.looks.length - headgear} garments) and copied ${result.copied} files into ${path.relative(root, result.folder)}.`)
 if (result.looks.length) console.log(`Their costumes are items ${Math.min(...result.looks.map(look => look.id))} to ${Math.max(...result.looks.map(look => look.id))}. Restart the host to use them.`)
+if (result.palettes.length) console.log(`Copied ${result.paletteFiles} clothes palettes for ${result.palettes.join(", ")}.`)

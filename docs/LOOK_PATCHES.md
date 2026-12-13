@@ -51,6 +51,18 @@ To change any of them, write a `names.json` in the patch's folder (`.bifrost/pat
 
 `slots` (`top`, `mid` or `low`) moves a headgear to other slots. The file names are in the patch's `looks.json`, under `looks`. Restart the host to use your names; making the patch again keeps the file. rAthena keeps at most 49 characters of a name, so longer names lose their bracket, then their end.
 
+## Clothes colours
+
+A patch can also bring a job's clothes colours (dye palettes) your install lacks. Name the jobs, as the host shows them, with `--palettes`:
+
+```powershell
+npm run patch -- --from C:/Gravity/RagnarokJP --name jro --palettes "Royal Guard"
+```
+
+Several jobs go in one list, separated by commas. A name matches every job that contains it, so "Royal Guard" also takes the gryphon and lion Royal Guards. Only colours your install doesn't have are copied. Making the patch again without `--palettes` keeps the jobs you chose before. A colour shows in the game only if rAthena's dye settings let a player pick it; the item previewer shows them all.
+
+The job names come from the host's job table, so start the host once before using `--palettes`.
+
 ## Where things live
 
 | Where | What |

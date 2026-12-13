@@ -137,3 +137,27 @@ test("names longer than rAthena keeps lose their bracket first, then their end",
   assert.equal(fitName("Costume Short Name (Red)"), "Costume Short Name (Red)")
   assert.equal(fitName(`Costume ${"x".repeat(60)}`).length, 49)
 })
+
+test("--palettes copies the named jobs' clothes colours the host lacks, and a remake keeps the choice", async t => {
+  const { directory, root, host } = await world(t)
+  const body = "몸"
+  const guard = "가드"
+  const jobs = {
+    4066: { id: 4066, name: "Royal Guard", bodySprite: { male: `x/y/${male}/${guard}_${male}`, female: `x/y/${female}/${guard}_${female}` } },
+    4: { id: 4, name: "Acolyte", bodySprite: { male: `x/y/${male}/acolyte_${male}` } },
+  }
+  await put(host, `data/palette/${body}/${guard}_${male}_1.pal`, "host")
+  const jro = path.join(directory, "jro")
+  await hat(jro, "a_hat")
+  for (const file of [`${guard}_${male}_1`, `${guard}_${male}_2`, `${guard}_${female}_2`, `acolyte_${male}_2`]) await put(jro, `data/palette/${body}/${file}.pal`, file)
+  const made = await makePatch({ root, name: "jro", from: jro, host, renewal, palettes: ["royal guard"], jobs })
+  assert.equal(made.paletteFiles, 2, "Royal Guard's colours 2, not the host's 1 or the Acolyte's")
+  const folder = path.join(root, ".bifrost", "patch", "jro")
+  assert.equal(String(await readFile(path.join(folder, "data", "palette", body, `${guard}_${female}_2.pal`))), `${guard}_${female}_2`)
+  const again = await makePatch({ root, name: "jro", from: jro, host, renewal, jobs })
+  assert.deepEqual([again.palettes, again.paletteFiles], [["royal guard"], 2])
+  const assets = await withPatches(await openAssets(host), [folder])
+  t.after(() => assets.close())
+  assert.equal(String(await assets.read(`data/palette/${body}/${guard}_${male}_2.pal`)), `${guard}_${male}_2`)
+  assert.equal(String(await assets.read(`data/palette/${body}/${guard}_${male}_1.pal`)), "host")
+})
