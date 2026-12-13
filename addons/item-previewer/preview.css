@@ -3,7 +3,7 @@
 
 html, body.previewer { overflow: auto; height: auto; min-height: 100%; background: var(--surface); }
 
-#preview { max-width: 1100px; margin: 0 auto; padding: 16px; font: 14px/1.4 system-ui, sans-serif; color: var(--text); }
+#preview { max-width: 1800px; margin: 0 auto; padding: 16px; font: 14px/1.4 system-ui, sans-serif; color: var(--text); }
 
 .preview-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .preview-head h1 { margin: 0; font-size: 20px; font-weight: 700; }
@@ -96,15 +96,29 @@ body.preview-full .preview-frame { flex: 1; aspect-ratio: auto; min-height: 0; }
    left to right (preview.mjs's treeGrid), which scrolls sideways when it is wider than the panel. */
 .preview-job-head { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
 .preview-job-options { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
-.preview-tree { flex: 0 0 100%; display: grid; grid-auto-columns: max-content; align-items: center; overflow-x: auto; padding-bottom: 4px; }
+.preview-tree { flex: 0 0 100%; display: grid; grid-auto-columns: max-content; overflow-x: auto; padding-bottom: 4px; }
+.preview-tree.across { align-items: center; }
+.preview-tree.down { justify-items: center; justify-content: start; }
 .preview-tree + .preview-tree { margin-top: 12px; }
-/* No gap between rows, so the lines joining a job to its branches run unbroken; the room comes from the padding. */
-.preview-tree-node { display: flex; gap: 4px; padding: 2px 0; }
+/* No gap between rows or columns, so the lines joining a job to its branches run unbroken; the room comes from the
+   padding. */
+.preview-tree-node { display: flex; gap: 4px; padding: 2px; }
 .preview-tree-node .preview-swatch { flex: none; }
-.preview-tree-link, .preview-tree-stub { position: relative; width: 24px; align-self: stretch; }
-.preview-tree-stub::before { content: ""; position: absolute; left: 0; width: 12px; top: 50%; border-top: 1px solid var(--muted); }
-.preview-tree-link::before { content: ""; position: absolute; left: 12px; right: 0; top: 50%; border-top: 1px solid var(--muted); }
-.preview-tree-link::after { content: ""; position: absolute; left: 12px; top: 0; bottom: 0; border-left: 1px solid var(--muted); }
-.preview-tree-link.first::after { top: 50%; }
-.preview-tree-link.last::after { bottom: 50%; }
+.preview-tree-link, .preview-tree-stub { position: relative; }
+.preview-tree-link::before, .preview-tree-link::after, .preview-tree-stub::before { content: ""; position: absolute; border: 0 solid var(--muted); }
+/* Left to right: the stub leaves the job's right side at its middle; each link runs down the side of the branches
+   and across to its job. */
+.across > .preview-tree-link, .across > .preview-tree-stub { width: 24px; align-self: stretch; }
+.across > .preview-tree-stub::before { left: 0; width: 12px; top: 50%; border-top-width: 1px; }
+.across > .preview-tree-link::before { left: 12px; right: 0; top: 50%; border-top-width: 1px; }
+.across > .preview-tree-link::after { left: 12px; top: 0; bottom: 0; border-left-width: 1px; }
+.across > .preview-tree-link.first::after { top: 50%; }
+.across > .preview-tree-link.last::after { bottom: 50%; }
+/* Top to bottom: the same lines turned a quarter, so they leave the job's bottom and run across above the branches. */
+.down > .preview-tree-link, .down > .preview-tree-stub { height: 24px; justify-self: stretch; }
+.down > .preview-tree-stub::before { top: 0; height: 12px; left: 50%; border-left-width: 1px; }
+.down > .preview-tree-link::before { top: 12px; bottom: 0; left: 50%; border-left-width: 1px; }
+.down > .preview-tree-link::after { top: 12px; left: 0; right: 0; border-top-width: 1px; }
+.down > .preview-tree-link.first::after { left: 50%; }
+.down > .preview-tree-link.last::after { right: 50%; }
 .preview-tree-link.only::after { display: none; }

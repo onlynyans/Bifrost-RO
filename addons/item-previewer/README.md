@@ -34,6 +34,7 @@ The game doesn't load anything from this folder. The page imports the game clien
 | --- | --- |
 | `index.html`, `preview.mjs`, `preview.css` | The page. |
 | `strings.mjs` | The page's own English text. |
+| `jobs.mjs` | The job picker: tabs by stage, and lines by first class drawn as trees, left to right or top to bottom. |
 | `catalogue.mjs` | Reads every item, headgear and garment look, and job from the host's text tables. |
 | `render.mjs` | Draws a look in any action, frame and facing. It's built on the game's own drawing helpers. |
 | `formats/` | Writers for APNG, GIF, WebP and ZIP. |

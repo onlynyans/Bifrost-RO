@@ -6,7 +6,7 @@ export const text = {
   loading: "Loading the game files…",
   noBody: "The game files have no sprite for this job.",
   sex: "Sex", male: "Male", female: "Female",
-  job: "Job", jobView: "Show jobs by", jobViews: { stage: "Stage", line: "First class" }, showMounts: "Show mounts", hair: "Hairstyle", hairColor: "Hair colour", clothesColor: "Clothes colour",
+  job: "Job", jobView: "Show jobs by", jobViews: { stage: "Stage", line: "First class" }, showMounts: "Show mounts", bothSexes: "Show both sexes", treeDirection: "Tree runs", treeDirections: { across: "Left to right", down: "Top to bottom" }, hair: "Hairstyle", hairColor: "Hair colour", clothesColor: "Clothes colour",
   action: "Action", direction: "Facing", turnLeft: "Turn left", turnRight: "Turn right",
   play: "Play", pause: "Pause", zoom: "Zoom",
   exportGif: "Export", exportFormat: "Format",
