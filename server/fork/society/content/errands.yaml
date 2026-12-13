@@ -156,6 +156,18 @@ cards:
             say: "Selling what I don't need at the Tool Dealer, then heading out again."
           - voices: [blunt]
             say: "Look, whatever I'm not using gets sold. I'm not carrying junk around {town} all day."
+          - voices: [precise]
+            say: "Off to the Tool Dealer with what I'm not using. HP and SP stop coming back once the bag's half full, so it goes first."
+          - voices: [gloomy]
+            say: "I'm selling what I don't use to the Tool Dealer, and it won't be much."
+          - voices: [mercenary]
+            say: "I'm off to the Tool Dealer, since anything unused is zeny sitting in my bag."
+          - voices: [cold-certain]
+            say: "I sell what I do not use before leaving, since a lighter bag recovers faster."
+          - voices: [arrogant]
+            say: "Carrying junk into a fight is a beginner's habit, so mine goes to the Tool Dealer first."
+          - voices: [mean]
+            say: "The Tool Dealer's getting my junk, and hunters dragging theirs into fights deserve the weight."
 
   # ---- To the Kafra, for storage ----
   # The storage run puts away the cards a bot found (server/bots/errands.mjs, storable). Only towns with a Kafra have
@@ -233,6 +245,20 @@ cards:
             say: "I'm going to storage. Anyone want to bet I'll be back in an hour with something I forgot to put away?"
           - voices: [gloomy]
             say: "The card I store today will be the one I need tomorrow."
+          - voices: [shy]
+            say: "A few things are going into storage, sorry, this won't take long. One more will come to mind the moment I leave, and going straight back is so embarrassing."
+          - voices: [precise]
+            say: "A few things are going into storage. I forget one about every other visit, so I'm checking the bag twice this time."
+          - voices: [blunt]
+            say: "Things are going into storage, and whatever I forgot will come to mind the second I walk off. It drives me mad."
+          - voices: [cold-certain]
+            say: "I check the bag once before storage, and then I do not come back."
+          - voices: [arrogant]
+            say: "Storage takes one visit when the bag is checked first, and most people need three."
+          - voices: [cutting]
+            say: "The one more thing always comes to mind just after storage closes, so I'm checking now."
+          - voices: [polite-contempt]
+            say: "A few things for storage, and one hopes not to recall another on the way out, as people do."
 
   - id: errand.storage.heavy
     tier: ambient
@@ -250,6 +276,18 @@ cards:
             say: "Anyone coming back out with me after I've been to the Kafra?"
           - voices: [cold-certain]
             say: "Anything I would hate to lose goes to the Kafra before I go back out."
+          - voices: [easy]
+            say: "My finds are going in storage first. Why carry anything that doesn't need carrying? The potions are heavy enough."
+          - voices: [precise]
+            say: "My finds go into storage before I head out. They weigh enough to matter, and I need the room for potions."
+          - voices: [mercenary]
+            say: "My finds go into storage, and I count each one's worth to the zeny first."
+          - voices: [arrogant]
+            say: "Finds belong in storage between hunts, which anyone carrying everything into a dungeon learns eventually."
+          - voices: [polite-contempt]
+            say: ["My finds are going into storage, where they will be safe and sound.", "It is such a comfort, having something worth storing at all."]
+          - voices: [mean]
+            say: "My finds go in storage, since hunters who carry everything are first to go overweight."
 
   - id: errand.storage.cards-safe
     tier: ambient
@@ -404,6 +442,22 @@ cards:
             say: "Saving with the Kafra. Finally, something in {town} that doesn't cost me anything."
           - voices: [polite-contempt]
             say: "Saving with the Kafra, since it costs nothing. One would think more people might manage it."
+          - voices: [caretaker]
+            say: "Saving with the Kafra comes first, and anyone else heading out should do the same. It's free, and it takes less time than the walk back does."
+          - voices: [devoted]
+            say: "I am going to save with the Kafra before I leave. If anything happens out there, I want to wake up close enough to go back for whoever was with me."
+          - voices: [gloomy]
+            say: "I'm saving with the Kafra, because it's free and I'm going to need it."
+          - voices: [mercenary]
+            say: "Saving is the one thing the Kafra doesn't charge for, so I use it every time."
+          - voices: [cold-certain]
+            say: ["I save with the Kafra before I leave, since it costs nothing.", "If I die out there, I wake up a short walk from the field."]
+          - voices: [arrogant]
+            say: "I save before every trip, which is more planning than many parties manage in a week."
+          - voices: [cutting]
+            say: "Saving is free and takes a second, yet people skip it and complain about the walk."
+          - voices: [mean]
+            say: "Saving's free, so anyone walking home from the wrong town only has themselves to blame."
 
   - id: errand.save.safe
     tier: ambient
@@ -610,3 +664,17 @@ cards:
             say: "I'm back sooner than most because I hunt faster, so I restock more often."
           - voices: [cutting]
             say: "Too many people go back out short of potions and then blame the monster."
+          - voices: [hearty]
+            say: "Back to drop off the loot and grab more potions, and then straight out again! The day's not over yet."
+          - voices: [eager]
+            say: "Just dropping off loot and getting more potions, and then it's right back out! It was going so well, and my spot might still be free!"
+          - voices: [verdict]
+            say: "...I drop my loot and buy potions, and then I go straight back out. Anyone who wants to come should be ready by then."
+          - voices: [gloomy]
+            say: "I'm buying potions, and then I'll go back out and drink them all."
+          - voices: [mercenary]
+            say: "I'm only dropping loot and buying potions, since every minute in town earns nothing."
+          - voices: [cold-certain]
+            say: ["I drop off my loot and buy potions, and I do not sit down.", "The field is still mine if I am back before anyone else arrives."]
+          - voices: [polite-contempt]
+            say: "I am only back to leave my loot and buy potions, since one hates to keep monsters waiting."

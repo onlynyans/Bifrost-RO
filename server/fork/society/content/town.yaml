@@ -84,6 +84,26 @@ cards:
             say: "I'm hunting {nearbyMonster} after this. Anyone who tags along had better keep up and keep quiet."
           - voices: [direct]
             say: "Anyone hunting {nearbyMonster} today? I'll come along if you have room."
+          - voices: [blunt]
+            say: "{nearbyMonster} near {town} is where I'm headed. Come if you want, but nobody's waiting around while people decide."
+          - voices: [proud]
+            say: "My hunt today is {nearbyMonster} near {town}. Company is welcome, provided it can keep up."
+          - voices: [caretaker]
+            say: "If you're going after {nearbyMonster} near {town} today, don't go on your own. Come with me, and bring more potions than you think you need."
+          - voices: [verdict]
+            say: "My hunt is {nearbyMonster} near {town}. Anyone may follow, but I don't slow down, and I don't go back."
+          - voices: [devoted]
+            say: "If anyone is going after {nearbyMonster} near {town} today, I will come. I will take the front, so you do not have to."
+          - voices: [grand]
+            say: "Today the fields near {town} will be rid of {nearbyMonster}, or at least of a great many! Anyone who wishes to share in it is welcome at my side."
+          - voices: [gloomy]
+            say: "I'm off to hunt {nearbyMonster} near {town}, and it'll take ages and drop nothing."
+          - voices: [cold-certain]
+            say: ["I hunt {nearbyMonster} near {town} next, and I keep a steady pace.", "Anyone who comes along keeps up with me, or turns back alone."]
+          - voices: [arrogant]
+            say: "{nearbyMonster} near {town} is easy hunting, though some manage to make it look hard."
+          - voices: [polite-contempt]
+            say: "I shall be hunting {nearbyMonster} near {town} shortly, a gentle sort of outing for anyone who likes their hunting quiet."
 
   - id: town.plans.after-this
     tier: ambient
@@ -222,6 +242,18 @@ cards:
             say: "The Kafra should give a discount instead of points. I'd actually use a discount."
           - voices: [indifferent]
             say: "Kafra points don't interest me. I've never looked at mine, and I'm not going to start."
+          - voices: [gloomy]
+            say: "The Kafra gives points for every fee, and mine probably aren't enough for anything."
+          - voices: [cold-certain]
+            say: "Kafra points come with every fee, and her head office in Al De Baran trades them."
+          - voices: [arrogant]
+            say: "The Kafra awards points for every fee, and few people ever ask what they are paying for."
+          - voices: [cutting]
+            say: "Kafra points pile up fastest for the hunters who open storage five times a trip."
+          - voices: [polite-contempt]
+            say: "The Kafra gives points for every storage visit, and at my rate I must be her dearest customer."
+          - voices: [mean]
+            say: "The Kafra hands out points with every fee, and I've never bothered asking what for."
 
   - id: town.trade.zeny-gone
     tier: ambient
@@ -241,6 +273,20 @@ cards:
             say: "When I count my zeny, there'll be less than I thought. There usually is."
           - voices: [cutting]
             say: "Most people short of zeny lost it at the refiner, not on potions."
+          - voices: [blunt]
+            say: "My zeny's short again. It's the potions, it's the potions every week, and I'm sick of pretending it's a mystery."
+          - voices: [precise]
+            say: "My zeny is down on last week's count, and I bought no gear. Potions and Kafra fees add up faster than I'd guessed."
+          - voices: [direct]
+            say: "My zeny's lower than I thought, and most of it went on potions."
+          - voices: [cold-certain]
+            say: "My zeny is lower than it was, so I hunt longer this week until it recovers."
+          - voices: [arrogant]
+            say: "Zeny does not vanish, it goes on potions that better hunting would not have needed."
+          - voices: [polite-contempt]
+            say: "My zeny has shrunk again, and potions, I am told, are a necessity rather than a hobby."
+          - voices: [mean]
+            say: "My zeny's short again, and only the Tool Dealer looks pleased about it."
 
   - id: town.trade.selling-loot
     tier: ambient
@@ -256,6 +302,22 @@ cards:
             say: "A Merchant who sells my loot with Overcharge gets a fair cut of the difference."
           - voices: [easy]
             say: "Paying a Merchant to sell my loot sounds perfect. Their Overcharge gets more, and I don't have to stand at the counter."
+          - voices: [proud]
+            say: "I do not haggle at shop counters. If a Merchant with Overcharge will sell my loot, I will pay a fair share of the difference."
+          - voices: [shy]
+            say: "Um, does anyone know a Merchant who'd sell my loot with Overcharge? We could share the difference. Asking them myself is the hard part."
+          - voices: [direct]
+            say: "A Merchant with Overcharge could sell my loot, and I'd split the difference."
+          - voices: [cold-certain]
+            say: "Overcharge gets about a quarter more for loot, so the Merchant who sells mine shares it."
+          - voices: [arrogant]
+            say: "Selling loot without Overcharge throws away nearly a quarter of the price, which some do daily."
+          - voices: [cutting]
+            say: "Shops pay a Merchant a quarter more for the same loot, yet everyone else sells their own."
+          - voices: [polite-contempt]
+            say: ["Standing at a shop counter haggling is not something I enjoy.", "A Merchant may sell my loot with Overcharge and keep a little for the trouble."]
+          - voices: [mean]
+            say: "Some Merchant can sell my loot with Overcharge, as long as it's one who can count."
 
   - id: town.trade.jellopy
     tier: ambient
@@ -271,6 +333,22 @@ cards:
             say: "I'm carrying {item:909} again. A shop pays three zeny each, so it's worth less than the time it takes to sell it."
           - voices: [gloomy]
             say: "I've still got {item:909}. I'll sell it for almost nothing next month."
+          - voices: [blunt]
+            say: "Three zeny each at a shop, and {item:909} goes in my bag anyway, like I'm an idiot."
+          - voices: [direct]
+            say: "There's {item:909} in my bag again, and three zeny each isn't worth the walk."
+          - voices: [sarcastic]
+            say: "More {item:909} at three zeny each, so I'll be rich by the time I'm reborn."
+          - voices: [indifferent]
+            say: "There's {item:909} in my bag, and it sells for three zeny, so it can wait."
+          - voices: [arrogant]
+            say: "{item:909} sells for three zeny, yet some stop mid-fight to pick it up."
+          - voices: [cutting]
+            say: "{item:909} sells for three zeny, and half the bags in any town are full of it."
+          - voices: [polite-contempt]
+            say: "I am carrying {item:909} again, worth three zeny each at any shop, which is about what it deserves."
+          - voices: [mean]
+            say: "My bag's full of {item:909} again, at three zeny each, and nobody's getting any of it."
 
   - id: town.trade.apples
     tier: ambient
@@ -284,6 +362,20 @@ cards:
           - "Next time I restock, I'm buying something other than {item:512}s. They're cheap, but I'm so tired of them."
           - voices: [hearty]
             say: "Who's hungry? I've got {item:512}s on me, and they taste better shared. Come and have one!"
+          - voices: [caretaker]
+            say: "There are {item:512}s in my bag, so anyone heading out hungry should say so, because hunting hungry always goes badly."
+          - voices: [direct]
+            say: "I bought too many {item:512}s again, so next time I'm buying something else."
+          - voices: [sarcastic]
+            say: ["Another bag of {item:512}s, how exciting.", "My ninth one should taste completely different from the first eight."]
+          - voices: [gloomy]
+            say: "It's {item:512}s again, and that's my whole week, and I'm tired of them already."
+          - voices: [indifferent]
+            say: "It's {item:512}s again, and food is food, so they'll do until the next restock."
+          - voices: [polite-contempt]
+            say: "{item:512}s again, which are cheap and heal a little, and that is the kindest thing one can say about them."
+          - voices: [mean]
+            say: "My bag's full of {item:512}s, and anyone calling them a meal has never hunted on them."
 
   # ---- Offers, only of what the bot carries ----
 
@@ -320,6 +412,22 @@ cards:
           - ["There's a {item:602} in my bag even in town, just in case.", "Not that I know what I think is going to happen to me in {town}."]
           - voices: [gloomy]
             say: "A {item:602} stays in my bag. Something will go wrong, and I'll need it."
+          - voices: [caretaker]
+            say: "There's a {item:602} in my bag even in town, and there should be one in yours. It weighs almost nothing, and saves a long walk."
+          - voices: [precise]
+            say: "The same {item:602} has been in my bag for a week, unused. It weighs almost nothing, so it stays."
+          - voices: [ominous]
+            say: "A {item:602} stays in my bag even in {town}. You never know who'll take a dislike to you!"
+          - voices: [direct]
+            say: "I keep a {item:602} even in town, though I've never needed one here."
+          - voices: [sarcastic]
+            say: ["Of course there's a {item:602} in my bag.", "{town} is very dangerous, as everyone knows, and I like to be ready."]
+          - voices: [cold-certain]
+            say: "A {item:602} goes everywhere with me, towns included, so I always have a way back."
+          - voices: [polite-contempt]
+            say: ["A {item:602} stays with me even in {town}, as a matter of habit.", "One would hate to be caught without a way home, even somewhere this pleasant."]
+          - voices: [mean]
+            say: "There's a {item:602} in my bag even in {town}, because I never trust a quiet town."
 
   - id: town.offer.fly-wings
     tier: ambient
@@ -333,6 +441,22 @@ cards:
           - "Does anyone else use a {item:601} the moment they get to a new field, just to see where they land? I can't seem to stop myself."
           - voices: [easy]
             say: "Anyone want a {item:601}? I've got spares. Walking is fine, but landing somewhere random and hoping it's close is much less work."
+          - voices: [eager]
+            say: "Does anyone else use a {item:601} the second they reach a new field? Seeing where I land is the best part! It's never where I'd pick."
+          - voices: [direct]
+            say: "A {item:601} is the fastest way to see what a new field holds."
+          - voices: [sarcastic]
+            say: "A {item:601} on arrival is my favourite habit, since landing in a mob says hello."
+          - voices: [gloomy]
+            say: "A {item:601} on a new field always lands me beside the worst thing there."
+          - voices: [arrogant]
+            say: "A {item:601} costs sixty zeny and saves a long walk, which many hunters still haven't noticed."
+          - voices: [cutting]
+            say: "The crowd at every field's entrance complains about the crowd, and a {item:601} costs sixty zeny."
+          - voices: [polite-contempt]
+            say: "A {item:601} on arrival shows a field properly, and I recommend it to anyone fond of surprises."
+          - voices: [mean]
+            say: "A {item:601} drops me somewhere random, and that's still better than walking behind slow people."
 
   - id: town.offer.berry
     tier: ambient
@@ -346,6 +470,22 @@ cards:
           - ["This {item:607} has been in my bag for ages.", "It's saved for an emergency, and somehow nothing ever seems to count as a big enough one."]
           - voices: [precise]
             say: "This {item:607} is for below a fifth of my HP with no Priest nearby. In all the time I've carried it, that hasn't happened once."
+          - voices: [direct]
+            say: "My {item:607} is for emergencies, and I haven't needed it yet."
+          - voices: [mercenary]
+            say: "A {item:607} is worth too much to drink, so no emergency has been big enough yet."
+          - voices: [sarcastic]
+            say: ["This {item:607} is saved for a real emergency.", "Nearly dying apparently doesn't count, since I'm still carrying it."]
+          - voices: [gloomy]
+            say: "This {item:607} is for emergencies, and it'll still be in my bag when I die."
+          - voices: [arrogant]
+            say: "A {item:607} is for the fight that matters, and wasting one on an ordinary hunt is careless."
+          - voices: [cutting]
+            say: "Everyone saves a {item:607} for an emergency, and most of them die with it still in the bag."
+          - voices: [polite-contempt]
+            say: "My {item:607} is saved for a real emergency, and nothing has quite been worth it yet, my own near-deaths included."
+          - voices: [mean]
+            say: "I'm saving my {item:607}, and anyone drinking theirs on a Poring field deserves to run out."
 
   # ---- Kafra, saving and getting around ----
 
@@ -368,6 +508,16 @@ cards:
             say: "I'm saving here before I head out. Anyone else need the Kafra?"
           - voices: [cold-certain]
             say: "I save here before I leave. If I fall out there, I wake up in {town}."
+          - voices: [blunt]
+            say: "Saving here is the obvious thing, and it slips my mind until the gate on every visit. It's getting embarrassing."
+          - voices: [arrogant]
+            say: "Saving in a town you never visit is careless, and {town} is the sensible place for it."
+          - voices: [cutting]
+            say: "A save point in a town you never visit means a long walk after every death."
+          - voices: [polite-contempt]
+            say: ["One really must save here, as often as one is in {town}.", "Remembering only on the way out is so very helpful, I find."]
+          - voices: [mean]
+            say: "Saving here would make sense, and I'd remember if the queue weren't always so slow."
 
   - id: town.kafra.list
     tier: ambient
@@ -385,6 +535,16 @@ cards:
             say: "I have never needed a list for the shops. I simply remember what I need."
           - voices: [mean]
             say: "I'm reading my list, so nobody talk to me until I'm finished with it."
+          - voices: [direct]
+            say: "My list is in storage again, so I'm going from memory."
+          - voices: [gloomy]
+            say: "A list is pointless, since it ends up in storage and I forget potions anyway."
+          - voices: [cold-certain]
+            say: "I write no lists, because I check the bag before I leave."
+          - voices: [cutting]
+            say: "A list left in storage is still more planning than half the parties in town do."
+          - voices: [polite-contempt]
+            say: ["My list for this hunt is safely in storage, as usual.", "The organised do this all the time, one hears, and I am in good company."]
 
   - id: town.kafra.storage-full
     tier: ambient
@@ -443,6 +603,24 @@ cards:
             say: "Is it just me, or does everyone in {town} walk past the same corner three times before they find the shop they want?"
           - voices: [sarcastic]
             say: "{town} is so easy to get around. The shop will be on the last street I try."
+          - voices: [shy]
+            say: "Sorry, does anyone know where the shop is in {town}? Walking in a circle seemed easier than asking, until now."
+          - voices: [blunt]
+            say: "Whoever laid out {town} didn't want anyone finding the shops. A circle is all I ever manage here."
+          - voices: [proud]
+            say: "I am not lost in {town}. I am learning where things are, and it is taking longer than I planned."
+          - voices: [direct]
+            say: "Nothing in {town} is where I expect it, so where's the shop?"
+          - voices: [gloomy]
+            say: "I get lost in {town} every visit, and the shop I want is always last."
+          - voices: [arrogant]
+            say: "{town} is badly laid out, and visitors circle it twice before finding a single shop."
+          - voices: [cutting]
+            say: "{town}'s streets all look alike, which is why even regulars walk past the shop twice."
+          - voices: [polite-contempt]
+            say: ["What an interesting way {town} is laid out, I must say.", "One sees every street twice before finding the shop, which is very thorough."]
+          - voices: [mean]
+            say: "Who built {town}? Finding one shop here takes a full lap of the town."
 
   # ---- Parties and people ----
 
@@ -460,6 +638,22 @@ cards:
             say: "Every Priest I've hunted with talked the whole way there. I'd rather go alone."
           - voices: [polite-contempt]
             say: "A Priest is welcome in any party, of course. Some even heal people who aren't their friends."
+          - voices: [proud]
+            say: "Most places I can manage without a Priest, but the hard ones get a Priest anyway. Being proud about it is how I'd end up walking back from my save point."
+          - voices: [verdict]
+            say: "A Priest comes with me anywhere hard. If no Priest will come, I wait and go another day."
+          - voices: [caretaker]
+            say: "If you're going anywhere hard today, take a Priest with you. Better to complain about sharing the loot than about the walk back from your save point."
+          - voices: [direct]
+            say: "Anywhere hard, I bring a Priest, because there's no reason to try without one."
+          - voices: [gloomy]
+            say: "A Priest comes with me anywhere hard, so at least someone can raise me afterwards."
+          - voices: [cold-certain]
+            say: ["I do not go anywhere hard without a Priest in the party.", "If none is free, I hunt somewhere easier until one is."]
+          - voices: [arrogant]
+            say: "Going somewhere hard without a Priest is poor planning, and I have watched it end badly."
+          - voices: [cutting]
+            say: "The people who say they don't need a Priest are the ones walking back from their save point."
 
   - id: town.people.waiting
     tier: ambient
@@ -477,6 +671,26 @@ cards:
             say: "Waiting for people is the easiest part of my day. Somebody else does the walking, and I just sit."
           - voices: [gentle]
             say: "Is anyone here waiting for their party to come back? I hope they all get back safely."
+          - voices: [blunt]
+            say: "Waiting in town for a party to come back is the worst part of the day. Getting hit out there beats sitting here."
+          - voices: [direct]
+            say: "Waiting for a party to come back is slow, and I'd rather be hunting."
+          - voices: [sarcastic]
+            say: "Waiting for a party to get back is thrilling, and I've counted every roof twice."
+          - voices: [gloomy]
+            say: "Waiting for a party takes forever, and half the time they come back in pieces."
+          - voices: [indifferent]
+            say: "Waiting for a party is slow, but that's fine, since there's nothing else to do."
+          - voices: [cold-certain]
+            say: "A late party has usually run short of potions, so I stock up before joining one."
+          - voices: [arrogant]
+            say: "Parties come back late because they plan the hunt and never the walk home."
+          - voices: [cutting]
+            say: "A party that left without counting its potions is usually the one that comes back early."
+          - voices: [polite-contempt]
+            say: ["Waiting for a party to return is restful, in its way.", "They did say an hour, bless them, and I believe them every time."]
+          - voices: [mean]
+            say: "Parties always come back blaming the monsters, never the person who pulled too many."
 
   - id: town.people.leaders
     tier: ambient
@@ -561,6 +775,18 @@ cards:
             say: "Damage decides the prize, not the last hit. Surely that is obvious."
           - voices: [courteous]
             say: "The MVP prize belongs to the top damage, and quite rightly. I'd be content just to help whoever earns it."
+          - voices: [blunt]
+            say: "Most damage gets the MVP prize, not the last hit. The next person who argues about it can go and read the tombstone."
+          - voices: [direct]
+            say: "The MVP prize goes to whoever did the most damage, not the last hit."
+          - voices: [gloomy]
+            say: "The MVP prize goes to whoever did the most damage, and that's never me."
+          - voices: [cold-certain]
+            say: "The MVP prize goes to the most damage, so I hit hard all fight."
+          - voices: [polite-contempt]
+            say: ["The MVP prize goes to the most damage, my dears, not the last hit.", "How often that needs saying, and how gracefully I keep saying it."]
+          - voices: [mean]
+            say: "The MVP prize goes to the most damage, so last-hitters can stop crying about it."
 
   - id: town.people.pets
     tier: ambient
@@ -601,6 +827,22 @@ cards:
             say: "I'll be reborn soon. The High Novice weeks will be miserable."
           - voices: [eager]
             say: "I can't wait to be reborn! Everyone says it's strange starting over as a High Novice, but I want to see what it's like for myself."
+          - voices: [proud]
+            say: "I will be reborn when I am ready, and not because people keep asking. Giving up every item and every zeny I carry is not a small thing."
+          - voices: [direct]
+            say: "Rebirth can wait, since nothing I carry comes along and I'm still using it."
+          - voices: [mercenary]
+            say: "Rebirth means arriving with no zeny, so first I need someone trustworthy to hold mine."
+          - voices: [sarcastic]
+            say: ["Sure, rebirth sounds wonderful, I can hardly wait.", "I just turn up with no items and no zeny and start again as a High Novice."]
+          - voices: [cold-certain]
+            say: "The Valkyrie takes nobody holding even one zeny, so I sort my storage before I go."
+          - voices: [arrogant]
+            say: "People who rush rebirth arrive as High Novices with nothing arranged, then complain."
+          - voices: [polite-contempt]
+            say: "People are eager to know when I shall be reborn, and they shall be the last to hear."
+          - voices: [mean]
+            say: "People rushing rebirth reach the Valkyrie with zeny on them and get sent back."
 
   - id: town.rebirth.done
     tier: ambient
@@ -617,6 +859,28 @@ cards:
             say: "My rebirth went exactly as planned, and I will not be discussing the High Novice days."
           - voices: [hearty]
             say: "Being reborn was great! I got to do all my training twice, and the second time I knew where the food was."
+          - voices: [blunt]
+            say: "Being a High Novice again was miserable. Every skill I wanted was one I didn't have yet."
+          - voices: [proud]
+            say: "Starting again as a High Novice, I reached this level a second time. Remember that before calling rebirth a shortcut."
+          - voices: [verdict]
+            say: "...Starting over as a High Novice was slow. I would not undo it."
+          - voices: [grand]
+            say: "From Novice to this level, twice! And I would do it a third time if the Valkyrie allowed it, though the second start was very slow, I admit."
+          - voices: [vain]
+            say: "Every level, twice, and I looked just as good the second time. Why does nobody ask about that part?"
+          - voices: [gloomy]
+            say: "Starting over as a High Novice was as slow as I feared, though worth it."
+          - voices: [indifferent]
+            say: "Rebirth was a while ago, and after the slow start it was the same as before."
+          - voices: [cold-certain]
+            say: "I levelled twice, and the second time was faster, because I knew where to hunt."
+          - voices: [cutting]
+            say: "People who call rebirth starting over forget that the second climb comes with a map of every field."
+          - voices: [polite-contempt]
+            say: "Starting again as a High Novice is humbling, one hears, though mostly I found it slow."
+          - voices: [mean]
+            say: "Every level twice, and the people asking how hard it was are in their first life."
 
   # ---- The War of Emperium, with its slots ----
 
@@ -659,6 +923,26 @@ cards:
             say: "The siege starts at {siege.hour} today, right? Does anyone know which castles are going to be the busiest?"
           - voices: [easy]
             say: "There's a siege at {siege.hour} today. I'll hear all about it tomorrow from people who went, which is the best way to enjoy one, if you ask me."
+          - voices: [blunt]
+            say: "War of Emperium at {siege.hour} today, and nobody will talk about anything else until it's over. Hunting sounds better."
+          - voices: [hearty]
+            say: "War of Emperium at {siege.hour} today! Watching is all I'm good for, but the whole town gets so busy beforehand, and I love it."
+          - voices: [direct]
+            say: "The War of Emperium starts at {siege.hour}, and I'm staying out of the castles."
+          - voices: [sarcastic]
+            say: ["War of Emperium at {siege.hour}, how exciting.", "Forty people explaining how they nearly won comes straight after it."]
+          - voices: [gloomy]
+            say: "War of Emperium at {siege.hour}, and it'll be chaos, and someone will ask me along."
+          - voices: [cold-certain]
+            say: ["The War of Emperium begins at {siege.hour}, and I will not be in a castle.", "I hunt while the fields are empty, and come back once it ends."]
+          - voices: [arrogant]
+            say: "The War of Emperium starts at {siege.hour}, and most guilds will lose their nerve within ten minutes."
+          - voices: [cutting]
+            say: "The War of Emperium starts at {siege.hour}, and the loudest about it will watch from town."
+          - voices: [polite-contempt]
+            say: "The War of Emperium begins at {siege.hour}, and how nice for the guilds to have something to shout about."
+          - voices: [mean]
+            say: "War of Emperium at {siege.hour}, so the loud ones will clear out of my hunting spots."
 
   - id: town.siege.on
     tier: contextual
@@ -674,6 +958,24 @@ cards:
           - "The siege is going on right now, isn't it? I thought about going, but hearing how it went sounds better than spending it lying on a castle floor."
           - voices: [ominous]
             say: "Ah, the siege must be going well. Somebody out there is having the worst day of their life, and I hope it's a guild I don't like."
+          - voices: [eager]
+            say: "The siege is happening right now, isn't it? Who's winning, does anyone know? Going to look would only put me in the way, wouldn't it?"
+          - voices: [direct]
+            say: "The siege is on now, and hearing about it afterwards is enough for me."
+          - voices: [sarcastic]
+            say: ["The siege is on, and I'm missing all of it.", "I'll just have to stand in a crowd being hit some other day."]
+          - voices: [gloomy]
+            say: "The siege is on, and I'd be at my save point in a minute."
+          - voices: [indifferent]
+            say: "There's a siege on right now, apparently, and I'll hear the result eventually."
+          - voices: [cold-certain]
+            say: "The siege is on without me, so the fields are mine until it ends."
+          - voices: [arrogant]
+            say: "Whoever lands the last plain hit on the Emperium takes the castle, since skills barely touch it."
+          - voices: [polite-contempt]
+            say: ["The siege is under way, one gathers, and very loud it sounds too.", "I do hope the guilds are enjoying themselves, since somebody ought to."]
+          - voices: [mean]
+            say: "The siege is on, so the fields are empty and nobody's in my way for once."
 
   - id: town.siege.yesterday
     tier: contextual
@@ -689,6 +991,24 @@ cards:
           - "Did anyone go to the siege yesterday? I keep hearing different stories about who ended up with which castle, and I can't tell who to believe."
           - voices: [sarcastic]
             say: "Everyone's side nearly won the siege yesterday. Amazing, how many guilds nearly won at once."
+          - voices: [teasing]
+            say: "Okay, who was actually at the siege yesterday? Every story has a different guild winning, so somebody's making theirs up, right?"
+          - voices: [direct]
+            say: "Who held the castles after yesterday? Three people have given me three answers."
+          - voices: [gloomy]
+            say: "Everyone has a different story about yesterday's siege, and none of them will be true."
+          - voices: [indifferent]
+            say: "People keep telling me about yesterday's siege, and the stories don't match anyway."
+          - voices: [cold-certain]
+            say: "The stories about yesterday's siege disagree, so I believe whichever guild holds the castle now."
+          - voices: [arrogant]
+            say: "The stories about yesterday's siege disagree because most of those telling them never saw the end."
+          - voices: [cutting]
+            say: "Yesterday's siege has three winners so far, depending on whose guild is telling it."
+          - voices: [polite-contempt]
+            say: "How nice that everyone has a story about yesterday's siege, and what a pity none of them agree."
+          - voices: [mean]
+            say: "Everyone's got a story about yesterday's siege, and most were dead for the part they describe."
 
   - id: town.siege.last
     tier: ambient
@@ -748,6 +1068,26 @@ cards:
             say: "That quest is done. I'm not doing another one today."
           - voices: [precise]
             say: "That's one quest handed in. If the next one pays less than the potions it costs me, I'm skipping it."
+          - voices: [blunt]
+            say: "That quest is finally handed in. It had me running back and forth for far too long, and another one today is out of the question."
+          - voices: [hearty]
+            say: "Quest handed in! That calls for a proper meal before the next one even gets a look."
+          - voices: [verdict]
+            say: "The quest is done. It took longer than it was worth, and I won't take that one again."
+          - voices: [grand]
+            say: "The quest is handed in, exactly as I promised it would be! One hour of rest, and then I am ready for the next person who needs me."
+          - voices: [shy]
+            say: "That quest is handed in, I think. Being sure I've done something wrong is a habit of mine, and then it turns out fine."
+          - voices: [direct]
+            say: "The quest's handed in, so I'll rest a little before the next one."
+          - voices: [gloomy]
+            say: "That quest is handed in, and the next one will be longer and pay less."
+          - voices: [cold-certain]
+            say: "The quest is handed in, so I restock now and start the next one after."
+          - voices: [polite-contempt]
+            say: ["That quest is handed in at last, and what a privilege it was.", "Running errands across the world for a stranger does build character, I am told."]
+          - voices: [mean]
+            say: "Quest handed in, and the people who post these could fetch their own trinkets."
 
   - id: town.recent.first-visit
     tier: contextual
@@ -764,6 +1104,28 @@ cards:
             say: "It's my first time in {town}! Where should I go first? Is there anything here I absolutely have to see?"
           - voices: [shy]
             say: "Um, sorry, I've never been to {town} before. Could someone tell me which way the shops are? I'll go, I just don't want to get lost."
+          - voices: [courteous]
+            say: "Excuse me, this is my first visit to {town}. Would someone be kind enough to tell me where the shops are?"
+          - voices: [proud]
+            say: "This is my first time in {town}. I will find my own way round, though I would not refuse directions to the shops."
+          - voices: [vain]
+            say: "So this is {town}! Nobody here knows who I am yet, but that won't last. Where do people go to be seen around here?"
+          - voices: [caretaker]
+            say: "It's my first time in {town}, so I'm learning where the shops are before I go anywhere. Anyone else who's new should do the same before wandering off."
+          - voices: [blunt]
+            say: "First time in {town}, and nothing's where it should be. Somebody point me at a shop."
+          - voices: [direct]
+            say: "This is my first time in {town}, so where are the shops?"
+          - voices: [gloomy]
+            say: "It's my first time in {town}, and being lost will take up most of it."
+          - voices: [indifferent]
+            say: "First time in {town}, so I'll walk round and work things out as I go."
+          - voices: [cold-certain]
+            say: ["This is my first time in {town}, so I walk every street once.", "After that, I will know where everything is, and I will not ask again."]
+          - voices: [polite-contempt]
+            say: "My first visit to {town}, and how charming it is, if someone would kindly point out a shop."
+          - voices: [mean]
+            say: "First time in {town}, so where's the shop, and nobody tell me I can't miss it."
 
   - id: town.recent.traded
     tier: contextual
@@ -798,6 +1160,22 @@ cards:
             say: "Sitting down was the best idea I've had all day. Nobody's asked me to go anywhere, so I'm staying put for another hour at least."
           - voices: [gloomy]
             say: "I'll get up soon and go back out. It won't go well."
+          - voices: [shy]
+            say: "Um, I only meant to sit for a minute, and now my legs have gone to sleep and I'm too embarrassed to stand up and wobble."
+          - voices: [blunt]
+            say: "One minute, I said, and I'm still on the ground. My legs can complain all they like, they're getting up after this."
+          - voices: [direct]
+            say: "I've sat too long, and I'll get up once my SP is full."
+          - voices: [sarcastic]
+            say: ["One minute's rest, I told myself, a while ago now.", "My legs are clearly very grateful, since they've stopped working."]
+          - voices: [indifferent]
+            say: "It's been a while down here, and I'll get up once there's a reason to."
+          - voices: [cold-certain]
+            say: "I sit until my SP is full and then stand, since sitting longer wastes time."
+          - voices: [polite-contempt]
+            say: ["I sat down for a minute some while ago, and I am still here.", "I shall rise shortly, once I have found the energy to do it gracefully."]
+          - voices: [mean]
+            say: "I'm sitting because I'm tired, and hunters who never sit down die first."
 
   - id: town.sitting.watching
     tier: ambient
@@ -813,6 +1191,24 @@ cards:
             say: "Does anyone else sit here guessing where people are headed from how fast they walk? Go on, I can't be the only one."
           - voices: [ominous]
             say: "People do walk past very quickly when you sit still and smile at them. I'm only resting, of course, but I don't mind the room."
+          - voices: [gentle]
+            say: "The same few people keep going past, and it's hard not to wonder how their days are going. That isn't rude, is it?"
+          - voices: [verdict]
+            say: "...Sit here long enough and you learn who hunts and who only talks. I don't say which is which."
+          - voices: [direct]
+            say: "Sit in {town} long enough and you start seeing the same faces."
+          - voices: [gloomy]
+            say: "I recognise half the people in {town} by now, and none of them recognise me."
+          - voices: [indifferent]
+            say: "The same people keep walking past me, and I don't know any of them."
+          - voices: [cold-certain]
+            say: "The same faces pass this spot each day, and I know them without their names."
+          - voices: [arrogant]
+            say: "From where I sit I could give better directions than {town}'s guide, though nobody asks."
+          - voices: [polite-contempt]
+            say: "One sees the same faces go by from here, and I like to imagine they are all off somewhere important."
+          - voices: [mean]
+            say: "I've sat here long enough to know every shop in {town}, and nobody's asked."
 
   - id: town.town.busy-day
     tier: ambient
@@ -830,6 +1226,24 @@ cards:
             say: "There's one thing I need in {town}. After that, I'm leaving."
           - voices: [sarcastic]
             say: "Just one quick errand in {town} today, then I'm off. What could possibly keep me here?"
+          - voices: [easy]
+            say: "One errand in {town}, and I'm still here. If the errands keep coming, there's never a reason to walk back out, so no complaints from me."
+          - voices: [blunt]
+            say: "One errand, that's all {town} was meant to be, and more keep coming to mind. It's my own fault for never writing anything down."
+          - voices: [direct]
+            say: "One errand brought me to {town}, and three more have turned up since."
+          - voices: [gloomy]
+            say: "One errand in {town} always turns into five, and the sixth comes to mind outside."
+          - voices: [cold-certain]
+            say: ["One errand brought me here, and I am finishing the rest while I am in town.", "That way I do not need to come back for them tomorrow."]
+          - voices: [arrogant]
+            say: "One errand in {town} becomes five for anyone who does not write things down."
+          - voices: [cutting]
+            say: "Nobody comes to {town} for one errand, whatever they tell themselves at the gate."
+          - voices: [polite-contempt]
+            say: ["I came to {town} for one errand, and I have thought of four more since.", "How convenient that the town has everything I keep forgetting."]
+          - voices: [mean]
+            say: "One errand in {town}, and an hour later I'm still here running round after more."
 
   - id: town.town.favourite
     tier: ambient
@@ -866,6 +1280,26 @@ cards:
             say: "I'm back in {town}. It's as good as anywhere else."
           - voices: [gloomy]
             say: "I'll head out soon, and I'll be back in {town} sooner than I'd like."
+          - voices: [hearty]
+            say: "Ah, {town}! The food's where I left it, the shops are where I left them, and no map needed for either. It's good to be back!"
+          - voices: [grand]
+            say: "I have returned to {town}, where I know every street and every shop! If anyone here needs directions, they need only ask me."
+          - voices: [vain]
+            say: "Back in {town}, and nobody's said welcome back yet. Knowing where everything is ought to count for something. The least {town} could do is notice!"
+          - voices: [shy]
+            say: "Oh, it's nice to be back in {town}. Everything's where I remember, so, um, there's nobody I have to ask."
+          - voices: [gentle]
+            say: "It's nice to be back in {town}. Maybe that sounds silly, but a place where I know my way is calming."
+          - voices: [blunt]
+            say: "Good, {town} again. At least here nobody has to tell me where anything is."
+          - voices: [direct]
+            say: "It's good to be back in {town}, where I know where everything is."
+          - voices: [cold-certain]
+            say: "I am back in {town}, where my errands take half the time they take elsewhere."
+          - voices: [polite-contempt]
+            say: "How pleasant to be back in {town}, where I know every street and need ask nobody for directions."
+          - voices: [mean]
+            say: "Back in {town}, and at least here no stranger has to tell me where anything is."
 
   - id: town.town.directions
     tier: ambient
@@ -928,6 +1362,22 @@ cards:
             say: "I don't care about taste. I buy whichever potion heals the most per zeny."
           - voices: [cutting]
             say: "Nobody drinks {item:501}s for the taste. They drink them because they can't afford better."
+          - voices: [hearty]
+            say: "{item:501}s for me! They heal less than the fancy ones, but they taste like something, and I could drink them all day!"
+          - voices: [blunt]
+            say: "{item:501}s taste better than the expensive ones, and what they heal doesn't bother me. I'm the one drinking them all day."
+          - voices: [direct]
+            say: "{item:501}s taste best, so I buy them even though they heal less."
+          - voices: [gloomy]
+            say: "{item:501}s taste the best and heal the least, so naturally they're my favourite."
+          - voices: [cold-certain]
+            say: "{item:501}s heal little, so I carry more of them than most hunters do."
+          - voices: [arrogant]
+            say: "{item:501}s taste better than the costly ones, which anyone drinking by price alone never notices."
+          - voices: [polite-contempt]
+            say: "{item:501}s taste far better than the expensive ones, which heal more and taste considerably worse for it."
+          - voices: [mean]
+            say: "{item:501}s taste better, and anyone paying more for worse-tasting ones is welcome to."
 
   # ---- Little habits and opinions ----
 
@@ -947,6 +1397,20 @@ cards:
             say: "Every {item:601} I use drops me next to something nasty."
           - voices: [sarcastic]
             say: "I love how a {item:601} picks the worst spot on the map every single time."
+          - voices: [blunt]
+            say: "Every {item:601} drops me somewhere worse than where I was. I buy them because walking is slower, not because they're any good."
+          - voices: [direct]
+            say: "A {item:601} never puts me where I want, but it's still quicker than walking."
+          - voices: [cold-certain]
+            say: "A {item:601} sets me down at random, so on a bad spot I use another."
+          - voices: [arrogant]
+            say: "A {item:601} lands at random, and I carry two, which most hunters never think to do."
+          - voices: [cutting]
+            say: "Calling a {item:601} unlucky is easier than admitting you used it beside a crowd."
+          - voices: [polite-contempt]
+            say: "A {item:601} has never once set me down anywhere pleasant, and one has to admire such consistency."
+          - voices: [mean]
+            say: "My {item:601}s find the worst spot on the map, and luckier people can keep quiet."
 
   - id: town.habit.card-hunt
     tier: ambient
@@ -985,6 +1449,22 @@ cards:
             say: "Keeping a first weapon for luck is sweet, I suppose. I prefer weapons that work."
           - voices: [cutting]
             say: "I still keep my first weapon in storage, and it has never been worth the space."
+          - voices: [gentle]
+            say: "It's sweet, I think, that people keep their first weapon in storage for years. Mine is still there too, I'm afraid."
+          - voices: [blunt]
+            say: "My first weapon's still in storage, and it's useless. Keeping it makes no sense, and I'm keeping it anyway."
+          - voices: [proud]
+            say: "My first weapon has stayed in storage, and no apology is owed for that. My first levels came from it, which is reason enough."
+          - voices: [direct]
+            say: "My first weapon is still in storage, though I haven't used it in years."
+          - voices: [gloomy]
+            say: "My first weapon's been in storage for years, never used and never sold."
+          - voices: [cold-certain]
+            say: "My first weapon has stayed in storage since my first job change, and it stays there."
+          - voices: [polite-contempt]
+            say: "My first weapon is still in storage, which says something unflattering about my judgement or my storage."
+          - voices: [mean]
+            say: "My first weapon's junk, and it stays in storage because I want it there."
 
   - id: town.habit.potion-count
     tier: ambient
@@ -1038,6 +1518,30 @@ cards:
             say: "People keep telling me to go hunting early when it's quiet. Sleeping in sounds better to me, and the monsters will still be there later."
           - voices: [direct]
             say: "Hunting early suits me. It feels quieter out there."
+          - voices: [hearty]
+            say: "Out ahead of the crowd, that's me! The fields are quiet, and the first fight always gives me an appetite."
+          - voices: [precise]
+            say: "Leaving town before the parties gather gives me a stretch of quiet fields before the first one shows up."
+          - voices: [verdict]
+            say: "...I go out ahead of the others. Hunting goes better when nobody is watching how I do it."
+          - voices: [caretaker]
+            say: "If you want quiet fields, leave town ahead of the crowd, but eat before you go. You won't hunt well on an empty stomach, however empty the field is."
+          - voices: [shy]
+            say: "Going out ahead of everyone suits me. It isn't that people bother me, hunting is just, um, easier when nobody's watching."
+          - voices: [blunt]
+            say: "I go out ahead of the crowd, before the fields fill up with people standing on my monsters."
+          - voices: [gloomy]
+            say: "Even when I go out ahead of everyone, something gets to the good spot first."
+          - voices: [cold-certain]
+            say: "I leave town before the parties gather, so the fields are quiet when I hunt."
+          - voices: [arrogant]
+            say: "The best spots go to whoever leaves first, while the slow ones are still at the Kafra."
+          - voices: [cutting]
+            say: "Every field is crowded for anyone who leaves town at the same time as everybody else."
+          - voices: [polite-contempt]
+            say: "The fields are lovely when one goes out ahead of the others, whose absence is half the charm."
+          - voices: [mean]
+            say: "I go out before the fields fill with people who can't find their own monsters."
 
   - id: town.habit.remembering
     tier: ambient
@@ -1074,6 +1578,24 @@ cards:
             say: "I'll buy {item:505}s under five thousand from anyone, and I won't ask where they came from."
           - voices: [sarcastic]
             say: "Great, {item:505}s still cost five thousand each. I was worried I'd have money left over."
+          - voices: [blunt]
+            say: "Five thousand zeny for one {item:505} at the market, and I keep paying it. It's robbery, and I'm the idiot who keeps coming back."
+          - voices: [precise]
+            say: "At five thousand zeny a {item:505}, ten of them is fifty thousand. I work out how many I can afford before anything else."
+          - voices: [direct]
+            say: "{item:505}s cost five thousand each, but I need the SP, so I pay."
+          - voices: [gloomy]
+            say: "Five thousand zeny a {item:505}, and ten of them will go on one bad pull."
+          - voices: [cold-certain]
+            say: "A {item:505} costs five thousand zeny, so I sit to recover SP whenever I can."
+          - voices: [arrogant]
+            say: "A {item:505} costs five thousand zeny, and anyone who drinks them that freely should learn to sit."
+          - voices: [cutting]
+            say: "Five thousand zeny for a {item:505}, and the loudest complainers drink them standing in town."
+          - voices: [polite-contempt]
+            say: "Five thousand zeny for a {item:505}, and how generous of the sellers to let us buy several."
+          - voices: [mean]
+            say: "Five thousand zeny for a {item:505}, and Wizards drinking ten a pull deserve to be poor."
 
   - id: town.habit.wrong-way
     tier: ambient
@@ -1091,6 +1613,20 @@ cards:
             say: "Don't follow me out of town. I'm not sure I'm going the right way."
           - voices: [direct]
             say: "Which exit goes to the fields? I keep taking the wrong one."
+          - voices: [shy]
+            say: "Um, leaving {town} by the wrong side happens to me a lot. Turning round where people can see is too embarrassing, so I keep walking for a bit."
+          - voices: [blunt]
+            say: "I leave {town} by the wrong side about half the time. Nobody needs to tell me it's easy, I know it's easy."
+          - voices: [sarcastic]
+            say: "Leaving {town} by the wrong side is my great hobby, and the wrong fields are lovely."
+          - voices: [gloomy]
+            say: "I'll leave {town} by the wrong side again, as I do most times."
+          - voices: [cutting]
+            say: "Locals leave {town} by the wrong side too, and simply pretend they meant to."
+          - voices: [polite-contempt]
+            say: ["Leaving {town} by the wrong side is a talent of mine, I admit.", "The fields out there are lovely, if one wanted them."]
+          - voices: [mean]
+            say: "{town} is a stupid town to leave, and I pick the wrong side half the time."
 
   - id: town.town.calling-out
     tier: ambient
