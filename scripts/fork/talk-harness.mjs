@@ -392,9 +392,25 @@ export async function runHarness({ bots = 600, hours = 2, seed = 1, areaSize = 1
     const started = process.hrtime.bigint()
     chooseCard(content, "idle", moment)
     stats.timings.push(Number(process.hrtime.bigint() - started) / 1000)
-    // Finding the asker for each card that can be asked about, with this bot as its speaker: once as the director
-    // asks (it stops at the first bot that fits), and once with every bot near refused at the last step, which is
-    // the most the search can cost: 8 bots looked at closely.
+  }
+  /**
+   * Times finding the asker (asked.mjs) for a bot near a listener, as the speaker of a few cards that can be asked
+   * about: once as the director asks (it stops at the first bot that fits), and once with every bot near refused at
+   * the last step, which is the most the search can cost: 8 bots looked at closely.
+   *
+   * It runs on ticks of its own, never beside the choosing probe, and on a few cards a time, never all of them. When
+   * it ran right after each timed choice, over every such card, the next choice was timed on a processor that had
+   * just done hundreds of other searches: with 65 cards carrying lead-ins that read as choosing being a fifth slower
+   * (28 us against 22), though choosing had not changed and never reads a lead-in (the lead's report, 2026-12-13).
+   * @param {Listener} listener
+   */
+  const probeAsking = listener => {
+    if (!askable.length) return
+    const local = (byMap.get(listener.map) ?? []).filter(member => cells(member.at, listener) <= hearing)
+    const member = local[Math.floor(askRandom() * local.length)]
+    if (!member) return
+    const facts = speakerFacts(viewOf(member), wallStart + now)
+    const moment = { fill: { town: member.map, cast: { a: member.name }, names: madeUpNames, siege: state.siege, features: content.places.towns.get(member.map)?.featureIds, voices: { a: voicesOf(facts) } } }
     const around = byMap.get(listener.map) ?? []
     const search = (/** @type {boolean} */ worst) => ({
       speaker: member, own: moment.fill.voices.a, speakers: around, playUnreviewed: true, random: askRandom,
@@ -404,7 +420,8 @@ export async function runHarness({ bots = 600, hours = 2, seed = 1, areaSize = 1
       fillFor: (/** @type {Member} */ other, /** @type {import("../../server/fork/society/facts.mjs").Facts} */ asker) => ({ ...moment.fill, cast: { a: member.name, b: other.name }, voices: { a: moment.fill.voices.a, b: voicesOf(asker) } }),
       accept: () => !worst,
     })
-    for (const card of askable) {
+    for (let turn = 0; turn < Math.min(askedProbed, askable.length); turn++) {
+      const card = askable[Math.floor(askRandom() * askable.length)]
       for (const worst of [false, true]) {
         const from = process.hrtime.bigint()
         findAsker(card, search(worst))
@@ -412,8 +429,9 @@ export async function runHarness({ bots = 600, hours = 2, seed = 1, areaSize = 1
       }
     }
   }
-  /** The cards that can be asked about. */
+  /** The cards that can be asked about, and how many of them one probe of the search takes. */
   const askable = [...content.cards.values()].filter(card => card.asked && !card.retired)
+  const askedProbed = 3
 
   /** @type {Map<string, number>} */
   const mapNext = new Map()
@@ -439,6 +457,7 @@ export async function runHarness({ bots = 600, hours = 2, seed = 1, areaSize = 1
         }
       }
       if (target % 20000 === 0) probe(listener)
+      else if (target % 20000 === 10000) probeAsking(listener)
     }
     if (!restarted && now >= end / 2) {
       const saved = JSON.stringify(memory.toJSON())

@@ -5,8 +5,11 @@
 // chosen) is for tuning, and phase 1e's lines meet the depth. It never reads .bifrost, which holds every bot's
 // password.
 import assert from "node:assert/strict"
+import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
+import os from "node:os"
 import path from "node:path"
 import test from "node:test"
+import { parse, stringify } from "yaml"
 import { contentDir, loadContent } from "../society/cards.mjs"
 import { formatReport, runHarness } from "../../../scripts/fork/talk-harness.mjs"
 import { crowdOf, outOfPlace, outsideBifrost, rawSheets, spots } from "../../../scripts/fork/talk-crowd.mjs"
@@ -75,6 +78,34 @@ test("lines that are asked about: none out of place, few cut off, and finding th
   assert.match(formatReport(report), /Lines asked about: \d+ tried, \d+ started/)
   const off = await runHarness({ bots: 800, hours: 1, seed: 1, areaSize: 24, askedShare: 0 })
   assert.deepEqual([off.asked.tried, off.asked.started], [0, 0], "at 0 nothing is asked about")
+})
+
+test("choosing a card is timed the same with lead-ins on hundreds of cards: the search for the asker is probed apart from it", async () => {
+  // The written content with a lead-in put on every solo line that any bot may say. With 62 cards carrying lead-ins
+  // the choosing probe once read a fifth slower (107 us against this test's ceiling of 100 in a full run), because the
+  // asker probe ran over every such card right before each timed choice; choosing itself never reads a lead-in.
+  const folder = mkdtempSync(path.join(os.tmpdir(), "bifrost-asked-"))
+  let added = 0
+  for (const name of readdirSync(contentDir).filter(file => file.endsWith(".yaml") && file !== "held.yaml")) {
+    const data = parse(readFileSync(path.join(contentDir, name), "utf8"))
+    for (const card of data.cards ?? []) {
+      const pinned = Object.keys(card.cast?.a ?? {}).some(fact => fact === "speaker.family" || fact === "speaker.job")
+      if (card.moment !== "idle" || card.retired || card.asked || pinned) continue
+      card.asked = { read: "r00000000", leads: [{ id: "probe", reviewed: false, say: [{ neutral: true, say: "What do you make of that, then?" }] }] }
+      added++
+    }
+    writeFileSync(path.join(folder, name), stringify(data))
+  }
+  assert.ok(added >= 300, `${added} cards given a lead-in`)
+  const plain = await runHarness({ bots: 400, hours: 2, seed: 1 })
+  const asked = await runHarness({ bots: 400, hours: 2, seed: 1, contentDir: folder })
+  assert.deepEqual([asked.outOfPlace, asked.repeats], [[], []])
+  assert.ok(asked.asked.started >= 20 && asked.asked.started > plain.asked.started, `${asked.asked.started} lines asked about, against ${plain.asked.started} with the content as written`)
+  assert.ok(asked.asked.finding.calls > 500 && asked.asked.finding.calls <= 3 * 6 * 360, "the search is probed on a few cards a time, however many carry lead-ins")
+  // The same ceiling as the short run above, with the lead-ins present; and close to the run without them. Other
+  // work on the machine only adds time, so the comparison is loose: half as slow again would be a real change.
+  assert.ok(asked.choosing.quietMedianMicros < 100, `${asked.choosing.quietMedianMicros.toFixed(1)} us a typical choice with lead-ins on ${added} cards; the ceiling is 100 us`)
+  assert.ok(asked.choosing.quietMedianMicros < 1.5 * plain.choosing.quietMedianMicros + 5, `${asked.choosing.quietMedianMicros.toFixed(1)} us with the lead-ins against ${plain.choosing.quietMedianMicros.toFixed(1)} us without`)
 })
 
 test("a player who heard a card walks up between its lead-in and its answer: the stage ends the moment, and the harness would see the repeat if it didn't", async () => {
