@@ -86,6 +86,3 @@ export function layerState(live) {
 export function settingsApplied(live) {
   return live.process.running && settingNames.every(name => live.saved.settings[name] === live.state.settings?.[name])
 }
-
-/** The bots say this of the settings file until they run a version that reads the struck list. */
-export const struckUnread = "unknown setting struck"
