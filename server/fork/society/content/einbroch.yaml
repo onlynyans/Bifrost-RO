@@ -146,7 +146,7 @@ cards:
     beats:
       - who: a
         say:
-          - "Does anyone know what they do in the laboratory in the south-west corner? There are soldiers standing outside it, and nobody in town seems willing to say."
+          - "Does anyone know what they do in the laboratory in the south-west corner? There are soldiers standing outside it, but nobody in town seems willing to say."
           - voices: [eager]
             say: "Have you seen the soldiers outside the laboratory in the south-west? What are they guarding? Do they ever let anyone in? I really want to know now!"
           - voices: [ominous]
@@ -244,7 +244,7 @@ cards:
           - voices: [cutting]
             say: "Most Blacksmiths hunting {monster:1613}s for ore have lost their weapon to one at least once."
           - voices: [mercenary]
-            say: "Iron Ore from {monster:1613}s isn't worth the time a stripped weapon costs me."
+            say: "Iron Ore from {monster:1613}s isn't worth the time I lose to a stripped weapon."
           - voices: [gloomy]
             say: "Some {monster:1613} past the north gate will strip my weapon, probably within the hour."
           - voices: [cold-certain]
@@ -524,7 +524,7 @@ cards:
         say:
           - "The peddler east of the Kafra sells plain arrows and no other kind, so I bring anything better with me before I come to Einbroch."
           - voices: [verdict]
-            say: "...The peddler here sells nothing better than plain arrows. That is enough for the fields north of town, and not for much more."
+            say: "...The peddler here sells nothing better than plain arrows. That is enough for the fields north of town, but not for much more."
           - voices: [direct]
             say: "The peddler's arrows are all plain ones, which is fine for a short hunt."
           - voices: [mean]
@@ -622,7 +622,7 @@ cards:
       - who: b
         wait: 3
         say:
-          - "Sure, but I'm paying the twenty, because I want the Apple. Lead the way."
+          - "Sure, but I'm paying the twenty, since I want the Apple. Lead the way."
           - voices: [easy]
             say: "If the guide takes us straight up without any stairs, then yes, I'm in. I don't climb anything on a day off."
           - voices: [shy]
@@ -667,7 +667,7 @@ cards:
           - voices: [mean]
             say: "The same {monster:1613}s everyone else is hunting. Did you think you'd have it to yourself?"
           - voices: [mercenary]
-            say: "Plenty to kill, and not much that sells. Hunt somewhere else if it's zeny you want."
+            say: "Plenty to kill, but not much that sells. Hunt somewhere else if it's zeny you want."
       - who: a
         wait: 3
         say:

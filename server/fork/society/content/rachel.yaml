@@ -89,7 +89,7 @@ cards:
           - voices: [courteous]
             say: "The Cool Event Corp. staff by the inn greet everyone with a whole speech about quality service. I find it rather charming, and I think they mean it."
           - voices: [blunt]
-            say: "That teleport to Veins costs twenty-two hundred zeny, which is far too much. I'd walk the four fields and keep my zeny."
+            say: "That teleport to Veins is twenty-two hundred zeny, which is far too much. I'd walk the four fields and keep my zeny."
           - voices: [mercenary]
             say: "Forty zeny a storage visit makes Cool Event Corp. a tidy sum, and good for them."
           - voices: [sarcastic]
@@ -175,7 +175,7 @@ cards:
     beats:
       - who: a
         say:
-          - "Both of Rachel's shops are out by the west gate, which I keep forgetting. I'm going anyway, because I want a {item:656}."
+          - "Both of Rachel's shops are out by the west gate, which I keep forgetting. I'm going anyway, since I want a {item:656}."
           - voices: [easy]
             say: "The tool shop is way out by the west gate, which is a long walk for a few potions. If anyone's going anyway, would you bring me back a couple?"
           - voices: [polite-contempt]
@@ -185,7 +185,7 @@ cards:
           - voices: [mercenary]
             say: "Ten zeny a question, and I'll tell anyone which shop by the west gate sells what."
           - voices: [arrogant]
-            say: "The west gate's shops are close enough, and visitors make far too much of the walk."
+            say: "The west gate's shops are close enough, but visitors make far too much of the walk."
           - voices: [gloomy]
             say: "I'll walk to the west gate and forget half of what I needed."
           - voices: [direct]
@@ -278,7 +278,7 @@ cards:
           - voices: [indifferent]
             say: "The temple sells lottery tickets for its festival. I'm not buying one."
           - voices: [direct]
-            say: "The temple's lottery costs fifty thousand a ticket. Too much for me."
+            say: "The temple's lottery is fifty thousand a ticket. Too much for me."
           - voices: [cutting]
             say: "People pay the temple fifty thousand zeny a ticket and call it a donation."
 
@@ -461,7 +461,7 @@ cards:
           - voices: [indifferent]
             say: "The temple's at the north end. I'll go up if I've got time."
           - voices: [cutting]
-            say: "Two guards at the temple door ask for a pious heart, and neither of them can check."
+            say: "Two guards at the temple door ask for a pious heart, but neither of them can check."
 
   # A merchant stands on the road south of the square (138,73) grumbling that business is slow and he might as well
   # pack up and go home (rA quests/quests_rachel.txt:791-800, his words outside the lost boy quest).

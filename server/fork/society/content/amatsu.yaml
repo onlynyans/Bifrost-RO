@@ -58,9 +58,9 @@ cards:
     beats:
       - who: a
         say:
-          - "I keep meaning to earn the lord's permit, because the soldier on the palace's top floor won't let anyone into the dungeon without one of their own."
+          - "I keep meaning to earn the lord's permit, since the soldier on the palace's top floor won't let anyone into the dungeon without one of their own."
           - voices: [precise]
-            say: ["The soldier on the palace's top floor takes any {item:7160} that isn't your own, so I'm earning mine.", "A lost one costs ten thousand zeny to replace."]
+            say: ["The soldier on the palace's top floor takes any {item:7160} that isn't your own, so I'm earning mine.", "Replacing a lost one is ten thousand zeny."]
           - voices: [shy]
             say: "Does anyone know how people get the lord's permit? I'd like to see the dungeon, but... I don't really want to go and bother the lord himself."
           - voices: [direct]
@@ -185,7 +185,7 @@ cards:
           - voices: [arrogant]
             say: "Every doctor who came for the lord's mother treated the wrong thing entirely."
           - voices: [cutting]
-            say: "Doctors from abroad keep visiting the lord's mother, and she keeps getting worse."
+            say: "Doctors from abroad keep visiting the lord's mother, but she keeps getting worse."
 
   # The cook on the corner (179,107) came from the kingdom five years ago to learn Amatsu cooking and stayed; since the
   # sushi master opened across the street, he has no customers (cities/amatsu.txt:171-225). The sushi master works in
@@ -289,7 +289,7 @@ cards:
           - voices: [direct]
             say: "I'm passing the Ninja guild's house on my way to the Kafra."
           - voices: [mean]
-            say: "Ninjas act so secretive about their house, and the whole town knows where it is."
+            say: "Ninjas act so secretive about their house, but the whole town knows where it is."
 
   # Amatsu was a small village before the lord began the trade with the kingdom, and the trade was his idea (the Gate
   # Soldiers, quests/quests_amatsu.txt:1323-1335, 1352-1365); the cook on the corner speaks of it too
@@ -410,7 +410,7 @@ cards:
     beats:
       - who: a
         say:
-          - "Whenever I come off the ship, the first thing I want is the Kafra, and she's right over on the far west side of town. It's a long walk from the docks with a heavy bag."
+          - "Whenever I come off the ship, the first thing I want is the Kafra, but she's right over on the far west side of town. It's a long walk from the docks with a heavy bag."
           - voices: [blunt]
             say: "The only Kafra in Amatsu is on the far west side, nowhere near the docks, and my bag is full. I'll be complaining the whole way there."
           - voices: [easy]
@@ -471,7 +471,7 @@ cards:
           - voices: [cutting]
             say: "The best view of the sea in Amatsu is blocked by the side of that ship."
           - voices: [gloomy]
-            say: "The sea looks calm from the dock, and it'll be rough the moment I sail."
+            say: "The sea looks calm from the dock, but it'll be rough the moment I sail."
           - voices: [mercenary]
             say: "I'd cross any sea if someone covered the fare and my wages."
           - voices: [indifferent]
@@ -590,7 +590,7 @@ cards:
           - voices: [gloomy]
             say: "You fight Dokebis as Momotaro for a random prize, and I'd draw the worst one."
           - voices: [mercenary]
-            say: "You fight Dokebis for his company, and the prize won't cover your potions."
+            say: "You fight Dokebis for his company, but the prize won't cover your potions."
           - voices: [indifferent]
             say: "It's something from a storybook where you fight Dokebis. I've never gone."
       - who: a

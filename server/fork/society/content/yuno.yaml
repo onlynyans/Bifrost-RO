@@ -75,7 +75,7 @@ cards:
           - voices: [gloomy]
             say: "A {monster:1369} on the road to Al De Baran will run me down."
           - voices: [mean]
-            say: "Losing to a {monster:1369} on the border road is pathetic, and people still manage it."
+            say: "Losing to a {monster:1369} on the border road is pathetic, but people still manage it."
           - voices: [polite-contempt]
             say: "Those who still make the trip from Al De Baran on foot do seem to meet the {monster:1369}s rather often."
           - voices: [cold-certain]
@@ -106,7 +106,7 @@ cards:
           - voices: [gloomy]
             say: "Crossing from the Sage Castle to the Academy will take me most of the day."
           - voices: [mercenary]
-            say: "Any job that has me crossing Juno more than once costs extra."
+            say: "I charge extra for any job that has me crossing Juno more than once."
 
   # Freidrich, just east of the plaza (184,173), says Juno is made of three islands: Solomon, the island of honour, in
   # the north-west; Snotora, the island of knowledge, in the north-east; Mineta, the island of prosperity, in the south
@@ -152,7 +152,7 @@ cards:
     beats:
       - who: a
         say:
-          - ["One of the Sages on the bookshop street says a whole city stood here long before Juno, and its people ran everything on pieces of Ymir's Heart.", "Then they misused it and destroyed themselves, and nobody here seems worried it could happen twice."]
+          - ["One of the Sages on the bookshop street says a whole city stood here long before Juno, and its people ran everything on pieces of Ymir's Heart.", "Then they misused it and destroyed themselves, but nobody here seems worried it could happen twice."]
           - voices: [eager]
             say: "There was a whole city here before Juno, the Sages say! What happened to the people? Did they really run everything on pieces of Ymir's Heart?"
           - voices: [ominous]
@@ -384,7 +384,7 @@ cards:
         say:
           - ["Up in the Sage Castle in the north-west, I paid for my rebirth and read the Book of Ymir.", "After that, the Heart of Ymir sent me on to the Valkyrie."]
           - voices: [precise]
-            say: ["My rebirth cost 1,285,000 zeny, paid in the Sage Castle's library before I could read the Book of Ymir.", "The Valkyrie won't see you with a single zeny left, so spend the rest first."]
+            say: ["I paid 1,285,000 zeny for my rebirth in the Sage Castle's library, before I could read the Book of Ymir.", "The Valkyrie won't see you with a single zeny left, so spend the rest first."]
           - voices: [proud]
             say: "Paying for my rebirth in the Sage Castle is the one expense I have never once regretted."
           - voices: [courteous]
@@ -425,7 +425,7 @@ cards:
           - voices: [indifferent]
             say: "There's a circle of runes carved in the paving here. I've never needed to read them."
           - voices: [cutting]
-            say: "Everyone in Juno walks over these runes, and hardly anyone can read a word."
+            say: "Everyone in Juno walks over these runes, but hardly anyone can read a word."
           - voices: [arrogant]
             say: "The runes round this circle are not hard to read, for anyone who studied."
           - voices: [mean]
@@ -453,7 +453,7 @@ cards:
           - voices: [teasing]
             say: "Somebody should tell the airship man here that the airship is finished, right? He's still promising it for the near future, bless him."
           - voices: [cold-certain]
-            say: "The airship man's teleport costs eighteen hundred zeny. It reaches seven towns and nowhere else."
+            say: "The airship man's teleport is eighteen hundred zeny. It reaches seven towns and nowhere else."
           - voices: [polite-contempt]
             say: ["One does admire the airship man, still announcing an airship that already flies from the airport.", "Do let him finish his speech, though. He enjoys it so very much."]
           - voices: [mercenary]
@@ -559,7 +559,7 @@ cards:
     beats:
       - who: a
         say:
-          - "I've heard about the Sage Castle for years, and now that I'm standing in the middle of Juno's plaza, I have no idea which way it is."
+          - "I've heard about the Sage Castle for years, but now that I'm standing in the middle of Juno's plaza, I have no idea which way it is."
           - voices: [eager]
             say: "Look at the size of this plaza! Is the Sage Castle the one where people are reborn? Could I go and see it today?"
           - voices: [shy]

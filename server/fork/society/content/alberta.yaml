@@ -41,7 +41,7 @@ cards:
           - voices: [direct]
             say: "Is anyone else taking a far ship from the east quay today?"
           - voices: [teasing]
-            say: "I keep saying I'll take one of the far ships, and then I go to the Kafra instead. Someone hold me to it, will you?"
+            say: "I keep saying I'll take one of the far ships, but then I go to the Kafra instead. Someone hold me to it, will you?"
 
   # The far ships all cost 10,000 zeny (rA cities/amatsu.txt:86-101, gonryun.txt:91-111, louyang.txt:69-75,
   # ayothaya.txt:55-61, moscovia.txt:55-82). exchanges.yaml's far-towns card (whether to go) leaves Alberta out; this
@@ -60,7 +60,7 @@ cards:
         say:
           - "Every captain on the east quay asks ten thousand zeny, wherever they're sailing. I can never decide which one of them is worth it."
           - voices: [precise]
-            say: "If you're choosing one of the far ships, it's ten thousand zeny whichever you pick. Amatsu, Kunlun, Louyang, Ayothaya and Moscovia all cost the same."
+            say: "If you're choosing one of the far ships, it's ten thousand zeny whichever you pick. Amatsu, Kunlun, Louyang, Ayothaya and Moscovia are all the same price."
           - voices: [eager]
             say: "Has anyone here been on the ship to Amatsu? It's ten thousand zeny, so is it really worth it? It must be amazing!"
           - voices: [mercenary]
@@ -131,7 +131,7 @@ cards:
           - voices: [mean]
             say: "The north docks are full of people who can't tell one boat from the next."
           - voices: [cutting]
-            say: "A boat ride this short should cost half what the boatman charges for Izlude."
+            say: "A boat ride this short should be half the price the boatman charges for Izlude."
           - voices: [easy]
             say: "The Izlude boat is five hundred zeny, and you don't have to walk a single step. Somebody else can walk it and tell me what I missed."
 
@@ -185,9 +185,9 @@ cards:
           - voices: [shy]
             say: "Is it true the Sunken Ship just drifted in by itself, with nobody alive on it? I, um, don't think I want to go anymore."
           - voices: [ominous]
-            say: ["Isn't it a lovely story? The ship drifted in with its crew dead, and they still walk the decks!", "The exploration team at the north docks will take you out for a small fee, if you'd like to meet them."]
+            say: ["Isn't it a lovely story? The ship drifted in with its crew dead, but they still walk the decks!", "The exploration team at the north docks will take you out for a small fee, if you'd like to meet them."]
           - voices: [cold-certain]
-            say: ["The ship drifted into this harbour with its crew dead, and they still walk aboard.", "Bring Holy Water with you if you go aboard."]
+            say: ["The ship drifted into this harbour with its crew dead. They still walk aboard.", "Bring Holy Water with you if you go aboard."]
           - voices: [sarcastic]
             say: ["A ship of walking dead drifted into the harbour, and Alberta sells trips out to it.", "I really do love this town."]
           - voices: [gentle]
@@ -207,9 +207,9 @@ cards:
     beats:
       - who: a
         say:
-          - ["If you're carrying a lot of {item:909}, don't sell it to a shop.", "The man on the ship moored at the north docks swaps ten of them for a {item:501}, which would cost you fifty zeny at a shop."]
+          - ["If you're carrying a lot of {item:909}, don't sell it to a shop.", "The man on the ship moored at the north docks swaps ten of them for a {item:501}, which is fifty zeny at a shop."]
           - voices: [precise]
-            say: ["If you've got {item:909}, count it before you sell it to a shop.", "Ten of them buy a {item:501} from the man on the docked ship.", "Three buy a {item:515} there, and a shop pays only thirty zeny for ten."]
+            say: ["If you've got {item:909}, think twice before you sell it to a shop.", "Ten of them buy a {item:501} from the man on the docked ship.", "Three buy a {item:515} there, and a shop pays only thirty zeny for ten."]
           - voices: [teasing]
             say: ["Who here has a bag full of {item:909} they've been too embarrassed to sell?", "The man on the docked ship swaps ten of them for a {item:501}, so nobody has to know."]
           - voices: [mercenary]
@@ -259,7 +259,7 @@ cards:
           - voices: [cold-certain]
             say: "I save at the inn at the north end, not at a Kafra."
           - voices: [arrogant]
-            say: "Five thousand zeny for a bed at the inn is absurd when sitting down costs nothing."
+            say: "Five thousand zeny for a bed at the inn is absurd when sitting down is free."
 
   # The only land gate, in the north-west (15,234), opens onto pay_fild03, the Payon forest, where Willows live
   # (rA warps/cities/alberta.txt:17; mobs/fields/payon.txt:51-54).
@@ -315,7 +315,7 @@ cards:
           - voices: [gloomy]
             say: ["Ships that never leave the north docks suit me.", "Any ship I sailed on would sink."]
           - voices: [sarcastic]
-            say: ["Alberta lets anyone walk onto the ships at the north docks, and they never go anywhere.", "It really does spoil its visitors."]
+            say: ["Alberta lets anyone walk onto the ships at the north docks, but they never go anywhere.", "It really does spoil its visitors."]
           - voices: [ominous]
             say: "Did you know the ships at the north docks never sail? It's so quiet aboard. You could lose someone up there for days!"
 

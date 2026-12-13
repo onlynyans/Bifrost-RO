@@ -47,7 +47,7 @@ cards:
           - voices: [indifferent]
             say: "People say visitors should greet the lord first. I haven't, and nobody's minded."
           - voices: [arrogant]
-            say: "Greeting the lord before anything else is basic manners, and most visitors here skip it."
+            say: "Greeting the lord before anything else is basic manners, yet most visitors here skip it."
 
   # The Dragon Castle: red and gold gate halls with green dragon sculptures on the roofs, seen in the test world
   # 2026-12-11 (recordings/batch4-1e/louyang-dragon-castle.jpg).
@@ -121,7 +121,7 @@ cards:
     beats:
       - who: a
         say:
-          - ["The lift up the viewing tower costs five hundred zeny, and I keep going back and forth on it.", "They built it because you can't see much of Louyang from down here, which is fair enough."]
+          - ["It's five hundred zeny for the lift up the viewing tower, and I keep going back and forth on it.", "They built it because you can't see much of Louyang from down here, which is fair enough."]
           - voices: [easy]
             say: "The viewing tower's a nice way to pass the time when there's nothing else to do. I go up now and then."
           - voices: [shy]
@@ -323,7 +323,7 @@ cards:
     beats:
       - who: a
         say:
-          - "The tavern out on the pond was famous for its Dragon Soup, and now they say it isn't served any more. Someone's supposed to have stolen the broth!"
+          - "The tavern out on the pond was famous for its Dragon Soup, but now they say it isn't served any more. Someone's supposed to have stolen the broth!"
           - voices: [hearty]
             say: "The tavern in the lotus pond has stopped making its famous soup! I'm going over to ask what happened, I can't bear the thought of it!"
           - voices: [caretaker]
@@ -387,7 +387,7 @@ cards:
           - voices: [easy]
             say: "If you let the Representative on these steps talk, he'll tell you all about Louyang, and then nobody has to read anything."
           - voices: [courteous]
-            say: "Every visitor gets the same welcome from the Representative, and he still sounds as if he means it. I find that rather admirable."
+            say: "Every visitor gets the same welcome from the Representative, yet he still sounds as if he means it. I find that rather admirable."
           - voices: [indifferent]
             say: "The man across from the Kafra welcomes everybody. I just nod and walk past."
           - voices: [gloomy]
@@ -397,7 +397,7 @@ cards:
           - voices: [arrogant]
             say: "Visitors would learn more about Louyang's history from me than from the Representative's welcome."
           - voices: [shy]
-            say: "Is it enough just to say thank you when the Representative welcomes you? He looks so pleased, and I never know what else to say..."
+            say: "Is it enough just to say thank you when the Representative welcomes you? He looks so pleased, but I never know what else to say..."
 
   # The large raised platform north of the crowd, its top out of view from the steps (towns.yaml;
   # sheets-batch4-final.md). The lines only wonder what is up there.
@@ -413,7 +413,7 @@ cards:
     beats:
       - who: a
         say:
-          - "Does anyone know what's up on top of this big platform? I've walked past it more times than I can count, and I've never once thought to climb up and look."
+          - "Does anyone know what's up on top of this big platform? I've walked past it more times than I can count, but I've never once thought to climb up and look."
           - voices: [eager]
             say: "What's at the top of this platform? Has anyone been up? It's so big, there must be something up there worth seeing!"
           - voices: [polite-contempt]
@@ -438,7 +438,7 @@ cards:
         say:
           - ["The Dragon Castle is a long walk straight north from this plaza, nearly the whole length of town.", "I'd like to go up and see it properly one of these days, if I can get past the Kafra without stopping."]
           - voices: [devoted]
-            say: "If anyone is walking up to the castle, I will go with them. It is a long way north from here, and I do not mind the walk."
+            say: "If anyone is walking up to the castle, I will go with them. It is a long way north from here, but I do not mind the walk."
           - voices: [proud]
             say: "I will walk the whole way up to the castle, however long it takes. I came to Louyang to see it, and I will see it properly."
           - voices: [direct]
@@ -466,7 +466,7 @@ cards:
         say:
           - "For a town with a Dragon Castle, there isn't a dragon in sight from these steps. You have to walk the whole way north to see the ones on its roof."
           - voices: [teasing]
-            say: "Okay, who's spotted a dragon from these steps? Anyone? I keep looking, and all I can find is the Kafra."
+            say: "Okay, who's spotted a dragon from these steps? Anyone? I keep looking, but all I can find is the Kafra."
           - voices: [cutting]
             say: "A town that names its castle after dragons shows visitors none of them by the Kafra."
           - voices: [sarcastic]
@@ -538,7 +538,7 @@ cards:
           - voices: [courteous]
             say: "If anyone needs the tool shop, I'm afraid it's a fair walk west of here. I'm going that way myself shortly, and I'd be glad of the company."
           - voices: [arrogant]
-            say: "Going to the Kafra before the tool shop out west is backwards, and visitors still do it."
+            say: "Going to the Kafra before the tool shop out west is backwards, but visitors still do it."
           - voices: [blunt]
             say: "Hauling a full bag out west to the tool shop takes far too long from here."
           - voices: [polite-contempt]
@@ -610,7 +610,7 @@ cards:
         say:
           - "I think so. You can see right across Louyang from the top, which you can't really do from anywhere down here."
           - voices: [precise]
-            say: "Once, yes. It's five hundred zeny for the lift up, and the way down costs nothing."
+            say: "Once, yes. It's five hundred zeny for the lift up, and the way down is free."
           - voices: [easy]
             say: "It's worth it just to be carried up somewhere without walking. Go on, I'll wait down here and you can tell me about it."
           - voices: [sarcastic]

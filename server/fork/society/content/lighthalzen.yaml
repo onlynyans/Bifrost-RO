@@ -200,7 +200,7 @@ cards:
     beats:
       - who: a
         say:
-          - "Half of {town} seems to want a job at Rekenber, and from what I hear it's nearly impossible to get one. I think I'll stick to hunting."
+          - "Half of {town} seems to want a job at Rekenber, but from what I hear it's nearly impossible to get one. I think I'll stick to hunting."
           - voices: [grand]
             say: "Should Rekenber ever offer me a post, I would turn it down at once, because I belong out in the fields helping people, not behind a company's desk!"
           - voices: [vain]
@@ -208,7 +208,7 @@ cards:
           - voices: [polite-contempt]
             say: "So many people here want a desk at Rekenber, and I do hope a few get one."
           - voices: [cutting]
-            say: "Everyone in this town talks about Rekenber jobs, and almost nobody here actually gets one."
+            say: "Everyone in this town talks about Rekenber jobs, but almost nobody here actually gets one."
           - voices: [indifferent]
             say: "People here talk about Rekenber all day. I don't care who runs the place."
 
@@ -288,7 +288,7 @@ cards:
           - voices: [gloomy]
             say: "The air's cleaner than Einbroch's, but that won't help me in the Bio Lab."
           - voices: [arrogant]
-            say: "Rekenber cleaned the air, and everyone here talks as if they did it themselves."
+            say: "Rekenber cleaned the air, but everyone here talks as if they did it themselves."
           - voices: [polite-contempt]
             say: "The townsfolk here credit Rekenber for their clean air, which I'm sure Rekenber appreciates enormously."
 
@@ -317,7 +317,7 @@ cards:
           - voices: [gloomy]
             say: "Somebody will rob that bank one day, police station or not."
           - voices: [mercenary]
-            say: "Robbing a bank opposite the police station would cost far more than it paid."
+            say: "Nobody sane robs a bank opposite the police station. The pay isn't worth it."
 
   # A flower seller inside the department store (lhz_in02 34,212, among its food sellers; the store's door 198,163 leads
   # to lhz_in02 21,195) says the city's lease is so high it's hardly worth renting, and the law won't let her raise her
@@ -369,7 +369,7 @@ cards:
           - voices: [precise]
             say: "The Limited Transport Agreement stops Kafra teleports anywhere in the Schwarzwald Republic, so she will only ever point you to the airship."
           - voices: [mean]
-            say: "This Kafra can't teleport anyone, and fools still queue up to ask her."
+            say: "This Kafra can't teleport anyone, but fools still queue up to ask her."
           - voices: [polite-contempt]
             say: "Everyone asks this Kafra for a teleport, and she recommends the airship to each of them so very sweetly."
           - voices: [gloomy]

@@ -37,13 +37,13 @@ cards:
           - voices: [hearty]
             say: "Bowling Bash is the best thing a Knight gets! One swing and the whole lot of them go over like they tripped on each other."
           - voices: [vain]
-            say: "Nobody ever watches when I use Bowling Bash, and it's a crime! A whole row of monsters goes over at once, and the party's busy looking at the loot."
+            say: "Nobody ever watches when I use Bowling Bash, and it's a crime! A whole row of monsters goes over at once, but the party's busy looking at the loot."
           - voices: [direct]
             say: "Bowling Bash is best in a crowd, so I let monsters bunch up."
           - voices: [arrogant]
             say: "Bowling Bash rewards aim, so I place every monster where it hurts the others most."
           - voices: [polite-contempt]
-            say: "Bowling Bash sends monsters flying, and I always choose a direction that spares the Priest, which seems only polite."
+            say: "Bowling Bash sends monsters flying, but I always choose a direction that spares the Priest, which seems only polite."
 
   - id: family.swordman.knight-test
     tier: ambient
@@ -64,15 +64,15 @@ cards:
           - voices: [proud]
             say: "Standing among monsters without killing one is no way to treat a swordsman. Sir Edmond asked it of me anyway, and I did it."
           - voices: [grand]
-            say: "For Sir Edmond I stood among monsters without killing a single one, and I count it my hardest fight! Every Swordsman I meet hears about it, so that they will be ready."
+            say: "For Sir Edmond I stood among monsters without killing a single one, and I consider it my hardest fight! Every Swordsman I meet hears about it, so that they will be ready."
           - voices: [cold-certain]
             say: "Sir Edmond's test is standing among monsters without killing one, and nothing harder follows."
           - voices: [gloomy]
             say: "Sir Edmond's room meant killing nothing, and I expected one to die by accident."
           - voices: [arrogant]
-            say: ["Sir Edmond's test asks only that you stand among monsters for a while.", "I found it restful, and I gather most candidates do not."]
+            say: ["Sir Edmond's test asks only that you stand among monsters for a while.", "I found it restful, though I gather most candidates do not."]
           - voices: [cutting]
-            say: "Sir Edmond only asks a candidate not to kill anything, and that is the part candidates fail."
+            say: "Sir Edmond only asks a candidate not to kill anything, but that is the part candidates fail."
           - voices: [polite-contempt]
             say: ["Sir Edmond asks future Knights to stand among monsters without killing one.", "A charming idea, I thought, until I met a few of the Knights it produced."]
           - voices: [mean]
@@ -103,7 +103,7 @@ cards:
           - voices: [direct]
             say: "Devotion only holds while the person under it stays near me."
           - voices: [gloomy]
-            say: "With Devotion every hit lands on me, and someone still wanders out of reach."
+            say: "With Devotion every hit lands on me, but someone still wanders out of reach."
           - voices: [cold-certain]
             say: ["Devotion breaks if the one under it is hit out of my reach.", "So I keep them within a few steps, and every hit meant for them is mine."]
           - voices: [arrogant]
@@ -157,9 +157,9 @@ cards:
     beats:
       - who: a
         say:
-          - "Two-Hand Quicken makes me swing a lot faster, and somehow it runs out right when the monster's nearly dead. Does that happen to anyone else?"
+          - "Two-Hand Quicken makes me swing a lot faster, but somehow it runs out right when the monster's nearly dead. Does that happen to anyone else?"
           - voices: [proud]
-            say: "I fight with a two-handed sword and Two-Hand Quicken. I have heard every argument for a shield, and I remain unconvinced."
+            say: "I fight with a two-handed sword and Two-Hand Quicken. I have heard every argument for a shield, yet I remain unconvinced."
           - voices: [courteous]
             say: "Two-Hand Quicken is mine, of course, but I'd be far slower without a Priest's Increase Agility on top. Half the speed is really theirs."
           - voices: [blunt]
@@ -171,13 +171,13 @@ cards:
           - voices: [direct]
             say: "Two-Hand Quicken goes on before every pull, because the first swings matter most."
           - voices: [gloomy]
-            say: "Two-Hand Quicken makes me faster, and I'll still be the slowest in any party."
+            say: "Two-Hand Quicken makes me faster, but I'll still be the slowest in any party."
           - voices: [cold-certain]
-            say: ["Two-Hand Quicken lasts the same length every time I cast it.", "I count it down and recast before the last swing, so it never runs out mid-fight."]
+            say: ["Two-Hand Quicken lasts the same length every time I cast it.", "I keep track and recast before the last swing, so it never runs out."]
           - voices: [arrogant]
             say: "Two-Hand Quicken needs a two-handed sword, so I chose my sword for it first."
           - voices: [mean]
-            say: "Swordsmen who whine about Two-Hand Quicken running out never bother counting it down."
+            say: "Swordsmen who whine about Two-Hand Quicken running out could just recast it before it does."
 
   - id: family.swordman.grand-cross
     tier: ambient
@@ -225,7 +225,7 @@ cards:
     beats:
       - who: a
         say:
-          - ["Every Safety Wall costs me a {item:717}, so I go through them faster than anything else I buy.", "I've stopped counting how much I spend on them."]
+          - ["Every Safety Wall uses up a {item:717}, so I go through them faster than anything else I buy.", "I've stopped counting how much I spend on them."]
           - voices: [precise]
             say: "A {item:717} is six hundred zeny, and I use one every time I cast Safety Wall, so ten walls in a dungeon cost me six thousand."
           - voices: [arrogant]
@@ -254,7 +254,7 @@ cards:
           - voices: [shy]
             say: "Storm Gust is lovely when the monsters are gathered up. Um, asking the tank to bring more of them is the part I can't do, so I usually cast it anyway."
           - voices: [gloomy]
-            say: "Storm Gust freezes half the room, and the other half comes straight for me."
+            say: "Storm Gust freezes half the room, but the other half comes straight for me."
           - voices: [cold-certain]
             say: "Storm Gust is slow to cast, so I start it before the monsters arrive."
           - voices: [arrogant]
@@ -312,7 +312,7 @@ cards:
         say:
           - "Being able to cast while I walk is the best thing about my class. I don't think I could go back to standing still for every spell."
           - voices: [precise]
-            say: "I can cast while I walk, though slower than my normal pace. People assume it's free, and it isn't quite."
+            say: "I can cast while I walk, though slower than my normal pace. People assume it's free, but it isn't quite."
           - voices: [cutting]
             say: "Sages drop Land Protector without a word and then wonder where the Priest's Sanctuary went."
           - voices: [easy]
@@ -341,7 +341,7 @@ cards:
     beats:
       - who: a
         say:
-          - ["Hocus-pocus goes through {item:715}s faster than anything else I cast.", "I've promised myself to stop gambling with it, and then somebody asks me to try it once more."]
+          - ["Hocus-pocus goes through {item:715}s faster than anything else I cast.", "I've promised myself to stop gambling with it, but then somebody asks me to try it once more."]
           - voices: [indifferent]
             say: "Hocus-pocus casts something random, so I don't use it much. Ask someone else."
           - voices: [mercenary]
@@ -378,7 +378,7 @@ cards:
           - voices: [gloomy]
             say: "Something slips past every tank eventually, and it finds me before anyone else."
           - voices: [arrogant]
-            say: "A tank's job is keeping monsters off the Wizard, and surprisingly many treat it as optional."
+            say: "A tank's job is keeping monsters off the Wizard, yet surprisingly many treat it as optional."
           - voices: [cutting]
             say: "When a Wizard falls, it's always to the one monster the tank swore it was holding."
           - voices: [polite-contempt]
@@ -428,13 +428,13 @@ cards:
           - voices: [devoted]
             say: "If you are going somewhere far, I will walk with you and keep Wind Walk on you. I do not mind."
           - voices: [vain]
-            say: "My Wind Walk makes the whole party faster, and has anyone thanked me for it? They just assume they got quicker on their own!"
+            say: "My Wind Walk makes the whole party faster, but has anyone thanked me for it? They just assume they got quicker on their own!"
           - voices: [caretaker]
             say: "If you're walking somewhere far today, join my party first and let me put Wind Walk on us. There's no sense wearing your legs out before the hunt starts."
           - voices: [direct]
             say: "With Wind Walk my whole party walks faster, which saves a lot of time."
           - voices: [cold-certain]
-            say: "My party walks faster than any other, because I cast Wind Walk before every long field."
+            say: "My party walks faster than any other, since I cast Wind Walk before every long field."
           - voices: [mercenary]
             say: "Wind Walk speeds up my party, and anyone joining pays a share of the potions."
           - voices: [arrogant]
@@ -457,7 +457,7 @@ cards:
           - voices: [precise]
             say: "If you're going after undead, bring Fire Arrows. Plain ones take noticeably more shots, and every shot is more weight to carry."
           - voices: [mercenary]
-            say: "Arrows cost money. If I'm shooting your monster, I'm sending you the bill."
+            say: "Arrows aren't free. If I'm shooting your monster, I'm sending you the bill."
           - voices: [polite-contempt]
             say: "Do bring your own arrows if you hunt with me, my dear. Mine are all spoken for."
           - voices: [sarcastic]
@@ -478,7 +478,7 @@ cards:
         say:
           - "Whenever I see a Bard and a Dancer doing an ensemble, I wonder how they stand each other that long. Most of us can barely share a street."
           - voices: [teasing]
-            say: "Everyone wants a Bard and a Dancer for an ensemble, and nobody asks whether the two of them can stand each other. Would you want to share a stage with me that long?"
+            say: "Everyone wants a Bard and a Dancer for an ensemble, but nobody asks whether the two of them can stand each other. Would you want to share a stage with me that long?"
           - voices: [sarcastic]
             say: "Nothing says teamwork like a Bard and a Dancer arguing in the middle of an ensemble."
           - voices: [polite-contempt]
@@ -530,7 +530,7 @@ cards:
           - voices: [shy]
             say: "The Dancer test had me dance the steps they called out, on the stage tiles, with the examiners watching. Um, I still don't know how I got through it."
           - voices: [vain]
-            say: "The Dancer test was me, a stage, and examiners calling out steps. My dancing was wonderful, obviously, and nobody clapped, which I still find rude."
+            say: "The Dancer test was me, a stage, and examiners calling out steps. My dancing was wonderful, obviously, but nobody clapped, which I still find rude."
           - voices: [sarcastic]
             say: "The Dancer test was so relaxing, with examiners watching every step you missed on stage."
           - voices: [direct]
@@ -578,7 +578,7 @@ cards:
         say:
           - "Sanctuary heals everyone standing in it, so when I put one down, please actually stand in it. Half the party seems to walk straight out the moment it's down."
           - voices: [precise]
-            say: "Every Sanctuary costs me a {item:717}, so if I put one down, I'd like the party to stand inside it rather than next to it."
+            say: "Every Sanctuary uses up a {item:717}, so if I put one down, I'd like the party to stand inside it rather than next to it."
           - voices: [mercenary]
             say: "Want a Sanctuary? Bring the {item:717} yourself, and a tip on top."
           - voices: [sarcastic]
@@ -592,7 +592,7 @@ cards:
           - voices: [blunt]
             say: "Sanctuary heals whoever stands in it, so stand in it. I'm not chasing anyone round the room with Heals when the ground's doing the work."
           - voices: [vain]
-            say: "Everyone loves standing in my Sanctuary, and does anyone ever mention how nicely I placed it? Never!"
+            say: "Everyone loves standing in my Sanctuary, but does anyone ever mention how nicely I placed it? Never!"
           - voices: [shy]
             say: "S-sorry to ask again, but when I put Sanctuary down, could everyone please stay on it? It only heals people who are standing in it."
           - voices: [devoted]
@@ -606,7 +606,7 @@ cards:
           - voices: [arrogant]
             say: "A Sanctuary heals only those inside it, which I explain to every party and repeat to most."
           - voices: [cutting]
-            say: "A Sanctuary heals everyone on it, and Hunters still step off it for a Jellopy."
+            say: "A Sanctuary heals everyone on it, but Hunters still step off it for a Jellopy."
           - voices: [polite-contempt]
             say: ["Sanctuary heals everyone who stands in it, and I place it with some care.", "One does like it when a party notices the glowing circle on the floor."]
 
@@ -690,7 +690,7 @@ cards:
         say:
           - "People think all a Priest does is heal, and then they're surprised when I want to sit down. Healing a whole party for an hour is tiring."
           - voices: [arrogant]
-            say: "A party wants a Priest, and then nobody stands where I can reach them."
+            say: "A party wants a Priest, but then nobody stands where I can reach them."
           - voices: [gloomy]
             say: "Someone will run ahead, and I'll be out of SP right when it matters."
           - voices: [indifferent]
@@ -729,7 +729,7 @@ cards:
         say:
           - "Adrenaline Rush makes the whole party swing faster with axes and maces. If you're bringing one, stay near me and I'll make it worth your while."
           - voices: [mercenary]
-            say: "I'll keep Adrenaline Rush up all hunt if you cover my costs."
+            say: "I'll keep Adrenaline Rush up all hunt if you cover my expenses."
           - voices: [blunt]
             say: "If you want Adrenaline Rush, bring an axe or a mace. It does nothing for swords, so don't bring one and expect it to help."
           - voices: [hearty]
@@ -737,15 +737,15 @@ cards:
           - voices: [direct]
             say: "Adrenaline Rush does nothing for swords or daggers, only for axes and maces."
           - voices: [gloomy]
-            say: "Adrenaline Rush only helps axes and maces, and every party I join is all swords."
+            say: "Adrenaline Rush only helps axes and maces, but every party I join is all swords."
           - voices: [cold-certain]
             say: ["Adrenaline Rush quickens axes and maces, and nothing else the party carries.", "I cast it before the first pull, so the axes are swinging fast from the start."]
           - voices: [arrogant]
             say: "Adrenaline Rush is my best skill, so I choose parties that carry axes and maces."
           - voices: [cutting]
-            say: "Adrenaline Rush is the buff everyone asks for, and almost nobody arrives holding an axe or a mace."
+            say: "Adrenaline Rush is the buff everyone asks for, but almost nobody arrives holding an axe or a mace."
           - voices: [polite-contempt]
-            say: "Adrenaline Rush quickens axes and maces beautifully, and for everyone else it is a lovely glow and very little more."
+            say: "Adrenaline Rush quickens axes and maces beautifully, but for everyone else it is a lovely glow and very little more."
           - voices: [mean]
             say: "Adrenaline Rush is for axes and maces, so swordsmen standing in it just admire the glow."
 
@@ -758,15 +758,15 @@ cards:
     beats:
       - who: a
         say:
-          - "Mammonite costs zeny on every swing, so I know to the zeny what each fight costs me, and some days that's not a number I want to see."
+          - "Mammonite eats zeny on every swing, so I know to the zeny what each fight costs me, and some days that's not a number I want to see."
           - voices: [precise]
-            say: "Mammonite spends zeny on every hit, and the cost goes up with the level. I keep a rough count, and it's usually more than the loot is worth."
+            say: "Mammonite spends zeny on every hit, and the price goes up with the level. I have a rough idea of the total, and it's usually more than the loot is worth."
           - voices: [mercenary]
-            say: "Every Mammonite costs me zeny. Hit your monster with it, and you're paying."
+            say: "Mammonite throws my own zeny at the monster. Want one on yours? You pay."
           - voices: [cold-certain]
-            say: "I do not spend Mammonite on anything that drops less than it costs."
+            say: "I do not spend Mammonite on anything that drops less than it costs me."
           - voices: [polite-contempt]
-            say: "Do ask before you expect a Mammonite on your monster, dear. Every swing of it costs me zeny."
+            say: "Do ask before you expect a Mammonite on your monster, dear. Every swing of it comes out of my purse."
           - voices: [indifferent]
             say: "Mammonite or not depends on the monster. I don't think about it much."
           - voices: [sarcastic]
@@ -774,13 +774,13 @@ cards:
           - voices: [cutting]
             say: "Mammonite on a monster that drops Jellopy costs more than the Jellopy will ever sell for."
           - voices: [arrogant]
-            say: "Opening every fight with Mammonite is a beginner's habit. I count the zeny before I swing."
+            say: "Opening every fight with Mammonite is a beginner's habit. I check my purse before I swing."
           - voices: [gloomy]
             say: "Every fight takes one more Mammonite than I planned for."
           - voices: [mean]
             say: "Don't ask me to Mammonite your monster. Pay for your own fights."
           - voices: [direct]
-            say: "Mammonite costs zeny, so I save it for tough monsters."
+            say: "Mammonite isn't free, so I save it for tough monsters."
 
   - id: family.merchant.chemical-protection
     tier: ambient
@@ -805,7 +805,7 @@ cards:
           - voices: [direct]
             say: "Chemical Protection covers one piece of gear per cast, so tell me which one."
           - voices: [mercenary]
-            say: "Chemical Protection on your armor costs less than new armor, and I take payment before casting."
+            say: "Chemical Protection is cheaper than new armor. You pay first, then I cast."
           - voices: [gloomy]
             say: "I'll put Chemical Protection on the armor, and the weapon will break instead."
           - voices: [cold-certain]
@@ -815,7 +815,7 @@ cards:
           - voices: [cutting]
             say: "People pay a fortune refining armor, then skip the Chemical Protection that would have saved it."
           - voices: [polite-contempt]
-            say: ["Chemical Protection is something I offer quite freely before a hunt.", "People take it far less often than one would expect, given what armor costs."]
+            say: ["Chemical Protection is something I offer quite freely before a hunt.", "People take it far less often than one would expect, given the price of armor."]
           - voices: [mean]
             say: "Rogues love stripping armor, so anyone without Chemical Protection is giving them their favourite trick."
 
@@ -865,13 +865,13 @@ cards:
           - voices: [ominous]
             say: "My homunculus is very friendly. It only does what I ask it to, so you're perfectly safe, for as long as you're nice to me."
           - voices: [vain]
-            say: "Everyone asks whether my homunculus bites, and nobody asks about me. Who raised it? Who feeds it? And it gets all the attention!"
+            say: "Everyone asks whether my homunculus bites, but nobody asks about me. Who raised it? Who feeds it? And it gets all the attention!"
           - voices: [direct]
             say: "My homunculus is friendly, but it eats one food only, so don't feed it."
           - voices: [indifferent]
             say: "People ask if my homunculus bites, and it doesn't, so I've stopped answering."
           - voices: [gloomy]
-            say: "My homunculus doesn't bite, and people still step back, so I'm used to being avoided."
+            say: "My homunculus doesn't bite, but people still step back, so I'm used to being avoided."
           - voices: [cold-certain]
             say: "My homunculus attacks only what I set it on, and I never let it starve."
           - voices: [arrogant]
@@ -890,7 +890,7 @@ cards:
     beats:
       - who: a
         say:
-          - "I brew my own potions now, and I can't work out whether it's actually any cheaper than buying them. Has anyone ever done the sums?"
+          - "I brew my own potions now, but I can't work out whether it's actually any cheaper than buying them. Has anyone ever done the sums?"
           - voices: [precise]
             say: "I write down every batch I brew and how many come out. It's the only way I'll know if brewing beats the shop."
           - voices: [eager]
@@ -898,7 +898,7 @@ cards:
           - voices: [grand]
             say: "Every potion I drink was brewed with my own hands, because an Alchemist ought to! Whether it is cheaper I have not yet worked out, but that is beside the point."
           - voices: [direct]
-            say: "I brew potions in batches, because doing them one at a time takes ages."
+            say: "I brew potions in batches, since doing them one at a time takes ages."
           - voices: [mercenary]
             say: "Brewing might be cheaper than buying, but only if I never count the failed batches."
           - voices: [gloomy]
@@ -941,7 +941,7 @@ cards:
           - voices: [arrogant]
             say: "People stare at the katar and miss the point, since the katar is not the dangerous part."
           - voices: [cutting]
-            say: "A katar doubles an Assassin's chance of a critical hit, and people only ever ask whether it's sharp."
+            say: "A katar doubles an Assassin's chance of a critical hit, but people only ever ask whether it's sharp."
           - voices: [polite-contempt]
             say: "A katar does draw the eye, so I keep it low in town for those who have never seen one."
           - voices: [mean]
@@ -968,7 +968,7 @@ cards:
           - voices: [direct]
             say: "Dungeons are better cloaked, though bugs, demons and bosses can still see me."
           - voices: [indifferent]
-            say: "I stay cloaked in most dungeons, because it's quieter when fewer things notice me."
+            say: "I stay cloaked in most dungeons, since it's quieter when fewer things notice me."
           - voices: [arrogant]
             say: "Cloaking is for before the trouble starts, which I understood long before most Assassins did."
           - voices: [polite-contempt]
@@ -999,9 +999,9 @@ cards:
           - voices: [gloomy]
             say: "Enchant Deadly Poison eats a Poison Bottle every cast, and I'm always one short."
           - voices: [cold-certain]
-            say: "Enchant Deadly Poison costs a Poison Bottle every time, so I count them before every hunt."
+            say: "One Poison Bottle per Enchant Deadly Poison. I never leave town without a full stack."
           - voices: [mercenary]
-            say: "Each Enchant Deadly Poison costs a Poison Bottle, so parties wanting it pay for bottles."
+            say: "Every Enchant Deadly Poison takes one of my Poison Bottles. Want it? Then you buy them."
           - voices: [arrogant]
             say: "Enchant Deadly Poison needs a rebirth, so a first-life Assassin can only watch and wish."
           - voices: [cutting]
@@ -1034,13 +1034,13 @@ cards:
           - voices: [sarcastic]
             say: ["Back Stab only works from behind, which is wonderful.", "Every tank I meet spins the monster round to face me, so I walk a lot."]
           - voices: [gloomy]
-            say: "Back Stab needs the monster's back, and it'll turn round the moment I get there."
+            say: "Back Stab needs the monster's back, but it'll turn round the moment I get there."
           - voices: [cold-certain]
             say: "Back Stab works only from behind, so I wait for the tank to turn the monster."
           - voices: [arrogant]
             say: "A tank who lets the monster turn round has wasted every Rogue in the party."
           - voices: [cutting]
-            say: "The tank promises to hold the monster still, and the Rogue gets called slow when it turns."
+            say: "The tank promises to hold the monster still, but the Rogue gets called slow when it turns."
           - voices: [polite-contempt]
             say: "Back Stab works only from behind, so a tank who holds one monster still is precious, rare as they are."
 
@@ -1086,7 +1086,7 @@ cards:
           - voices: [sarcastic]
             say: "The Thief test was picking mushrooms, and I'm still shaken. Those orange ones were terrifying."
           - voices: [gloomy]
-            say: "My Thief test was a mushroom farm, and I still thought I'd fail it."
+            say: "My Thief test was a mushroom farm, but I still thought I'd fail it."
           - voices: [cold-certain]
             say: "If you take the Thief test, do not leave before you have twenty-five points."
           - voices: [polite-contempt]

@@ -168,7 +168,7 @@ cards:
           - voices: [mean]
             say: "Nobody else is hunting {monster:1068}s on the second floor while I'm down there."
           - voices: [arrogant]
-            say: "A {monster:1068} card works on every Demi-Human, not just players, and few seem to know it."
+            say: "A {monster:1068} card works on every Demi-Human, not just players, but few seem to know it."
           - voices: [direct]
             say: "I'm farming {monster:1068}s for the card, on whichever floor is emptiest."
           - voices: [eager]
@@ -512,7 +512,7 @@ cards:
           - voices: [devoted]
             say: "I learned to stand in front of other people at the Association west of here. I have not forgotten it."
           - voices: [gloomy]
-            say: "I was sure I'd fail the test out west, and I passed anyway."
+            say: "I was sure I'd fail the test out west, but I passed anyway."
           - voices: [cold-certain]
             say: "I became a Swordman at the Association west of this square, a long time ago."
 
@@ -653,4 +653,4 @@ cards:
       - who: a
         wait: 3
         say:
-          - { neutral: true, say: "I'll go up and count how many stages I last." }
+          - { neutral: true, say: "I'll go up and see how many stages I last." }

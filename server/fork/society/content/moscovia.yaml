@@ -241,7 +241,7 @@ cards:
           - voices: [cutting]
             say: "A pub that charges a thousand zeny for {item:519} is counting on visitors not knowing better."
           - voices: [easy]
-            say: "Walking out to the milk ranch for {item:519} sounds like work. The pub costs a thousand, but somebody else does the walking."
+            say: "Walking out to the milk ranch for {item:519} sounds like work. The pub asks a thousand, but somebody else does the walking."
 
   # The Fruit Gardener (152,71) sells Apple, Banana, Carrot and Potato (rA merchants/shops.txt:220); he stands on the
   # plank landing of Harbor Pier with crates of fruit, crates of fish and water barrels round him
@@ -311,7 +311,7 @@ cards:
           - voices: [gentle]
             say: "I think the people here are some of the kindest I've met anywhere. Has anyone else found that, or is it just me?"
           - voices: [shy]
-            say: "Everyone here is so nice to visitors, and I never know what to say back... I mostly just smile and hope that's enough."
+            say: "Everyone here is so nice to visitors, but I never know what to say back... I mostly just smile and hope that's enough."
           - voices: [gloomy]
             say: "They're all friendly to visitors here. It won't last once they know me."
           - voices: [sarcastic]
@@ -418,7 +418,7 @@ cards:
           - voices: [caretaker]
             say: "Before anyone goes into the forest, stop at the tool shop just south of here and buy potions, please. It's a short walk, and you'll be glad of them."
           - voices: [easy]
-            say: "Having the tool shop right next to the square might be the best thing about Moscovia, because I can get everything I need without walking anywhere."
+            say: "Having the tool shop right next to the square might be the best thing about Moscovia, since I can get everything I need without walking anywhere."
           - voices: [mercenary]
             say: "I'll carry potions out to the forest for anyone, for a share of the drops."
           - voices: [direct]

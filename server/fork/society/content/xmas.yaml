@@ -268,7 +268,7 @@ cards:
           - voices: [teasing]
             say: "Whoever buys a {item:2613} at the gift shop up here, I want to know who it's for. Any guesses?"
           - voices: [gentle]
-            say: ["Would a {item:740} from the gift shop be a silly present for a grown-up?", "I'd like to give something to a friend, and I don't want it to seem childish."]
+            say: ["Would a {item:740} from the gift shop be a silly present for a grown-up?", "I'd like to give something to a friend, but I don't want it to seem childish."]
           - voices: [sarcastic]
             say: "Oh good, the gift shop sells a {item:2613}, just what every adventurer needs."
           - voices: [polite-contempt]
@@ -323,7 +323,7 @@ cards:
           - voices: [polite-contempt]
             say: "I'm told Lutie made toys in secret for centuries, and I do admire how fiercely its toys now greet visitors."
           - voices: [cutting]
-            say: "Lutie made toys for centuries, and the only ones left are in the factory, biting people."
+            say: "Lutie made toys for centuries, but the only ones left are in the factory, biting people."
 
   # The man east of Santa's house (xmas 176,236) warns visitors about the Lutie Flu: his little boy had it, the snow
   # kept melting on the boy's forehead, and he cooled the fever with an Ice Poring he found in the Christmas dungeon
@@ -448,7 +448,7 @@ cards:
           - voices: [teasing]
             say: "Somebody go and laugh at the jokes of the man by the tree, would you? I'd do it myself, but he'd know I was pretending."
           - voices: [cutting]
-            say: "The man by the tree can't see why the children stopped laughing, and his jokes explain it."
+            say: "The man by the tree can't see why the children stopped laughing, but his jokes explain it."
           - voices: [sarcastic]
             say: "The man by the tree is writing better jokes, and I simply can't wait to hear them."
           - voices: [mean]
@@ -652,7 +652,7 @@ cards:
           - voices: [gentle]
             say: "The rose, I think. It lasts, and I'd want them to be able to keep it."
           - voices: [mercenary]
-            say: "Neither, the rose costs more than it's worth. Give them the zeny instead."
+            say: "Neither, the rose is overpriced. Give them the zeny instead."
           - voices: [cutting]
             say: "The rose. A bouquet looks like you remembered at the last minute."
           - voices: [polite-contempt]

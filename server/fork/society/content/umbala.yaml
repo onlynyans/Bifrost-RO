@@ -200,7 +200,7 @@ cards:
           - voices: [devoted]
             say: "I am going through the tree to Niflheim later, and I will keep watch at the rear for anyone who comes."
           - voices: [grand]
-            say: "This little village stands at the very door of the land of the dead, and hardly anyone back home has heard of it! I am going to tell every traveller I meet."
+            say: "This little village stands at the very door of the land of the dead, yet hardly anyone back home has heard of it! I am going to tell every traveller I meet."
           - voices: [ominous]
             say: "Do let me know if you go through the tree to Niflheim. I like to know where to start looking for people who don't come back on time."
           - voices: [proud]
@@ -229,7 +229,7 @@ cards:
           - voices: [mercenary]
             say: "Anyone short of zeny for the road to Comodo can sell me their loot first."
           - voices: [caretaker]
-            say: "If you're walking out through {map:um_fild03}, eat first and keep your potions handy, because that swamp goes on longer than anyone expects."
+            say: "If you're walking out through {map:um_fild03}, eat first and keep your potions handy, since that swamp goes on longer than anyone expects."
           - voices: [hearty]
             say: "Walking to Comodo is four whole maps of jungle! Best leg workout in the kingdom, ha ha. Who's coming along?"
           - voices: [verdict]
@@ -583,7 +583,7 @@ cards:
           - voices: [arrogant]
             say: "No. Only the chief teaches it, and he does not teach just anyone."
           - voices: [courteous]
-            say: "I'm afraid not. The chief is the only one who teaches it, and I haven't yet found the time to ask him properly."
+            say: "I'm afraid not. The chief is the only one who teaches it, but I haven't yet found the time to ask him properly."
       - who: a
         wait: 3
         say:

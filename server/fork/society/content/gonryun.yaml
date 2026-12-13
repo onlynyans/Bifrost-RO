@@ -122,7 +122,7 @@ cards:
           - voices: [mercenary]
             say: "A shop pays two hundred zeny for each {item:7164}. I'll fight the trees for that."
           - voices: [cutting]
-            say: "The envoy praises the heaven peach, and the only peaches here come off a tree that hits back."
+            say: "The envoy praises the heaven peach, but the only peaches here come off a tree that hits back."
           - voices: [direct]
             say: "I'm going down to the first floor for a {item:7164} or two."
 
@@ -286,7 +286,7 @@ cards:
           - voices: [mean]
             say: "Half the Knights in that arena spend their three minutes swinging at air."
           - voices: [cutting]
-            say: "The arena lets people choose their own monster, and they still choose ones they can't beat."
+            say: "The arena lets people choose their own monster, yet they still choose ones they can't beat."
           - voices: [direct]
             say: "Anyone want to try the Iron man's arena? Five hundred zeny a fight."
           - voices: [proud]
@@ -347,7 +347,7 @@ cards:
           - voices: [mercenary]
             say: "I'll hunt the field below with anyone for a thousand zeny an hour."
           - voices: [cutting]
-            say: "People hunt the {monster:1409} for its mask, and the mask isn't worth the walk down."
+            say: "People hunt the {monster:1409} for its mask, but the mask isn't worth the walk down."
 
   # A woman north-east of the square (gonryun 181,161) says the men of Kunlun are brave but can't marry, because there
   # are more men than women, and she doubts her son will find a wife (rA npc/cities/gonryun.txt:233-247). She is never
@@ -373,7 +373,7 @@ cards:
           - voices: [polite-contempt]
             say: "The mother north-east of the square fears her son will never marry. The young man has my deepest sympathy."
           - voices: [cutting]
-            say: "A mother here blames too few women for her son being unmarried, and never once blames the son."
+            say: "A mother here blames too few women for her son being unmarried, but never once blames the son."
           - voices: [indifferent]
             say: "Someone said {town} has more men than women. I'm not sure why I'd care."
           - voices: [cold-certain]
@@ -466,7 +466,7 @@ cards:
           - voices: [hearty]
             say: ["Those tables of steamed buns just east of here are making me hungry!", "Who's coming down to the field with me to get a {item:553} off a {monster:1409}?"]
           - voices: [vain]
-            say: "Someone has set out whole tables of steamed buns east of the square, and not one of them has my name on it. I'm a guest here, aren't I?"
+            say: "Someone has set out whole tables of steamed buns east of the square, but not one of them has my name on it. I'm a guest here, aren't I?"
           - voices: [mercenary]
             say: "A shop won't pay a single zeny for a {item:553}. I wouldn't fight anyone for one."
           - voices: [indifferent]
@@ -495,7 +495,7 @@ cards:
           - voices: [shy]
             say: "The two guards outside the chief's house, west of here... d-do they ever smile? I walk past them as fast as I can."
           - voices: [cutting]
-            say: "The chief welcomes visitors, they say, and keeps two guards on his door."
+            say: "The chief welcomes visitors, they say, yet keeps two guards on his door."
           - voices: [arrogant]
             say: "The chief lives west of here. Two guards on one door is more show than safety."
           - voices: [cold-certain]
@@ -560,7 +560,7 @@ cards:
       - who: b
         wait: 3
         say:
-          - ["It can, an {item:1918} even, but hardly ever.", "Every Bard who comes to {town} goes down there hoping, and most of us come back up with a bag full of robes instead."]
+          - ["It can, an {item:1918} even, but hardly ever.", "Every Bard who comes to {town} goes down there hoping, but most of us come back up with a bag full of robes instead."]
           - voices: [grand]
             say: ["It can! An {item:1918}, the finest instrument these islands have!", "One day I will play one right here in the square, for everyone!"]
           - voices: [vain]
@@ -653,7 +653,7 @@ cards:
           - voices: [polite-contempt]
             say: "Only that the poor chief is upset. Do tell me if his frowning guards ever catch one."
           - voices: [cutting]
-            say: "Nothing. The chief tells every visitor about them, and nobody has caught one yet."
+            say: "Nothing. The chief tells every visitor about them, but nobody has caught one yet."
           - voices: [verdict]
             say: "Nothing. It is the chief's trouble, and he would not tell visitors if it were small."
       - who: a

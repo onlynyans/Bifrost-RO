@@ -72,7 +72,7 @@ cards:
           - voices: [direct]
             say: "Ask the chief about Payon sometime. This town trains its own Archers and Hunters."
           - voices: [courteous]
-            say: "I'm afraid I admire Payon a great deal, if you'll forgive me saying so. It managed on its own for so long, and it still lets any stranger walk into its palace."
+            say: "I'm afraid I admire Payon a great deal, if you'll forgive me saying so. It managed on its own for so long, yet it still lets any stranger walk into its palace."
           - voices: [grand]
             say: "Payon stood on its own long before the kingdom ever reached it! Somebody ought to write that down properly, so I am going to ask the chief about it myself."
 
@@ -130,7 +130,7 @@ cards:
           - voices: [direct]
             say: "Most roads out go through forest. Use the Kafra if you're in a hurry."
           - voices: [mercenary]
-            say: "Paying the Kafra costs less than the hours I'd lose walking through that forest."
+            say: "Paying the Kafra is cheaper than the hours I'd lose walking through that forest."
           - voices: [easy]
             say: "Finding my own way through all that forest sounds like a lot of work. I'll just wait until somebody I know is going my way and follow them."
           - voices: [ominous]
@@ -323,7 +323,7 @@ cards:
           - voices: [hearty]
             say: "Remember the Archer test? Smacking {monster:1010}s for trunks until your arms ached! Best training I ever had, and I still miss it a bit."
           - voices: [precise]
-            say: "The Archer test counted five points for the best trunk and one for the plainest, and I needed twenty-five, with the best kind dropping about one time in ten."
+            say: "The Archer test gave five points for the best trunk and one for the plainest, and I needed twenty-five, with the best kind dropping about one time in ten."
           - voices: [gloomy]
             say: "The best Archer test trunks drop one time in ten. I mostly got plain ones."
           - voices: [direct]
@@ -448,7 +448,7 @@ cards:
           - voices: [mean]
             say: "Only a fool walks to the south Kafra. There's one right east of the square."
           - voices: [mercenary]
-            say: "Storage costs sixty zeny at both Kafras in town, so I use whichever is nearer."
+            say: "Storage is sixty zeny at both Kafras in town, so I use whichever is nearer."
           - voices: [indifferent]
             say: "I use the Kafra east of the square. It's closer."
           - voices: [gentle]

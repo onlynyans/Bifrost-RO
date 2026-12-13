@@ -38,7 +38,7 @@ cards:
           - voices: [mercenary]
             say: "Restocking now. Tool Dealers never haggle, so at least it won't take long."
           - voices: [gloomy]
-            say: "There'll be a crowd at the Tool Dealer, since I'm in a hurry today."
+            say: "There'll be a crowd at the Tool Dealer, because I'm in a hurry today."
           - voices: [sarcastic]
             say: "Shopping again, the most exciting thing an adventurer can do. Back in a minute."
 
@@ -86,11 +86,11 @@ cards:
           - voices: [gloomy]
             say: "Something will go wrong out there, so I'm buying Butterfly Wings first."
           - voices: [mercenary]
-            say: "A Butterfly Wing costs less than what I lose by dying, so I'm buying five."
+            say: "Dying loses me more than a Butterfly Wing ever will, so I'm buying five."
           - voices: [sarcastic]
             say: "Buying more Butterfly Wings. Clearly I'm expecting to do brilliantly out there."
           - voices: [cutting]
-            say: "A Butterfly Wing costs less than one White Potion, and people still go out without one."
+            say: "A Butterfly Wing is cheaper than one White Potion, yet people still go out without one."
 
   - id: errand.shop.potions-price
     tier: ambient
@@ -217,7 +217,7 @@ cards:
           - voices: [courteous]
             say: "The Kafra has been very patient with me, so I will thank her properly this time."
           - voices: [mercenary]
-            say: "The Kafra charges to store my cards, and it's still cheaper than losing one."
+            say: "The Kafra charges to store my cards, but it's still cheaper than losing one."
           - voices: [polite-contempt]
             say: "Do excuse me, I must see the Kafra once more. She is so very patient with all of us."
           - voices: [sarcastic]
@@ -254,7 +254,7 @@ cards:
           - voices: [cold-certain]
             say: "I check the bag once before storage, and then I do not come back."
           - voices: [arrogant]
-            say: "Storage takes one visit when the bag is checked first, and most people need three."
+            say: "Storage takes one visit when the bag is checked first, yet most people need three."
           - voices: [cutting]
             say: "The one more thing always comes to mind just after storage closes, so I'm checking now."
           - voices: [polite-contempt]
@@ -281,13 +281,13 @@ cards:
           - voices: [precise]
             say: "My finds go into storage before I head out. They weigh enough to matter, and I need the room for potions."
           - voices: [mercenary]
-            say: "My finds go into storage, and I count each one's worth to the zeny first."
+            say: "Nothing goes into storage until I know what it's worth, down to the zeny."
           - voices: [arrogant]
             say: "Finds belong in storage between hunts, which anyone carrying everything into a dungeon learns eventually."
           - voices: [polite-contempt]
             say: ["My finds are going into storage, where they will be safe and sound.", "It is such a comfort, having something worth storing at all."]
           - voices: [mean]
-            say: "My finds go in storage, since hunters who carry everything are first to go overweight."
+            say: "My finds go in storage, because hunters who carry everything are first to go overweight."
 
   - id: errand.storage.cards-safe
     tier: ambient
@@ -416,7 +416,7 @@ cards:
           - voices: [gloomy]
             say: "Things go wrong when I skip saving, so the Kafra comes first."
           - voices: [mercenary]
-            say: "Saving costs nothing, so it's the first thing I do in any town."
+            say: "The Kafra saves me for nothing, so it's the first thing I do in any town."
           - voices: [cutting]
             say: "Saving takes a minute, yet people skip it and then walk back across half the map."
 
@@ -437,27 +437,27 @@ cards:
           - voices: [ominous]
             say: "Just saving with the Kafra! That way, if something eats me, I'll be right back here to tell you all about it."
           - voices: [direct]
-            say: "Save with the Kafra too, if you haven't yet. It's free."
+            say: "Save with the Kafra too, if you haven't yet. It takes a second."
           - voices: [sarcastic]
             say: "Saving with the Kafra. Finally, something in {town} that doesn't cost me anything."
           - voices: [polite-contempt]
-            say: "Saving with the Kafra, since it costs nothing. One would think more people might manage it."
+            say: "Saving with the Kafra, which asks not one zeny. One would think more people might manage it."
           - voices: [caretaker]
             say: "Saving with the Kafra comes first, and anyone else heading out should do the same. It's free, and it takes less time than the walk back does."
           - voices: [devoted]
             say: "I am going to save with the Kafra before I leave. If anything happens out there, I want to wake up close enough to go back for whoever was with me."
           - voices: [gloomy]
-            say: "I'm saving with the Kafra, because it's free and I'm going to need it."
+            say: "I'm saving with the Kafra, because I'm going to need it."
           - voices: [mercenary]
             say: "Saving is the one thing the Kafra doesn't charge for, so I use it every time."
           - voices: [cold-certain]
-            say: ["I save with the Kafra before I leave, since it costs nothing.", "If I die out there, I wake up a short walk from the field."]
+            say: ["I save with the Kafra before I leave, since it is free.", "If I die out there, I wake up a short walk from the field."]
           - voices: [arrogant]
             say: "I save before every trip, which is more planning than many parties manage in a week."
           - voices: [cutting]
-            say: "Saving is free and takes a second, yet people skip it and complain about the walk."
+            say: "Saving takes no time at all, but people skip it and then complain about the walk."
           - voices: [mean]
-            say: "Saving's free, so anyone walking home from the wrong town only has themselves to blame."
+            say: ["Anyone forgetting to set their save point has only themselves to blame.", "Imagine walking back from seven fields over."]
 
   - id: errand.save.safe
     tier: ambient
@@ -484,7 +484,7 @@ cards:
           - voices: [gloomy]
             say: "Odds are I'll be back at this Kafra before long, and not on purpose."
           - voices: [arrogant]
-            say: "Saving before a hunt is basic sense, and half of {town} still skips it."
+            say: "Saving before a hunt is basic sense, but half of {town} still skips it."
           - voices: [indifferent]
             say: "I'm saving here before I go. Everyone else can do as they like."
 
@@ -509,7 +509,7 @@ cards:
           - voices: [mean]
             say: "If the {nearbyMonster} out there gets me, don't laugh when I turn up back here."
           - voices: [gloomy]
-            say: "I'm saving here, since the {nearbyMonster} out there will get me eventually."
+            say: "I'm saving here, because the {nearbyMonster} out there will get me eventually."
           - voices: [direct]
             say: "Saving here first, then I'm hunting {nearbyMonster}."
           - voices: [indifferent]
@@ -536,7 +536,7 @@ cards:
           - voices: [mercenary]
             say: "Selling first. Then I'll see if this trip actually paid for itself."
           - voices: [gloomy]
-            say: "Everything in this bag will sell for less than the next trip costs."
+            say: "Everything in this bag will sell for less than I'll spend on the next trip."
           - voices: [mean]
             say: "I'm selling this now, and I'm not queueing behind anyone to do it."
           - voices: [cutting]

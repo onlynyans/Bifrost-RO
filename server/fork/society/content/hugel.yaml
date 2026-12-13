@@ -133,7 +133,7 @@ cards:
           - voices: [arrogant]
             say: "The {monster:1751} is not worth eight hours of anyone's day. The lower floors pay better."
           - voices: [mercenary]
-            say: "Waiting eight hours for the {monster:1751} costs extra. My rate goes up every hour."
+            say: "Waiting eight hours for the {monster:1751} is extra. My rate goes up every hour."
           - voices: [indifferent]
             say: "The {monster:1751} comes back eight hours after she's killed. I won't wait that long."
 
@@ -211,7 +211,7 @@ cards:
           - voices: [precise]
             say: ["One {item:522} is eight and a half thousand zeny for four to six hundred HP.", "That works out at about seventeen zeny a point of healing."]
           - voices: [easy]
-            say: "{item:522} costs a fortune, so I'll just sit down here and let my HP come back by itself. It's free, and nobody has to carry anything."
+            say: "{item:522} is too pricey, so I'll just sit down here and let my HP come back by itself. It's free, and nobody has to carry anything."
           - voices: [vain]
             say: ["Of course I'd buy {item:522}, it's sold nowhere but Hugel and it's the only fruit fit for someone like me!", "I simply haven't had a moment to go and get one."]
           - voices: [polite-contempt]
@@ -411,7 +411,7 @@ cards:
         say:
           - "The man under the blue parasol here says he collects anything strange or unique. I'd love to know what the oddest thing in his collection is."
           - voices: [vain]
-            say: "The collector under the parasol wants strange and unique things, and he hasn't even asked about me yet! I'm easily the most unique thing in this square."
+            say: "The collector under the parasol wants strange and unique things, but he hasn't even asked about me yet! I'm easily the most unique thing in this square."
           - voices: [ominous]
             say: "Niflheim would suit the man collecting oddities under the parasol, I think. I'd bring him something back from there, if he doesn't mind it being a bit dead."
           - voices: [cutting]
@@ -526,7 +526,7 @@ cards:
           - voices: [caretaker]
             say: ["Somebody tell the little boy by the tool shop that a {item:501} isn't a sweet, please.", "Do it before his mother buys him one and he drinks the whole thing."]
           - voices: [hearty]
-            say: "Ha, the boy by the tool shop wants a {item:501} so badly! If his mother says no, I'll buy him one myself, they hardly cost anything."
+            say: "Ha, the boy by the tool shop wants a {item:501} so badly! If his mother says no, I'll buy him one myself, they're cheap enough."
           - voices: [devoted]
             say: "If the boy by the tool shop still wants a {item:501} when I come back, I will buy one for him, if his mother says he may."
           - voices: [direct]
@@ -638,7 +638,7 @@ cards:
           - voices: [teasing]
             say: "So I hear. He tells Swordmen they can't throw their swords at anything far away. I'd pay to watch a Knight hear that one, wouldn't you?"
           - voices: [cutting]
-            say: "It's true, and the Swordman one is the only remark of his that's fair."
+            say: "It's true, but the Swordman one is the only remark of his that's fair."
           - voices: [direct]
             say: "Yes. He asks Merchants about business and shouts at Thieves."
           - voices: [arrogant]

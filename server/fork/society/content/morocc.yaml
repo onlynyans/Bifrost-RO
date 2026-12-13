@@ -33,7 +33,7 @@ cards:
           - voices: [hearty]
             say: "Hauling stone like those volunteers do must be better training than most of the fields round {town}! I've half a mind to ask if I can carry some."
           - voices: [gentle]
-            say: "I hope someone is looking after the volunteers here. They work so hard on the town, and I don't think anyone ever stops to ask how they're doing."
+            say: "I hope someone is looking after the volunteers here. They work so hard on the town, but I don't think anyone ever stops to ask how they're doing."
           - voices: [gloomy]
             say: "The volunteers will be rebuilding {town} for years. I can't see them ever finishing."
           - voices: [indifferent]
@@ -115,7 +115,7 @@ cards:
     beats:
       - who: a
         say:
-          - "Having the Tool Dealer all the way out in the ruins is fine until you run out of potions halfway through a hunt. I count mine twice before I leave {town} now."
+          - "Having the Tool Dealer all the way out in the ruins is fine until you run out of potions halfway through a hunt. I check mine twice before I leave {town} now."
           - neutral: true
             say: "The Tool Dealer is out in the ruins, past the north-west road. There isn't one in town."
           - voices: [caretaker]
@@ -152,7 +152,7 @@ cards:
           - voices: [precise]
             say: "The third floor of the Pyramids is {monster:1041} after {monster:1041}, seventy of them against forty of everything else. The second is more mixed."
           - voices: [shy]
-            say: "I've been through the Pyramids so many times, and I still jump when one of the, um, the wrapped-up ones turns round at me..."
+            say: "I've been through the Pyramids so many times, but I still jump when one of the, um, the wrapped-up ones turns round at me..."
           - voices: [cold-certain]
             say: "The town was wrecked and the Pyramids were not touched. Their monsters are all still inside."
           - voices: [arrogant]
@@ -487,7 +487,7 @@ cards:
         say:
           - "Anyone want to go to the Pyramids? I'm after the third floor, so I'll wait here by the Kafra for ten minutes, and if nobody turns up I'll go on my own."
           - voices: [caretaker]
-            say: "Don't go off into the desert alone, any of you. Wait here a few minutes and find a party, because {monster:1918} walks the field east of {town}."
+            say: "Don't go off into the desert alone, any of you. Wait here a few minutes and find a party, since {monster:1918} walks the field east of {town}."
           - voices: [devoted]
             say: "If anyone wants company in the desert, I will wait here in the square until you are ready. I do not mind how long it takes."
           - voices: [indifferent]

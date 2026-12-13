@@ -438,7 +438,7 @@ cards:
         say:
           - "Before the ruins I walk east from this plaza to the Kafra, and from there it's only a little further to the way out of town. It's an easy route to remember, at least."
           - voices: [caretaker]
-            say: "If you're heading out east from here, stop at the Kafra on the way and count your potions, please. She's right on your path, so there's no excuse to skip her."
+            say: "If you're heading out east from here, stop at the Kafra on the way and check your potions, please. She's right on your path, so there's no excuse to skip her."
           - voices: [devoted]
             say: "I will walk east with anyone going out to the ruins, as far as the Kafra or further. You only need to say so."
           - voices: [cold-certain]
@@ -562,7 +562,7 @@ cards:
           - voices: [sarcastic]
             say: "Oh yes, the tiger you catch by handing someone a match. I feel much safer already."
           - voices: [cutting]
-            say: "Everyone here tells that story, and nobody has heard of the tiger doing anything in years."
+            say: "Everyone here tells that story, but nobody has heard of the tiger doing anything in years."
           - voices: [gloomy]
             say: "I have. If it's real, it'll come for one of us eventually."
       - who: a

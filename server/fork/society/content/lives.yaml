@@ -22,9 +22,9 @@ cards:
     beats:
       - who: a
         say:
-          - "Of everything in the Knight test, Lady Amy's part surprised me most. She examines your manners, and nobody warns you that a Knight gets tested on being polite."
+          - "Of everything in the Knight test, Lady Amy's part surprised me most. She examines your manners, but nobody warns you that a Knight gets tested on being polite."
           - voices: [courteous]
-            say: "Lady Amy's part of the Knight test was manners, and it has served me better than the sword work. I still think of her whenever I am short with someone."
+            say: "Lady Amy's part of the Knight test was manners, but it has served me better than the sword work. I still think of her whenever I am short with someone."
           - voices: [blunt]
             say: "Lady Amy grades your manners in the Knight test. Manners! Mine passed, and that's the last anyone's seeing of them."
           - voices: [teasing]
@@ -58,9 +58,9 @@ cards:
           - voices: [hearty]
             say: "The Swordman test was a walk along paths about as wide as my boot! Fall, and it's back to the start. Best balance training anyone ever gave me!"
           - voices: [blunt]
-            say: "The Swordman test is walking a narrow path without falling off. That's it. Fall, and you start again, and it still annoys me that it's harder than it sounds."
+            say: "The Swordman test is walking a narrow path without falling off. That's it. Fall, and you start again. It still annoys me that it's harder than it sounds."
           - voices: [easy]
-            say: "The Swordman test suited me, since it's only walking. Slow and careful along the narrow paths, and nobody's managed to hurry me since."
+            say: "The Swordman test suited me, because it's only walking. Slow and careful along the narrow paths, and nobody's managed to hurry me since."
           - voices: [direct]
             say: "One fall on the Swordman test's narrow paths sends you back to the start."
           - voices: [cold-certain]
@@ -70,7 +70,7 @@ cards:
           - voices: [gloomy]
             say: "The Swordman test was narrow paths over a drop, and I expected to fall."
           - voices: [cutting]
-            say: "The Swordman test is only a narrow path, and it still sends more candidates back than any monster."
+            say: "The Swordman test is only a narrow path, but it still sends more candidates back than any monster."
 
   # classes.md, Merchant: pay 1,000 zeny (or 500 now and 500 later), then deliver a parcel to the town they name
   # (rA pre-re/jobs/1-1/merchant.txt), sure.
@@ -97,11 +97,11 @@ cards:
           - voices: [sarcastic]
             say: ["The Merchant test is paying a thousand zeny to carry someone else's parcel. Shrewd, aren't we?", "It's still the easiest job test there is."]
           - voices: [gloomy]
-            say: "The Merchant test was one parcel, and somehow even that felt like too much."
+            say: "The Merchant test was one parcel, but somehow even that felt like too much."
           - voices: [cutting]
             say: "Merchants pay a thousand zeny to deliver the guild's own parcel, and call it their first bargain."
           - voices: [arrogant]
-            say: "The Merchant test is a parcel and a fee, and some candidates still manage to fail it."
+            say: "The Merchant test is a parcel and a fee, but some candidates still manage to fail it."
 
   # classes.md, Alchemist: a maths exam, a brewing lesson with Darwin, then word puzzles and an errand to Juno; bringing
   # Darwin an Illusion Flower makes you an Alchemist at once, so the puzzles and Juno are skipped
@@ -123,7 +123,7 @@ cards:
           - voices: [shy]
             say: "The maths exam for the Alchemist test was fine, but the word puzzles... um, nobody had told me an Illusion Flower would have let me skip them."
           - voices: [gloomy]
-            say: "An Illusion Flower skips the Alchemist test's puzzles, and I only found out afterwards."
+            say: "An Illusion Flower skips the Alchemist test's puzzles, but I only found out afterwards."
           - voices: [mercenary]
             say: "I'll tell any future Alchemist how to skip half the test, for a thousand zeny."
           - voices: [indifferent]
@@ -162,9 +162,9 @@ cards:
           - voices: [gloomy]
             say: "Blue tiles summon monsters in the Rogue maze, and I still check floors for them."
           - voices: [mean]
-            say: "The Rogue test's maze summons monsters on blue tiles, and most Thieves walk straight onto them."
+            say: "The Rogue test's maze summons monsters on blue tiles, but most Thieves walk straight onto them."
           - voices: [cutting]
-            say: "The blue tiles in the Rogue maze are very blue, and candidates still stand on them."
+            say: "The blue tiles in the Rogue maze are very blue, but candidates still stand on them."
 
   # classes.md, Monk: recite a passage for Elder Touha, cross an invisible maze, take an oath at St. Capitolina Abbey
   # (rA jobs/2-2/monk.txt), sure.
@@ -220,13 +220,13 @@ cards:
           - voices: [direct]
             say: "A Golden Thief Bug card blocks Heal, so bring potions if you wear one."
           - voices: [gloomy]
-            say: "A Golden Thief Bug card blocks my Heal, and its owner blames the Priest anyway."
+            say: "A Golden Thief Bug card blocks my Heal, but its owner blames the Priest anyway."
           - voices: [mercenary]
             say: "I charge for Heals, so with a Golden Thief Bug card, don't pay me for one."
           - voices: [polite-contempt]
             say: ["A Golden Thief Bug card does block every spell, my dear, Heal included.", "Its owners do tend to discover that at the least convenient moment, I find."]
           - voices: [cutting]
-            say: "A Golden Thief Bug card stops every spell, and its owners still stand waiting for a Heal."
+            say: "A Golden Thief Bug card stops every spell, but its owners still stand waiting for a Heal."
           - voices: [arrogant]
             say: "A Golden Thief Bug card blocks Heal, so its owner should carry potions and stand behind."
 
@@ -240,15 +240,15 @@ cards:
     beats:
       - who: a
         say:
-          - "If a Mistress card ever drops for me, that's the end of buying gemstones. Skills cost more SP with it, which seems a fair price for never counting them again."
+          - "If a Mistress card ever drops for me, that's the end of buying gemstones. Skills use more SP with it, which seems a fair price for never thinking about gemstones again."
           - voices: [precise]
-            say: "A Mistress card removes the gemstone cost from every skill and adds a quarter to the SP cost. For what my casting eats in a week, that trade is easily worth it."
+            say: "With a Mistress card, no skill needs a gemstone, though every skill takes a quarter more SP. For what my casting eats in a week, that trade is easily worth it."
           - voices: [eager]
             say: "Has anyone here actually seen a Mistress card? Skills stop needing gemstones with one! Imagine never running out halfway through a hunt again!"
           - voices: [easy]
             say: "A Mistress card means never shopping for gemstones again, which is the main appeal. The SP cost goes up, but sitting down to get SP back is no hardship for me."
           - voices: [gloomy]
-            say: "A Mistress card would end my gemstone bills, and it will never drop for me."
+            say: "A Mistress card would end my gemstone bills, but it will never drop for me."
           - voices: [mercenary]
             say: "If a Mistress card drops for me, I'll sell it, since it's worth more than gemstones."
           - voices: [indifferent]
@@ -275,7 +275,7 @@ cards:
           - voices: [proud]
             say: "Storm Gust and then Jupitel Thunder, in that order, because a frozen monster takes Wind far harder. Nobody had to teach me that twice."
           - voices: [vain]
-            say: "Freeze them with Storm Gust, then hit them with Jupitel Thunder while they're still frozen. It's beautiful, and half the party is looking at the loot when it happens!"
+            say: "Freeze them with Storm Gust, then hit them with Jupitel Thunder while they're still frozen. It's beautiful, but half the party is looking at the loot when it happens!"
           - voices: [direct]
             say: "Frozen monsters take more from Wind, so I cast Storm Gust, then Jupitel Thunder."
           - voices: [cold-certain]
@@ -325,7 +325,7 @@ cards:
     beats:
       - who: a
         say:
-          - "Against the undead, my Heal is one of the better attacks in the party. It feels wrong, healing something until it falls over, and it works anyway."
+          - "Against the undead, my Heal is one of the better attacks in the party. It feels wrong, healing something until it falls over, but it works anyway."
           - voices: [ominous]
             say: "Heal hurts the undead, you know! There's nothing nicer than healing something to death. I do it as gently as I'd heal any of you."
           - voices: [gentle]
@@ -367,7 +367,7 @@ cards:
           - voices: [direct]
             say: "I cast Shattering Strike on crowds and big monsters, so hits can break gear."
           - voices: [mercenary]
-            say: "Shattering Strike costs SP on every cast, so I save it for fights that pay."
+            say: ["Shattering Strike costs SP on every cast.", "So I save it for the fights that are worth it."]
           - voices: [gloomy]
             say: "Shattering Strike might break a monster's armor, but mine never seems to crack anything."
           - voices: [cold-certain]
@@ -386,9 +386,9 @@ cards:
     beats:
       - who: a
         say:
-          - ["Every Acid Terror uses up an {item:7136}, so I set out with a full bag of them.", "Counting what's left is how I know when to leave."]
+          - ["Every Acid Terror uses up an {item:7136}, so I set out with a full bag of them.", "When they run low, I know it's time to leave."]
           - voices: [precise]
-            say: ["One {item:7136} per Acid Terror, with no exceptions.", "The count in my bag is the number of hard hits left in the hunt, and I plan around it."]
+            say: ["One {item:7136} per Acid Terror, with no exceptions.", "Each one in my bag is one more hard hit in the hunt, and I plan around that."]
           - voices: [ominous]
             say: "My bag's full of {item:7136}s, so do mind your step around me! They're only for the monsters, I promise."
           - voices: [shy]
@@ -396,7 +396,7 @@ cards:
           - voices: [direct]
             say: "Acid Terror uses one {item:7136} each cast, so I carry plenty."
           - voices: [mercenary]
-            say: "Each Acid Terror costs me an {item:7136}, so parties wanting it thrown pay for bottles."
+            say: "Each Acid Terror throws one of my {item:7136}s, and whoever wants it buys the bottles."
           - voices: [gloomy]
             say: "Acid Terror takes an {item:7136} each cast, and they run out before the monsters do."
           - voices: [indifferent]
@@ -460,9 +460,9 @@ cards:
           - voices: [cold-certain]
             say: ["An MVP's prize goes to whoever does the most damage, so I join without asking.", "An Angeling someone is already fighting, I leave alone."]
           - voices: [gloomy]
-            say: "MVPs are free for all, and someone stronger turns up at every one I find."
+            say: "MVPs are free for all, but someone stronger turns up at every one I find."
           - voices: [mercenary]
-            say: "The MVP prize follows damage, so I'll join any MVP party that pays for my potions."
+            say: "Only the top damage gets the MVP prize, so I join parties that cover my potions."
           - voices: [mean]
             say: "MVPs are free for all, and anyone who cries about that should do more damage."
           - voices: [cutting]
@@ -698,7 +698,7 @@ cards:
           - voices: [gloomy]
             say: "The Embryo decides which homunculus you get, and nobody gets the one they wanted."
           - voices: [mercenary]
-            say: "An Embryo costs over eighty thousand zeny in parts, and then it picks for you."
+            say: "An Embryo's parts run over eighty thousand zeny, and then it picks for you."
 
   # S-59: bosses and Insect- and Demon-race monsters see through Hiding and Cloaking (K-71; the fact audit counts most
   # insects and demons as detectors), sure.
@@ -766,7 +766,7 @@ cards:
         say:
           - ["At the usual rates a card drops about one time in ten thousand kills, whatever you're hunting.", "People wear luck gear for it anyway. As far as anyone can tell, luck has nothing to do with it."]
           - voices: [precise]
-            say: "One card in about ten thousand kills, and luck has never been shown to move that. A hunter who wants a card should count kills, not trinkets."
+            say: "One card in about ten thousand kills, and luck has never been shown to move that. A hunter who wants a card needs more kills, not more trinkets."
           - voices: [eager]
             say: "Ten thousand kills for one card! Is that true? Does luck help at all? Somebody said it doesn't, but this lucky hat is staying on, just in case."
           - voices: [teasing]
@@ -776,9 +776,9 @@ cards:
           - voices: [gloomy]
             say: "Cards drop about one in ten thousand, and I'm never the one they drop for."
           - voices: [mercenary]
-            say: "I sell every card I find, since at those odds it fetches its price."
+            say: "I sell every card I find. At those odds, people pay what I ask."
           - voices: [cutting]
-            say: "One card in ten thousand kills, and people still blame their luck stat."
+            say: "One card in ten thousand kills, yet people still blame their luck stat."
           - voices: [indifferent]
             say: "Cards are about one in ten thousand, so I hunt until it drops."
 
@@ -803,9 +803,9 @@ cards:
           - voices: [direct]
             say: "Shining Plants drop Yggdrasil Berries, rarely, so I hit every one I see."
           - voices: [gloomy]
-            say: "Every Shining Plant takes forever and drops nothing, and I still hit every one."
+            say: "Every Shining Plant takes forever and drops nothing, but I still hit every one."
           - voices: [mercenary]
-            say: "A Yggdrasil Berry sells well, so every Shining Plant I pass gets my time."
+            say: "A Yggdrasil Berry sells well, so I stop at every Shining Plant I pass."
           - voices: [sarcastic]
             say: ["Nothing like an hour hitting a plant for one damage at a time.", "Still, a Yggdrasil Berry is worth the boredom."]
 
@@ -913,7 +913,7 @@ cards:
           - voices: [cold-certain]
             say: ["Inside a castle, knockback does nothing at all.", "So at the siege I use Bowling Bash for its damage alone."]
           - voices: [gloomy]
-            say: "Bowling Bash pushes nobody in a castle, and I'll forget that halfway through anyway."
+            say: "Bowling Bash pushes nobody in a castle, but I'll forget that halfway through anyway."
 
   # S-113: when an Emperium breaks, everyone but the breaker's guild is sent out, allies included (war.md 2, 8), sure.
   - id: lives.siege.allies-out
@@ -978,7 +978,7 @@ cards:
           - voices: [cold-certain]
             say: "Stealing works on monsters and nothing else. Your bag is safe beside me."
           - voices: [mercenary]
-            say: "Stealing only works on monsters. From people, I take payment, and only for work."
+            say: "Stealing only works on monsters. People pay me, and only for work I've done."
           - voices: [gloomy]
             say: "Stealing only works on monsters. People check their bags round Rogues anyway."
       - who: a
@@ -1028,7 +1028,7 @@ cards:
           - voices: [cold-certain]
             say: "I do not keep a falcon. The bow is enough for what I hunt."
           - voices: [mercenary]
-            say: "Renting a falcon costs zeny, and the bow kills just fine without one."
+            say: "Renting a falcon isn't free, and the bow kills just fine without one."
       - who: a
         wait: 3
         say:
@@ -1131,7 +1131,7 @@ cards:
           - voices: [polite-contempt]
             say: "On a level one weapon, yes. On armor, plus four is the limit, as any refiner will gladly tell you."
           - voices: [mercenary]
-            say: "Safe to seven on cheap weapons, four on armor. Advice like that costs zeny elsewhere."
+            say: "Safe to seven on cheap weapons, four on armor. Elsewhere, people charge for advice like that."
       - who: a
         wait: 3
         say:
@@ -1171,11 +1171,11 @@ cards:
           - voices: [direct]
             say: "Yes. Tell me when, and you'll get it all back afterwards."
           - voices: [mercenary]
-            say: "For a small fee, yes. Holding zeny is work, and it comes back whole."
+            say: "For a small fee, yes. You'll get every zeny back, minus that."
           - voices: [cold-certain]
             say: "No. I do not hold other people's zeny, for anyone."
           - voices: [indifferent]
-            say: "If you want. Holding it costs me nothing either way."
+            say: "If you want. It's no trouble to me either way."
           - voices: [gloomy]
             say: "I'd hold it, but something always goes wrong near me. Ask someone luckier."
           - voices: [sarcastic]
@@ -1191,7 +1191,7 @@ cards:
           - voices: [teasing]
             say: "Noted. It's not today, so I'll be asking around and comparing offers."
           - voices: [proud]
-            say: "Thank you. The day is some way off, and I will remember what you said."
+            say: "Thank you. The day is some way off, but I will remember what you said."
 
   # classes.md, Assassin: a quiz (9 of 10), a three-minute room where only six marked monsters may die, an invisible
   # maze (rA jobs/2-1/assassin.txt), sure.
@@ -1205,7 +1205,7 @@ cards:
     beats:
       - who: a
         say:
-          - "What's the Assassin test like? In my head it's all knives in the dark, and something tells me that's wrong."
+          - "What's the Assassin test like? In my head it's all knives in the dark, but something tells me that's wrong."
           - voices: [eager]
             say: "You're an Assassin! What was the test like? Was it dangerous? Tell me everything, or as much as you're allowed!"
           - voices: [hearty]
@@ -1237,7 +1237,7 @@ cards:
       - who: a
         wait: 3
         say:
-          - "A quiz and six marked monsters. That's much less frightening than what I'd pictured, and somehow it sounds harder."
+          - "A quiz and six marked monsters. That's much less frightening than what I'd pictured, but somehow it sounds harder."
           - voices: [eager]
             say: "Only a quiz, and only six of them? Everything in that room would be dead by accident if it were me! How do you stop yourself?"
           - voices: [hearty]
@@ -1267,9 +1267,9 @@ cards:
           - voices: [devoted]
             say: "It is true. I walked a corridor of monsters and killed none of them. Taking hits so that others need not is most of what I have done since."
           - voices: [grand]
-            say: "Entirely true! I walked a corridor of monsters with a Rosary round my neck, and not one of them fell to me! I count it the proudest walk I have ever taken."
+            say: "Entirely true! I walked a corridor of monsters with a Rosary round my neck, and not one of them fell to me! It was the proudest walk I have ever taken!"
           - voices: [courteous]
-            say: "It is true, yes. One walks a corridor of monsters wearing a Rosary and must not kill any of them. It seemed strange then, and I have been grateful for it since."
+            say: "It is true, yes. One walks a corridor of monsters wearing a Rosary and must not kill any of them. It seemed strange then, but I have been grateful for it since."
           - voices: [blunt]
             say: "True. A corridor of monsters, and you fail if you kill one, so you keep walking with your teeth shut."
           - voices: [direct]
@@ -1325,7 +1325,7 @@ cards:
           - voices: [direct]
             say: "True. Blessing removes a curse, and stone curse too."
           - voices: [mercenary]
-            say: "True. Blessing lifts a curse, and I charge less than a Holy Water costs."
+            say: "True. Blessing lifts a curse, and I charge less than the price of a Holy Water."
           - voices: [cold-certain]
             say: "It is true. Stand still, and Blessing takes the curse off."
           - voices: [gloomy]
@@ -1335,7 +1335,7 @@ cards:
           - voices: [sarcastic]
             say: "No, Priests keep that one a secret. Yes, it's true, Blessing lifts a curse."
           - voices: [polite-contempt]
-            say: "Perfectly true, dear. Blessing lifts a curse, and it costs nothing but a moment of a Priest's time."
+            say: "Perfectly true, dear. Blessing lifts a curse, and all it takes is a moment of a Priest's time."
       - who: a
         wait: 3
         say:
@@ -1383,7 +1383,7 @@ cards:
           - voices: [cold-certain]
             say: "My class is barred from them. I attack at the speed I have."
           - voices: [mercenary]
-            say: "My class can't drink them, so fifteen hundred zeny a bottle stays in my purse."
+            say: "My class can't drink them, so I save fifteen hundred zeny a bottle."
           - voices: [polite-contempt]
             say: "My class may not drink them, I'm afraid. We contrive to be useful without, somehow."
       - who: a
@@ -1468,7 +1468,7 @@ cards:
           - voices: [direct]
             say: "You can't know for sure. Ask around before the next one."
           - voices: [mercenary]
-            say: "Whatever the shop pays is the floor. Above that, stop counting and go earn it back."
+            say: "Never sell for less than the shop pays. Past that, stop fretting and go earn more."
           - voices: [gloomy]
             say: "You never really know. Somebody will sell it cheaper the next day."
           - voices: [indifferent]
@@ -1515,7 +1515,7 @@ cards:
           - voices: [cold-certain]
             say: "Warp Portal. The walk between hunts is time I do not get back."
           - voices: [mercenary]
-            say: "Vending. A shop that earns while I sit there is the only skill worth having."
+            say: "Vending. My shop would earn while I sat in town doing nothing."
           - voices: [gloomy]
             say: "Warp Portal. I'd still end up somewhere worse than I meant."
           - voices: [indifferent]
@@ -1564,7 +1564,7 @@ cards:
           - voices: [sarcastic]
             say: "Only good things. We all love guarding someone so powerful and so very breakable."
           - voices: [mercenary]
-            say: "That a Wizard clears a room fast, and fast means more loot."
+            say: "That a Wizard clears a room fast, which means more loot."
       - who: a
         wait: 3
         say:
@@ -1611,7 +1611,7 @@ cards:
           - voices: [sarcastic]
             say: "Stop dying? I'll let you know when it happens to me."
           - voices: [mercenary]
-            say: "Around when I could afford enough potions. Zeny fixes most of it."
+            say: "Around when I could afford enough potions to stop worrying about them."
           - voices: [polite-contempt]
             say: "One never stops entirely, dear. One simply learns which floors to avoid."
       - who: a
@@ -1654,7 +1654,7 @@ cards:
           - voices: [cold-certain]
             say: "Two. Each person past that is one more I wait for."
           - voices: [mercenary]
-            say: "Small. The fewer of us there are, the bigger each share is."
+            say: "Small. Fewer of us means a bigger share each."
           - voices: [gloomy]
             say: "Six, maybe. Any more and someone always wanders off and dies."
           - voices: [indifferent]
@@ -1681,7 +1681,7 @@ cards:
       - who: b
         wait: 3
         say:
-          - "Never on a hunt, since that's work. In town the thought crosses my mind more than it should, and so far I've behaved."
+          - "Never on a hunt, since that's work. In town the thought crosses my mind more than it should, but so far I've behaved."
           - voices: [teasing]
             say: "On purpose? Never, not me. Why, were you planning to stand anywhere in particular later on?"
           - voices: [verdict]
@@ -1741,7 +1741,7 @@ cards:
           - voices: [cold-certain]
             say: "A Ghostring card. In a siege, players' plain swings would barely touch me."
           - voices: [mercenary]
-            say: "Whichever sells for the most. It would go to market, not into my gear."
+            say: "Whichever sells for the most. I'd sell it, not wear it."
           - voices: [gloomy]
             say: "Any of them. None of them are ever going to drop for me."
           - voices: [indifferent]
@@ -1788,7 +1788,7 @@ cards:
           - voices: [sarcastic]
             say: "Both guilds in one dark cave full of gamblers. What's not to miss?"
           - voices: [mercenary]
-            say: "Both guilds are there, and a performer can make a living where people stop."
+            say: "Both guilds are there, and the crowds actually pay a performer."
           - voices: [cold-certain]
             say: "Both guilds are in Comodo. Every performer begins there."
           - voices: [polite-contempt]
@@ -1871,7 +1871,7 @@ cards:
           - voices: [easy]
             say: "Whichever means you cast less often. Assumptio, then, since a crowd eats through Kyrie in no time."
           - voices: [teasing]
-            say: "Both, obviously. No? Fine, Kyrie, so I can watch the little shield pop and count down to the next one."
+            say: "Both, obviously. No? Fine, Kyrie, so I can watch the little shield pop and wait for the next one."
           - voices: [direct]
             say: "Assumptio. Kyrie's gone after ten hits."
           - voices: [cold-certain]
@@ -1887,7 +1887,7 @@ cards:
         say:
           - "Good to know. Tell me whichever one you're wearing before I cast anything on you, because the last one on is the only one that stays."
           - voices: [precise]
-            say: "Noted. Whatever you're wearing, tell me first, because whichever goes on last is the one that stays."
+            say: "Noted. Whatever you're wearing, tell me first, since whichever goes on last is the one that stays."
           - voices: [mercenary]
             say: "Noted. If you're already wearing either, say so, or you've paid twice."
 
@@ -1903,7 +1903,7 @@ cards:
     beats:
       - who: a
         say:
-          - "If you ever party with me, fair warning: my bad joke can freeze you along with the monsters. It's only some of the time, and it does make me feel terrible."
+          - "If you ever party with me, fair warning: my bad joke can freeze you along with the monsters. It's only some of the time, but it does make me feel terrible."
           - voices: [teasing]
             say: "Fair warning before we party: when I tell my joke, there's a chance you freeze with the monsters. It's a very funny joke, though, right?"
           - voices: [vain]
@@ -2072,7 +2072,7 @@ cards:
           - voices: [gloomy]
             say: "It helps a little. You'll still lose a few Apples before one works."
           - voices: [mercenary]
-            say: "It helps. Each Apple wasted is zeny gone, so weaken it first."
+            say: "It helps. Apples aren't cheap, so weaken it first and waste fewer."
           - voices: [sarcastic]
             say: "It helps. Hit the poor thing first, then ask it to be your friend."
       - who: a
@@ -2233,7 +2233,7 @@ cards:
         say:
           - "Everything I've heard says it doesn't. Drops come out at the same rate whatever your luck is, though I'd never tell someone to take their gear off."
           - voices: [precise]
-            say: "As far as anyone has worked out, luck doesn't touch drop rates. A card is about one in ten thousand kills either way, so I'd count kills, not luck."
+            say: "As far as anyone has worked out, luck doesn't touch drop rates. A card is about one in ten thousand kills either way, so I'd just hunt more."
           - voices: [teasing]
             say: "It doesn't, no. Though if anyone wants to hand me their lucky gear, I'll test it very scientifically."
           - voices: [gentle]
@@ -2241,11 +2241,11 @@ cards:
           - voices: [eager]
             say: "Nobody knows! Some people swear it does, and some say it doesn't! Has anyone ever counted properly? We should count!"
           - voices: [direct]
-            say: "No, luck doesn't change drops. Keep counting kills."
+            say: "No, luck doesn't change drops. Just keep hunting."
           - voices: [cold-certain]
             say: "It does not. The drop rate is the same whatever you wear."
           - voices: [gloomy]
-            say: "No. I've tried everything, and the card still never drops."
+            say: "No. I've tried everything, but the card still never drops."
           - voices: [indifferent]
             say: "Probably not. Luck gear never interested me much."
           - voices: [sarcastic]

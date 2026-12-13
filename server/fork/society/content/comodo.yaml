@@ -102,7 +102,7 @@ cards:
     beats:
       - who: a
         say:
-          - "Has anyone actually been inside the casino? The people in there seem to do nothing but lose their zeny, and one of them is cheerful about it."
+          - "Has anyone actually been inside the casino? The people in there seem to do nothing but lose their zeny, but one of them is cheerful about it."
           - "There's a man in the casino who keeps saying that one more go and the bead will drop into the right hole. Has anyone ever seen it drop for him?"
           - voices: [precise]
             say: "The casino has four doors, each into a different room, so anyone looking for someone in there should check all four before giving up."
@@ -200,7 +200,7 @@ cards:
       - who: a
         say:
           - "Typing Lalo's song back to him word for word was the hardest part of the Bard test for me. I was sure I'd get one word wrong."
-          - "Every Bard has the same story about the Bard test. You go all the way to Lutie to make friends with a lonely snowman, and nobody believes you afterwards."
+          - "Every Bard has the same story about the Bard test. You go all the way to Lutie to make friends with a lonely snowman, but nobody believes you afterwards."
           - voices: [proud]
             say: "I typed Lalo's song back from memory for the Bard test, and I do not see why people find it so difficult. It is not a long song."
           - voices: [easy]
@@ -212,7 +212,7 @@ cards:
           - voices: [gloomy]
             say: "If I took the Bard test again, I'd get the song wrong."
           - voices: [mercenary]
-            say: "Lalo's song for the Bard test, written out for anyone, costs five hundred zeny."
+            say: "I'll write out Lalo's song for the Bard test for five hundred zeny."
 
   # The Dancer test: a 10,000-zeny tuition paid with every set of items, Bijou's quiz with about 80% needed, then the
   # dance on the stage (classes.md, Dancer and "Fees seen in rAthena", sure; rA jobs/2-2/dancer.txt:310-321). The
@@ -237,7 +237,7 @@ cards:
           - voices: [precise]
             say: "The Dancer test asks ten thousand zeny of tuition with every set of items, and the quiz wants about eight answers in ten. Anyone taking it should study first."
           - voices: [arrogant]
-            say: "The quiz is the easy part of the Dancer test, and Archers still fail it."
+            say: "The quiz is the easy part of the Dancer test, but Archers still fail it."
           - voices: [mercenary]
             say: "I'll lend any Archer the Dancer test's tuition, if I get eleven thousand back."
           - voices: [indifferent]
@@ -385,7 +385,7 @@ cards:
     beats:
       - who: a
         say:
-          - "The souvenir stall on the east side sells Crab Shells to visitors, and any {monster:1073} out on Kokomo can drop one for nothing. That seems a bit cheeky to me."
+          - "The souvenir stall on the east side sells Crab Shells to visitors, but any {monster:1073} out on Kokomo can drop one for nothing. That seems a bit cheeky to me."
           - voices: [teasing]
             say: "Who's buying a Clam Shell at the souvenir stall to take home? Go on, tell me what anyone would even do with one."
           - voices: [eager]
@@ -489,7 +489,7 @@ cards:
           - voices: [courteous]
             say: "According to the board, {town} is the only town with a Bard guild and a Dancer guild. I think the town is quite right to be proud of that."
           - voices: [cold-certain]
-            say: "The board promises ancient relics round {town}, and I have not seen a single one."
+            say: "The board promises ancient relics round {town}, but I have not seen a single one."
           - voices: [sarcastic]
             say: "The board is so proud of its Berserk Potions, at three thousand zeny each."
           - voices: [arrogant]
@@ -554,7 +554,7 @@ cards:
           - voices: [devoted]
             say: "If anyone wants to walk down to the beach south of here, I will come with you and keep watch while you sit."
           - voices: [mercenary]
-            say: "Sitting on the beach costs nothing, so that's where I wait between jobs."
+            say: "Sitting on the beach is free, so that's where I wait between jobs."
           - voices: [cold-certain]
             say: "The beach is a short walk south. Nothing on it will hurt you."
           - voices: [direct]

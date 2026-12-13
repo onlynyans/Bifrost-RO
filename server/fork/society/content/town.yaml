@@ -31,7 +31,7 @@ cards:
     beats:
       - who: a
         say:
-          - "{map:glast_01} has been my plan for next week for about a month now. Then I count my potions, and it moves back another week."
+          - "{map:glast_01} has been my plan for next week for about a month now. Then I check my potions, and it moves back another week."
           - "Is anyone heading to {map:glast_01} soon with a Priest along? Going in without one is asking for trouble, and I'd like to come."
           - voices: [gloomy]
             say: "Anyone going to {map:glast_01}? It'll go badly, but I'll come along anyway."
@@ -166,7 +166,7 @@ cards:
           - voices: [eager]
             say: "A whole day off from hunting! What do people even do in {town} on a day off? Is there anything to see? I want to try all of it!"
           - voices: [caretaker]
-            say: "Take a day off once in a while, all of you. I'm taking one today, because nobody fights well when they're worn out."
+            say: "Take a day off once in a while, all of you. I'm taking one today, since nobody fights well when they're worn out."
           - voices: [indifferent]
             say: "There's nothing I need to do today. The card can wait until tomorrow."
           - voices: [sarcastic]
@@ -216,7 +216,7 @@ cards:
         say:
           - "Storage is only forty zeny a visit, but I go back to the Kafra so often that she must have made a small fortune from me by now."
           - voices: [mercenary]
-            say: "Storage costs forty a visit. For a hundred, I'll carry your loot in from the field."
+            say: "Storage is forty a visit. For a hundred, I'll carry your loot in from the field."
           - voices: [easy]
             say: "People complain about the forty zeny for storage, but carrying everything around myself would cost me a lot more than that in effort."
           - voices: [polite-contempt]
@@ -247,7 +247,7 @@ cards:
           - voices: [cold-certain]
             say: "Kafra points come with every fee, and her head office in Al De Baran trades them."
           - voices: [arrogant]
-            say: "The Kafra awards points for every fee, and few people ever ask what they are paying for."
+            say: "The Kafra awards points for every fee, but few people ever ask what they are paying for."
           - voices: [cutting]
             say: "Kafra points pile up fastest for the hunters who open storage five times a trip."
           - voices: [polite-contempt]
@@ -264,19 +264,19 @@ cards:
     beats:
       - who: a
         say:
-          - "Whenever I count my zeny there's less than I expected, and I can never work out where it all went."
+          - "Every time I look at my zeny there's less than I expected, and I can never work out where it all went."
           - voices: [mercenary]
-            say: "Nobody borrows zeny from me. I've counted mine, and none of it is spare."
+            say: "Nobody borrows zeny from me. I know what I've got, and none of it is spare."
           - voices: [vain]
             say: "Counting my zeny is out of the question! If I did, I'd have to stop buying nice things, and I refuse to look ordinary."
           - voices: [gloomy]
-            say: "When I count my zeny, there'll be less than I thought. There usually is."
+            say: "When I check my zeny, there'll be less than I thought. There usually is."
           - voices: [cutting]
             say: "Most people short of zeny lost it at the refiner, not on potions."
           - voices: [blunt]
             say: "My zeny's short again. It's the potions, it's the potions every week, and I'm sick of pretending it's a mystery."
           - voices: [precise]
-            say: "My zeny is down on last week's count, and I bought no gear. Potions and Kafra fees add up faster than I'd guessed."
+            say: "My zeny is down on last week's count, though I bought no gear. Potions and Kafra fees add up faster than I'd guessed."
           - voices: [direct]
             say: "My zeny's lower than I thought, and most of it went on potions."
           - voices: [cold-certain]
@@ -328,7 +328,7 @@ cards:
     beats:
       - who: a
         say:
-          - ["Somebody please tell me why I'm still carrying {item:909}.", "A shop pays three zeny for it, and I still can't bring myself to throw it away."]
+          - ["Somebody please tell me why I'm still carrying {item:909}.", "A shop pays three zeny for it, but I still can't bring myself to throw it away."]
           - voices: [precise]
             say: "I'm carrying {item:909} again. A shop pays three zeny each, so it's worth less than the time it takes to sell it."
           - voices: [gloomy]
@@ -344,7 +344,7 @@ cards:
           - voices: [arrogant]
             say: "{item:909} sells for three zeny, yet some stop mid-fight to pick it up."
           - voices: [cutting]
-            say: "{item:909} sells for three zeny, and half the bags in any town are full of it."
+            say: "{item:909} sells for three zeny, but half the bags in any town are full of it."
           - voices: [polite-contempt]
             say: "I am carrying {item:909} again, worth three zeny each at any shop, which is about what it deserves."
           - voices: [mean]
@@ -450,13 +450,13 @@ cards:
           - voices: [gloomy]
             say: "A {item:601} on a new field always lands me beside the worst thing there."
           - voices: [arrogant]
-            say: "A {item:601} costs sixty zeny and saves a long walk, which many hunters still haven't noticed."
+            say: "A {item:601} is only sixty zeny and saves a long walk, which many hunters still haven't noticed."
           - voices: [cutting]
-            say: "The crowd at every field's entrance complains about the crowd, and a {item:601} costs sixty zeny."
+            say: "The crowd at every field's entrance complains about the crowd, yet a {item:601} is sixty zeny."
           - voices: [polite-contempt]
             say: "A {item:601} on arrival shows a field properly, and I recommend it to anyone fond of surprises."
           - voices: [mean]
-            say: "A {item:601} drops me somewhere random, and that's still better than walking behind slow people."
+            say: "A {item:601} drops me somewhere random, but that's still better than walking behind slow people."
 
   - id: town.offer.berry
     tier: ambient
@@ -467,7 +467,7 @@ cards:
     beats:
       - who: a
         say:
-          - ["This {item:607} has been in my bag for ages.", "It's saved for an emergency, and somehow nothing ever seems to count as a big enough one."]
+          - ["This {item:607} has been in my bag for ages.", "It's saved for an emergency, but somehow nothing ever seems to count as a big enough one."]
           - voices: [precise]
             say: "This {item:607} is for below a fifth of my HP with no Priest nearby. In all the time I've carried it, that hasn't happened once."
           - voices: [direct]
@@ -481,9 +481,9 @@ cards:
           - voices: [arrogant]
             say: "A {item:607} is for the fight that matters, and wasting one on an ordinary hunt is careless."
           - voices: [cutting]
-            say: "Everyone saves a {item:607} for an emergency, and most of them die with it still in the bag."
+            say: "Everyone saves a {item:607} for an emergency, yet most of them die with it still in the bag."
           - voices: [polite-contempt]
-            say: "My {item:607} is saved for a real emergency, and nothing has quite been worth it yet, my own near-deaths included."
+            say: "My {item:607} is saved for a real emergency, though nothing has quite been worth it yet, my own near-deaths included."
           - voices: [mean]
             say: "I'm saving my {item:607}, and anyone drinking theirs on a Poring field deserves to run out."
 
@@ -509,7 +509,7 @@ cards:
           - voices: [cold-certain]
             say: "I save here before I leave. If I fall out there, I wake up in {town}."
           - voices: [blunt]
-            say: "Saving here is the obvious thing, and it slips my mind until the gate on every visit. It's getting embarrassing."
+            say: "Saving here is the obvious thing, but it slips my mind until the gate on every visit. It's getting embarrassing."
           - voices: [arrogant]
             say: "Saving in a town you never visit is careless, and {town} is the sensible place for it."
           - voices: [cutting]
@@ -517,7 +517,7 @@ cards:
           - voices: [polite-contempt]
             say: ["One really must save here, as often as one is in {town}.", "Remembering only on the way out is so very helpful, I find."]
           - voices: [mean]
-            say: "Saving here would make sense, and I'd remember if the queue weren't always so slow."
+            say: "Saving here would make sense, but the queue's always so slow I forget."
 
   - id: town.kafra.list
     tier: ambient
@@ -686,7 +686,7 @@ cards:
           - voices: [arrogant]
             say: "Parties come back late because they plan the hunt and never the walk home."
           - voices: [cutting]
-            say: "A party that left without counting its potions is usually the one that comes back early."
+            say: "A party that left without checking its potions is usually the one that comes back early."
           - voices: [polite-contempt]
             say: ["Waiting for a party to return is restful, in its way.", "They did say an hour, bless them, and I believe them every time."]
           - voices: [mean]
@@ -701,7 +701,7 @@ cards:
     beats:
       - who: a
         say:
-          - "Leading a party is fine until you have to decide where to go. Ask, and everyone says they don't mind, and then they all mind."
+          - "Leading a party is fine until you have to decide where to go. Ask, and everyone says they don't mind, but then they all mind."
           - voices: [arrogant]
             say: "I lead any party I join, since most leaders cannot find the exits."
           - voices: [direct]
@@ -728,7 +728,7 @@ cards:
           - voices: [precise]
             say: "Even share needs everyone within fifteen levels of each other, so check before you invite someone. It saves an awkward conversation once you're out there."
           - voices: [cutting]
-            say: "Even share pays the Priest the same as everyone, and the Priest does twice the work."
+            say: "Even share pays the Priest the same as everyone, but the Priest does twice the work."
           - voices: [mercenary]
             say: "Forget even share. Pay me by the hour, and you can keep the loot."
           - voices: [polite-contempt]
@@ -840,7 +840,7 @@ cards:
           - voices: [arrogant]
             say: "People who rush rebirth arrive as High Novices with nothing arranged, then complain."
           - voices: [polite-contempt]
-            say: "People are eager to know when I shall be reborn, and they shall be the last to hear."
+            say: "People are eager to know when I shall be reborn, but they shall be the last to hear."
           - voices: [mean]
             say: "People rushing rebirth reach the Valkyrie with zeny on them and get sent back."
 
@@ -1008,7 +1008,7 @@ cards:
           - voices: [polite-contempt]
             say: "How nice that everyone has a story about yesterday's siege, and what a pity none of them agree."
           - voices: [mean]
-            say: "Everyone's got a story about yesterday's siege, and most were dead for the part they describe."
+            say: "Everyone's got a story about yesterday's siege, but most were dead for the part they describe."
 
   - id: town.siege.last
     tier: ambient
@@ -1067,7 +1067,7 @@ cards:
           - voices: [indifferent]
             say: "That quest is done. I'm not doing another one today."
           - voices: [precise]
-            say: "That's one quest handed in. If the next one pays less than the potions it costs me, I'm skipping it."
+            say: "That's one quest handed in. If the next one pays less than the potions it uses up, I'm skipping it."
           - voices: [blunt]
             say: "That quest is finally handed in. It had me running back and forth for far too long, and another one today is out of the question."
           - voices: [hearty]
@@ -1161,7 +1161,7 @@ cards:
           - voices: [gloomy]
             say: "I'll get up soon and go back out. It won't go well."
           - voices: [shy]
-            say: "Um, I only meant to sit for a minute, and now my legs have gone to sleep and I'm too embarrassed to stand up and wobble."
+            say: "Um, I only meant to sit for a minute, but now my legs have gone to sleep and I'm too embarrassed to stand up and wobble."
           - voices: [blunt]
             say: "One minute, I said, and I'm still on the ground. My legs can complain all they like, they're getting up after this."
           - voices: [direct]
@@ -1198,7 +1198,7 @@ cards:
           - voices: [direct]
             say: "Sit in {town} long enough and you start seeing the same faces."
           - voices: [gloomy]
-            say: "I recognise half the people in {town} by now, and none of them recognise me."
+            say: "I recognise half the people in {town} by now, but none of them recognise me."
           - voices: [indifferent]
             say: "The same people keep walking past me, and I don't know any of them."
           - voices: [cold-certain]
@@ -1219,7 +1219,7 @@ cards:
     beats:
       - who: a
         say:
-          - "Whenever I come to {town} for one errand, I end up staying an hour, because I keep remembering something else I needed."
+          - "Whenever I come to {town} for one errand, I end up staying an hour, since I keep remembering something else I needed."
           - voices: [precise]
             say: "I came to {town} for three things, and this time I'm writing them down, because last time I forgot the third."
           - voices: [indifferent]
@@ -1357,7 +1357,7 @@ cards:
         say:
           - "Does anyone else think {item:501}s taste better than the expensive ones? I know they heal less, but I actually like drinking them."
           - voices: [precise]
-            say: ["A {item:504} heals six times what a {item:501} does and costs twenty-four times more.", "I buy them anyway. I just know I'm overpaying."]
+            say: ["A {item:504} heals six times what a {item:501} does at twenty-four times the price.", "I buy them anyway. I just know I'm overpaying."]
           - voices: [mercenary]
             say: "I don't care about taste. I buy whichever potion heals the most per zeny."
           - voices: [cutting]
@@ -1477,7 +1477,7 @@ cards:
         say:
           - "How many potions is the right number to take out? If I take too few I run out, and if I take too many I can barely walk."
           - voices: [precise]
-            say: "Twice as many potions as I plan to need, that's my rule. I've never used them all, and I'm not going to change it."
+            say: "Twice as many potions as I plan to need, that's my rule. I've never used them all, but I'm not going to change it."
           - voices: [cold-certain]
             say: "Anyone who hunts with me takes more potions than they think they need."
           - voices: [direct]
@@ -1573,7 +1573,7 @@ cards:
     beats:
       - who: a
         say:
-          - "Five thousand zeny for one {item:505}. I've stopped looking at the price and just buy them now, because looking at it doesn't help."
+          - "Five thousand zeny for one {item:505}. I've stopped looking at the price and just buy them now, since looking at it doesn't help."
           - voices: [mercenary]
             say: "I'll buy {item:505}s under five thousand from anyone, and I won't ask where they came from."
           - voices: [sarcastic]
@@ -1583,15 +1583,15 @@ cards:
           - voices: [precise]
             say: "At five thousand zeny a {item:505}, ten of them is fifty thousand. I work out how many I can afford before anything else."
           - voices: [direct]
-            say: "{item:505}s cost five thousand each, but I need the SP, so I pay."
+            say: "{item:505}s are five thousand each, but I need the SP, so I pay."
           - voices: [gloomy]
             say: "Five thousand zeny a {item:505}, and ten of them will go on one bad pull."
           - voices: [cold-certain]
-            say: "A {item:505} costs five thousand zeny, so I sit to recover SP whenever I can."
+            say: "I sit to recover SP whenever I can. Five thousand zeny per {item:505} is too much."
           - voices: [arrogant]
-            say: "A {item:505} costs five thousand zeny, and anyone who drinks them that freely should learn to sit."
+            say: "A {item:505} is five thousand zeny, and anyone who drinks them that freely should learn to sit."
           - voices: [cutting]
-            say: "Five thousand zeny for a {item:505}, and the loudest complainers drink them standing in town."
+            say: "Five thousand zeny for a {item:505}, yet the loudest complainers drink them standing in town."
           - voices: [polite-contempt]
             say: "Five thousand zeny for a {item:505}, and how generous of the sellers to let us buy several."
           - voices: [mean]

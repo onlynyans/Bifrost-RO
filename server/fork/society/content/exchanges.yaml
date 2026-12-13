@@ -113,7 +113,7 @@ cards:
     beats:
       - who: a
         say:
-          - "Can I ask what it was like being reborn? I'm thinking about doing it soon, and I don't love the idea of starting over."
+          - "Can I ask what it was like being reborn? I'm thinking about doing it soon, but I don't love the idea of starting over."
       - who: b
         wait: 3
         say:
@@ -304,7 +304,7 @@ cards:
     beats:
       - who: a
         say:
-          - "Have you been sitting here long? I keep meaning to get up, and I haven't yet."
+          - "Have you been sitting here long? I keep meaning to get up, but I haven't yet."
       - who: b
         wait: 3
         say:
@@ -574,7 +574,7 @@ cards:
     beats:
       - who: a
         say:
-          - "Tell me if my Jupitel Thunder ever knocks a monster off you. I know it pushes them back, and I forget."
+          - "Tell me if my Jupitel Thunder ever knocks a monster off you. I know it pushes them back, but I forget."
       - who: b
         wait: 3
         say:
@@ -825,7 +825,7 @@ cards:
       - who: a
         say:
           - voices: [gloomy]
-            say: "Everything I want in the shops costs more than I've got."
+            say: "Everything I want in the shops is more than I can afford."
       - who: b
         wait: 3
         say:

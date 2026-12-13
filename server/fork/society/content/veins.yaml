@@ -66,7 +66,7 @@ cards:
     beats:
       - who: a
         say:
-          - "A cactus lover here has heard there's a cactus that walks about making noise, and he doesn't believe a word of it. Somebody should show him {monster:1055}."
+          - "A cactus lover here has heard there's a cactus that walks about making noise, but he doesn't believe a word of it. Somebody should show him {monster:1055}."
           - voices: [eager]
             say: "A cactus out on the fields that walks around! Is that {monster:1055}? Does it really make that much noise?"
           - voices: [teasing]
@@ -132,7 +132,7 @@ cards:
           - voices: [arrogant]
             say: "People take plain weapons to {monster:1785}, when it is Dark and calls for a Holy one."
           - voices: [cutting]
-            say: "{monster:1785} is level eighty-two, and people still walk the Rachel road alone past it."
+            say: "{monster:1785} is level eighty-two, yet people still walk the Rachel road alone past it."
           - voices: [mean]
             say: "If you hear {monster:1785} on the Rachel road, don't come running to me."
           - voices: [mercenary]
@@ -415,7 +415,7 @@ cards:
           - voices: [cutting]
             say: "The post box charges a hundred and thirty zeny, and most letters aren't worth it."
           - voices: [direct]
-            say: "The post box here costs a hundred and thirty zeny to use."
+            say: "Using the post box here is a hundred and thirty zeny."
           - voices: [mercenary]
             say: "A hundred and thirty zeny to open a post box is the best racket in {town}."
 

@@ -87,19 +87,19 @@ cards:
     beats:
       - who: a
         say:
-          - "It's easy to forget that {town} doesn't protect you the way other towns do. Die in these streets and it costs you experience, the same as out in a field."
+          - "It's easy to forget that {town} doesn't protect you the way other towns do. A death in its streets drops your experience, the same as out in a field."
           - voices: [caretaker]
-            say: "Don't treat {town} like a safe town, any of you. Dying in these streets costs experience, so keep your HP up even between the Kafra and the shops."
+            say: "Don't treat {town} like a safe town, any of you. Dying in these streets sets your experience back, so keep your HP up even between the Kafra and the shops."
           - voices: [precise]
-            say: "Dying in the streets of {town} costs experience, the same as in a field. Inside the buildings it doesn't, oddly enough, so the shops are the safe part."
+            say: "Death in the streets of {town} takes experience, the same as in a field. Inside the buildings it doesn't, oddly enough, so the shops are the safe part."
           - voices: [verdict]
-            say: "...Dying in these streets costs experience here. Remember that before you sit down out there."
+            say: "...These streets take experience from anyone who dies in them. Remember that before you sit down out there."
           - voices: [gloomy]
             say: "I'll probably lose some experience in these streets before I leave."
           - voices: [cutting]
             say: "{town} only looks like a town. Die in its streets and you lose experience like in any field."
           - voices: [indifferent]
-            say: "Dying here costs experience, I know. I'm only staying long enough for the Kafra."
+            say: "Dying here means losing experience, I know. I'm only staying long enough for the Kafra."
 
   # Past the Valley of Gyoll lies nif_fild01, "Skellington, a Solitary Village in Niflheim", with 50 Disguises, 20
   # Dullahans, 30 Quves and some Gibbets and Heirozoists (rA npc/pre-re/mobs/fields/niflheim.txt:17-26; warps
@@ -283,7 +283,7 @@ cards:
           - voices: [polite-contempt]
             say: "The poor lost man by the west road has been here for years. Some visitors seem keen to join him."
           - voices: [cutting]
-            say: "The lost man by the west road knows this town better than its dead, and still can't leave."
+            say: "The lost man by the west road knows this town better than its dead, yet still can't leave."
           - voices: [sarcastic]
             say: "After all these years, the lost man by the west road must simply love {town}."
           - voices: [gloomy]
@@ -334,7 +334,7 @@ cards:
           - voices: [cold-certain]
             say: "The king sent soldiers into Umbala's tree once. Few of them came back."
           - voices: [cutting]
-            say: "The king lost most of a troop down here, and visitors still treat it as sightseeing."
+            say: "The king lost most of a troop down here, but visitors still treat it as sightseeing."
           - voices: [arrogant]
             say: "Sending ordinary soldiers into Umbala's tree was a mistake anyone could have predicted."
 
@@ -391,9 +391,9 @@ cards:
           - voices: [mercenary]
             say: "This Kafra gets a hundred and fifty a visit. I'd undercut her if I could."
           - voices: [direct]
-            say: "Storage here costs a hundred and fifty zeny. You can't save here."
+            say: "Storage here is a hundred and fifty zeny. You can't save here."
           - voices: [cutting]
-            say: "A hundred and fifty zeny for storage, and she still can't set a save point."
+            say: "A hundred and fifty zeny for storage, but she still can't set a save point."
           - voices: [gloomy]
             say: "No saving with this Kafra. If I die here, I start somewhere far away."
 

@@ -96,7 +96,7 @@ cards:
           - voices: [cutting]
             say: "Paying forty zeny a trip to keep Jellopy in storage is the worst deal in Prontera."
           - voices: [cold-certain]
-            say: "Put everything into storage at once. Each time you open it here costs forty zeny."
+            say: "Put everything into storage at once. This Kafra charges forty zeny each time."
 
   - id: prontera.town.gates
     tier: ambient
@@ -159,7 +159,7 @@ cards:
           - voices: [arrogant]
             say: "Before you spend an afternoon in either library, ask me. I can usually save you the walk."
           - voices: [cutting]
-            say: "There are two libraries north of the fountain, and hardly anyone in Prontera reads in either."
+            say: "There are two libraries north of the fountain, but hardly anyone in Prontera reads in either."
           - voices: [indifferent]
             say: "One of the two libraries is enough for me. I've never tried the other."
 
@@ -308,13 +308,13 @@ cards:
     beats:
       - who: a
         say:
-          - "Someone told me a wedding in Prontera costs over a million zeny each, plus the rings and the clothes. I'd have to save for a very long time."
+          - "Someone told me a wedding in Prontera is over a million zeny each, plus the rings and the clothes. I'd have to save for a very long time."
           - voices: [precise]
             say: "If you're saving for a wedding here, it's two and a half million zeny for the two of you, and a Diamond Ring each on top of that."
           - voices: [sarcastic]
             say: "Over a million zeny each to marry here, how romantic. I'd rather buy Oridecon."
           - voices: [gloomy]
-            say: "A wedding here costs over a million. I'll never save that much, with my luck."
+            say: "Weddings here are over a million. I'll never save that much, with my luck."
 
   - id: prontera.town.home-first
     tier: ambient
@@ -447,7 +447,7 @@ cards:
     beats:
       - who: a
         say:
-          - "Have you ever looked properly at the guild flags round the fountain? There's one for each castle in the Valkyrie Realm, and I can never remember which is which."
+          - "Have you ever looked properly at the guild flags round the fountain? There's one for each castle in the Valkyrie Realm, but I can never remember which is which."
           - voices: [precise]
             say: "If you're learning the flags, start with the one on the south side, which is Kriemhild. The other four go round the fountain, and each has its castle's name on it."
           - voices: [teasing]
@@ -521,7 +521,7 @@ cards:
         say:
           - "This is the best spot in Prontera, sitting by the fountain. I can see the whole square, and everyone I know walks past eventually."
           - voices: [gloomy]
-            say: "Before going out, I sit here, because I won't get another rest until I'm back."
+            say: "Before going out, I sit here, since I won't get another rest until I'm back."
           - voices: [shy]
             say: "Um, I like sitting by the fountain. It's busy, but nobody really looks at you here, because there's so much else to look at."
           - voices: [gentle]
@@ -686,7 +686,7 @@ cards:
           - voices: [polite-contempt]
             say: "Do let me cast Increase Agility before you set off. The fields are so very far on foot."
           - voices: [mercenary]
-            say: "Increase Agility for the walk out costs a hundred zeny. Pay first, please."
+            say: "Increase Agility for the walk out is a hundred zeny. Pay first, please."
           - voices: [caretaker]
             say: "Come here before you walk out to the fields, because Increase Agility will get you there much faster, and it's a long way on tired legs."
 
@@ -816,7 +816,7 @@ cards:
         say:
           - "I keep a few {item:717}s just for Resurrection. Running out in Glast Heim isn't something I want to try."
           - voices: [precise]
-            say: "If you're partying with me, I keep {item:717}s back for Resurrection. Safety Wall eats them too, so I count before every trip."
+            say: "If you're partying with me, I keep {item:717}s back for Resurrection. Safety Wall eats them too, so I check them before every trip."
           - voices: [ominous]
             say: "Do feel free to die near me! I've a {item:717} set aside for Resurrection, and I'd hate to waste it."
 
@@ -881,7 +881,7 @@ cards:
     beats:
       - who: a
         say:
-          - "Everyone asks for Blessing and Increase Agility, and nobody ever asks for Gloria. It's a perfectly good skill, I'd just like someone to want it."
+          - "Everyone asks for Blessing and Increase Agility, but nobody ever asks for Gloria. It's a perfectly good skill, I'd just like someone to want it."
           - voices: [vain]
             say: "My Magnificat is the best outside this church, and possibly inside it as well. People just don't know to ask."
 
@@ -1104,7 +1104,7 @@ cards:
     beats:
       - who: a
         say:
-          - "The Knights' Peco Peco breeder is up in the north-west, by the Chivalry. I've never hired a bird from him, because I never learned to ride one."
+          - "The Knights' Peco Peco breeder is up in the north-west, by the Chivalry. I've never hired a bird from him, since I never learned to ride one."
 
   # ---- The streets east and west ----
 
@@ -1240,7 +1240,7 @@ cards:
       - who: b
         wait: 3
         say:
-          - "Sort of. I'm here in case anyone wants a party, and nobody's asked yet."
+          - "Sort of. I'm here in case anyone wants a party, but nobody's asked yet."
           - voices: [indifferent]
             say: "No, I just like it here. I'm not waiting for anyone."
       - who: a

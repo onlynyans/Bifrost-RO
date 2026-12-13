@@ -222,7 +222,7 @@ cards:
           - voices: [ominous]
             say: "Five hundred zeny at the inn and they let you hit people as much as you like! I do love that it's allowed in there."
           - voices: [cold-certain]
-            say: "The arena through the inn costs five hundred zeny. I do not pay to fight people."
+            say: "The arena through the inn is five hundred zeny. I do not pay to fight people."
           - voices: [mercenary]
             say: "If anyone pays my five hundred for the inn's arena, I'll spar with them there."
           - voices: [gloomy]
@@ -410,7 +410,7 @@ cards:
           - voices: [mean]
             say: "People still moan about thirty zeny for storage here. They're just cheap."
           - voices: [direct]
-            say: "Storage costs thirty zeny at this Kafra."
+            say: "It's thirty zeny to store things at this Kafra."
 
   # The fountain helps seal the underground realm of Geffenia (towns.md, "In short", sure: rA quests/the_sign_quest.txt
   # :12275; IWC Geffen); the bulletin board calls Geffenia a lost city of elven legend (rA other/bulletin_boards.txt:48).
@@ -492,7 +492,7 @@ cards:
           - voices: [sarcastic]
             say: "Read the board here, it's very helpful. It sends would-be Blacksmiths to the wrong town."
           - voices: [cutting]
-            say: "That board is wrong about the Blacksmith change, and nobody has bothered to correct it."
+            say: "That board is wrong about the Blacksmith change, but nobody has bothered to correct it."
 
   # The tower door (120,114) is straight north of the plaza (119,59) (towns.md, features).
   - id: geffen.plaza.tower-north

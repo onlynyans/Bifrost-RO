@@ -68,11 +68,11 @@ cards:
         say:
           - "Does anyone have a {item:7026} they'd sell? The gate to the top floor keeps the key once you're through, so it's a new one every trip."
           - voices: [precise]
-            say: ["If you need a {item:7026}, hunt the {monster:1270}, because it drops either key one time in five.", "A {monster:1269} almost never does."]
+            say: ["If you need a {item:7026}, hunt the {monster:1270}, since it drops either key one time in five.", "A {monster:1269} almost never does."]
           - voices: [devoted]
             say: "If anyone needs a {item:7026}, I will hunt the {monster:1270} with you until it drops one. I do not mind how long it takes."
           - voices: [mercenary]
-            say: "A {item:7026} from me costs twenty thousand zeny, paid before I go in."
+            say: "A {item:7026} from me is twenty thousand zeny, paid before I go in."
           - voices: [cold-certain]
             say: "Nobody reaches the top floor without a {item:7026}. The gate keeps it."
           - voices: [cutting]
@@ -121,7 +121,7 @@ cards:
     beats:
       - who: a
         say:
-          - ["All this water round town, and from what the man by the west canal says, nothing is carried on it at all.", "The canals are there to look nice, and anything that needs moving goes by Kafra."]
+          - ["All this water round town, and from what the man by the west canal says, nothing is carried on it at all.", "The canals are there to look nice, but anything that needs moving goes by Kafra."]
           - voices: [teasing]
             say: "The man by the west canal calls the canals sophisticated and romantic, then admits they're only for show. He really does love them anyway, doesn't he?"
           - voices: [easy]
@@ -129,9 +129,9 @@ cards:
           - voices: [sarcastic]
             say: ["Wonderful, all this water round town, and the canals carry nothing at all.", "Everything that needs moving goes by Kafra instead."]
           - voices: [cutting]
-            say: "These canals carry nothing at all, and the town still brags about them."
+            say: "These canals carry nothing at all, yet the town still brags about them."
           - voices: [polite-contempt]
-            say: "I am told the canals are purely for show, and they are very pretty, so I suppose that is enough."
+            say: "I am told the canals are purely for show, but they are very pretty, so I suppose that is enough."
           - voices: [mercenary]
             say: "Nothing is carried on these canals, so there's no zeny in them for anyone like me."
 
@@ -156,7 +156,7 @@ cards:
           - voices: [shy]
             say: "Um, does anyone know if the canal water is safe? I'm not going to drink it, I just keep thinking about that poor man from Payon who did."
           - voices: [caretaker]
-            say: "Don't anybody drink from the canals, whatever that tourist from Payon says about the taste. Carry something to drink instead, because nobody knows what's in that water."
+            say: "Don't anybody drink from the canals, whatever that tourist from Payon says about the taste. Carry something to drink instead, since nobody knows what's in that water."
           - voices: [mean]
             say: "Some tourist drank out of the canal, and now he wants sympathy for it."
           - voices: [direct]
@@ -385,7 +385,7 @@ cards:
     beats:
       - who: a
         say:
-          - "Someone went to the trouble of setting out all these tables and parasols, and there's nobody serving at any of them. It's still a good place to work out what to do next."
+          - "Someone went to the trouble of setting out all these tables and parasols, but there's nobody serving at any of them. It's still a good place to work out what to do next."
           - voices: [easy]
             say: "Nobody comes round to take your order at these tables, which suits me perfectly. A person can stay here as long as they like and nobody expects them to buy anything."
           - voices: [hearty]
@@ -397,7 +397,7 @@ cards:
           - voices: [mean]
             say: "Who sets out tables and parasols and then never serves a thing? It's useless."
           - voices: [mercenary]
-            say: "Nobody serves at these tables, so my price for joining a party is lunch brought here."
+            say: "Nobody serves at these tables, so if you want me in your party, bring me lunch."
           - voices: [polite-contempt]
             say: "What pretty tables these are. It is a pity nobody has ever been served at one."
 
@@ -442,7 +442,7 @@ cards:
     beats:
       - who: a
         say:
-          - "Does anyone know who the statue on this fountain is meant to be? There's one in every corner of town, and nobody I know has ever been able to tell me."
+          - "Does anyone know who the statue on this fountain is meant to be? There's one in every corner of town, but nobody I know has ever been able to tell me."
           - voices: [grand]
             say: "Whoever that statue honours must have done something remarkable, to stand in every corner of Al De Baran! I will find out who it is before I leave, and tell everyone."
           - voices: [eager]
@@ -560,7 +560,7 @@ cards:
           - voices: [cold-certain]
             say: "The best walk in town runs north from here to the east canal."
           - voices: [cutting]
-            say: "These tables fill up, and hardly anyone walks up the street to see the canal."
+            say: "These tables fill up, but hardly anyone walks up the street to see the canal."
           - voices: [arrogant]
             say: "Only the stretch of canal up the east street is worth stopping for in this town."
           - voices: [mean]
