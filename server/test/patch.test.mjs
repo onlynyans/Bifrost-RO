@@ -1,0 +1,139 @@
+// Bifrost's look patches (server/patch/make.mjs, server/patch/server.mjs): a patch takes only the looks the host
+// lacks, keeps its ids when made again, gets its own block of ids beside other patches, names its looks, and its
+// costumes reach the look tables and the game server's import. The installs here are synthetic files, not game data.
+import assert from "node:assert/strict"
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
+import { tmpdir } from "node:os"
+import path from "node:path"
+import { test } from "node:test"
+import YAML from "yaml"
+import { openAssets } from "../assets.mjs"
+import { buildEquipment } from "../locale/equipment.mjs"
+import { withPatches } from "../patch/assets.mjs"
+import { addPatchLooks } from "../patch/locale.mjs"
+import { listPatches, makePatch, nameLook } from "../patch/make.mjs"
+import { serverItemsFile, writeServerItems } from "../patch/server.mjs"
+
+const accessories = "\uc545\uc138\uc0ac\ub9ac"
+const robes = "\ub85c\ube0c"
+const [male, female] = ["\ub0a8", "\uc5ec"]
+const ui = "\uc720\uc800\uc778\ud130\ud398\uc774\uc2a4"
+
+async function put(root, name, text = "x") {
+  await mkdir(path.dirname(path.join(root, name)), { recursive: true })
+  await writeFile(path.join(root, name), text)
+}
+const hat = (root, sprite, sex = male) => Promise.all(["spr", "act"].map(ext => put(root, `data/sprite/${accessories}/${sex}/${sex}_${sprite}.${ext}`, `${sprite}.${ext}`)))
+const garment = (root, folder) => put(root, `data/sprite/${robes}/${folder}/${male}/job_${male}.spr`, folder)
+
+async function world(t) {
+  const directory = await mkdtemp(path.join(tmpdir(), "bifrost-patch-"))
+  t.after(() => rm(directory, { recursive: true, force: true }))
+  const host = path.join(directory, "iro")
+  await hat(host, "old_hat")
+  return { directory, root: path.join(directory, "bifrost"), host }
+}
+
+const renewal = [
+  { AegisName: "C_Lots_Braided_Hair", Name: "Costume Lots Braided Hair", Locations: { Costume_Head_Low: true } },
+  { AegisName: "C_Wanderer_Curl_JBL", Name: "Costume Wanderer Curl (Jet Black)", Locations: { Costume_Head_Low: true } },
+  { AegisName: "C_Nyar_JBL", Name: "Costume Nyar (Jet Black)", Locations: { Costume_Head_Top: true } },
+]
+
+test("a patch takes only the looks the host lacks, with their files, ids and costume rows", async t => {
+  const { directory, root, host } = await world(t)
+  const jro = path.join(directory, "jro")
+  await hat(jro, "old_hat")
+  await hat(jro, "c_lots_braided_hair")
+  await hat(jro, "c_lots_braided_hair", female)
+  await put(jro, `data/texture/${ui}/item/c_lots_braided_hair.bmp`)
+  await garment(jro, "big_bag")
+  const made = await makePatch({ root, name: "jro", from: jro, host, renewal, taken: new Set([100000]) })
+  assert.deepEqual(made.looks.map(look => [look.kind, look.sprite, look.view, look.id, look.name, look.slots]), [
+    ["headgear", "c_lots_braided_hair", 30001, 100001, "Costume Lots Braided Hair", ["low"]],
+    ["garment", "big_bag", 30001, 100002, "Costume Big Bag", ["garment"]],
+  ])
+  assert.equal(made.copied, 6, "both sexes' sprites, the icon and the garment")
+  const looks = JSON.parse(await readFile(path.join(root, ".bifrost", "patch", "jro", "looks.json"), "utf8"))
+  assert.equal(looks.accessories[30001], "_c_lots_braided_hair")
+  assert.equal(looks.robes[30001], "big_bag")
+  assert.equal(looks.icons[100001], "c_lots_braided_hair")
+  assert.deepEqual(looks.items[0], {
+    Id: 100001, AegisName: "Bifrost_jro_c_lots_braided_hair_100001", Name: "Costume Lots Braided Hair", Type: "Armor",
+    ArmorLevel: 1, Weight: 0, Locations: { Costume_Head_Low: true }, Refineable: false, View: 30001,
+  })
+
+  // Made again with a new look: the old ones keep their ids.
+  await hat(jro, "a_new_hat")
+  const again = await makePatch({ root, name: "jro", from: jro, host, renewal })
+  assert.deepEqual(again.looks.map(look => [look.sprite, look.view, look.id]), [["a_new_hat", 30002, 100000], ["c_lots_braided_hair", 30001, 100001], ["big_bag", 30001, 100002]])
+
+  // A second patch gets the next block and leaves out what the first already offers.
+  const kro = path.join(directory, "kro")
+  await hat(kro, "c_lots_braided_hair")
+  await hat(kro, "kro_only")
+  const second = await makePatch({ root, name: "kro", from: kro, host, renewal })
+  assert.deepEqual(second.looks.map(look => [look.sprite, look.view, look.id]), [["kro_only", 31001, 101000]])
+  assert.deepEqual((await listPatches(root)).map(patch => [patch.name, patch.looks.block]), [["jro", 0], ["kro", 1]])
+
+  // The host reads both after its own install, and the look tables gain their looks.
+  const assets = await withPatches(await openAssets(host), (await listPatches(root)).map(patch => patch.folder))
+  t.after(() => assets.close())
+  assert.equal(String(await assets.read(`data/sprite/${accessories}/${male}/${male}_kro_only.spr`)), "kro_only.spr")
+  assert.equal(assets.patchLooks.items.length, 4)
+  const names = new Set(assets.names())
+  const catalog = { hasAsset: name => names.has(name.toLowerCase()) }
+  const equipment = addPatchLooks(await buildEquipment({ read: async () => undefined, catalog, names }), assets, catalog, names)
+  assert.equal(equipment.accessories[31001], "_kro_only")
+  assert.equal(equipment.robes[30001], "big_bag")
+})
+
+test("the game server's import holds every patch's costumes, leaving out ids already taken", async t => {
+  const { directory, root, host } = await world(t)
+  const jro = path.join(directory, "jro")
+  await hat(jro, "one_hat")
+  await hat(jro, "two_hat")
+  await makePatch({ root, name: "jro", from: jro, host, renewal })
+  const messages = []
+  const items = await writeServerItems({ root, taken: new Map([[100001, "Bifrost_New_Item (bifrost_item_db.yml)"]]), log: message => messages.push(message) })
+  assert.deepEqual(items.map(item => item.Id), [100000])
+  assert.match(messages[0], /item 100001.*Bifrost_New_Item/)
+  const imported = YAML.parse(await readFile(serverItemsFile(root), "utf8"))
+  assert.deepEqual(imported.Header, { Type: "ITEM_DB", Version: 3 })
+  assert.deepEqual(imported.Body.map(item => item.Id), [100000])
+})
+
+test("looks are named after rAthena's Renewal item, or else after the sprite's file name", () => {
+  const byAegis = new Map(renewal.map(item => [item.AegisName.toLowerCase(), item]))
+  const colours = new Map([["jbl", "Jet Black"], ["om", "Brown"]])
+  const name = (sprite, kind = "headgear") => nameLook({ kind, sprite, view: 30005 }, { renewal: byAegis, colours })
+  assert.deepEqual(name("c_wanderer_curl_jbl"), { name: "Costume Wanderer Curl (Jet Black)", slots: ["low"] })
+  assert.deepEqual(name("c_rocking_short_om"), { name: "Costume Rocking Short (Brown)", slots: ["low"] })
+  assert.deepEqual(name("bar_death_circlet"), { name: "Costume Bar Death Circlet", slots: ["top"] })
+  assert.deepEqual(name("c_wh_cat_eyes"), { name: "Costume Wh Cat Eyes", slots: ["mid"] })
+  assert.deepEqual(name("\ucd95\uc81c\uba38\ub9ac\ub760"), { name: "Costume Headgear #30005", slots: ["top"] })
+  assert.deepEqual(name("fluffywing", "garment"), { name: "Costume Fluffywing", slots: ["garment"] })
+})
+
+test("the host's names.json renames a patch's costumes and outlives making the patch again", async t => {
+  const { directory, root, host } = await world(t)
+  const jro = path.join(directory, "jro")
+  await hat(jro, "c_usa_pis")
+  await makePatch({ root, name: "jro", from: jro, host, renewal })
+  const folder = path.join(root, ".bifrost", "patch", "jro")
+  await writeFile(path.join(folder, "names.json"), JSON.stringify({ c_usa_pis: { name: "Costume Rabbit Hairpin", slots: ["mid"] } }))
+  const [patch] = await listPatches(root)
+  assert.deepEqual([patch.looks.items[0].Name, patch.looks.items[0].Locations], ["Costume Rabbit Hairpin", { Costume_Head_Mid: true }])
+  const again = await makePatch({ root, name: "jro", from: jro, host, renewal })
+  assert.equal(again.looks[0].name, "Costume Rabbit Hairpin")
+  const assets = await withPatches(await openAssets(host), [folder])
+  t.after(() => assets.close())
+  assert.equal(assets.patchLooks.items[0].Name, "Costume Rabbit Hairpin")
+})
+
+test("names longer than rAthena keeps lose their bracket first, then their end", async () => {
+  const { fitName } = await import("../patch/names.mjs")
+  assert.equal(fitName("Costume Ace of Diamonds in Mouth (Long Ranged Physical)"), "Costume Ace of Diamonds in Mouth")
+  assert.equal(fitName("Costume Short Name (Red)"), "Costume Short Name (Red)")
+  assert.equal(fitName(`Costume ${"x".repeat(60)}`).length, 49)
+})

@@ -16,6 +16,9 @@ import { existsSync, rmSync } from "node:fs"
 import { mkdir, stat, writeFile } from "node:fs/promises"
 import path from "node:path"
 import { openAssets } from "../server/assets.mjs"
+import { withPatches } from "../server/patch/assets.mjs"
+import { listPatches } from "../server/patch/make.mjs"
+import { syncServerItems, takenItemIds, writeServerItems } from "../server/patch/server.mjs"
 import { createBattlegroundCrew } from "../server/battleground-crew.mjs"
 import { bridgeCheck, noBridgeProblem, platformKey, prepareBridge } from "../server/bridge.mjs"
 import { prepareImages, sourceFingerprint } from "../server/images.mjs"
@@ -242,7 +245,14 @@ async function start() {
     process.env.BIFROST_SOURCE = source
     run("docker", ["compose", ...(built ? ["--progress", "quiet"] : []), "build"])
   }
+  // The look patches' costumes (npm run patch) go to the game server through its mounted import; written before it
+  // starts, and a server already running restarts below when they changed.
+  const patchItems = await writeServerItems({ root, taken: await takenItemIds(root), log: message => console.warn(`  ${message}`) })
   run("docker", ["compose", "up", "-d", "--wait", "--wait-timeout", "180"])
+  if (await syncServerItems({ root })) {
+    console.log(`  Loaded ${patchItems.length} costumes from look patches and restarted the game server.`)
+    run("docker", ["compose", "up", "-d", "--wait", "--wait-timeout", "120"])
+  }
   if (bgBots) {
     const saved = await readSavedRates(root)
     await saveRates(root, { ...saved, battlegroundBots: bgBots !== "off", battlegroundTier: bgBots === "off" ? saved.battlegroundTier : bgBots })
@@ -259,7 +269,8 @@ async function start() {
   }
 
   step(4, "Reading the game files and preparing the English text")
-  const assets = await openAssets(game, { log: message => message.startsWith("Skipped") && console.log(`  ${message}`) })
+  // The look patches (npm run patch) add their headgear and garment looks after the install's own.
+  const assets = await withPatches(await openAssets(game, { log: message => message.startsWith("Skipped") && console.log(`  ${message}`) }), (await listPatches(root)).map(patch => patch.folder))
   startupArchives = assets
   const localeDir = path.join(root, ".bifrost", "locale", "en")
   await world.activate()

@@ -13,6 +13,7 @@
     "account": "node scripts/account.mjs",
     "bots": "node scripts/bots.mjs",
     "admin": "node scripts/admin.mjs",
+    "patch": "node scripts/patch.mjs",
     "upscale": "node scripts/upscale.mjs",
     "test": "npm run audit:text && npm run typecheck && npm run test:client && npm run test:server && npm run test:host && npm run test:e2e",
     "typecheck": "tsc --noEmit",

@@ -80,6 +80,8 @@ COPY npc/bifrost_leveling.txt /usr/local/share/bifrost/leveling.txt
 COPY db/bifrost_item_db.yml /rathena/db/import/item_db.yml
 COPY db/bifrost_battleground_db.yml /rathena/db/import/battleground_db.yml
 COPY db/bifrost_item_group_db.yml /rathena/db/import/item_group_db.yml
+# The look patches' costumes (server/patch/server.mjs): empty until the host mounts its own (rathena/start.sh).
+RUN printf 'Header:\n  Type: ITEM_DB\n  Version: 3\n' > /rathena/db/import/bifrost_patch_items.yml
 RUN addgroup -S rathena && adduser -S -G rathena rathena \
     && sed -i 's/\r$//' /usr/local/bin/start-rathena /usr/local/share/bifrost/storage.txt /usr/local/share/bifrost/helper.txt \
         /usr/local/share/bifrost/supplies.txt /usr/local/share/bifrost/skills.txt /usr/local/share/bifrost/party.txt /usr/local/share/bifrost/adventure.txt /usr/local/share/bifrost/preferences.txt /usr/local/share/bifrost/world.txt \

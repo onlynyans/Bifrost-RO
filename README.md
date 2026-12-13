@@ -148,6 +148,8 @@ The local admin page's **World studio** creates portable content packs: paint ne
 
 See [Living world](docs/LIVING_WORLD.md) for the controls, architecture, supported editor tools and verification limits. These features require the updated game-server image; refreshing only a browser does not install the native helpers.
 
+A host that also has another Ragnarok install, such as the Japanese client (jRO), can add the headgear and garment looks its own install lacks as costumes with `npm run patch`; see [Look patches](docs/LOOK_PATCHES.md).
+
 ## Bot players
 
 Bifrost can fill the world with bot players: scripted characters that sign in through the bridge like a browser and play Pre-Renewal the way a person would. They are Bifrost's own addition, not part of the original game, and are off unless the host starts them. Every bot is an ordinary account (its name starts with `bot`), made and geared by Bifrost the first time it is needed.

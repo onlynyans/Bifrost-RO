@@ -28,6 +28,8 @@ services:
         BIFROST_SOURCE: "${BIFROST_SOURCE:-}"
     volumes:
       - ./.bifrost/world/runtime:/bifrost-world:ro
+      # The host's look patches' costume items (server/patch/server.mjs), copied in by rathena/start.sh.
+      - ./.bifrost/patch-server:/bifrost-patch:ro
     init: true
     # rAthena raises its own open-file limit to MAXCONN (16384, --with-maxconn in rathena/Dockerfile) but cannot
     # go past the container's hard limit, which some Docker installs set to 1024 or 4096.

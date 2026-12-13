@@ -1,0 +1,249 @@
+// Bifrost's look patches: the headgear and garment looks another Ragnarok install has (jRO, an older kRO, an
+// unencrypted custom server) and the host's own install lacks, copied into .bifrost/patch/<name>/ and offered as
+// look-only costumes. Everything is worked out here, on the host: which looks are new, their names, their look
+// ids and item ids. Nothing of it is committed; the game files stay on the host (AGENTS.md), and the host sends
+// them to players like any other game file. This is Bifrost's own; the original game has no such patches.
+//
+// A patch folder holds data/... (the copied sprites and icons), the host's own names.json (server/patch/names.mjs)
+// and looks.json:
+//   { name, source, block, accessories: { view: "_sprite" }, robes: { view: folder }, icons: { itemId: resource },
+//     items: [rAthena item rows] }
+// server/patch/assets.mjs reads the files after the host's install, server/patch/locale.mjs adds the looks and
+// items to the English text tables, and server/patch/server.mjs hands the items to the game server. The rest of
+// Bifrost reaches patches only through those three.
+import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises"
+import path from "node:path"
+import { openAssets } from "../assets.mjs"
+import { applyNames, fitName, namesFile, readNames } from "./names.mjs"
+
+// The game's folder names, spelled with escapes as the text audit asks: accessories, robes, male, female and the
+// interface folder.
+const accessories = "\uc545\uc138\uc0ac\ub9ac"
+const robes = "\ub85c\ube0c"
+const sexes = ["\ub0a8", "\uc5ec"]
+const ui = "\uc720\uc800\uc778\ud130\ud398\uc774\uc2a4"
+
+// Each patch takes one block of ids, the nth patch the nth block: item ids from 100000 (far from Bifrost's own
+// items at 32101 and up and from the ids Gravity gives official items) and look ids from 30001 (far above the
+// iRO client's, 2895 headgear and 333 garments in the Oct 2026 client). Look ids travel as 16-bit numbers, so
+// there is room for 35 blocks.
+const blockSize = 1000
+const firstItem = 100000
+const firstLook = 30001
+const lastLook = 65535
+
+/** Where the host keeps its patches. */
+export const patchRoot = root => path.join(root, ".bifrost", "patch")
+
+/** Every patch folder the host has made (each with a looks.json), by name. */
+export async function listPatches(root) {
+  const folders = await readdir(patchRoot(root), { withFileTypes: true }).catch(() => [])
+  const patches = []
+  for (const entry of folders) {
+    if (!entry.isDirectory()) continue
+    const folder = path.join(patchRoot(root), entry.name)
+    const looks = await readFile(path.join(folder, "looks.json"), "utf8").then(JSON.parse).catch(() => undefined)
+    if (looks) patches.push({ name: entry.name, folder, looks: applyNames(looks, await readNames(folder)) })
+  }
+  return patches.sort((a, b) => (a.looks.block ?? 0) - (b.looks.block ?? 0))
+}
+
+// The headgear sprite names (without the sex prefix) and garment folders in a set of file names.
+function looksIn(names) {
+  const headgear = new Set()
+  const garments = new Set()
+  const prefixes = sexes.map(sex => `data/sprite/${accessories}/${sex}/${sex}_`)
+  const robePrefix = `data/sprite/${robes}/`
+  for (const name of names) {
+    const prefix = prefixes.find(start => name.startsWith(start))
+    if (prefix && name.endsWith(".spr")) headgear.add(name.slice(prefix.length, -4))
+    else if (name.startsWith(robePrefix) && name.endsWith(".spr")) garments.add(name.slice(robePrefix.length).split("/")[0])
+  }
+  return { headgear, garments }
+}
+
+// What the colour codes at the end of sprite names mean ("_lpp" Light Purple), learnt from rAthena's Renewal
+// items, whose names give the colour in brackets. A code counts only when one colour names more than half of its
+// items and the code is never a word of an item's name, so an ordinary word ("_hat") or a code that means many
+// colours ("_tw") is left as it is.
+function colourCodes(renewal) {
+  const words = new Set(renewal.flatMap(item => String(item.Name ?? "").toLowerCase().split(/[^a-z]+/)))
+  const counts = new Map()
+  for (const item of renewal) {
+    const code = /_([a-z]{2,3})$/i.exec(item.AegisName ?? "")?.[1]?.toLowerCase()
+    const colour = /\(([^)]+)\)\s*$/.exec(item.Name ?? "")?.[1]
+    if (!code || !colour || words.has(code)) continue
+    if (!counts.has(code)) counts.set(code, new Map())
+    counts.get(code).set(colour, (counts.get(code).get(colour) ?? 0) + 1)
+  }
+  const codes = new Map()
+  for (const [code, colours] of counts) {
+    const ranked = [...colours].sort((a, b) => b[1] - a[1])
+    const total = ranked.reduce((sum, [, count]) => sum + count, 0)
+    if (ranked[0][1] >= 2 && ranked[0][1] * 2 > total) codes.set(code, ranked[0][0])
+  }
+  return codes
+}
+
+const titleWord = word => (/^\d/.test(word) ? word : word[0].toUpperCase() + word.slice(1))
+
+/**
+ * A look's English name and slots: those of rAthena's Renewal item that wears the same sprite, or else made from
+ * the sprite's file name ("c_wanderer_curl_jbl" is "Costume Wanderer Curl (Jet Black)"), with the slot guessed
+ * from its words. A sprite named in Korean gets a plain numbered name.
+ */
+export function nameLook({ kind, sprite, view }, { renewal, colours }) {
+  const key = sprite.toLowerCase()
+  const match = renewal.get(key) ?? renewal.get(key.replace(/^c_/, "")) ?? renewal.get(`c_${key}`)
+  const costumeSlots = locations => {
+    const keys = Object.keys(locations ?? {}).join(" ")
+    return ["top", "mid", "low"].filter(slot => new RegExp(`Head_${slot === "low" ? "Low" : slot === "mid" ? "Mid" : "Top"}`).test(keys))
+  }
+  const slots = kind === "garment" ? ["garment"] : (match && costumeSlots(match.Locations).length ? costumeSlots(match.Locations) : [guessSlot(key)])
+  if (match) {
+    const name = String(match.Name).replace(/^Costume:?\s*/i, "").replace(/[‘’]/g, "'").replace(/[^\x20-\x7e]/g, "").trim()
+    if (name) return { name: `Costume ${name}`, slots }
+  }
+  if (/[^\x20-\x7e]/.test(sprite)) return { name: `Costume ${kind === "garment" ? "Garment" : "Headgear"} #${view}`, slots }
+  const words = key.replace(/^c_/, "").split(/[_\s]+/).filter(Boolean)
+  const colour = words.length > 1 && colours.get(words.at(-1))
+  if (colour) words.pop()
+  const name = `Costume ${words.map(titleWord).join(" ")}${colour ? ` (${colour})` : ""}`
+  return { name, slots }
+}
+
+// Which headgear slot a look most likely sits in, by the words of its name. A wrong guess changes which other
+// headgear it blocks, not how it is drawn.
+function guessSlot(name) {
+  if (/eye|glass|mask|monocle/.test(name)) return "mid"
+  if (/mouth|scarf|muffler|aura|pendant|rose|hair|curl|wave|short|braid|tail|pony|beard|pipe/.test(name)) return "low"
+  return "top"
+}
+
+const locationKeys = { top: "Costume_Head_Top", mid: "Costume_Head_Mid", low: "Costume_Head_Low", garment: "Costume_Garment" }
+
+/** A look's costume row in rAthena's item database form (ITEM_DB version 3), with no stats. */
+export function costumeRow({ id, view, name, slots, patch, sprite }) {
+  const stem = sprite.replace(/[^A-Za-z0-9]+/g, "_").replace(/^_+|_+$/g, "") || String(view)
+  return {
+    Id: id,
+    AegisName: `Bifrost_${patch}_${stem}_${id}`.slice(0, 50),
+    Name: fitName(name),
+    Type: "Armor",
+    ArmorLevel: 1,
+    Weight: 0,
+    Locations: Object.fromEntries(slots.map(slot => [locationKeys[slot], true])),
+    Refineable: false,
+    View: view,
+  }
+}
+
+// The files one look needs from the install: its sprites (male and female; a garment's folder holds one per job)
+// and its inventory and collection pictures.
+function filesFor(look, names) {
+  const files = look.kind === "headgear"
+    ? sexes.flatMap(sex => ["spr", "act"].map(ext => `data/sprite/${accessories}/${sex}/${sex}_${look.sprite}.${ext}`))
+    : names.filter(name => name.startsWith(`data/sprite/${robes}/${look.sprite}/`))
+  files.push(`data/texture/${ui}/item/${look.sprite}.bmp`, `data/texture/${ui}/collection/${look.sprite}.bmp`)
+  return files
+}
+
+/**
+ * Makes (or remakes) the patch `name` from the install at `from`. The host's own install (`host`, a folder) and
+ * the host's other patches decide which looks are new. `renewal` is rAthena's Renewal equipment database (for
+ * names), `taken` the item ids already used (rAthena's database and Bifrost's item table). A look the patch had
+ * before keeps its look id and item id, so characters keep what they own.
+ */
+export async function makePatch({ root, name, from, host, renewal = [], taken = new Set(), log = () => {} }) {
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(name)) throw new Error(`A patch name is lower-case letters, digits and dashes: ${name}`)
+  const folder = path.join(patchRoot(root), name)
+  const others = (await listPatches(root)).filter(patch => patch.name !== name)
+  const previous = await readFile(path.join(folder, "looks.json"), "utf8").then(JSON.parse).catch(() => undefined)
+
+  const hostAssets = await openAssets(host)
+  const have = looksIn(hostAssets.names())
+  await hostAssets.close()
+  for (const patch of others) {
+    for (const sprite of Object.values(patch.looks.accessories ?? {})) have.headgear.add(sprite.replace(/^_/, ""))
+    for (const folderName of Object.values(patch.looks.robes ?? {})) have.garments.add(folderName)
+  }
+
+  const source = await openAssets(from, { log })
+  try {
+    const names = [...source.names()]
+    const offered = looksIn(names)
+    const fresh = [
+      ...[...offered.headgear].filter(sprite => !have.headgear.has(sprite)).sort().map(sprite => ({ kind: "headgear", sprite })),
+      ...[...offered.garments].filter(sprite => !have.garments.has(sprite)).sort().map(sprite => ({ kind: "garment", sprite })),
+    ]
+
+    // The patch's block: its own from before, or the first one no other patch holds.
+    const usedBlocks = new Set(others.map(patch => patch.looks.block))
+    let block = previous?.block
+    if (block === undefined || usedBlocks.has(block)) for (block = 0; usedBlocks.has(block); block++);
+    if (firstLook + (block + 1) * blockSize - 1 > lastLook) throw new Error("There is no room for another patch: every block of look ids is taken.")
+    const byAegis = new Map(renewal.map(item => [String(item.AegisName).toLowerCase(), item]))
+    const colours = colourCodes(renewal)
+    const keep = new Map((previous?.looks ?? []).map(look => [`${look.kind}|${look.sprite}`, look]))
+    const usedIds = new Set([...taken, ...others.flatMap(patch => (patch.looks.items ?? []).map(item => item.Id))])
+    const usedViews = { headgear: new Set(), garment: new Set() }
+    for (const look of keep.values()) {
+      usedIds.add(look.id)
+      usedViews[look.kind].add(look.view)
+    }
+    const nextId = () => {
+      for (let id = firstItem + block * blockSize; id < firstItem + (block + 1) * blockSize; id++) if (!usedIds.has(id)) return usedIds.add(id), id
+      throw new Error(`Patch ${name} has more looks than its block of ${blockSize} item ids.`)
+    }
+    const nextView = kind => {
+      for (let view = firstLook + block * blockSize; view < firstLook + (block + 1) * blockSize; view++) if (!usedViews[kind].has(view)) return usedViews[kind].add(view), view
+      throw new Error(`Patch ${name} has more ${kind} looks than its block of ${blockSize} look ids.`)
+    }
+
+    // The host's own names (names.json) outlive the remake.
+    const ownNames = await readFile(namesFile(folder), "utf8").catch(() => undefined)
+    await rm(folder, { recursive: true, force: true })
+    if (ownNames !== undefined) {
+      await mkdir(folder, { recursive: true })
+      await writeFile(namesFile(folder), ownNames)
+    }
+    const looks = []
+    const usedNames = new Set()
+    const result = { name, source: path.resolve(from), block, accessories: {}, robes: {}, icons: {}, looks, items: [] }
+    let copied = 0
+    for (const look of fresh) {
+      const known = keep.get(`${look.kind}|${look.sprite}`)
+      let drawn = false
+      let icon = false
+      for (const file of filesFor(look, names)) {
+        const bytes = await source.read(file).catch(() => undefined)
+        if (!bytes) continue
+        const target = path.join(folder, ...file.split("/"))
+        await mkdir(path.dirname(target), { recursive: true })
+        await writeFile(target, bytes)
+        copied++
+        if (file.endsWith(".spr")) drawn = true
+        if (file.includes("/item/")) icon = true
+      }
+      if (!drawn) continue
+      const view = known?.view ?? nextView(look.kind)
+      const id = known?.id ?? nextId()
+      let { name: itemName, slots } = nameLook({ ...look, view }, { renewal: byAegis, colours })
+      // Two sprites can earn the same name (jRO has "c_x" and "x" copies of some looks); later ones are numbered.
+      for (let variant = 2, base = itemName; usedNames.has(itemName); variant++) itemName = `${base} (Variant ${variant})`
+      usedNames.add(itemName)
+      looks.push({ ...look, view, id, name: itemName, slots })
+      if (look.kind === "headgear") result.accessories[view] = `_${look.sprite}`
+      else result.robes[view] = look.sprite
+      if (icon) result.icons[id] = look.sprite
+      result.items.push(costumeRow({ id, view, name: itemName, slots, patch: name, sprite: look.sprite }))
+    }
+    // Written last: a patch without its looks.json is not read, so an interrupted run leaves nothing half-made.
+    await mkdir(folder, { recursive: true })
+    await writeFile(path.join(folder, "looks.json"), `${JSON.stringify(result, null, 1)}\n`)
+    const named = applyNames(result, await readNames(folder))
+    return { folder, block, looks: looks.map(look => ({ ...look, name: named.items.find(item => item.Id === look.id)?.Name ?? look.name })), copied }
+  } finally {
+    await source.close()
+  }
+}

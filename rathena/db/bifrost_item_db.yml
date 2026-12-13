@@ -1030,3 +1030,5 @@ Body:
 Footer:
   Imports:
     - Path: db/import/bifrost_card_announce.yml
+    # The host's look patches' costumes (server/patch/server.mjs); empty unless the host made a patch.
+    - Path: db/import/bifrost_patch_items.yml
