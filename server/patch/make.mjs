@@ -10,6 +10,7 @@
 //     items: [rAthena item rows], palettes: [job names whose clothes colours it copies], paletteFiles: n,
 //     replaces: [the host's palette files it replaces, because they do not fit the host's own body sprites],
 //     hairstyles: { male: [numbers], female: [numbers] } (hairstyles the host lacks, with their hair colours), hairFiles: n,
+//     layerEntries: n (how many of the client's headgear layer entries layer-priority.json holds; server/patch/layers.mjs),
 //     looks: [{ kind, sprite, view, id, name, slots, origin: { file, view, items: [{ id, name }] } }] }
 // `origin` is where a look came from: its file name and look id in the other install, and that install's items that
 // wear it (their ids and, where the install has English item tables, their names).
@@ -21,6 +22,7 @@ import path from "node:path"
 import { openAssets } from "../assets.mjs"
 import { buildEquipment } from "../locale/equipment.mjs"
 import { loadLua } from "../lua/index.mjs"
+import { readNamedLayers, layersFile } from "./layers.mjs"
 import { applyChoices, applyNames, choicesFile, fitName, namesFile, readChoices, readNames } from "./names.mjs"
 
 // The game's folder names, spelled with escapes as the text audit asks: accessories, robes, male, female and the
@@ -445,10 +447,16 @@ export async function makePatch({ root, name, from, host, renewal = [], taken = 
     // Written last: a patch without its looks.json is not read, so an interrupted run leaves nothing half-made.
     await mkdir(folder, { recursive: true })
     await writeFile(path.join(folder, "looks.json"), `${JSON.stringify(result, null, 1)}\n`)
+    // The client's headgear layer order, by accessory name, for the locale build to fill the install's gaps with
+    // (server/patch/layers.mjs).
+    const spritesByView = Object.fromEntries([...origins].filter(([key]) => key.startsWith("headgear|")).map(([key, origin]) => [origin.view, key.slice("headgear|".length)]))
+    const layers = await readNamedLayers({ read: file => source.read(file).catch(() => undefined), sprites: spritesByView, log })
+    if (layers) await writeFile(layersFile(folder), `${JSON.stringify(layers, null, 1)}\n`)
+    result.layerEntries = Object.keys(layers?.entries ?? {}).length
     recordPatch(record, name, result)
     await writeFile(idRecordFile(root), `${JSON.stringify(record, null, 1)}\n`)
     const named = applyNames(result, await readNames(folder))
-    return { folder, block, palettes: result.palettes, paletteFiles: result.paletteFiles, replaces: result.replaces, hairstyles: result.hairstyles, hairFiles: result.hairFiles, looks: looks.map(look => ({ ...look, name: named.items.find(item => item.Id === look.id)?.Name ?? look.name })), copied }
+    return { folder, block, palettes: result.palettes, paletteFiles: result.paletteFiles, replaces: result.replaces, layerEntries: result.layerEntries, hairstyles: result.hairstyles, hairFiles: result.hairFiles, looks: looks.map(look => ({ ...look, name: named.items.find(item => item.Id === look.id)?.Name ?? look.name })), copied }
   } finally {
     await source.close()
     await hostAssets.close()

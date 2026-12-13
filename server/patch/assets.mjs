@@ -6,6 +6,7 @@
 import { readFile, readdir } from "node:fs/promises"
 import path from "node:path"
 import { normalizeName } from "../grf.mjs"
+import { readPatchLayers } from "./layers.mjs"
 import { applyChoices, applyNames, leftOutFile, readChoices, readNames } from "./names.mjs"
 
 async function indexFolder(directory, prefix, files) {
@@ -24,7 +25,8 @@ async function indexFolder(directory, prefix, files) {
  */
 export async function withPatches(assets, folders = []) {
   const files = new Map()
-  const patchLooks = { accessories: {}, robes: {}, icons: {}, items: [] }
+  // `layers`: each patch's recorded headgear layer entries with its own (chosen) looks, in the folders' order.
+  const patchLooks = { accessories: {}, robes: {}, icons: {}, items: [], layers: [] }
   const patchFolders = []
   // The host's files a patch replaces (looks.json's replaces): read from the patch first.
   const replaced = new Set()
@@ -39,6 +41,8 @@ export async function withPatches(assets, folders = []) {
     for (const [name, location] of found) if (!leftOutFile(name, choices)) files.set(name, location)
     for (const part of ["accessories", "robes", "icons"]) Object.assign(patchLooks[part], looks[part] ?? {})
     patchLooks.items.push(...(looks.items ?? []))
+    const layers = await readPatchLayers(folder)
+    if (layers) patchLooks.layers.push({ accessories: looks.accessories ?? {}, layers })
     for (const file of looks.replaces ?? []) replaced.add(normalizeName(file))
     patchFolders.push(folder)
   }

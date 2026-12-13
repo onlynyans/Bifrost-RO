@@ -84,7 +84,7 @@ import { readGarmentLayers } from "./garment-layers.mjs"
 import { readLayerPriority } from "./layer-priority.mjs"
 import { buildWorldMap } from "./worldmap.mjs"
 // Bifrost's look patches add to the tables only through these (server/patch/locale.mjs).
-import { addPatchLooks, patchFingerprint, withPatchIcons, withPatchItems } from "../patch/locale.mjs"
+import { addPatchLayers, addPatchLooks, patchFingerprint, withPatchIcons, withPatchItems } from "../patch/locale.mjs"
 
 export const localeVersion = 17
 
@@ -356,6 +356,8 @@ export async function buildLocale({ assets, rathenaDir, outDir, log = () => {}, 
   // How far in front each headgear look is drawn, from the client's own priority table.
   const layerPriority = await readLayerPriority({ read: name => tryRead(assets, name), log })
   if (layerPriority) appearance.equipment.layerPriority = layerPriority
+  const backfilled = await addPatchLayers(layerPriority, assets, name => tryRead(assets, name))
+  if (backfilled) log(`Layer priority: ${backfilled} looks the client's table leaves out take their order from the look patches.`)
 
   // --- maps ------------------------------------------------------------------------------------
   const mapNames = new Set()

@@ -3,12 +3,13 @@
 // as server/patch/assets.mjs wraps it, and does nothing for an install without patches.
 import { stat } from "node:fs/promises"
 import path from "node:path"
+import { backfillLayers, readAccessoryNames } from "./layers.mjs"
 
 /** What the tables' fingerprint adds for the patches: each one's looks.json and the host's names.json. */
 export async function patchFingerprint(assets) {
   const parts = []
   for (const folder of assets.patchFolders ?? []) {
-    for (const file of ["looks.json", "names.json", "choose.json"]) {
+    for (const file of ["looks.json", "names.json", "choose.json", "layer-priority.json"]) {
       const location = path.join(folder, file)
       parts.push(await stat(location).then(info => `${location}:${info.size}:${Math.trunc(info.mtimeMs)}`, () => `${location}:missing`))
     }
@@ -46,4 +47,14 @@ export function addPatchLooks(equipment, assets, catalog, names) {
     if (!equipment.robes[id] && robeFolders.has(folder.toLowerCase())) equipment.robes[id] = folder.toLowerCase()
   }
   return equipment
+}
+
+/**
+ * Fills the gaps in the install's headgear layer priorities from the patches' recorded entries
+ * (server/patch/layers.mjs): the install's own entries and slot defaults always win, then patches in the order the
+ * host lists them. `read` reads the install, for its accessory names. Resolves to how many entries were added.
+ */
+export async function addPatchLayers(layerPriority, assets, read) {
+  if (!layerPriority || !assets.patchLooks?.layers?.length) return 0
+  return backfillLayers(layerPriority, assets.patchLooks.layers, await readAccessoryNames({ read }))
 }

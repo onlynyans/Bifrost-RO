@@ -10,6 +10,7 @@ This is Bifrost's own addition; the original game has no such patches.
 - **Real names.** Costumes are named in English automatically. You can rename any of them.
 - **Clothes colours.** Dye colours for jobs your client has none for, such as the Royal Guard or Assassin Cross.
 - **Hairstyles.** Any hairstyle the other client has and yours doesn't, with all its hair colours. A kRO patch adds hairstyles 43 to 45 for both sexes. This happens by itself.
+- **Headgear drawn in the right order.** Each client keeps its own list of which headgear is drawn in front of which, and an older client's list can leave newer looks out, so they end up behind things the live game draws them in front of. A patch fills those gaps from its client's list. Your client's own entries always stay. This happens by itself.
 - **Fixes for broken colours.** If your client's colours for a job don't fit that job's picture (iRO's Dancer, for example), the patch swaps in the other client's working ones. This happens by itself.
 
 Your friends don't need anything: the host sends the pictures to everyone's browser.
@@ -194,6 +195,7 @@ Any whose files aren't locked: jRO, kRO installs like the one this was made with
 | `data/` | The copied pictures, icons and palettes, in the game's own layout. |
 | `looks.json` | Everything the patch worked out: its costumes and their ids, the colours it copied and replaced. Made by the patch; don't edit it, as making the patch again rewrites it. |
 | `names.json` | Your own names. Never touched by the patch. |
+| `layer-priority.json` | The patch's client's headgear layer order, by accessory name. Made by the patch. |
 | `choose.json` | What you left out (`skip`) or kept only (`only`): costume file names or `hairstyle <number>`. Never touched by the patch. |
 
 `.bifrost/patch-ids.json` is the lasting id record: the block each patch name holds and the item id and look id every look was ever given, by kind and file name. It lives outside the patch folders so deleting one doesn't lose it. A look made again, by any patch, gets its recorded ids back, and ids and blocks once given are never given to anything else.
@@ -209,6 +211,11 @@ The host also writes `.bifrost/patch-server/items.yml` at each start: every patc
 - `replaces`: your client's palette files the patch replaces, because they don't fit their job's picture.
 - `hairstyles`, `hairFiles`: the hairstyle numbers the patch added for each sex, and how many files they took (each head's two sprite files and its hair colours). Two patches never add the same hairstyle.
 - `block`, `source`: the patch's id block and the folder it was made from.
+- `layerEntries`: how many of the client's headgear layer entries the patch recorded.
+
+### `layer-priority.json`
+
+The patch's client's headgear layer order (its `tb_layer_priority` table), one entry per look, by the client's accessory name: `d` is the look's own number, `dir` its number for particular facings, and `sprite` its file name, where known. The locale build gives these to looks your client's own table leaves out, by matching the accessory name to your client's look, or the sprite to the patch's own look. Your client's entries and slot defaults always win, and the first patch made comes first when two patches list the same look. Your choices in `choose.json` don't change it: it's about looks your client already has, and a left-out patch look has nothing for an entry to land on. See `docs/SPRITE_LAYERS.md` for how the order works.
 
 ### How names are chosen
 
