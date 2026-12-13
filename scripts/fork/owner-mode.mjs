@@ -207,12 +207,34 @@ function runFlagProblem(args, checkout, no) {
   }
 }
 
-/** Whether a path is inside a folder (a relative one counts from the folder). */
-export function inside(/** @type {string} */ place, /** @type {string} */ folder) {
-  const fold = (/** @type {string} */ text) => (process.platform === "win32" ? text.toLowerCase() : text)
-  const relative = path.relative(fold(path.resolve(folder)), fold(path.resolve(folder, place)))
-  return relative !== "" && !relative.startsWith("..") && !path.isAbsolute(relative)
+// A Windows path (C:\… or \\server\share) is read by Windows' rules on every platform: on Linux, where the fork's CI
+// runs, the platform's own rules would take C:\… for a relative name and put it inside any folder.
+const windowsPath = (/** @type {string} */ place) => /^[A-Za-z]:/.test(place) || /^\\\\/.test(place)
+const rulesFor = (/** @type {string[]} */ places, /** @type {typeof path} */ platformPath) => (places.some(windowsPath) ? path.win32 : platformPath)
+
+/**
+ * Whether a path is inside a folder (a relative one counts from the folder). Windows paths compare by Windows'
+ * rules, case folded, on every platform, and never count as inside a folder that is not one. `platformPath` is the
+ * platform's own rules, for the rest; the tests pass the other platform's.
+ * @param {string} place
+ * @param {string} folder
+ * @param {typeof path} [platformPath]
+ */
+export function inside(place, folder, platformPath = path) {
+  if (windowsPath(place) && !windowsPath(folder)) return false
+  const rules = rulesFor([place, folder], platformPath)
+  const fold = (/** @type {string} */ text) => (rules === path.win32 ? text.toLowerCase() : text)
+  const relative = rules.relative(fold(rules.resolve(folder)), fold(rules.resolve(folder, place)))
+  return relative !== "" && !relative.startsWith("..") && !rules.isAbsolute(relative)
 }
+
+/** Where a command names a file, from the folder it runs in, by the rules inside() uses. */
+export function resolveIn(/** @type {string} */ folder, /** @type {string} */ place, platformPath = path) {
+  return rulesFor([folder, place], platformPath).resolve(folder, place)
+}
+
+/** A command's file name, whichever separator its path uses (path.basename on Linux keeps C:\…\name whole). */
+export const fileName = (/** @type {string} */ file) => file.split(/[\\/]/).pop() ?? file
 
 /** A command line run through a shell: refused when it could run Docker or a bridge, since its words can't be checked. */
 export function shellDecision(/** @type {string} */ commandLine) {
@@ -229,7 +251,7 @@ export function shellDecision(/** @type {string} */ commandLine) {
  */
 export function bridgeDecision(kind, command, args, { checkout }) {
   const file = String(command)
-  if (!/^bifrost-host(\.exe)?$/i.test(path.basename(file))) return undefined
+  if (!/^bifrost-host(\.exe)?$/i.test(fileName(file))) return undefined
   if (kind !== "spawn") refuse(`${kind} of a bridge binary (${file}): on this PC a bridge reaches the host's world`)
   if (!samePath(file, ownerFiles(checkout).bridge)) refuse(`A bridge binary other than his launcher's own (${file})`)
   standInArgs(args.map(String))
@@ -253,7 +275,7 @@ const shells = ["cmd", "powershell", "pwsh", "wsl", "bash", "sh"]
 export function spawnPlan(kind, command, args, options, context) {
   const file = String(command)
   const list = args.map(String)
-  const base = path.basename(file).toLowerCase().replace(/\.(exe|cmd|bat|com)$/, "")
+  const base = fileName(file).toLowerCase().replace(/\.(exe|cmd|bat|com)$/, "")
   if (options?.shell) shellDecision([file, ...list].join(" "))
   if (base === "docker-compose") refuse(`docker-compose (Compose v1) does not read owner mode's environment the same way: ${[file, ...list].join(" ")}`)
   if (base === "docker") {
@@ -267,7 +289,7 @@ export function spawnPlan(kind, command, args, options, context) {
   if (node) return { command: file, args: list, options: nodeOptions(options, context) }
   // A bridge renamed or moved inside his checkout must not run here either: from his checkout only Node runs.
   const cwd = options?.cwd instanceof URL ? fileURLToPath(options.cwd) : String(options?.cwd ?? context.checkout)
-  if (/[\\/]/.test(file) && inside(path.resolve(cwd, file), context.checkout)) refuse(`${path.resolve(cwd, file)} is an executable from his checkout, and only Node may run from there in owner mode`)
+  if (/[\\/]/.test(file) && inside(resolveIn(cwd, file), context.checkout)) refuse(`${resolveIn(cwd, file)} is an executable from his checkout, and only Node may run from there in owner mode`)
   return { command: file, args: list, options }
 }
 
