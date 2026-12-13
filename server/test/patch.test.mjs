@@ -189,3 +189,28 @@ test("a look is named after rAthena's item with an original item id, or else the
   assert.deepEqual(nameLook(look(korean, [{ id: 99999, name: "Costume Waltz of Flowers" }]), { renewal: new Map(), byId, colours: new Map() }), { name: "Costume Waltz of Flowers", slots: ["top"] })
   assert.deepEqual(nameLook(look(korean, []), { renewal: new Map(), byId, colours: new Map() }), { name: "Costume Headgear #31005", slots: ["top"] })
 })
+
+test("a host palette made for an older drawing of its body is replaced by one that fits, and only then", async t => {
+  const { directory, root, host } = await world(t)
+  const body = "몸", bodies = "인간족/몸통", stem = `무희_${female}`
+  const colours = seed => Buffer.from(Array.from({ length: 1024 }, (_, i) => (i * seed + 7) % 251))
+  const own = colours(3)
+  // An SPR 2.1 header, some picture bytes, then the sprite's own palette.
+  const sprite = Buffer.concat([Buffer.from([0x53, 0x50, 0x01, 0x02]), Buffer.alloc(16), own])
+  const dyed = Buffer.from(own); for (let i = 0; i < 40; i++) dyed[i] = 255 - dyed[i]
+  await put(host, `data/sprite/${bodies}/${female}/${stem}.spr`, sprite)
+  await put(host, `data/palette/${body}/${stem}_2.pal`, colours(5))
+  await put(host, `data/palette/${body}/${stem}_3.pal`, dyed)
+  const kro = path.join(directory, "kro")
+  await hat(kro, "a_hat")
+  await put(kro, `data/palette/${body}/${stem}_2.pal`, dyed)
+  await put(kro, `data/palette/${body}/${stem}_3.pal`, colours(9))
+  const { paletteFit } = await import("../patch/make.mjs")
+  assert.ok(paletteFit(sprite, dyed) >= 240 && paletteFit(sprite, colours(5)) < 32)
+  const made = await makePatch({ root, name: "kro", from: kro, host, renewal })
+  assert.deepEqual(made.replaces, [`data/palette/${body}/${stem}_2.pal`], "the host's 3 already fits, so it stays")
+  const assets = await withPatches(await openAssets(host), [path.join(root, ".bifrost", "patch", "kro")])
+  t.after(() => assets.close())
+  assert.deepEqual(Buffer.from(await assets.read(`data/palette/${body}/${stem}_2.pal`)), dyed)
+  assert.deepEqual(Buffer.from(await assets.read(`data/palette/${body}/${stem}_3.pal`)), dyed)
+})

@@ -67,6 +67,8 @@ Several jobs go in one list, separated by commas. A name matches every job that 
 
 The job names come from the host's job table, so start the host once before using `--palettes`.
 
+A patch also fixes clothes colours your install has but that don't fit its own job sprites, without being asked. Some installs carry palettes made for an older drawing of a body (the iRO Dancer's recolour the wrong parts). When the other install's copy of such a palette fits your body sprite, the patch carries it and the host uses it in place of your install's. Only clear cases count: your palette must keep fewer than 32 of the sprite's 256 colours, and the other install's at least 128. The patch lists them in `looks.json` under `replaces`, and two patches never replace the same file. Browsers keep palettes for up to an hour, so reload the page with Ctrl+F5 after the restart if a colour still looks wrong.
+
 ## Where things live
 
 | Where | What |
