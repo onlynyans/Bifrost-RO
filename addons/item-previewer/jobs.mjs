@@ -1,5 +1,5 @@
 // The item previewer's job picker: the tabs by kind ("Show jobs by: Stage"), and the lines by first class ("Show
-// jobs by: First class"), each drawn as a tree. Bifrost's own; the original game has no such picker.
+// jobs by: Class", plus an "Other" tab), each drawn as a tree. Bifrost's own; the original game has no such picker.
 import { el } from "../../ui/dom.mjs"
 
 // The job picker's tabs, in order. Ids follow rAthena's e_job; names come from the host's job table.
@@ -17,12 +17,15 @@ export function jobTab({ id, name }) {
   if (id >= 4054 && id <= 4079) return "third"
   return "later"
 }
-// The job lines for "Show jobs by: First class": each line is a tree drawn left to right, from a first class through
+// The job lines for "Show jobs by: Class": each line is a tree drawn left to right, from a first class through
 // every job it branches into. `parents` (job-lines.json, made by tools/job-lines.mjs from the client's own
 // inheritance table) gives the job each job comes from. A mounted job is not in that table, so it is kept on its
 // job's node, found one of two ways: rAthena names a class mount after its job with a number ("Knight2" is a mounted
 // Knight), and a costume mount's body sprite is its job's sprite name with the animal in front ("Peco" + Swordman's
-// sprite) or "_riding" after it. Baby and High in the name pick between jobs that share a sprite.
+// sprite) or "_riding" after it, or else its name ("Sheep Acolyte (Mounted)" is Acolyte's). Baby and High in the
+// name pick between jobs that share a sprite.
+export const otherLine = "other"
+
 export function jobLines(jobs, parents) {
   const parentOf = job => parents[job?.id]
   const byId = new Map(jobs.map(job => [job.id, job]))
@@ -32,6 +35,26 @@ export function jobLines(jobs, parents) {
   const isCostumeMount = job => /\((?:[^)]*, )?(?:Mounted|Riding)\)/.test(job?.name ?? "") && !(job?.key && /\d$/.test(job.key))
   const unmounted = jobs.filter(job => !isCostumeMount(job) && !(job.key && /\d$/.test(job.key)) && stemOf(job))
   const flag = (job, word) => new RegExp(`\\b${word}\\b`).test(job.name)
+  // When the sprite names do not match, the mount's name says its job: "Sheep Acolyte (Baby, Mounted)" is Baby
+  // Acolyte's, "Rune Knight (Second Form, Mounted)" is Rune Knight's. The animal is the first word, if any.
+  const unmountedByName = new Map(unmounted.map(job => [job.name.toLowerCase(), job]))
+  const byName = mount => {
+    const plain = mount.name.replace(/\s*\(.*\)\s*$/, "")
+    // Baby and High here come from the brackets only, so "Sheep High Priest" is High Priest's, not a High job's.
+    const marks = /\(([^)]*)\)/.exec(mount.name)?.[1] ?? ""
+    const baby = /\bBaby\b/.test(marks)
+    const high = /\bHigh\b/.test(marks)
+    for (const core of [plain, plain.split(" ").slice(1).join(" ")].filter(Boolean)) {
+      // rAthena calls a baby Novice "Baby" and a baby Super Novice "Super Baby".
+      const names = baby ? [`baby ${core}`, core.replace(/\bNovice$/, "Baby")] : high ? [`${core} high`, `high ${core}`] : [core]
+      const found = names.map(name => unmountedByName.get(name.toLowerCase())).find(Boolean)
+      if (found) return found
+      // A short name ("Star", "Champ") is the start of the job's name; of several, the earliest job.
+      const starts = unmounted.filter(job => job.name.toLowerCase().replace(/^baby /, "").startsWith(core.toLowerCase()) && /\bBaby\b/.test(job.name) === baby && !/\bHigh$/.test(job.name))
+      if (starts.length) return starts.sort((a, b) => a.id - b.id)[0]
+    }
+    return undefined
+  }
   const costumeBase = new Map()
   for (const mount of jobs.filter(isCostumeMount)) {
     const stem = stemOf(mount)
@@ -39,7 +62,7 @@ export function jobLines(jobs, parents) {
     const longest = Math.max(0, ...fits.map(job => stemOf(job).length))
     const score = job => (flag(job, "Baby") === flag(mount, "Baby") ? 2 : 0) + (flag(job, "High") === flag(mount, "High") ? 1 : 0)
     const best = fits.filter(job => stemOf(job).length === longest).sort((a, b) => score(b) - score(a) || a.id - b.id)[0]
-    costumeBase.set(mount.id, best ?? null)
+    costumeBase.set(mount.id, best ?? byName(mount) ?? null)
   }
   const baseOf = job => (job?.key && /\d$/.test(job.key) ? byKey.get(job.key.replace(/\d+$/, "")) : costumeBase.get(job?.id) ?? undefined)
   const isMount = job => Boolean(job?.key && /\d$/.test(job.key)) || isCostumeMount(job)
@@ -72,9 +95,16 @@ export function jobLines(jobs, parents) {
     const tree = node(root)
     lines.set(root.id, [tree, baby(tree)].filter(Boolean))
   }
-  // The line a job is in: its own, or the one its job (for a mount) or nearest parent starts. Jobs outside every
-  // line (the wedding and festival outfits) show Novice's.
+  // Every job no tree holds (the wedding and festival outfits, a mount whose job could not be found) goes in a tab
+  // of its own, "other", as a plain list.
+  const placed = new Set()
+  const collect = tree => { placed.add(tree.id); tree.mounts.forEach(id => placed.add(id)); tree.children.forEach(collect) }
+  for (const trees of lines.values()) trees.forEach(collect)
+  const others = jobs.filter(job => !placed.has(job.id)).map(job => job.id)
+  if (others.length) lines.set(otherLine, [{ list: others }])
+  // The line a job is in: its own, or the one its job (for a mount) or nearest parent starts; "other" for the rest.
   const lineOf = id => {
+    if (!placed.has(id)) return others.length ? otherLine : 0
     let job = byId.get(id)
     job = baseOf(job) ?? job
     for (let steps = 0; job && steps < 16; steps++, job = byId.get(parentOf(job))) if (lines.has(job.id)) return job.id

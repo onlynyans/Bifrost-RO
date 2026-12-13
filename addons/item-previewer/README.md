@@ -38,7 +38,7 @@ The game doesn't load anything from this folder. The page imports the game clien
 | `catalogue.mjs` | Reads every item, headgear and garment look, and job from the host's text tables. |
 | `render.mjs` | Draws a look in any action, frame and facing. It's built on the game's own drawing helpers. |
 | `formats/` | Writers for APNG, GIF, WebP and ZIP. |
-| `job-lines.json`, `tools/job-lines.mjs` | Which job each job comes from, for "Show jobs by: First class". The script makes the table from the client's own `jobinheritlist.lub` (`node addons/item-previewer/tools/job-lines.mjs <data.grf>`); run it again when a newer client adds jobs. |
+| `job-lines.json`, `tools/job-lines.mjs` | Which job each job comes from, for "Show jobs by: Class". The script makes the table from the client's own `jobinheritlist.lub` (`node addons/item-previewer/tools/job-lines.mjs <data.grf>`); run it again when a newer client adds jobs. |
 | `standalone/` | The page on its own: `index.html` and `standalone.mjs` (the file picker), `grf.mjs` (reads a GRF in the browser), `tables.mjs` (builds the tables the page needs from it), `host.mjs` (answers the page's requests from them), `bytes.mjs` (lets the host's Lua reader run in the browser), and the two build scripts. |
 | `test/` | Tests for all of the above, run by `npm run test:addons`. The server never serves them. |
 

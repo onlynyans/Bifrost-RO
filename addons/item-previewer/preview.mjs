@@ -13,7 +13,7 @@ import { encodeApng } from "./formats/apng.mjs"
 import { encodeGif } from "./formats/gif.mjs"
 import { encodeWebp } from "./formats/webp.mjs"
 import { encodeZip } from "./formats/zip.mjs"
-import { jobLines, jobTab, jobTabOrder, treeGrid } from "./jobs.mjs"
+import { jobLines, jobTab, jobTabOrder, otherLine, treeGrid } from "./jobs.mjs"
 import { drawLook, lookFiles } from "./render.mjs"
 import { text } from "./strings.mjs"
 const root = document.getElementById("preview")
@@ -419,7 +419,7 @@ async function start() {
   // heads framed close for hairstyles and hair colours, the whole body for clothes colours. A grid is drawn
   // again only when what its pictures depend on changes; otherwise only the chosen one moves.
   // Jobs are pictures too, a whole body each, sorted into tabs by kind (jobTab).
-  // Or, with "Show jobs by: First class", by line (jobLines): one first class at a time, a row per path.
+  // Or, with "Show jobs by: Class", by line (jobLines): one class at a time as a tree, and an "Other" tab for jobs in no class.
   let jobTabShown = jobTab(locale.job(state.job) ?? { id: 0, name: "" })
   const jobTabs = jobTabOrder.filter(tab => jobs.some(job => jobTab(job) === tab))
   const { lines, lineOf, isMount } = jobLines(jobs, jobParents)
@@ -427,6 +427,7 @@ async function start() {
   const hasLines = Object.keys(jobParents).length > 0
   if (!hasLines) state.jobView = "stage"
   let lineShown = lineOf(state.job)
+  const jobsById = new Map(jobs.map(job => [job.id, job]))
   const tabBar = el("div", { class: "preview-tabs", role: "tablist" })
   const jobViewSelect = select(text.jobView, [[0, text.jobViews.stage], [1, text.jobViews.line]], state.jobView === "line" ? 1 : 0, value => {
     state.jobView = value ? "line" : "stage"
@@ -569,7 +570,7 @@ async function start() {
     if (state.jobView === "line") {
       tabBar.replaceChildren(...[...lines.keys()].map(root => el("button", {
         type: "button", role: "tab", class: `btn preview-tab${root === lineShown ? " chosen" : ""}`, "aria-selected": String(root === lineShown),
-        textContent: locale.jobName(root), onclick: () => { lineShown = root; renderTabs(); renderSwatches() },
+        textContent: root === otherLine ? text.otherJobs : locale.jobName(root), onclick: () => { lineShown = root; renderTabs(); renderSwatches() },
       })))
       return
     }
@@ -620,7 +621,9 @@ async function start() {
         const values = group.values()
         // Job lines come as trees (the main one, then the babies'), each drawn with its branches (jobs.mjs).
         group.grid.replaceChildren(...(values.trees
-          ? values.trees.map(tree => treeGrid(tree, swatch, { showMounts: state.showMounts }))
+          ? values.trees.map(tree => (tree.list
+            ? el("div", { class: "preview-job-list" }, ...tree.list.filter(id => state.showMounts || !isMount(jobsById.get(id))).map(swatch))
+            : treeGrid(tree, swatch, { showMounts: state.showMounts })))
           : values.map(swatch)))
       }
       for (const button of group.grid.querySelectorAll(".preview-swatch")) {

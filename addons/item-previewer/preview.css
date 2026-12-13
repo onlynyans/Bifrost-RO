@@ -98,6 +98,8 @@ body.preview-full .preview-frame { flex: 1; aspect-ratio: auto; min-height: 0; }
 .preview-job-options { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
 .preview-tree { flex: 0 0 100%; display: grid; grid-auto-columns: max-content; align-items: center; overflow-x: auto; padding-bottom: 4px; }
 .preview-tree + .preview-tree { margin-top: 12px; }
+/* The "Other" tab: jobs in no class, as a plain list. */
+.preview-job-list { flex: 0 0 100%; display: flex; flex-wrap: wrap; gap: 4px; }
 /* No gap between rows, so the lines joining a job to its branches run unbroken; the room comes from the padding. */
 .preview-tree-node { display: flex; gap: 4px; padding: 2px 0; }
 .preview-tree-node .preview-swatch { flex: none; }
