@@ -48,12 +48,6 @@ export const factList = Object.freeze({
   "siege.endedToday": { scope: "world", kind: "yesno" },
 })
 
-/**
- * The fork's own classes (bot classes, phase A): they join his `jobs` only in a bot process with their switch on, so
- * a card may name them wherever its file is checked.
- */
-export const forkJobNames = Object.freeze(["Whitesmith", "Stalker", "Clown", "Gypsy"])
-
 /** Reborn: the transcendent jobs, High Novice to Gypsy, riding forms included (rAthena's e_job, 4001 to 4022). */
 export const isReborn = (/** @type {number | undefined} */ jobId) => jobId !== undefined && jobId >= 4001 && jobId <= 4022
 
@@ -483,7 +477,7 @@ export function vocabulary(places) {
     ["place.tags", new Set(placeTags)],
     ["place.weather", new Set(weatherKinds)],
     ["speaker.family", new Set(Object.keys(families))],
-    ["speaker.job", new Set([...jobs.map(job => job.name), ...forkJobNames])],
+    ["speaker.job", new Set(jobs.map(job => job.name))],
     ["speaker.archetype", new Set(jobs.map(job => job.archetype))],
     ["speaker.role", new Set(roles)],
     ["speaker.level", new Set(levelBands.map(([, , band]) => band))],

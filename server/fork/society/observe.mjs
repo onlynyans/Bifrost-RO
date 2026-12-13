@@ -217,9 +217,7 @@ export function createObserver({ bots, humanMaps, names, castOf }) {
   }
 
   /**
-   * A bot's plain view for its speaker facts. The job's id goes with its name: the fork's classes (Whitesmith,
-   * Stalker, Clown, Gypsy) join his `jobs` after facts.mjs has built its table of names, and the family comes from
-   * the id.
+   * A bot's plain view for its speaker facts. The job's id goes with its name, and the family comes from the id.
    * @param {any} bot @param {Notes} notes @returns {import("./facts.mjs").SpeakerView}
    */
   const viewOf = (bot, notes) => ({

@@ -50,7 +50,7 @@ test("the vocabulary takes his roles, jobs and districts as they are now", () =>
   const vocab = vocabulary(places)
   const set = (/** @type {string} */ fact) => /** @type {Set<string>} */ (vocab.get(fact))
   assert.deepEqual([...set("speaker.role")].sort(), [...roles].sort())
-  // The fork's own four classes are always in it, so a card naming one passes in the admin process too.
+  // His jobs, his four transcendent classes among them, so a card naming one passes.
   assert.deepEqual([...set("speaker.job")].sort(), [...new Set([...jobs.map(job => job.name), "Whitesmith", "Stalker", "Clown", "Gypsy"])].sort())
   for (const district of [...Object.values(cityDistricts).flat(), ...Object.values(forkAreas).flat()]) {
     assert.ok(set("place.district").has(district.name))
@@ -199,7 +199,7 @@ test("recent deeds come from his life memories, and a first visit leaves out hom
   assert.deepEqual(recentIn({ job: "Rogue" }), ["died", "firstVisit"])
 })
 
-test("reborn: a transcendent class by job id, the fork's four included, unknown without a job", () => {
+test("reborn: a transcendent class by job id, his four new ones included, unknown without a job", () => {
   const reborn = (/** @type {object} */ view) => speakerFacts({ username: "x", ...view }, now)["speaker.reborn"]
   assert.equal(reborn({ job: "Lord Knight" }), true)
   assert.equal(reborn({ job: "Knight" }), false)
