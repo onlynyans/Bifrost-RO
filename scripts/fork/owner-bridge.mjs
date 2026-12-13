@@ -13,9 +13,10 @@
 // When his admin page restarts the game container (saving rates), the bridge container loses that network; this
 // runs it again. It ends when his launcher does. It runs under the guard too, so its Docker calls are checked.
 import { execFile, spawn, spawnSync } from "node:child_process"
+import { rmSync, writeFileSync } from "node:fs"
 import net from "node:net"
 import { promisify } from "node:util"
-import { bridgeContainer, containerBridgeArgs, listeningLine, ownerPorts, ownerProject, refusalStatus, standInArgs } from "./owner-mode.mjs"
+import { bridgeContainer, containerBridgeArgs, listeningLine, ownerFiles, ownerPorts, ownerProject, refusalStatus, standInArgs } from "./owner-mode.mjs"
 
 const run = promisify(execFile)
 const say = (/** @type {string} */ text) => process.stderr.write(`[owner bridge] ${text}\n`)
@@ -78,7 +79,11 @@ proxy.once("error", error => {
   say(`Could not listen on 127.0.0.1:${parsed.listenPort}: ${error.message}`)
   finish(1)
 })
-proxy.listen({ host: "127.0.0.1", port: parsed.listenPort, exclusive: true }, startBridge)
+const stateFile = ownerFiles(process.env.BIFROST_OWNER_CHECKOUT ?? ".").standIn
+proxy.listen({ host: "127.0.0.1", port: parsed.listenPort, exclusive: true }, () => {
+  writeFileSync(stateFile, `${JSON.stringify({ pid: process.pid, port: parsed.listenPort })}\n`)
+  startBridge()
+})
 
 // The game container's start time; a new one means it restarted and took the bridge's network with it.
 let watching = false
@@ -113,6 +118,7 @@ function finish(/** @type {number} */ code) {
   stopping = true
   bridge?.kill()
   spawnSync("docker", ["rm", "-f", bridgeContainer], { stdio: "ignore", windowsHide: true })
+  rmSync(stateFile, { force: true })
   process.exit(code)
 }
 process.once("SIGINT", () => finish(0))

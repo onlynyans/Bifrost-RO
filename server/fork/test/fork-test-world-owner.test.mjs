@@ -20,7 +20,7 @@ const root = path.resolve(import.meta.dirname, "../../..")
 const checkout = path.join(os.tmpdir(), "bifrost-owner-checkout")
 const composeFile = composeFileValue(checkout)
 const env = forceComposeEnv({}, composeFile)
-const decide = (/** @type {string[]} */ args, environment = env) => dockerDecision(args, environment, { composeFile })
+const decide = (/** @type {string[]} */ args, environment = env) => dockerDecision(args, environment, { composeFile, checkout })
 const refused = (/** @type {string[]} */ args, environment = env) => assert.throws(() => decide(args, environment), OwnerRefusal, args.join(" "))
 const id = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
 const hisBridge = ownerFiles(checkout).bridge
@@ -151,10 +151,11 @@ test("config check: what docker compose config says owner mode would be", () => 
     return ownerConfigProblems(config)
   }
   assert.equal(broken(config => (config.name = "bifrost")).length, 1)
-  assert.equal(broken(config => (config.volumes.database.name = "bifrost_database")).length, 1)
+  // A wrong database volume is also a volume outside the project, except the fork test world's, which is inside it.
+  assert.equal(broken(config => (config.volumes.database.name = "bifrost_database")).length, 2)
   assert.equal(broken(config => (config.volumes.database.name = "bifrost-test_database")).length, 1)
   assert.equal(broken(config => (config.services.game.image = "bifrost-game")).length, 1)
-  assert.equal(broken(config => (config.services.bridge.network_mode = "bridge")).length, 1)
+  assert.equal(broken(config => (config.services.bridge.network_mode = "bridge")).length, 2, "not the game server's network, and a network mode not allowed")
   assert.equal(broken(config => config.services.game.ports.push({ host_ip: "127.0.0.1", published: "6900", target: 6900 })).length, 1)
   assert.equal(broken(config => (config.services.db.ports = [{ host_ip: "127.0.0.1", published: "3306", target: 3306 }])).length, 1)
   assert.equal(broken(config => delete config.services.bridge).length, 1)

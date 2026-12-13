@@ -17,9 +17,7 @@ import { syncBuiltinESMExports } from "node:module"
 import path from "node:path"
 import { pathToFileURL } from "node:url"
 import { promisify } from "node:util"
-import {
-  OwnerRefusal, bridgeDecision, composeFileValue, dockerDecision, forceComposeEnv, ownerFiles, refusalStatus, samePath, shellDecision,
-} from "./owner-mode.mjs"
+import { OwnerRefusal, composeFileValue, ownerFiles, refusalStatus, samePath, shellDecision, spawnPlan } from "./owner-mode.mjs"
 
 const checkout = process.env.BIFROST_OWNER_CHECKOUT ?? ""
 const files = ownerFiles(checkout || ".")
@@ -46,32 +44,26 @@ if (!checkout || !existsSync(files.launcher)) stop(`BIFROST_OWNER_CHECKOUT does 
 // The fork's hooks in his files would load server/fork/upstream.mjs; in a clean checkout it does not exist.
 if (existsSync(path.join(checkout, "server", "fork", "upstream.mjs"))) stop(`${checkout} holds the fork's server/fork, so it is not his clean code`)
 const composeFile = composeFileValue(checkout)
+// Tests and the stand-in can see that the guard is loaded in a process.
+Object.defineProperty(globalThis, Symbol.for("bifrost.owner-guard"), { value: process.pid })
 
 const original = {
   spawn: childProcess.spawn, spawnSync: childProcess.spawnSync, execFile: childProcess.execFile,
-  execFileSync: childProcess.execFileSync, exec: childProcess.exec, execSync: childProcess.execSync,
+  execFileSync: childProcess.execFileSync, exec: childProcess.exec, execSync: childProcess.execSync, fork: childProcess.fork,
 }
 
+const context = { checkout, composeFile, standIn, guardUrl: import.meta.url, execPath: process.execPath, env: process.env }
+
 /**
- * What runs instead of a call of his: the same, Docker with owner mode's environment and renamed images, the
- * stand-in for his bridge, or nothing (the process stops).
- * @param {"spawn" | "spawnSync" | "execFile" | "execFileSync"} kind
+ * What runs instead of a call of his (owner-mode.mjs spawnPlan), or nothing: a refusal stops the process.
+ * @param {"spawn" | "spawnSync" | "execFile" | "execFileSync" | "fork"} kind
  * @param {unknown} command
  * @param {unknown[]} args
  * @param {any} options
- * @returns {{ command: string, args: string[], options: any }}
  */
 function decide(kind, command, args, options) {
   try {
-    const file = String(command)
-    if (options?.shell) shellDecision([file, ...args.map(String)].join(" "))
-    if (/^docker(\.exe)?$/i.test(path.basename(file))) {
-      const env = forceComposeEnv(options?.env ?? process.env, composeFile)
-      return { command: file, args: dockerDecision(args, env, { composeFile }), options: { ...options, env } }
-    }
-    if (bridgeDecision(kind, file, args, { checkout })) return { command: process.execPath, args: [standIn, ...args.map(String)], options: { ...options } }
-    if (/^(cloudflared|tailscale)(\.exe)?$/i.test(path.basename(file))) throw new OwnerRefusal(`${path.basename(file)}: owner mode is local only, with no tunnel`)
-    return { command: file, args: args.map(String), options }
+    return spawnPlan(kind, command, args, options, context)
   } catch (error) {
     if (error instanceof OwnerRefusal) stop(error.message)
     throw error
@@ -131,7 +123,13 @@ const execSync = /** @type {any} */ (function execSync(/** @type {any} */ comman
   }
   return /** @type {any} */ (original.execSync)(commandLine, ...rest)
 })
-Object.assign(childProcess, { spawn, spawnSync, execFile, execFileSync, exec, execSync })
+// fork() starts Node with his module; its environment gets the guard like any other Node process.
+const fork = /** @type {any} */ (function fork(/** @type {any} */ modulePath, /** @type {any[]} */ ...rest) {
+  const [args, options] = split(rest)
+  const run = decide("fork", modulePath, args, options)
+  return original.fork(run.command, run.args, run.options ?? {})
+})
+Object.assign(childProcess, { spawn, spawnSync, execFile, execFileSync, exec, execSync, fork })
 // His modules import named functions from node:child_process; this makes those names the wrappers above.
 syncBuiltinESMExports()
 
