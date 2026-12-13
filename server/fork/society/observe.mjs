@@ -53,6 +53,7 @@ import { listenerKey } from "./pace.mjs"
  * @property {Cell} at
  * @property {boolean} free  may be cast: not busy, and sitting or standing still (spec 01, "The director")
  * @property {boolean} sitting
+ * @property {boolean} [walking]  on its way somewhere: why a bot that isn't busy isn't free, for the director's counts
  * @property {boolean} settled  in its town routine on its home map, the one place the short hold reaches
  * @typedef {{ speakers: Stand[], players: Map<string, Player> }} Scene  one map: its bots and the players they see
  *
@@ -560,7 +561,7 @@ export function createObserver({ bots, humanMaps, names, castOf }) {
         if (!scene) found.set(bot.map, (scene = { speakers: [], players: new Map() }))
         for (const player of playersSeen(bot)) scene.players.set(player.key, player)
         const at = wrapped.has(bot) ? cellOf(bot, now) : undefined
-        if (at) scene.speakers.push({ username: bot.plan.username, name: bot.plan.name, at, free: free(bot, now), sitting: bot.sitting === true, settled: settled(bot) })
+        if (at) scene.speakers.push({ username: bot.plan.username, name: bot.plan.name, at, free: free(bot, now), sitting: bot.sitting === true, walking: now < (bot.walkEnd ?? 0), settled: settled(bot) })
       }
       for (const [map, scene] of found) if (!scene.players.size) found.delete(map)
       return found

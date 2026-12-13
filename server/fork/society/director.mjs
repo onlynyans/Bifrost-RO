@@ -89,7 +89,15 @@ export function createDirector({ observer, stage, state, heard, log, fits, playN
   const ears = new Map()
   /** When each bot last said a fork line outside an exchange, or ended one, in play time. @type {Map<string, number>} */
   const lastFork = new Map()
-  const tally = { ticks: 0, maps: 0, listeners: 0, still: 0, solo: 0, exchangesCast: 0, nothingFit: 0, nothingToAdd: 0, notDue: 0, noSpeaker: 0, tooLong: 0, counts: 0, askedTried: 0, askedCast: 0 }
+  const tally = { ticks: 0, maps: 0, listeners: 0, still: 0, solo: 0, exchangesCast: 0, nothingFit: 0, nothingToAdd: 0, notDue: 0, noSpeaker: 0, tooLong: 0, counts: 0, askedTried: 0, askedCast: 0,
+    /**
+     * Why a try to have a line asked about fell back to the line said alone. `out`: one way out a try. `unready`: each
+     * bot within 7 cells that couldn't be cast, by cause. `misfit`: each ready bot that fit no lead-in, by what stopped
+     * it. `listeners`: each asker ruled out by its own listeners. `could`: the tries a small change might have turned, at most (a bot counted there was never checked for fit).
+     */
+    askedWhy: { out: /** @type {Record<string, number>} */ ({}), unready: /** @type {Record<string, number>} */ ({}), misfit: /** @type {Record<string, number>} */ ({}),
+      listeners: /** @type {Record<string, number>} */ ({}), could: /** @type {Record<string, number>} */ ({}) } }
+  const why = (/** @type {keyof typeof tally.askedWhy} */ kind, /** @type {string} */ what) => void (tally.askedWhy[kind][what] = (tally.askedWhy[kind][what] ?? 0) + 1)
 
   /**
    * The gap of one listener, counted again when it is old, when they have walked on (at most once in 6 seconds), or
@@ -245,7 +253,9 @@ export function createDirector({ observer, stage, state, heard, log, fits, playN
     const own = voicesOf(facts)
     const found = findAsker(card, {
       speaker: a, own, speakers: scene.speakers, playUnreviewed: current.playUnreviewed, random,
-      ready: other => other.settled && ready(other, now) && cells(other.at, player.at) <= current.hearing,
+      note: why,
+      unready: other => (!other.settled ? "notSettled" : !other.free ? (other.walking ? "walking" : "busy") : stage.speaking(other.username) ? "speaking" : answering(other.username) ? "answering"
+        : now - (lastFork.get(other.username) ?? -Infinity) < forkGap ? "gap40" : cells(other.at, player.at) > current.hearing ? "outOfHearing" : undefined),
       factsOf(other) {
         const view = observer.view(other.username)
         return view && speakerFacts(view, wall)
@@ -256,9 +266,9 @@ export function createDirector({ observer, stage, state, heard, log, fits, playN
         for (const one of scene.players.values()) {
           if (aloneWith.includes(one) || cells(one.at, other.at) > reach) continue
           const before = heard.heardAt(one.key, card.id)
-          if (before !== undefined && now - before < window) return false
+          if (before !== undefined && now - before < window) return why("listeners", "heardTheCard"), false
           const known = ears.get(one.key)
-          if (known && !isDue(heard.lastLine(one.key), now, paceOf(known, scene.speakers, map, current, now, wall).gap)) return false
+          if (known && !isDue(heard.lastLine(one.key), now, paceOf(known, scene.speakers, map, current, now, wall).gap)) return why("listeners", "notDue"), false
         }
         return true
       },
@@ -266,9 +276,11 @@ export function createDirector({ observer, stage, state, heard, log, fits, playN
     if (!found) return false
     const form = askedForm(card, found.lead)
     const script = scriptOf(form, { fill: found.fill, random, fits })
-    if ("problem" in script) return false
-    return stage.start({ kind: "exchange", card: form, moment: "exchange", map, lead: found.lead.id, script, why: choice.why, added: true,
+    if ("problem" in script) return void why("out", "script")
+    const started = stage.start({ kind: "exchange", card: form, moment: "exchange", map, lead: found.lead.id, script, why: choice.why, added: true,
       cast: { a: { username: a.username, name: a.name }, b: { username: found.asker.username, name: found.asker.name } } })
+    if (!started) why("out", "stage")
+    return started
   }
 
   return {
@@ -329,7 +341,7 @@ export function createDirector({ observer, stage, state, heard, log, fits, playN
      * under a fixed gap). No listener is named.
      */
     tally: () => ({
-      ...tally,
+      ...structuredClone(tally),
       pace: [...ears.values()].map(known => ({ gapSeconds: known.pace && Number.isFinite(known.pace.gap) ? Math.round(known.pace.gap / 1000) : null,
         sayable: known.pace?.sayable ?? null, addable: known.pace?.addable ?? null })),
     }),

@@ -239,7 +239,7 @@ export async function runHarness({ bots = 600, hours = 2, seed = 1, areaSize = 1
         let scene = found.get(listener.map)
         if (!scene) {
           scene = { players: new Map(), speakers: (byMap.get(listener.map) ?? []).map(member => ({ username: member.username, name: member.name, at: member.at,
-            free: free(member), sitting: member.sitting, settled: member.role !== "hunter" })) }
+            free: free(member), sitting: member.sitting, walking: member.walkUntil > now, settled: member.role !== "hunter" })) }
           found.set(listener.map, scene)
         }
         scene.players.set(listener.key, playerOf(listener))
@@ -398,7 +398,7 @@ export async function runHarness({ bots = 600, hours = 2, seed = 1, areaSize = 1
     const around = byMap.get(listener.map) ?? []
     const search = (/** @type {boolean} */ worst) => ({
       speaker: member, own: moment.fill.voices.a, speakers: around, playUnreviewed: true, random: askRandom,
-      ready: (/** @type {Member} */ other) => free(other) && other.role !== "hunter" && cells(other.at, listener) <= hearing,
+      unready: (/** @type {Member} */ other) => (free(other) && other.role !== "hunter" && cells(other.at, listener) <= hearing ? undefined : "notReady"),
       factsOf: (/** @type {Member} */ other) => speakerFacts(viewOf(other), wallStart + now),
       placeOf: (/** @type {Member} */ other) => placeFacts(content.places, other.map, other.at, 0, state.world),
       fillFor: (/** @type {Member} */ other, /** @type {import("../../server/fork/society/facts.mjs").Facts} */ asker) => ({ ...moment.fill, cast: { a: member.name, b: other.name }, voices: { a: moment.fill.voices.a, b: voicesOf(asker) } }),
@@ -509,7 +509,7 @@ function reportOf(options, content, stats, ran) {
     asked: {
       ...asked, cutOffShare: asked.cutOff / (asked.started || 1), tried: ran.director.askedTried, cast: ran.director.askedCast,
       bySpot: ran.spots.map(({ listener }) => ({ name: listener.name, heard: stats.askedBySpot.get(listener.key) ?? 0, perHour: (stats.askedBySpot.get(listener.key) ?? 0) / (listener.presentMs / 3600000 || 1) })),
-      finding: timed(stats.asking), findingWorst: timed(stats.askingWorst),
+      why: ran.director.askedWhy, finding: timed(stats.asking), findingWorst: timed(stats.askingWorst),
     },
     solos,
     holds,
@@ -540,6 +540,7 @@ export function formatReport(report) {
     `Choosing a card: ${report.choosing.calls} timed, mean ${report.choosing.meanMicros.toFixed(1)} us, median ${report.choosing.medianMicros.toFixed(1)} us, p99 ${report.choosing.p99Micros.toFixed(1)} us; the quietest tenth's median ${report.choosing.quietMedianMicros.toFixed(1)} us, ${report.choosing.quietMedianMicros < 50 ? "within" : "OVER"} the 50 us budget (spec 01; judge it on the host's PC)`,
     `Exchanges: ${exchanges.started} started, ${exchanges.finished} finished, ${exchanges.cutOff} cut off (${(exchanges.cutOffShare * 100).toFixed(1)}%, at most 15% wanted)${exchanges.cutOff ? `: ${JSON.stringify(exchanges.reasons)}` : ""}`,
     `Lines asked about: ${report.asked.tried} tried, ${report.asked.started} started, ${report.asked.finished} finished, ${report.asked.cutOff} cut off (${(report.asked.cutOffShare * 100).toFixed(1)}%); heard an hour present, by spot: ${report.asked.bySpot.map(spot => `${spot.name} ${spot.perHour.toFixed(1)}`).join(", ")}`,
+    `Why a try fell back to the line said alone: ${JSON.stringify(report.asked.why.out)}; bots within 7 cells that weren't ready, by cause: ${JSON.stringify(report.asked.why.unready)}; ready bots that fit no lead-in, by what stopped them: ${JSON.stringify(report.asked.why.misfit)}; askers ruled out by their own listeners: ${JSON.stringify(report.asked.why.listeners)}; tries a small change might turn, at most: ${JSON.stringify(report.asked.why.could)}`,
     `Finding the asker: ${report.asked.finding.calls} timed, the quietest tenth's median ${report.asked.finding.quietMedianMicros.toFixed(1)} us, p99 ${report.asked.finding.p99Micros.toFixed(1)} us; with every bot near looked at, ${report.asked.findingWorst.quietMedianMicros.toFixed(1)} us and p99 ${report.asked.findingWorst.p99Micros.toFixed(1)} us (the budget is 200 us; judge it on the host's PC)`,
     `Holds: ${report.holds.set} set, ${report.holds.liftedEarly} lifted early, the longest ${(report.holds.longestMs / 1000).toFixed(1)} s (never over ${holdLimit / 1000} s)`,
     `Solo lines the director added, and thoughts of several messages played on after their first: ${JSON.stringify(report.solos)}; the longest thought ${report.longest.messages} messages, the longest message ${report.longest.characters} characters`,

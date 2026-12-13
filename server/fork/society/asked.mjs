@@ -46,19 +46,22 @@ export function answerable(card, lead, fill, playUnreviewed = false) {
 }
 
 /**
- * The other half: the asker is who `by` asks for and stands where `needs` asks, and it has a variant of the lead-in
- * in its own voice that fills here.
+ * The other half, as what stands in the way, or undefined when nothing does: the asker isn't who `by` asks for
+ * ("by"), doesn't stand where `needs` asks ("needs"), or has no variant of the lead-in in its own voice that fills
+ * here ("variant").
  * @param {Lead} lead
  * @param {object} pair
  * @param {Fill} pair.fill  with both names and both voice sets: a the card's speaker, b the asker
  * @param {Facts} pair.asker  the asker's speaker facts
  * @param {() => Facts} pair.place  the place facts where the asker stands, asked for only when the lead-in has needs
  */
-function askable(lead, { fill, asker, place }) {
-  if (!holdsAll(lead.by, asker)) return false
-  if (lead.place.length && !holdsAll(lead.place, place())) return false
-  return canFill([lead.beat], fill)
+function misfit(lead, { fill, asker, place }) {
+  if (!holdsAll(lead.by, asker)) return "by"
+  if (lead.place.length && !holdsAll(lead.place, place())) return "needs"
+  return canFill([lead.beat], fill) ? undefined : "variant"
 }
+/** How far a bot got with a lead-in before something stood in the way, for the counts. */
+const misfitOrder = ["by", "needs", "variant"]
 
 /**
  * Whether a lead-in can play between these two: both halves above.
@@ -71,7 +74,7 @@ function askable(lead, { fill, asker, place }) {
  * @param {boolean} [pair.playUnreviewed]
  */
 export function leadFits(card, lead, { fill, asker, place, playUnreviewed = false }) {
-  return answerable(card, lead, fill, playUnreviewed) && askable(lead, { fill, asker, place })
+  return answerable(card, lead, fill, playUnreviewed) && misfit(lead, { fill, asker, place }) === undefined
 }
 
 /**
@@ -99,7 +102,13 @@ export function askedForm(card, lead) {
  * @param {Stand} around.speaker  the card's own speaker
  * @param {ReadonlySet<string>} around.own  the speaker's voice and leaning
  * @param {readonly Stand[]} around.speakers  the bots on the map
- * @param {(other: Stand) => boolean} around.ready  whether a bot may be cast now and stands where the listener hears it
+ * @param {(other: Stand) => string | undefined} around.unready  why a bot may not be cast now, or undefined when it may
+ *   and stands where the listener hears it
+ * @param {(kind: "out" | "unready" | "misfit" | "could", what: string) => void} [around.note]  told why nobody asks,
+ *   for the director's counts: the way out of this search ("out"), each bot within reach that wasn't ready and each
+ *   ready one that didn't fit, by cause, and what might have found someone ("could", upper bounds: a ready bot a few cells further
+ *   off, a bot stopped only by its voice having no variant, or every bot within reach held back by the same one cause, such as
+ *   "only:walking")
  * @param {(other: Stand) => Facts | undefined} around.factsOf  a bot's speaker facts
  * @param {(other: Stand) => Facts} around.placeOf  the place facts where a bot stands
  * @param {(other: Stand, asker: Facts) => Fill} around.fillFor  the fill for the speaker and this asker
@@ -108,28 +117,79 @@ export function askedForm(card, lead) {
  * @param {() => number} around.random
  * @returns {{ asker: Stand, lead: Lead, fill: Fill } | undefined}
  */
-export function findAsker(card, { speaker, own, speakers, ready, factsOf, placeOf, fillFor, accept, playUnreviewed, random }) {
+export function findAsker(card, { speaker, own, speakers, unready, factsOf, placeOf, fillFor, accept, playUnreviewed, random, note }) {
   // What depends on the card's speaker alone is settled first, once: with no lead-in left, nobody near is looked at.
   const leads = (card.asked?.leads ?? []).filter(lead => answerable(card, lead, { voices: { a: own } }, playUnreviewed))
-  if (!leads.length) return undefined
+  if (!leads.length) return void note?.("out", "noAnswer")
   const away = (/** @type {Stand} */ other) => Math.max(Math.abs(other.at.x - speaker.at.x), Math.abs(other.at.y - speaker.at.y))
   /** @type {Stand[]} */
   const near = []
-  for (const other of speakers) if (other !== speaker && away(other) <= partnerReach && ready(other)) near.push(other)
+  let within = 0
+  let further = Infinity
+  /** @type {Set<string>} */
+  const causes = new Set()
+  for (const other of speakers) {
+    if (other === speaker) continue
+    const cells = away(other)
+    if (cells > partnerReach) {
+      // Counted only: how near the nearest ready bot past the reach stands, up to 12 cells.
+      if (note && cells <= 12 && cells < further && !unready(other)) further = cells
+      continue
+    }
+    within++
+    const cause = unready(other)
+    if (!cause) near.push(other)
+    else if (note) {
+      causes.add(cause)
+      note("unready", cause)
+    }
+  }
+  /**
+   * Why nobody asks, and what might have found someone. These are upper bounds, since nothing past the reach and no
+   * unready bot is checked for whether a lead-in fits it: at most this many tries could turn.
+   * @param {string} out
+   */
+  const none = out => {
+    if (!note) return undefined
+    note("out", out)
+    if (further <= 10) note("could", "readyWithin10")
+    if (further <= 12) note("could", "readyWithin12")
+    // Every bot within reach was held back by the same one cause: without it, one of them was ready.
+    if (out === "noneReady" && causes.size === 1) note("could", `only:${[...causes][0]}`)
+    return undefined
+  }
+  if (!near.length) return none(within ? "noneReady" : "nobodyNear")
+  let refused = false
+  let voiceOnly = false
   near.sort((one, other) => Number(other.sitting) - Number(one.sitting) || away(one) - away(other))
   for (let index = 0; index < near.length && index < askersMost; index++) {
     const other = near[index]
     const asker = factsOf(other)
-    if (!asker) continue
+    if (!asker) {
+      note?.("misfit", "unknown")
+      continue
+    }
     const fill = fillFor(other, asker)
     /** @type {Facts | undefined} */
     let spot
     const pair = { fill, asker, place: () => (spot ??= placeOf(other)) }
-    const fitting = leads.filter(lead => askable(lead, pair))
-    if (!fitting.length || (accept && !accept(other))) continue
+    const stopped = leads.map(lead => misfit(lead, pair))
+    const fitting = leads.filter((_, order) => stopped[order] === undefined)
+    if (!fitting.length) {
+      // The lead-in this bot got furthest with says what stopped it.
+      const furthest = Math.max(...stopped.map(reason => misfitOrder.indexOf(reason ?? "")))
+      if (furthest === 2) voiceOnly = true
+      note?.("misfit", misfitOrder[furthest])
+      continue
+    }
+    if (accept && !accept(other)) {
+      refused = true
+      continue
+    }
     return { asker: other, lead: fitting[Math.floor(random() * fitting.length)], fill }
   }
-  return undefined
+  if (note && voiceOnly && !refused) note("could", "variant")
+  return none(refused ? "listeners" : "noFit")
 }
 
 /**

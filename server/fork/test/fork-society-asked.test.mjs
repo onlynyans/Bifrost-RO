@@ -221,7 +221,7 @@ test("the search for the asker is bounded: one cheap pass, then at most 8 bots l
   /** @type {string[]} */
   const looked = []
   const around = (/** @type {Record<string, unknown>} */ more = {}) => ({
-    speaker, own: voices("plain"), speakers: [speaker, far, ...crowd], ready: () => true, random: () => 0,
+    speaker, own: voices("plain"), speakers: [speaker, far, ...crowd], unready: () => undefined, random: () => 0,
     factsOf: (/** @type {typeof speaker} */ other) => (looked.push(other.name), { "speaker.family": voices("swordman") }),
     placeOf: () => ({}), fillFor: (/** @type {typeof speaker} */ other) => ({ cast: { a: "Ann", b: other.name }, voices: { a: voices("plain"), b: voices("plain") } }), ...more,
   })
@@ -235,7 +235,7 @@ test("the search for the asker is bounded: one cheap pass, then at most 8 bots l
   const found = findAsker(card, around({ factsOf: (/** @type {typeof speaker} */ other) => (looked.push(other.name), { "speaker.family": voices(other.name === "Bot29" ? "mage" : "swordman") }) }))
   assert.deepEqual([found?.asker.name, found?.lead.id, looked], ["Bot29", "who-first", ["Bot9", "Bot29"]], "it stops at the first that fits")
   looked.length = 0
-  assert.equal(findAsker(card, around({ ready: (/** @type {typeof speaker} */ other) => other.name === "Bot3" })), undefined)
+  assert.equal(findAsker(card, around({ unready: (/** @type {typeof speaker} */ other) => (other.name === "Bot3" ? undefined : "busy") })), undefined)
   assert.deepEqual(looked, ["Bot3"], "a bot that isn't ready costs nothing but the pass")
   const refused = findAsker(card, around({ factsOf: () => ({ "speaker.family": voices("mage") }), accept: (/** @type {typeof speaker} */ other) => other.name === "Bot19" }))
   assert.equal(refused?.asker.name, "Bot19", "a bot whose own listeners rule it out is passed over for the next")
@@ -329,6 +329,27 @@ test("in every other case the line is said alone, as it would have been", () => 
   const refused = directing(pair(), { refuse: ["exchange"] })
   assert.deepEqual(refused.starts, ["start exchange test.front who-first Knight+Mage", "start solo test.front Knight"])
   assert.deepEqual([refused.started.map(one => one.kind), refused.tally.askedCast, refused.tally.solo], [["solo"], 0, 1])
+})
+
+test("the director counts why a try fell back: one way out a try, and the bots that stood in the way by cause", () => {
+  const out = (/** @type {ReturnType<typeof directing>} */ run) => run.tally.askedWhy
+  const empty = { out: {}, unready: {}, misfit: {}, listeners: {}, could: {} }
+  assert.deepEqual(out(directing([stand("Knight", 101, "Knight"), stand("Mage", 103, "Wizard")])), empty, "a try that is cast counts nothing")
+  assert.deepEqual(out(directing([stand("Knight", 101, "Knight", { voice: "mean" }), stand("Mage", 103, "Wizard")])), { ...empty, out: { noAnswer: 1 } })
+  assert.deepEqual(out(directing([stand("Knight", 101, "Knight")])), { ...empty, out: { nobodyNear: 1 } })
+  assert.deepEqual(out(directing([stand("Knight", 101, "Knight"), stand("Mage", 109, "Wizard")])), { ...empty, out: { nobodyNear: 1 }, could: { readyWithin10: 1, readyWithin12: 1 } }, "a ready bot 8 cells off")
+  assert.deepEqual(out(directing([stand("Knight", 98, "Knight"), stand("Mage", 109, "Wizard")])).could, { readyWithin12: 1 }, "11 cells off, and still within the listener's hearing")
+  assert.deepEqual(out(directing([stand("Knight", 101, "Knight"), stand("Mage", 103, "Wizard", { free: false, walking: true })])), { ...empty, out: { noneReady: 1 }, unready: { walking: 1 }, could: { "only:walking": 1 } })
+  assert.deepEqual(out(directing([stand("Knight", 101, "Knight"), stand("Mage", 103, "Wizard", { free: false }), stand("Thief", 104, "Rogue", { settled: false }), stand("Sage", 105, "Sage", { free: false, walking: true })])),
+    { ...empty, out: { noneReady: 1 }, unready: { busy: 1, notSettled: 1, walking: 1 } }, "each bot within 7 cells by its cause; not only walking, so walking alone would not have turned it")
+  assert.deepEqual(out(directing([stand("Knight", 101, "Knight"), stand("Other", 103, "Crusader"), stand("Third", 104, "Paladin")])), { ...empty, out: { noFit: 1 }, misfit: { by: 2 } })
+  // A newer voice with no variant of its own: the lead-in's neutral line serves it, so take the neutral line away.
+  const shyOnly = check({ ...front, asked: { ...front.asked, leads: [{ ...lead, say: [{ voices: ["shy"], say: "Um, who goes in first?" }] }] } }, solo)
+  assert.deepEqual(shyOnly.errors, [])
+  assert.deepEqual(out(directing([stand("Knight", 101, "Knight"), stand("Mage", 103, "Wizard", { voice: "cutting" })], { state: { content: shyOnly } })), { ...empty, out: { noFit: 1 }, misfit: { variant: 1 }, could: { variant: 1 } })
+  const aside = { key: "2/Aside", id: 2, name: "Aside", at: { x: 119, y: 100 } }
+  assert.deepEqual(out(directing([stand("Knight", 101, "Knight"), stand("Mage", 108, "Wizard")], { players: [player, aside], heard: [["2/Aside", "test.front", 10 * 60000]] })), { ...empty, out: { listeners: 1 }, listeners: { heardTheCard: 1 } })
+  assert.deepEqual(out(directing([stand("Knight", 101, "Knight"), stand("Mage", 103, "Wizard")], { refuse: ["exchange"] })), { ...empty, out: { stage: 1 } })
 })
 
 test("in a crowd the director looks closely at 8 bots at the most", () => {
