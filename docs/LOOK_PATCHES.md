@@ -1,118 +1,164 @@
-# Look patches
+# Look patches: more costumes and colours from other Ragnarok clients
 
-A look patch adds headgear and garment costumes from another Ragnarok Online install, such as the Japanese client (jRO), an older Korean client (kRO) or an unencrypted custom server, to a Bifrost host. One command finds the looks your host's own install (usually the English iRO client) lacks, copies their pictures, names them and gives them item ids. After a restart they're costumes in the game. This is Bifrost's own addition; the original game has no such patches.
+Your Bifrost host draws everything from one Ragnarok Online install, usually the English client (iRO). Other clients, like the Japanese one (jRO) or the Korean one (kRO), have headgear, garments and clothes colours that iRO doesn't. A **look patch** copies those over, so they show up in your game and in the item previewer.
 
-## What you need
+This is Bifrost's own addition; the original game has no such patches.
 
-- A host that already runs (`npm start`) at least once, so it knows its own game folder.
-- The other install, with a readable, unencrypted GRF. It doesn't have to be complete or up to date.
-- Disk space for the patch. A jRO patch is about 1 GB, mostly garments, which have a picture for every job.
+## What a patch gives you
 
-## Step by step
+- **New costumes.** Every headgear and garment look the other client has and yours doesn't becomes a costume item you can give to a character. A jRO patch adds about 116, a kRO patch about 250.
+- **Real names.** Costumes are named in English automatically. You can rename any of them.
+- **Clothes colours.** Dye colours for jobs your client has none for, such as the Royal Guard or Assassin Cross.
+- **Fixes for broken colours.** If your client's colours for a job don't fit that job's picture (iRO's Dancer, for example), the patch swaps in the other client's working ones. This happens by itself.
 
-1. **Stop the host.** Press Ctrl+C in the terminal where it runs. Everyone online is signed out, bots included.
+Your friends don't need anything: the host sends the pictures to everyone's browser.
 
-2. **Make the patch.** Run it in the Bifrost folder, with the folder that holds the other install's GRF after `--from`:
+## Before you start
 
-   ```powershell
-   npm run patch -- --from C:/Gravity/RagnarokJP --name jro
-   ```
+You need:
 
-   `--name` is optional; without it the patch is named after the folder. It prints what it found, for example `Found 136 looks this host lacks (112 headgear, 24 garments) and copied 10261 files into .bifrost\patch\jro.` and the item ids of the new costumes.
+1. **A Bifrost host that has started at least once** (`npm start`). It learns where your game folder is and builds its job list then.
+2. **The other client's folder**, with its `data.grf` inside, for example `C:/Gravity/RagnarokJP` or `C:/Gravity/kro`. It doesn't need to be up to date or even fully installed. It must be readable: some servers lock their files, and the patch will tell you if so.
+3. **Some disk space.** A patch takes up to about 1 GB.
 
-3. **Start the host as usual:**
+You'll type commands in a terminal. In Windows: open the Bifrost folder in File Explorer, click the address bar, type `powershell` and press Enter. A window opens in the right place.
 
-   ```powershell
-   npm start
-   ```
+## Step 1: stop your host
 
-   (Add your usual options, such as `--bots 2000`.) The host loads the costumes into the game server, restarting it if it was already running, and rebuilds the English text tables, so you'll see "Building the English text tables" again.
+If Bifrost is running, click its terminal window and press **Ctrl+C**. Everyone online is signed out, bots too, so do this when nobody is playing.
 
-4. **Check that it worked.** From an administrator account, use `@item <id>` with one of the ids the command printed, and wear it. The host's log also says how many costumes it loaded when the game server restarted for them.
+## Step 2: make the patch
 
-`npm run patch -- --list` shows the patches you have.
-
-## Renaming costumes
-
-Each costume's name comes from, in order:
-
-1. rAthena's item with the same id as one of the other install's items that wear the look (rAthena's database is in English);
-2. rAthena's Renewal item that uses the same picture file;
-3. the other install's own English item name, where it has English item tables (some kRO installs carry an English patch's tables);
-4. the picture's file name, made readable: `c_rocking_short_om` is "Costume Rocking Short (Brown)";
-5. for a file name in Korean, a numbered name such as "Costume Headgear #30111".
-
-`looks.json` records where every look came from, under `looks`, as `origin`: its file name in the other install (`file`), its look number there (`view`), and that install's items that wear it (`items`, each an `id` and, where the install's tables are English, a `name`). Those are the ids to look up when you want to know which original item a costume copies.
-
-To change any of them, write a `names.json` in the patch's folder (`.bifrost/patch/<name>/names.json`), keyed by the picture's file name:
-
-```json
-{
- "c_usa_pis": "Costume Rabbit Hairpin",
- "c_kanahei_fam": { "name": "Costume Kanahei Family", "slots": ["top"] }
-}
-```
-
-`slots` (`top`, `mid` or `low`) moves a headgear to other slots. The file names are in the patch's `looks.json`, under `looks`. Restart the host to use your names; making the patch again keeps the file. rAthena keeps at most 49 characters of a name, so longer names lose their bracket, then their end.
-
-## Clothes colours
-
-A patch can also bring a job's clothes colours (dye palettes) your install lacks. Name the jobs, as the host shows them, with `--palettes`:
+Type this, with your other client's folder after `--from` and a short name of your choice after `--name`:
 
 ```powershell
-npm run patch -- --from C:/Gravity/RagnarokJP --name jro --palettes "Royal Guard"
+npm run patch -- --from C:/Gravity/RagnarokJP --name jro
 ```
 
-Several jobs go in one list, separated by commas. A name matches every job that contains it, so "Royal Guard" also takes the gryphon and lion Royal Guards. Only colours your install doesn't have are copied. Making the patch again without `--palettes` keeps the jobs you chose before. A colour shows in the game only if rAthena's dye settings let a player pick it; the item previewer shows them all.
+Wait for it to finish (a minute or two). It ends with something like:
 
-The job names come from the host's job table, so start the host once before using `--palettes`.
+```
+Found 116 looks this host lacks (112 headgear, 4 garments) and copied 3426 files into .bifrost\patch\jro.
+Their costumes are items 100000 to 100133. Restart the host to use them.
+```
 
-A patch also fixes clothes colours your install has but that don't fit its own job sprites, without being asked. Some installs carry palettes made for an older drawing of a body (the iRO Dancer's recolour the wrong parts). When the other install's copy of such a palette fits your body sprite, the patch carries it and the host uses it in place of your install's. Only clear cases count: your palette must keep fewer than 32 of the sprite's 256 colours, and the other install's at least 128. The patch lists them in `looks.json` under `replaces`, and two patches never replace the same file. Browsers keep palettes for up to an hour, so reload the page with Ctrl+F5 after the restart if a colour still looks wrong.
+Write down the item ids; they're the costumes you can give out.
 
-## Where things live
+Have more than one client? Make one patch for each, with a different name each time. Each new patch skips what the earlier ones already have, so you never get the same costume twice:
 
-| Where | What |
-| --- | --- |
-| `.bifrost/patch/<name>/` | One patch: the copied pictures, `looks.json` (its looks, ids and costume rows) and your `names.json`. |
-| `.bifrost/patch-server/items.yml` | Every patch's costume rows, which the host writes for the game server at each start. |
-| `server/patch/` | All of the code: `make.mjs` makes patches, `names.mjs` applies your names, `assets.mjs` reads them after the install, `locale.mjs` adds them to the text tables, `server.mjs` hands the costumes to the game server. |
+```powershell
+npm run patch -- --from C:/Gravity/kro --name kro
+```
 
-None of these folders are committed; git ignores `.bifrost/`.
+## Step 3 (optional): add clothes colours for a job
 
-## FAQ
+Add `--palettes` and the job's name, as Bifrost shows it, to the same command. Several jobs go in one list, separated by commas:
 
-**Do my friends need the other install too?**
-No. The host sends every game picture to the players' browsers, so only the host's computer needs the patch.
+```powershell
+npm run patch -- --from C:/Gravity/RagnarokJP --name jro --palettes "Royal Guard,Assassin Cross"
+```
 
-**Do I need to keep the other install after patching?**
+A name matches every job that contains it, so "Royal Guard" also covers the gryphon and lion Royal Guards. Only colours your client doesn't already have are copied. The patch remembers your choice, so you don't need to type it again next time.
+
+## Step 4: start your host
+
+```powershell
+npm start
+```
+
+(Add your usual options, such as `--bots 2000`.) The host loads the new costumes and rebuilds its item names; you'll see "Building the English text tables" this time.
+
+## Step 5: try it
+
+- **In the item previewer** (`http://127.0.0.1:8099/addons/item-previewer/` on hosts that have it): the new costumes are in the headgear and garment lists, and the new colours in the colour pickers.
+- **In the game:** from an administrator account, type `@item 100000` (or any id the patch printed) and wear it.
+
+If a colour still looks old, press **Ctrl+F5** to reload the page; browsers keep pictures for up to an hour.
+
+## Renaming a costume
+
+Most names come out fine, but you might want to change one. Each patch has a file for your own names:
+
+1. Open the patch's folder: `.bifrost\patch\jro\` (or whatever you named it) inside the Bifrost folder.
+2. Create or open `names.json` in Notepad.
+3. Add a line for each costume, using the costume's **file name** (see below for how to find it) and the name you want:
+
+   ```json
+   {
+    "c_usa_pis": "Costume Rabbit Hairpin",
+    "c_kanahei_fam": { "name": "Costume Kanahei Family", "slots": ["top"] }
+   }
+   ```
+
+   The second form also moves a headgear to another slot: `top`, `mid` or `low`.
+4. Save, then restart the host.
+
+To find a costume's file name, open the patch's `looks.json` in Notepad and search (Ctrl+F) for the costume's current name; its `sprite` is the file name. Names are at most 49 characters; longer ones get shortened.
+
+Making the patch again keeps your `names.json`.
+
+## Updating or removing a patch
+
+- **Got a newer version of the other client?** Run the same command as in step 2 again. Costumes you already had keep their item ids, so nobody loses what they own; only new looks get new ids.
+- **Remove a patch:** stop the host, delete its folder from `.bifrost\patch\`, and start the host again. Characters keep the items, but they're no longer drawn or named.
+- **See your patches:** `npm run patch -- --list`.
+
+## Questions
+
+**Do I need to keep the other client installed after patching?**
 No. The patch is a full copy of what Bifrost uses from it. Keep it only if you'll make the patch again.
 
-**Do I need to run `docker compose build`?**
-No. The costumes reach the game server through a file the host writes at each start, not through the image.
+**Do my friends need the other client?**
+No. Only your computer, the host, needs the patch.
 
-**Which item ids do patches use?**
-Each patch gets its own block of 1,000 item ids from 100000 (the first patch 100000-100999, the next 101000-101999) and its own block of look ids from 30001. That keeps them away from Bifrost's own items and from the ids Gravity gives official items. Before using an id, the command checks rAthena's database, Bifrost's item table and the other patches.
+**Do I need to rebuild Docker or anything?**
+No. Restarting the host is enough.
 
-**What if a Bifrost update later uses an id one of my costumes has?**
-The host leaves that costume out at start and says which item took its id. Make the patch again: the costume gets a free id. A character who owned it under the old id loses it, which is why the host never moves ids by itself.
+**Some looks from the other client were left out. Why?**
+A patch only takes looks it can draw. An install that never finished updating can be missing pictures, which would make blank costumes. If another client has the whole look, a patch from that one picks it up.
 
-**I made the patch again. Do my costumes keep their ids?**
-Yes. A look the patch had before keeps its look id and item id; only new looks get new ones.
+**Why can't I dye a new colour in the game?**
+A colour shows in the game only if the server's dye settings let a player pick it. The item previewer shows them all.
 
-**Some looks of my other install were left out. Why?**
-A patch takes only looks it can draw: a picture file (`.spr`) with its motion file (`.act`) beside it. An install that never finished patching can hold a look's motion files alone, which would make a blank costume. A later patch from another install that has the whole look picks it up.
+**Will bot players wear the new costumes?**
+No. Bots stick to their own list.
 
-**Can I have several patches?**
-Yes, one per install, each with its own name. A look one patch already has is left out of the next.
+**Which clients work?**
+Any whose files aren't locked: jRO, kRO installs like the one this was made with, older kRO, and unlocked custom servers. Current official kRO data and many custom servers lock their files; the patch says so if it can't read them.
 
-**What about current kRO, or a custom server's GRF?**
-Current kRO data uses kRO's protected archive encryption (since 2025), and many custom servers encrypt or scramble their GRFs. Bifrost reads only unencrypted GRFs, so the command says it can't read those. An older kRO install, or an unencrypted custom GRF, works like jRO.
+## Advanced
 
-**Will bot players wear patch costumes?**
-No. Bots wear costumes from a fixed list (`server/bots/builds.mjs`).
+### What's in a patch folder
 
-**Why do some slots look wrong?**
-For costumes rAthena doesn't name, the slot is guessed from the file name (eyes are middle, hair and mouth items are lower, the rest upper). A wrong slot changes which other headgear it blocks, not how it looks. Fix it with `slots` in `names.json`.
+| File | What it is |
+| --- | --- |
+| `data/` | The copied pictures, icons and palettes, in the game's own layout. |
+| `looks.json` | Everything the patch worked out: its costumes and their ids, the colours it copied and replaced. Made by the patch; don't edit it, as making the patch again rewrites it. |
+| `names.json` | Your own names. Never touched by the patch. |
 
-**How do I remove a patch?**
-Stop the host, delete its folder under `.bifrost/patch/`, and start the host again. Characters keep the items, but they're no longer drawn or named.
+The host also writes `.bifrost/patch-server/items.yml` at each start: every patch's costume items, for the game server. None of these are committed; git ignores `.bifrost/`.
+
+### `looks.json` in detail
+
+- `looks`: one entry per costume: `kind` (headgear or garment), `sprite` (its file name), `view` (its look id in Bifrost), `id` (its item id), `name`, `slots`, and `origin`: where it came from (`file`, its look number in the other client as `view`, and `items`, that client's own items that wear it, with their ids and, where the client has English item tables, their names).
+- `items`: the costume rows the game server loads (rAthena's item format).
+- `accessories`, `robes`, `icons`: which picture each look id and item id uses.
+- `palettes`, `paletteFiles`: the jobs you asked colours for, and how many files that copied.
+- `replaces`: your client's palette files the patch replaces, because they don't fit their job's picture.
+- `block`, `source`: the patch's id block and the folder it was made from.
+
+### How names are chosen
+
+In order: rAthena's item with the same id as one of the other client's items for that look; rAthena's Renewal item with the same file name; the other client's own English item name; the file name made readable (`c_rocking_short_om` is "Costume Rocking Short (Brown)"); and for Korean file names, a numbered name like "Costume Headgear #30111". Your `names.json` beats all of them. For headgear rAthena doesn't know, the slot is guessed from the name (eyes are middle, hair and mouth items lower, the rest upper).
+
+### Item ids and look ids
+
+Each patch gets its own block of 1,000 item ids from 100000 (the first patch 100000-100999, the next 101000-101999) and 1,000 look ids from 30001. That keeps them clear of Bifrost's own items and of the ids Gravity gives official items. Before using an id, the patch checks rAthena's database, Bifrost's item table and the other patches. If a Bifrost update ever takes an id one of your costumes uses, the host leaves that costume out at start and names the item that took it; make the patch again to give it a free id.
+
+### How colours are fixed
+
+A clothes colour fits a job when it keeps most of the job picture's own 256 colours (a dye only changes the clothes). Your palette is replaced only when it keeps fewer than 32 and the other client's copy at least 128, and two patches never replace the same file.
+
+### Where the code lives
+
+All of it is in `server/patch/`: `make.mjs` makes patches, `names.mjs` applies your names, `assets.mjs` reads patches after your install, `locale.mjs` adds them to the item names and tables, and `server.mjs` hands the costumes to the game server. `scripts/patch.mjs` is the command.
