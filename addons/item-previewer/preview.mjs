@@ -14,16 +14,18 @@ import { encodeGif } from "./formats/gif.mjs"
 import { encodeWebp } from "./formats/webp.mjs"
 import { encodeZip } from "./formats/zip.mjs"
 import { jobLines, jobTab, jobTabOrder, otherLine, treeGrid } from "./jobs.mjs"
+import { paletteCounter } from "./palettes.mjs"
 import { drawLook, lookFiles } from "./render.mjs"
+import { lookPalettes } from "../../render/look.mjs"
 import { text } from "./strings.mjs"
 const root = document.getElementById("preview")
 // The game page keeps the invite under this key for the tab (client/main.mjs), so a previewer opened from it needs no link.
 const inviteKey = "bifrost.invite"
 
-// rAthena's Pre-Renewal limits for the character make window and the dye NPCs (conf/battle/client.conf).
-const hairStyles = 42
-const hairColors = 9
-const clothesColors = 8
+// Hairstyles, hair colours and clothes colours are what the install has, not a fixed number: the hairstyles from the
+// host's tables (catalogue.mjs) and the colours counted from the palette files (palettes.mjs). Without a hairstyle
+// table, the previewer offers rAthena's Pre-Renewal 42 (conf/battle/client.conf).
+const fallbackHairStyles = 42
 // The player actions worth looking at, in the order the original client numbers them (see render/actor.mjs).
 const still = new Set([0, 2])
 // How much larger than the small size the hairstyle and colour pictures are, by the "Pictures" choice. A larger
@@ -150,7 +152,31 @@ async function start() {
   }
   const assets = new Assets(invite)
   const locale = await Locale.load(invite)
-  const { items, looks, jobs: jobTable } = await loadCatalogue(invite, locale)
+  const { items, looks, jobs: jobTable, hairStyles } = await loadCatalogue(invite, locale)
+  // The hairstyles of the chosen job's race and sex; the dye colours are counted (palettes.mjs) and kept here.
+  const hairList = () => {
+    const gender = state.sex === "Female" ? "female" : "male"
+    const list = hairStyles?.[locale.job(state.job)?.race ?? "human"]?.[gender]
+    return list?.length ? list : range(1, fallbackHairStyles)
+  }
+  const countPalettes = paletteCounter(assets)
+  const dyes = { hairColor: 0, clothesColor: 0 }
+  // Counts the hair colours of the chosen hairstyle and the clothes colours of the chosen job and sex, and redraws
+  // those lists when a count changes.
+  const countDyes = () => {
+    const look = { job: state.job, sex: state.sex, hair: state.hair }
+    const counts = {
+      hairColor: countPalettes(`hair|${state.sex}|${state.hair}`, number => lookPalettes(locale, { ...look, hairColor: number }).head),
+      clothesColor: countPalettes(`body|${state.sex}|${state.job}`, number => lookPalettes(locale, { ...look, clothesColor: number }).body),
+    }
+    for (const [key, count] of Object.entries(counts)) {
+      count.then(number => {
+        if (dyes[key] === number) return
+        dyes[key] = number
+        renderSwatches()
+      })
+    }
+  }
   // The addon's own table of which job comes from which (tools/job-lines.mjs), beside this module.
   const jobParents = await fetch(new URL("job-lines.json", import.meta.url)).then(response => (response.ok ? response.json() : {})).catch(() => ({}))
   const { choices, loose } = buildChoices(items, looks)
@@ -455,9 +481,9 @@ async function start() {
       values: () => (state.jobView === "line" ? { trees: lines.get(lineShown) ?? [] }
         : jobs.filter(job => jobTab(job) === jobTabShown && (state.showMounts || !isMount(job))).map(job => job.id)),
       crop: "full", size: [60, 90], room: [44, 84], plain: true, depends: ["sex", "hair", "hairColor", "pictures", "jobTabShown", "showMounts", "bothSexes", "lookShow", "wornKey"], head: jobHead, bothSexes: true },
-    { key: "hair", label: text.hair, values: range(1, hairStyles), crop: "bust", size: [64, 64], room: [44, 50], depends: ["sex", "job", "hairColor", "pictures", "lookShow", "wornKey"] },
-    { key: "hairColor", label: text.hairColor, values: range(0, hairColors - 1), crop: "bust", size: [64, 64], room: [44, 50], depends: ["sex", "job", "hair", "pictures", "lookShow", "wornKey"] },
-    { key: "clothesColor", label: text.clothesColor, values: range(0, clothesColors - 1), crop: "full", size: [60, 90], room: [44, 84], depends: ["sex", "job", "hair", "hairColor", "pictures", "lookShow", "wornKey"] },
+    { key: "hair", label: text.hair, values: hairList, crop: "bust", size: [64, 64], room: [44, 50], depends: ["sex", "job", "hairColor", "pictures", "lookShow", "wornKey"] },
+    { key: "hairColor", label: text.hairColor, values: () => range(0, dyes.hairColor), crop: "bust", size: [64, 64], room: [44, 50], depends: ["sex", "job", "hair", "hairColors", "pictures", "lookShow", "wornKey"] },
+    { key: "clothesColor", label: text.clothesColor, values: () => range(0, dyes.clothesColor), crop: "full", size: [60, 90], room: [44, 84], depends: ["sex", "job", "hair", "hairColor", "clothesColors", "pictures", "lookShow", "wornKey"] },
   ].map(group => ({ ...group, values: typeof group.values === "function" ? group.values : (list => () => list)(group.values), grid: el("div", { class: `preview-swatches ${group.crop}`, role: "radiogroup", "aria-label": group.label }), drawn: "" }))
   // Every picture section folds open and shut from its heading, like a <details> element does.
   const fold = (label, ...children) => el("details", { class: "preview-swatch-group", open: true }, el("summary", {}, el("h2", { textContent: label })), ...children)
@@ -580,12 +606,14 @@ async function start() {
     })))
   }
   renderTabs()
+  countDyes()
 
   function renderSwatches() {
     for (const group of swatchGroups) {
       const wornKey = state.lookShow === "worn" ? [state.headTop, state.headMid, state.headBottom, state.robe].join(",") : ""
       const shownJobs = state.jobView === "line" ? `line:${lineShown}` : `stage:${jobTabShown}`
-      const key = group.depends.map(name => (name === "jobTabShown" ? shownJobs : name === "wornKey" ? wornKey : state[name])).join("|")
+      const counted = { hairColors: dyes.hairColor, clothesColors: dyes.clothesColor }
+      const key = group.depends.map(name => (name === "jobTabShown" ? shownJobs : name === "wornKey" ? wornKey : name in counted ? counted[name] : state[name])).join("|")
       if (key !== group.drawn) {
         group.drawn = key
         const swatch = value => {
@@ -636,6 +664,7 @@ async function start() {
 
   function changed() {
     frame = 0
+    countDyes()
     writeState(state, invite)
     renderHeadgear()
     renderSlots()

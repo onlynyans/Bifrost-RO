@@ -1,6 +1,6 @@
 // What the item previewer lists, read straight from the host's English text tables (/locale/<invite>/en/, built
 // by server/locale/build.mjs): every item of every chunk, every headgear and garment look the install can draw,
-// and every job. The game's Locale (client/i18n.mjs) loads items a chunk at a time as the map server names them;
+// every hairstyle and every job. The game's Locale (client/i18n.mjs) loads items a chunk at a time as the map server names them;
 // the previewer needs them all at once, so it reads the same files itself. The browser has most of them already
 // from Locale.load, at the same addresses.
 
@@ -25,5 +25,7 @@ export async function loadCatalogue(invite, locale) {
     items,
     looks: { accessories: equipment.accessories ?? {}, robes: equipment.robes ?? {} },
     jobs: Object.values(jobs ?? {}),
+    // The hairstyle numbers the install has head sprites for, by race and sex ({ human: { male: [1, 2 ...] } }).
+    hairStyles: appearance?.hairStyles ?? {},
   }
 }
