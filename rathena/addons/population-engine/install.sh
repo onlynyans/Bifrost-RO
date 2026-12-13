@@ -56,8 +56,20 @@ for file in "$here/$ruleset"/population_*.yml; do
         sed 's/\r$//' "$file" > conf/population_engine/spawn_override.yml
         continue
     fi
+    # The vendor file too: start.sh applies the host's shop settings to this copy at every start.
+    if [ "$(basename "$file")" = population_vendors.yml ]; then
+        mkdir -p conf/population_engine
+        sed 's/\r$//' "$file" > conf/population_engine/vendors.yml
+        continue
+    fi
     sed 's/\r$//' "$file" > "db/import/$(basename "$file")"
 done
+
+# The mod's Arena (npc/custom/population/arena.txt, shells fighting players on a PvP map) and Companion Recruiter
+# (companions.txt, shells joining a real player's party) are not loaded: they are the mod's riskiest paths (the
+# host's decision, 2026-12-13; docs/population-engine-qa.md R11). Shells still answer a whisper about parties with a
+# pointer to the recruiter, which is the mod's C++ text.
+sed -i '/^npc: npc\/custom\/population\//d' npc/scripts_custom.conf
 
 mkdir -p conf/population_engine
 sed 's/\r$//' "$here/start.sh" > conf/population_engine/start.sh

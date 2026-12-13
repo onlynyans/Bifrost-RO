@@ -259,6 +259,7 @@ export async function startHost(options, emitEvent = () => {}) {
     const preferences = createPlayerPreferences({ root })
     const world = createWorldService({ root, preferences })
     await import("./fork/admin/talk-actions.mjs").then(fork => fork.withTownTalk(world, { root, log: say })).catch(error => say(`The Town talk page is off: ${error?.message ?? error}`, "warn")) // Bifrost fork: the Town talk page's actions (spec 01) wrap world.admin; world.handle, which serves players, is left alone.
+    await import("./fork/admin/population-actions.mjs").then(fork => fork.withPopulation(world, { root, log: say })).catch(error => say(`The Population Engine page is off: ${error?.message ?? error}`, "warn")) // Bifrost fork: the Population Engine tuner's actions (population.*) wrap world.admin, as Town talk's do.
     await world.prepare()
     step(3)
     // The bridge from the release that matches host/, or built with Go when there is none (bridge.mjs).
@@ -309,6 +310,7 @@ export async function startHost(options, emitEvent = () => {}) {
       say("  Applied saved server rates and restarted the game server.")
       await startGameServer(root, 3, signal)
     }
+    if (await import("./fork/admin/population-actions.mjs").then(fork => fork.syncPopulation({ root, log: say })).then(result => result.changed, error => { say(`  The Population Engine settings were not applied: ${error?.message ?? error}`, "warn"); return false })) await startGameServer(root, 3, signal) // Bifrost fork: the Population Engine page's saved settings go into a game container that lacks them, as the rates do.
 
     step(4)
     // The look patches (npm run patch) add their headgear and garment looks after the install's own.

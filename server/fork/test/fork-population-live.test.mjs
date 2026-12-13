@@ -40,19 +40,23 @@ test("Population Engine, live in slot 2: shells are seen, named, whispered, refu
 
   // Shells in sight are player units (kind 0 in ZC_NOTIFY_*ENTRY, BL_PC) with ids in the reserved range. A new
   // character starts in Prontera, where the Pre-Renewal preset puts town shells and vendors; when none is in sight,
-  // the test jumps to one that @who3 places in a town.
+  // the test jumps to one that @who3 places in a town, away from the shop avenue (vendors sit and cannot trade).
   /** @type {any} */
   let shell
   await t.test("L2: shells appear as player units with reserved ids and answer name requests", async () => {
     shell = await me.until(event => event.type === "entity" && event.kind === 0 && isShell(event.id), "a shell in sight", 0, 20000).catch(() => undefined)
     if (!shell) {
       const who = parseWho(await command(me, name, "@who3", lines => lines.some(line => /players? found|No player found/i.test(line))))
-      const town = who.players.find(player => player.map && !/_fild|_dun|new_1-/.test(player.map) && player.name !== name)
+      const avenue = (/** @type {any} */ player) => player.map === "prontera" && player.x >= 140 && player.x <= 172 && player.y >= 65 && player.y <= 170
+      const town = who.players.find(player => isShell(player.accountId) && player.map && !/_fild|_dun|_sew|_in|new_1-/.test(player.map) && !avenue(player))
       if (!town) throw new Error("@who3 lists no player in a town to jump to.")
       const mark = me.count()
       await command(me, name, `@jumpto ${town.name}`, () => me.events.slice(mark).some(event => event.type === "changeMap" || event.type === "map" || (event.type === "entity" && isShell(event.id))))
       shell = await me.until(event => event.type === "entity" && event.kind === 0 && isShell(event.id), "a shell in sight after the jump", mark, 20000)
     }
+    // Bifrost's install.sh leaves out the mod's Companion Recruiter (Prontera 158,183, beside where a new character
+    // stands) and its Arena NPC.
+    assert.ok(!me.events.some(event => event.type === "entity" && /Companion Recruiter|Population Arena/.test(event.name ?? "")), "the mod's NPCs are not loaded")
     const mark = me.count()
     me.session.askName(shell.id)
     const named = await me.until(event => event.type === "name" && event.id === shell.id, "the shell's name", mark)
@@ -63,12 +67,14 @@ test("Population Engine, live in slot 2: shells are seen, named, whispered, refu
 
   await t.test("L3: a whisper to a shell is delivered and answered; asking it to party points at the Companion Recruiter", async () => {
     let mark = me.count()
+    const sent = Date.now()
     me.session.whisper(shell.name, "hello there")
     const result = await me.until(event => event.type === "whisperResult", "the server's word on the whisper", mark)
     assert.equal(result.result, 0, "the server delivered the whisper (0), as to anyone online")
     // The reply shares the shell's chat cooldown (doc/population_engine.txt 5.5), so it may take a few seconds.
     const reply = await me.until(event => event.type === "whisper" && event.from === shell.name, "the shell's whispered reply", mark, 20000)
     assert.ok(reply.text.length > 0)
+    t.diagnostic(`whisper reply after ${Date.now() - sent} ms: "${reply.text}"`)
     mark = me.count()
     me.session.whisper(shell.name, "want to party?")
     const hint = await me.until(event => event.type === "whisper" && event.from === shell.name && /Companion Recruiter/.test(event.text), "the Companion Recruiter hint", mark, 20000)
@@ -76,6 +82,8 @@ test("Population Engine, live in slot 2: shells are seen, named, whispered, refu
   })
 
   await t.test("L4: a party invitation to a shell is refused and the party never lists it", async () => {
+    // A Novice needs Basic Skill 7 to make a party (rAthena's party_create checks it), so the test learns it first.
+    await command(me, name, "@allskill", () => me.events.some(event => event.type === "skills"), { attempts: 3 })
     let mark = me.count()
     me.session.partyCreate(`PeQa${suffix()}`)
     const created = await me.until(event => event.type === "partyCreated", "the new party", mark)
@@ -125,9 +133,9 @@ test("Population Engine, live in slot 2: shells are seen, named, whispered, refu
 
   await t.test("L6: a shell's vending shop opens and sells an item for zeny", async () => {
     // Vendor shells open shops when the server has population_engine_vending_enable (doc/population_engine.txt 5.3).
-    // Prontera is where the preset's VendorPlacement puts the most.
+    // Bifrost's tuner puts them on Prontera's south avenue (x 146 to 166, y 70 to 165; rathena/addons/population-engine).
     let mark = me.count()
-    await command(me, name, "@warp prontera 150 180", () => me.events.slice(mark).some(event => event.type === "changeMap" || event.type === "map"), { attempts: 3 })
+    await command(me, name, "@warp prontera 156 120", () => me.events.slice(mark).some(event => event.type === "changeMap" || event.type === "map"), { attempts: 3 })
     await command(me, name, "@zeny 1000000", lines => lines.length > 0 || me.events.slice(mark).some(event => event.type === "parameter"), { attempts: 3 })
     const sign = await me.until(event => event.type === "vendingSign" && isShell(event.owner), "a shell's shop sign", mark, 30000)
     t.diagnostic(`shop "${sign.title}" of ${sign.owner}`)

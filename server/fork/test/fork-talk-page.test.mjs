@@ -38,7 +38,7 @@ test("seam: fileMap is still a literal the admin server looks a page up in, and 
   assert.match(hook.line, /^\s*Object\.assign\(fileMap, await import\("\.\/fork\/admin\/pages\.mjs"\)\.then\(fork => fork\.pages, \(\) => \(\{\}\)\)\) \/\/ Bifrost fork: /, "one statement, a dynamic import, and his pages still served if it fails")
   // His server resolves a file from server/admin-ui and takes its type from the ending.
   assert.match(read("server", "admin.mjs"), /const fullPath = path\.join\(uiDir, target\)/)
-  assert.deepEqual(Object.keys(pages), ["/talk.html", "/talk-data.js", "/talk-draft.js"])
+  assert.deepEqual(Object.keys(pages), ["/talk.html", "/talk-data.js", "/talk-draft.js", "/population.html", "/population.js"])
   // The fork's line is applied after his literal, so a page of his at the same address would be replaced unseen.
   for (const address of Object.keys(pages)) assert.ok(!hook.before.includes(`"${address}"`), `his fileMap has no ${address} of its own`)
   for (const file of Object.values(pages)) {
@@ -88,7 +88,7 @@ test("the admin server serves the draft behind his own rules, and answers its ac
   const admin = await startAdmin(/** @type {any} */ ({ root: home, token: "page-token", backend: createAdminBackend(/** @type {any} */ ({ root: home, queryDb: () => [] })), world }))
   t.after(() => admin.close())
   const base = `http://127.0.0.1:${admin.port}`
-  const types = { "/talk.html": "text/html; charset=utf-8", "/talk-data.js": "text/javascript; charset=utf-8", "/talk-draft.js": "text/javascript; charset=utf-8" }
+  const types = { "/talk.html": "text/html; charset=utf-8", "/talk-data.js": "text/javascript; charset=utf-8", "/talk-draft.js": "text/javascript; charset=utf-8", "/population.html": "text/html; charset=utf-8", "/population.js": "text/javascript; charset=utf-8" }
   assert.deepEqual(Object.keys(types), Object.keys(pages))
   for (const [address, type] of Object.entries(types)) {
     const response = await fetch(`${base}${address}`)

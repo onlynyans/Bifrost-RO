@@ -1,0 +1,58 @@
+<!doctype html>
+<!-- Bifrost fork: the Population Engine page (the host's request, 2026-12-13), a rough draft until Bifrost's interface
+     is reworked. It shows the seven tuner settings of the Population Engine's shells and saves them through the admin
+     actions in population-actions.mjs; population.js fills it, every value as text. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Population Engine (draft)</title>
+  <style>
+    body { font: 14px/1.45 sans-serif; max-width: 760px; margin: 1em auto; padding: 0 1em; }
+    section { border: 1px solid #999; padding: 0 1em 1em; margin: 1em 0; }
+    .draft { border: 2px dashed #b8860b; padding: .5em 1em; }
+    .small { font-size: 12px; color: #555; }
+    .problem { color: #b00020; }
+    label { display: block; margin: .6em 0 .1em; }
+    input[type="number"] { width: 7em; }
+  </style>
+</head>
+<body>
+  <p class="draft"><strong>Draft.</strong> This page works, and it will be replaced when Bifrost's interface is reworked.</p>
+  <h1>Population Engine</h1>
+  <p>Shells are extra players the game server makes itself. They walk, fight, chat and keep shops, and Bifrost's own bots leave them out of their talk.</p>
+  <p id="state"><strong>Checking the game server…</strong></p>
+  <p id="notice" class="problem" hidden></p>
+
+  <form id="settings" hidden>
+    <section>
+      <h2>Shells</h2>
+      <label for="count">Shells at most</label>
+      <input id="count" type="number" min="1" max="30000">
+      <span class="small">1 to 30000. Every shell also wakes the monsters near it, which costs the game server CPU. Bifrost was tested up to 4000.</span>
+      <label><input id="chatter" type="checkbox"> Shells chat</label>
+      <span class="small">Off: shells say nothing in public and don't answer whispers.</span>
+    </section>
+    <section>
+      <h2>Shops</h2>
+      <p class="small">Shell merchants sit on Prontera's south avenue and sell drops from the fields and dungeons.</p>
+      <label><input id="shops" type="checkbox"> Shells open shops</label>
+      <span class="small">Off: no shell merchants at all.</span>
+      <label for="shopCount">Number of shops</label>
+      <input id="shopCount" type="number" min="1" max="60"> <span class="small">1 to 60.</span>
+      <label for="pricePercent">Prices, as a percent of the item's NPC sell price</label>
+      <input id="pricePercent" type="number" min="50" max="1000">
+      <span class="small">50 to 1000. At 200 a shell sells an item for what an NPC shop pays for two of it, the same as an NPC shop's own price. Below 200 shells undercut the NPC shops.</span>
+      <label for="stockMax">Most of one item in a shop</label>
+      <input id="stockMax" type="number" min="1" max="30000">
+      <span class="small">1 to 30000. Each shop rolls a stack of 1 to this many of each item when it opens. Stock that sells out comes back only when the game server restarts.</span>
+      <label><input id="dungeonGear" type="checkbox"> Dungeon shops sell equipment</label>
+      <span class="small">On: dungeon shops can sell the weapons and armor that drop there, one of each.</span>
+    </section>
+    <p><button type="submit">Save and restart the game server</button> <button id="defaults" type="button">Bifrost's defaults</button></p>
+    <p class="small"><strong>Saving restarts the game server, which signs out everyone online.</strong> Change these only when nobody is playing.</p>
+    <p id="status" class="small"></p>
+  </form>
+  <script type="module" src="/population.js"></script>
+</body>
+</html>

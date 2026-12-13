@@ -4,6 +4,10 @@
 
 ## Switches
 
+The admin page's **Population Engine** page (`server/fork/admin/population.html`) sets the shell count, chat, and the shops' number, prices, stock and equipment. Saving restarts the game server. The page writes `conf/import/bifrost_population.conf`, which `start.sh` reads at every start and checks value by value; anything wrong falls back to Bifrost's default. The mod's Arena and Companion Recruiter NPCs are not loaded (`install.sh`).
+
+The build switches:
+
 All are read by Compose from the environment or the checkout's `.env`:
 
 | Setting | Values | What it does | Applies after |

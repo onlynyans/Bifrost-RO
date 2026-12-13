@@ -102,10 +102,18 @@ function botReading(launcher) {
   return found && { at: Date.now(), ...found }
 }
 
-/** A read-only scan of slot 2's database for rows that hold a shell's id. */
+/**
+ * A read-only scan of slot 2's database for rows that hold a shell's id. A table the database cannot read (MyISAM
+ * marks tables crashed after the PC loses power) is reported in `error` instead of ending the run.
+ * @returns {ReturnType<typeof shellRowsVerdict> & { error?: string }}
+ */
 function databaseScan() {
-  const columns = tsvRows(slot2Sql(idColumnsQuery)).map(([table, column]) => ({ table, column }))
-  return shellRowsVerdict(tsvRows(slot2Sql(shellRowsQuery(columns))))
+  try {
+    const columns = tsvRows(slot2Sql(idColumnsQuery)).map(([table, column]) => ({ table, column }))
+    return shellRowsVerdict(tsvRows(slot2Sql(shellRowsQuery(columns))))
+  } catch (error) {
+    return { pollution: [], logs: [], error: String(/** @type {any} */ (error)?.message ?? error) }
+  }
 }
 
 /** The game server's log since a moment, sorted. @param {string} since ISO time */
@@ -197,6 +205,8 @@ async function fill(target) {
 async function observer(world) {
   const name = `PeBench${suffix()}`
   let events = 0
+  /** The shell the observer keeps beside, for "near". @type {string | undefined} */
+  let beside
   const me = await enterSlot2(world, name, { group: 99, onEvent: () => void events++ })
   const lines = (/** @type {string} */ text, /** @type {RegExp} */ end, waitMs = 2500) => command(me, name, text, got => got.some(line => end.test(line)), { waitMs })
   return {
@@ -209,6 +219,7 @@ async function observer(world) {
     /** @param {"none" | "near"} where */
     async place(where) {
       const mark = me.count()
+      beside = undefined
       if (where === "none") {
         await command(me, name, `@warp ${flag("--park") ?? "prt_in"}`, () => me.events.slice(mark).some(event => event.type === "changeMap" || event.type === "map"), { attempts: 3 })
         return "parked"
@@ -217,7 +228,16 @@ async function observer(world) {
       const field = who.players.find(player => player.map && /_fild\d/.test(player.map) && player.name !== name)
       if (!field) return "no shell on a field"
       await command(me, name, `@jumpto ${field.name}`, () => me.events.slice(mark).some(event => event.type === "changeMap" || event.type === "map"), { attempts: 3 })
+      beside = field.name
       return `${field.map} beside ${field.name}`
+    },
+    // A shell walks off; jumping back beside it every half minute keeps shells and monsters in the observer's sight,
+    // which is what makes rAthena and the mod run their AI around it. A failed jump (the shell respawned elsewhere
+    // or its map changed) is left for the next one.
+    async refresh() {
+      if (!beside) return
+      const mark = me.count()
+      await command(me, name, `@jumpto ${beside}`, () => me.events.slice(mark).some(event => event.type === "changeMap" || event.type === "map"), { attempts: 1, waitMs: 1000 }).catch(() => {})
     },
     close() {
       me.close()
@@ -246,8 +266,13 @@ async function measure(world, { seconds, interval, watcher }) {
   let bot = botReading(world.launcherPid)
   const first = { map, box, events: watcher?.events() ?? 0, at: Date.now() }
   const end = Date.now() + seconds * 1000
+  let refreshed = Date.now()
   while (Date.now() < end) {
     await sleep(interval * 1000)
+    if (watcher && Date.now() - refreshed >= 30000) {
+      refreshed = Date.now()
+      await watcher.refresh()
+    }
     const nextMap = mapServerReading(pid)
     if (map && nextMap) mapCpu.push(cpuShare(map, nextMap, (nextMap.at - map.at) / 1000))
     map = nextMap ?? map
@@ -344,6 +369,13 @@ async function run() {
   const started = new Date().toISOString()
   /** @type {any[]} */
   const steps = []
+  // The report is written after every step, so a run cut short (the PC went down once at the 500 step) keeps what it
+  // measured.
+  const write = () => {
+    const rows = steps.map(step => step.row)
+    const notes = steps.filter(step => step.short).map(step => `At ${step.row.count} shells asked, autosummon stopped at ${step.row.filled}.`)
+    save("bench", { started, counts, observers, settle, seconds, interval, steps, perShell: perShell(rows.filter(row => row.observer === "none").map(row => ({ shells: row.filled, bytes: row.mapRssMb * 1024 * 1024 }))) }, benchMarkdown({ started, counts, rows, notes }))
+  }
   try {
     for (const count of counts) {
       const stepStart = new Date().toISOString()
@@ -362,8 +394,9 @@ async function run() {
           const timing = count === 0 ? { sections: [] } : await watcher.timing()
           const log = logSince(stepStart)
           const scan = databaseScan()
-          const row = { count, observer: where, filled: count === 0 ? 0 : filled.filled, fillSeconds: filled.fillSeconds, ...measured, sizeofKb: stats.sizeofKb, peAvgTickUs: /** @type {any} */ (timing).avgTotalUs, crashes: log.crashes.length, errors: log.errors.length, pollution: scan.pollution.length }
+          const row = { count, observer: where, filled: count === 0 ? 0 : filled.filled, fillSeconds: filled.fillSeconds, ...measured, sizeofKb: stats.sizeofKb, peAvgTickUs: /** @type {any} */ (timing).avgTotalUs, crashes: log.crashes.length, errors: log.errors.length, pollution: scan.error ? undefined : scan.pollution.length }
           steps.push({ row, placed, short: filled.short, stats, timing, log: { ...log, errors: log.errors.slice(0, 20) }, scan })
+          write()
           say(`  ${count} shells, observer ${where}: filled ${row.filled}, map CPU ${row.mapCpu?.mean ?? "-"}%, RSS ${row.mapRssMb ?? "-"} MB, crashes ${row.crashes}.`)
           if (log.crashes.length) throw new Error(`The game server crashed at ${count} shells: ${log.crashes[0]}`)
         }
@@ -372,9 +405,7 @@ async function run() {
       }
     }
   } finally {
-    const rows = steps.map(step => step.row)
-    const notes = steps.filter(step => step.short).map(step => `At ${step.row.count} shells asked, autosummon stopped at ${step.row.filled}: the preset's quotas cap ambient shells near 4,000.`)
-    save("bench", { started, counts, observers, settle, seconds, interval, steps, perShell: perShell(rows.filter(row => row.observer === "none").map(row => ({ shells: row.filled, bytes: row.mapRssMb * 1024 * 1024 }))) }, benchMarkdown({ started, counts, rows, notes }))
+    write()
     say(`Putting slot 2's shell count back to ${before ?? "(unset)"}.`)
     await restartWithCount(world, before === undefined ? undefined : Number(before))
   }

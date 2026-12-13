@@ -75,10 +75,11 @@ test("@who3 gives names and places, and its closing count", () => {
     "Name: PeQa1234 (GM) | Location: prt_fild08 99 100",
     "Name: Brena",
     "Some unrelated chat",
-    "3 players found.",
+    "(CID:95000270/AID:95000270)Name: Blraen| Location: prontera 225 332",
+    "4 players found.",
   ])
-  assert.deepEqual(who.players, [{ name: "Aldric", map: "prontera", x: 150, y: 180 }, { name: "PeQa1234", map: "prt_fild08", x: 99, y: 100 }, { name: "Brena" }])
-  assert.equal(who.count, 3)
+  assert.deepEqual(who.players, [{ name: "Aldric", map: "prontera", x: 150, y: 180 }, { name: "PeQa1234", map: "prt_fild08", x: 99, y: 100 }, { name: "Brena" }, { name: "Blraen", accountId: 95000270, map: "prontera", x: 225, y: 332 }])
+  assert.equal(who.count, 4)
   assert.equal(parseWho(["1 player found."]).count, 1)
   assert.equal(parseWho(["No player found."]).count, 0)
 })

@@ -217,6 +217,45 @@ Reports go to `recordings/population-bench-<time>.json` and `.md`, `population-s
 
 Nothing here stops, rebuilds or restarts a container of project `bifrost`.
 
+## Results (2026-12-13)
+
+Slot 2, this PC, Pre-Renewal preset with Bifrost's layer, 20 Bifrost bots signed in, the host's world stopped. Each step restarts slot 2's game server, waits for the fill, then samples for two minutes with the observer parked away from shells and again standing beside one. Full data: `recordings/population-bench-2026-12-13T21-34-34-894Z.{json,md}`. The 0 and 250 rows come from the first run's console, whose JSON was lost in the reboot below.
+
+| Shells asked | Filled | Fill time | Map server CPU, parked / near (one core) | Map server memory | Bot process CPU |
+| ---: | ---: | ---: | --- | ---: | ---: |
+| 0 | 0 | - | 0.7% / 0.6% | 340 MB | - |
+| 250 | 222 | - | 3.1% / 3.2% | 431 MB | - |
+| 500 | 477 | 113 s | 7.3% / 7.6% | 499 MB | 2.4% |
+| 1000 | 971 | 164 s | 11.2% / 9.7% | 619 MB | 1.9% |
+| 2000 | 1963 | 261 s | 15.7% / 16.2% | 852 MB | 2.1% |
+| 4000 | 3963 | 465 s | 26.5% / 26.9% | 1317 MB | 1.4% |
+
+- **Memory per shell:** the slope of the map server's memory against filled shells is 240 KB (r² 1). The mod's `@populate stats` gives `sizeof(map_session_data)` as 231.5 KB. The mod's docs claim 70–110 KB, so its capacity table overstates by two to three times. At 4000 shells the whole map server used 1.3 GB.
+- **CPU** grows a little slower than the shell count: about 11% of one core per 1000 shells at first, and about 5% per 1000 beyond 2000. The mod's own tick stayed between 0.6 and 1.0 ms at every count.
+- **Monster AI near a player (B2):** standing beside shells changed the map server's CPU by less than the noise between samples at every count. One player near shells is not the cost; the shells' own maps are, and those are part of the parked numbers.
+- **Fill:** autosummon stops about 2% short of the count asked, because the scaled targets round down and some per-map caps bind. It fills at the documented 100 shells per 10 seconds, plus the start.
+- **Bot process (B5):** Bifrost's bot process stayed at 1–2.5% CPU and about 130 MB at every count; shells don't load it. The observer's event-loop figure, about 16 ms, is Windows' timer resolution and measures nothing.
+- **Stability:** no crashes, no mod errors and no shell id in any game table at any step. The only error lines were Bifrost's own missing `groups.yml`, which is unrelated. The live test L1–L8 passed: whispers are answered, party invites are refused, a trade request cancels cleanly, buying from a shell's shop works, `@who` counts shells, and the Arena and Recruiter are absent.
+- **Not run yet:** the one-hour soak (B6), held until the host has checked the PC (below).
+
+**Anomaly: the PC rebooted.** At about 20:47 UTC, Windows rebooted without shutting down: Kernel-Power 41, no bugcheck, at light load, as slot 2 restarted for the first run's 500 step. Disk 2 logged retried IO around then. Docker Desktop did not start again by itself. The reboot left eight of slot 2's MyISAM tables marked crashed (`picklog`, `char_reg_num`, `mapreg`, `buyingstores`, `buyingstore_items`, `vendings`, `vending_items`, `atcommandlog`). They were repaired in slot 2 only, and `picklog` lost one record. Any rAthena world can lose MyISAM tables this way.
+
+**Pass lines** for a later run, at the host's chosen count:
+- the map server under 50% of one core;
+- memory growth no more than 300 KB per shell;
+- at least 95% filled;
+- no crash lines;
+- no shell id in a game table;
+- the live test passing;
+- in the soak, memory growing less than 1 MB a minute after the first 10 minutes.
+
+**Recommended daily count: 1000 to 2000.**
+- 1000 (Bifrost's default) costs about a tenth of one core and 0.6 GB.
+- 2000 costs about a sixth of a core and 0.85 GB.
+- 4000 works too, at about a quarter of a core and 1.3 GB.
+
+What limits it is the host's own 2,000 Bifrost bots running beside the shells on the same PC, not the shells. Start at 1000, raise it from the Population Engine page, and watch the map server.
+
 ## Manual steps in game
 
 Open slot 2's invite link (`node scripts/fork/test-world.mjs status` prints it). Make an account with `node scripts/fork/test-world.mjs account <name>`, plus `--admin` for M5 and M6, and `--player` when done.

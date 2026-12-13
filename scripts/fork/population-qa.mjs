@@ -119,12 +119,13 @@ export function parsePopulateTiming(lines) {
 }
 
 /**
- * rAthena's @who3 list (atcommand.cpp's who, display type 3: name, then location) and its closing count. Lines that
- * are neither are left out, so the reply can be read out of a session's mixed chat.
+ * rAthena's @who3 list (atcommand.cpp's who, display type 3: name, then location) and its closing count. An
+ * administrator sees each line led by "(CID:<char>/AID:<account>)", which gives the account id, and so tells shells
+ * from players. Lines that are neither are left out, so the reply can be read out of a session's mixed chat.
  * @param {string[]} lines
  */
 export function parseWho(lines) {
-  /** @type {{ name: string, map?: string, x?: number, y?: number }[]} */
+  /** @type {{ name: string, accountId?: number, map?: string, x?: number, y?: number }[]} */
   const players = []
   let count
   for (const line of lines) {
@@ -133,10 +134,11 @@ export function parseWho(lines) {
       count = found[1] === undefined ? 0 : Number(found[1])
       continue
     }
-    const name = /^Name: (.+?)(?: \([^)]*\))?\s*(?:\||$)/.exec(line)
+    const name = /^\s*(?:\(CID:\d+\/AID:(\d+)\))?Name: (.+?)(?: \([^)]*\))?\s*(?:\||$)/.exec(line)
     if (!name) continue
     const at = /Location: (\S+) (\d+) (\d+)/.exec(line)
-    players.push(at ? { name: name[1].trim(), map: at[1], x: Number(at[2]), y: Number(at[3]) } : { name: name[1].trim() })
+    const player = { name: name[2].trim(), ...(name[1] ? { accountId: Number(name[1]) } : {}) }
+    players.push(at ? { ...player, map: at[1], x: Number(at[2]), y: Number(at[3]) } : player)
   }
   return { players, count }
 }

@@ -16,6 +16,8 @@ Off by default. With it off, the game server is built exactly as before.
 | `BIFROST_POPULATION_COUNT` | 1 to 30000; unset means 1000 | A game server restart |
 | `BIFROST_RULESET` | `pre-re` (the only value Bifrost supports today) | A rebuild |
 
+- **Tune it:** the admin page's **Population Engine** link opens a page with seven settings: shells at most, shells chat, shells open shops, number of shops, shop prices (percent of the NPC sell price), most of one item in a shop, and whether dungeon shops sell equipment. Saving restarts the game server, which signs out everyone online. The page's shell count wins over `BIFROST_POPULATION_COUNT`. Bifrost's defaults: 18 shops at 200% (the NPC shops' own price), at most 50 of each item, no equipment, chat on. The mod's own 130–160% prices undercut the NPC shops, and its stock of up to 30,000 never ran out.
+- **Not loaded:** the mod's Arena (shells fighting players on a PvP map) and Companion Recruiter (shells joining a player's party). They are its riskiest parts. A shell still answers a whisper about parties by pointing to the recruiter, which is the mod's own C++ text.
 - **Turn it on:** add `BIFROST_POPULATION=on` to `.env`, then `npm start`. Shells fill in at 100 every 10 seconds. The mod's Pre-Renewal preset aims at 4,000. At each start, Bifrost scales every spawn profile to the count you chose, keeping each profile's share and leaving room for the vendors. Without that, the first profiles in the file would take every shell, Prontera would stay empty and no shop would open.
 - **Turn it off:** set `BIFROST_POPULATION=off` (or delete the line), then `npm start`.
 - **Remove it:**
@@ -26,8 +28,8 @@ Off by default. With it off, the game server is built exactly as before.
 - **Costs:** every shell counts as a player, so the monsters near it think at full rate. Many shells cost the single-threaded map server CPU, so start with a few hundred and watch it.
 - **Known gaps:**
   - Shells skip skills' weapon and item requirements (the mod's design), so they never use up Gemstones. Knights carry both swords and spears.
-  - Vendor shells sell field and dungeon drops in huge amounts (thousands of each) at low prices, and their stock never runs out. That will move Bifrost's economy, so decide whether shops should sell at all before playing with it for real.
-- **Measured:** each shell takes about 231 KB of the map server's memory. The mod's own `@populate stats` showed 218 MB for 943 shells. The mod's docs claim 70–110 KB.
+  - Shop stock that sells out comes back only when the game server restarts.
+- **Measured** (`docs/population-engine-qa.md`, Results): 1000 shells cost the map server about 10% of one core and 620 MB; 2000 cost 16% and 850 MB; 4000 cost 27% and 1.3 GB. No crashes and no shell rows in the database at any count. Each shell takes about 240 KB, not the 70–110 KB the mod's docs claim. Recommended daily count: 1000 to 2000.
   - Shells don't appear in the admin page's online count, but `@who` lists them.
   - `@populate stop` stops the mod until the next restart.
 
@@ -41,6 +43,10 @@ Off by default. With it off, the game server is built exactly as before.
 - `rathena/addons/population-engine/README.md`: how the add-on works, how to update the patch, how to remove it.
 - `rathena/addons/population-engine/.gitattributes`: keeps the patch byte for byte on Windows checkouts.
 - `server/fork/population.mjs`: reads the switches for the launcher, and adds shells to the bots' names.
+- `server/fork/admin/population-actions.mjs`: the tuner's settings, their limits, the file it writes into the game container, its sync at host start, and the page's two actions.
+- `server/fork/admin/population.html`: the admin page's Population Engine page, a draft until the interface rework.
+- `server/fork/admin/population.js`: fills that page from the tuner's actions and saves it.
+- `server/fork/test/fork-population-tuner.test.mjs`: tests for the tuner, using a fake docker.
 - `rathena/addons/population-engine/check.mjs`: checks the mod's data against Pre-Renewal's own databases: items, slots, who can wear what, levels, skills, maps and vendors.
 - `rathena/addons/population-engine/pre-re/population_gear_sets.yml`: Bifrost's Pre-Renewal gear sets. They replace the mod's Eden Group and Renewal gear, add sets of Bifrost's own for first jobs and Super Novices, and give Bards instruments and Dancers whips.
 - `rathena/addons/population-engine/pre-re/population_engine.yml`: the preset's profiles that need new gear sets, copied whole with only their job-to-set mapping changed.
@@ -64,7 +70,10 @@ Off by default. With it off, the game server is built exactly as before.
 - `rathena/Dockerfile`: the `BIFROST_RULESET` and `BIFROST_POPULATION` build arguments; `install.sh` runs before rAthena compiles, only when on, and the ruleset sets `--enable-prere`.
 - `rathena/start.sh`: runs the add-on's start step when the server was built with it.
 - `compose.yml`: passes the two build switches and `BIFROST_POPULATION_COUNT` to the game server.
-- `scripts/host.mjs`: labels the game image by the switches, so turning the mod on or off rebuilds it.
+- `scripts/host.mjs`: labels the game image by the switches, so turning the mod on or off rebuilds it. It also wraps the admin actions for the tuner page and puts the tuner's saved settings into the game container at start.
+- `server/admin-ui/admin.js`: one line that links the Population Engine page, shown only when the fork serves it.
+- `server/fork/admin/pages.mjs`: serves the Population Engine page's two files.
+- `server/fork/test/fork-talk-page.test.mjs`: the fork's page list now holds the tuner's files.
 - `server/bots.mjs`: every bot event first adds any shell it names to the bots' names.
 - `scripts/fork/test-world.mjs`: the second test-world slot (`--slot 2`, its own project and ports).
 - `server/fork/test/fork-test-world.test.mjs`: tests for the second slot.

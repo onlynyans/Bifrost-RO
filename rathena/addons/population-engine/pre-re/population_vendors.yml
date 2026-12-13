@@ -5,8 +5,11 @@
 # - Placement in Prontera's south avenue, from the south gate to the fountain (x 146-166, y 70-165, 99% walkable in
 #   the server's map cache), where Pre-Renewal players set up their shops. The mod places every vendor on prt_mk, the
 #   later "Market place" map, which no rAthena script warps to, so no player could ever reach those shops.
-# - At most 44 vendors in all (the mod allows 100 per key, 600), so the shops fit the avenue and leave shells for the
-#   fields; MinSpacing 3 keeps a lane between stalls.
+# - 18 vendors (10 field-drop and 8 dungeon-drop shops; the mod allows 100 per key), so the shops fit the avenue and
+#   leave shells for the fields; MinSpacing 3 keeps a lane between stalls. Only those two keys have shells: the
+#   vendor profiles (db/population_vendor_pop.yml) name no other, so the static shops (potions, buff_shop, ammo_shop,
+#   equip_shop) lose their placement here and start.sh keeps no room for them. The admin page's Population Engine
+#   tuner can change the count, prices and stock at start (rathena/addons/population-engine/start.sh).
 # - Two items under their Pre-Renewal names (db/pre-re/item_db_usable.yml): Aloebera (606) for Aloevera and
 #   Spectacles (611, the Magnifier) for Magnifier, which the map server could not find and dropped.
 
@@ -42,15 +45,6 @@ Body:
         Amount: 50
       - Item: Awakening_Potion
         Amount: 50
-    VendorPlacement:
-      Map: prontera
-      MinSpacing: 3
-      MaxVendors: 10
-      Area:
-        X1: 146
-        Y1: 70
-        X2: 166
-        Y2: 165
   - VendorKey: buff_shop
     Title: "[Buff Items]"
     Type: Static
@@ -69,15 +63,6 @@ Body:
         Amount: 100
       - Item: Spectacles
         Amount: 100
-    VendorPlacement:
-      Map: prontera
-      MinSpacing: 3
-      MaxVendors: 4
-      Area:
-        X1: 146
-        Y1: 70
-        X2: 166
-        Y2: 165
   - VendorKey: ammo_shop
     Title: "[Ammo & Arrows]"
     Type: Static
@@ -106,15 +91,6 @@ Body:
         Amount: 2000
       - Item: Iron_Arrow_Container
         Amount: 1000
-    VendorPlacement:
-      Map: prontera
-      MinSpacing: 3
-      MaxVendors: 6
-      Area:
-        X1: 146
-        Y1: 70
-        X2: 166
-        Y2: 165
   - VendorKey: equip_shop
     Title: "[Equipment]"
     Type: Static
@@ -144,15 +120,6 @@ Body:
       - Item: Apple
         Amount: 200
         Price: 10
-    VendorPlacement:
-      Map: prontera
-      MinSpacing: 3
-      MaxVendors: 6
-      Area:
-        X1: 146
-        Y1: 70
-        X2: 166
-        Y2: 165
   - VendorKey: field_drops
     Title: Field Loots
     Type: Dynamic
