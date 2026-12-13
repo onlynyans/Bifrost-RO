@@ -267,3 +267,26 @@ test("choose.json leaves costumes and hairstyles out, keeps their ids, and outli
   assert.equal(again.looks.find(look => look.sprite === "two_hat").id, idOf("two_hat"))
   assert.match(await readFile(path.join(folder, "choose.json"), "utf8"), /three_hat/)
 })
+
+test("the id record gives every look its ids back after patches are deleted and made again in another order", async t => {
+  const { directory, root, host } = await world(t)
+  const jro = path.join(directory, "jro")
+  const kro = path.join(directory, "kro")
+  for (const sprite of ["shared_hat", "jro_hat"]) await hat(jro, sprite)
+  for (const sprite of ["shared_hat", "kro_hat"]) await hat(kro, sprite)
+  await garment(kro, "kro_cape")
+  const ids = made => Object.fromEntries(made.looks.map(look => [look.sprite, [look.id, look.view]]))
+  const first = { ...ids(await makePatch({ root, name: "jro", from: jro, host, renewal })), ...ids(await makePatch({ root, name: "kro", from: kro, host, renewal })) }
+  await rm(path.join(root, ".bifrost", "patch"), { recursive: true, force: true })
+  // kRO first this time: it takes the shared look (jRO's before) with its jRO ids, and keeps its own block.
+  const kroAgain = await makePatch({ root, name: "kro", from: kro, host, renewal })
+  assert.equal(kroAgain.block, 1)
+  assert.deepEqual(ids(kroAgain), { shared_hat: first.shared_hat, kro_hat: first.kro_hat, kro_cape: first.kro_cape })
+  const jroAgain = await makePatch({ root, name: "jro", from: jro, host, renewal })
+  assert.deepEqual([jroAgain.block, ids(jroAgain)], [0, { jro_hat: first.jro_hat }])
+  // A new patch gets a block and ids no one ever held.
+  const other = path.join(directory, "other")
+  await hat(other, "new_hat")
+  const third = await makePatch({ root, name: "other", from: other, host, renewal })
+  assert.deepEqual([third.block, third.looks[0].id], [2, 102000])
+})
