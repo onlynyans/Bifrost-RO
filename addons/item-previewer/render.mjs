@@ -3,10 +3,10 @@
 // (the look's sprite paths and palettes, and the order the world renderer layers the parts in), so what it shows
 // is what the world shows. It is the addon's own copy, extended with actions, frames, a fixed scale and single
 // parts, so the game's portrait code stays as the game needs it.
-import { parseAct } from "/formats/act.mjs"
-import { parseSpr } from "/formats/spr.mjs"
-import { layerOrder } from "/render/actor.mjs"
-import { lookPalettes, lookSprites } from "/render/look.mjs"
+import { parseAct } from "../../formats/act.mjs"
+import { parseSpr } from "../../formats/spr.mjs"
+import { layerOrder } from "../../render/actor.mjs"
+import { lookPalettes, lookSprites } from "../../render/look.mjs"
 
 const sprites = new Map()
 const pictures = new WeakMap()

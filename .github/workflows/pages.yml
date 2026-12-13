@@ -1,0 +1,70 @@
+name: pages
+
+# Publishes the standalone item previewer (addons/item-previewer/standalone/) to GitHub Pages. The site holds the page,
+# the modules it imports and an item table made from rAthena's database at the commit rathena/Dockerfile pins, plus
+# Bifrost's own items; it holds no game files, which each visitor's own data.grf supplies in their browser.
+# Pages must be set to deploy from GitHub Actions in the repository's settings.
+on:
+  push:
+    branches: [main]
+    paths:
+      - addons/item-previewer/**
+      - client/**
+      - server/grf-des.mjs
+      - server/lua/**
+      - server/locale/**
+      - server/vendor/**
+      - rathena/Dockerfile
+      - rathena/db/bifrost_item_db.yml
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Fetch rAthena's equipment database
+        # The same rAthena commit the game server is built from, laid out as rAthena keeps it, with Bifrost's own
+        # items where rAthena's import folder takes them.
+        run: |
+          ref=$(sed -n 's/^ARG RATHENA_REF=//p' rathena/Dockerfile)
+          mkdir -p "$RUNNER_TEMP/rathena/db/pre-re" "$RUNNER_TEMP/rathena/db/import"
+          curl -fsSL "https://raw.githubusercontent.com/rathena/rathena/$ref/db/pre-re/item_db_equip.yml" -o "$RUNNER_TEMP/rathena/db/pre-re/item_db_equip.yml"
+          cp rathena/db/bifrost_item_db.yml "$RUNNER_TEMP/rathena/db/import/item_db.yml"
+
+      - name: Build the site
+        run: |
+          node addons/item-previewer/standalone/build-tables.mjs --rathena "$RUNNER_TEMP/rathena" --out "$RUNNER_TEMP/tables"
+          node addons/item-previewer/standalone/build-site.mjs --tables "$RUNNER_TEMP/tables" --out _site
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -8,7 +8,23 @@ Open it on a running host at `/addons/item-previewer/` with the invite, the same
 http://127.0.0.1:8099/addons/item-previewer/#invite=<token>
 ```
 
-A tab that already has the game open needs no invite in the address. The whole look is kept after `#`, so a copied link opens the same picture.
+A tab that already has the game open needs no invite in the address. The whole look is kept after `#`, so a copied link opens the same picture. Hover over a piece to see its item ID and sprite name; the search finds a piece by name, item ID or sprite name.
+
+## On its own
+
+The same page also runs without a host, at the repository's GitHub Pages site (`https://onlynyans.github.io/Bifrost-RO/`). There, the visitor picks the `data.grf` from their own game folder. The browser reads it where it is, and nothing is uploaded. The site holds no game files, only:
+
+- the page and the modules it uses;
+- an item table made from rAthena's database (the commit `rathena/Dockerfile` pins) plus Bifrost's `rathena/db/bifrost_item_db.yml`. It gives each item's name, slot and look, which the GRF doesn't hold.
+
+Everything else (sprites, palettes, icons, the look tables and sprite names) comes from the visitor's GRF. The page lists the items rAthena defines, so a GRF from another server shows only those, plus any looks no item uses.
+
+The `pages` workflow (`.github/workflows/pages.yml`) builds and publishes the site when the previewer, the client, or the item tables change on `main`. To build it yourself:
+
+```
+node addons/item-previewer/standalone/build-tables.mjs --rathena <folder with db/pre-re/item_db_equip.yml> --out <tables>
+node addons/item-previewer/standalone/build-site.mjs --tables <tables> --out <site>
+```
 
 ## How it fits in
 
@@ -21,6 +37,7 @@ The game doesn't load anything from this folder. The page imports the game clien
 | `catalogue.mjs` | Reads every item, headgear and garment look, and job from the host's text tables. |
 | `render.mjs` | Draws a look in any action, frame and facing. It's built on the game's own drawing helpers. |
 | `formats/` | Writers for APNG, GIF, WebP and ZIP. |
-| `test/` | Tests for the writers, run by `npm run test:addons`. The server never serves them. |
+| `standalone/` | The page on its own: `index.html` and `standalone.mjs` (the file picker), `grf.mjs` (reads a GRF in the browser), `tables.mjs` (builds the tables the page needs from it), `host.mjs` (answers the page's requests from them), `bytes.mjs` (lets the host's Lua reader run in the browser), and the two build scripts. |
+| `test/` | Tests for all of the above, run by `npm run test:addons`. The server never serves them. |
 
 The server serves `addons/<name>/` at `/addons/<name>/` (`server/web.mjs`). Removing this folder removes the page and nothing else.

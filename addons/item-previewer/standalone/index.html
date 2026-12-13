@@ -1,0 +1,19 @@
+<!doctype html>
+<!-- Bifrost's item previewer on its own: the same page a Bifrost host serves, reading the visitor's own data.grf in
+     the browser instead of a host's game files (standalone.mjs). -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Bifrost · Item Previewer</title>
+  <link rel="stylesheet" href="../../../style.css">
+  <link rel="stylesheet" href="../preview.css">
+  <script type="module" src="standalone.mjs"></script>
+</head>
+<body class="previewer">
+  <section id="picker" class="preview-picker"></section>
+  <main id="preview" hidden aria-busy="true"><p class="preview-status" role="status">Loading the game files…</p></main>
+  <noscript>The item previewer needs JavaScript.</noscript>
+</body>
+</html>

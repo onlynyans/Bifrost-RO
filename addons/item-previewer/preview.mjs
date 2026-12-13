@@ -3,10 +3,11 @@
 // host's item tables and install can draw. It draws the way the game's portrait renderer does (render.mjs), so
 // what it shows is what the world shows. The whole look lives in the address after "#", so a link opens the same
 // picture. This page is Bifrost's own; the original game has no such tool. It uses the game client's modules
-// (served from the site root) but nothing in the game uses it.
-import { Assets, imageToCanvas } from "/assets.mjs"
-import { Locale } from "/i18n.mjs"
-import { el } from "/ui/dom.mjs"
+// (two folders up, the site root on a host) but nothing in the game uses it. The standalone page
+// (standalone/index.html) starts this same module after reading the visitor's own data.grf.
+import { Assets, imageToCanvas } from "../../assets.mjs"
+import { Locale } from "../../i18n.mjs"
+import { el } from "../../ui/dom.mjs"
 import { loadCatalogue } from "./catalogue.mjs"
 import { encodeApng } from "./formats/apng.mjs"
 import { encodeGif } from "./formats/gif.mjs"
@@ -113,6 +114,10 @@ function slotOf(item) {
   return undefined
 }
 
+// The sprite a choice is drawn with, as the game files name it: a headgear's or garment's look file, or a weapon's
+// or shield's resource name. The hover shows it and the search finds it.
+const spriteName = name => (typeof name === "string" && name ? name.replace(/^_/, "") : undefined)
+
 // Every choice each slot offers: items whose look the install can draw, then (when asked) looks no item uses.
 function buildChoices(items, looks) {
   const choices = Object.fromEntries(slots.map(slot => [slot, []]))
@@ -124,17 +129,18 @@ function buildChoices(items, looks) {
     if (head && !looks.accessories[item.view]) continue
     if (slot === "robe" && !looks.robes[item.view]) continue
     // Headgear and garments are drawn by their look; weapons and shields by the item, which names its kind.
-    choices[slot].push({ value: head || slot === "robe" ? item.view : item.id, id: item.id, name: item.name, icon: item.icon })
+    const sprite = spriteName(head ? looks.accessories[item.view] : slot === "robe" ? looks.robes[item.view] : item.resource)
+    choices[slot].push({ value: head || slot === "robe" ? item.view : item.id, id: item.id, name: item.name, icon: item.icon, sprite })
     if (usedViews[slot]) usedViews[slot].add(item.view)
   }
   const loose = Object.fromEntries(slots.map(slot => [slot, []]))
   for (const slot of ["headTop", "headMid", "headBottom"]) {
     for (const view of Object.keys(looks.accessories)) {
-      if (![...Object.values(usedViews).slice(0, 3)].some(set => set.has(Number(view)))) loose[slot].push({ value: Number(view), name: text.lookOnly.replace("{id}", view) })
+      if (![...Object.values(usedViews).slice(0, 3)].some(set => set.has(Number(view)))) loose[slot].push({ value: Number(view), name: text.lookOnly.replace("{id}", view), sprite: spriteName(looks.accessories[view]) })
     }
   }
   for (const view of Object.keys(looks.robes)) {
-    if (!usedViews.robe.has(Number(view))) loose.robe.push({ value: Number(view), name: text.lookOnly.replace("{id}", view) })
+    if (!usedViews.robe.has(Number(view))) loose.robe.push({ value: Number(view), name: text.lookOnly.replace("{id}", view), sprite: spriteName(looks.robes[view]) })
   }
   for (const slot of slots) choices[slot].sort((a, b) => a.name.localeCompare(b.name))
   return { choices, loose }
@@ -489,7 +495,10 @@ async function start() {
       headDrawn = key
       const query = headSearch.value.trim().toLowerCase()
       const pool = pick(headLooseToggle.value, headTab, choices, loose)
-      const matches = query ? pool.filter(choice => choice.name.toLowerCase().includes(query) || String(choice.id ?? choice.value) === query) : pool
+      // A name or sprite name matches anywhere; an id ("1101" or "#1101") matches the item id or the look id.
+      const id = query.replace(/^#/, "")
+      const matches = query ? pool.filter(choice => choice.name.toLowerCase().includes(query) || choice.sprite?.toLowerCase().includes(query)
+        || String(choice.id) === id || String(choice.value) === id) : pool
       headCount.textContent = text.count.replace("{shown}", Math.min(matches.length, headShown)).replace("{total}", matches.length)
       headMore.hidden = matches.length <= headShown
       const ratio = devicePixelRatio || 1
@@ -505,7 +514,7 @@ async function start() {
         // The item's inventory icon, beside the picture, at the same whole multiple as the sprites.
         const iconSide = 24 * multiple / ratio
         const iconCanvas = state.showIcons ? el("canvas", { class: "preview-item-icon", width: 24 * multiple, height: 24 * multiple, "aria-hidden": "true", style: { width: `${iconSide}px`, height: `${iconSide}px` } }) : null
-        const button = el("button", { type: "button", class: "preview-swatch", role: "radio", style: { width: `${Math.max(side, tileWidth) + 12 + (iconCanvas ? iconSide + 4 : 0)}px` }, title: choice.id ? `${choice.name} #${choice.id}` : choice.name, dataset: { value: choice.value },
+        const button = el("button", { type: "button", class: "preview-swatch", role: "radio", style: { width: `${Math.max(side, tileWidth) + 12 + (iconCanvas ? iconSide + 4 : 0)}px` }, title: [choice.name, choice.id && `${text.itemId}: ${choice.id}`, choice.sprite && `${text.sprite}: ${choice.sprite}`].filter(Boolean).join("\n"), dataset: { value: choice.value },
           onclick: () => { state[headTab] = choice.value; changed() } }, iconCanvas ? el("span", { class: "preview-swatch-row" }, iconCanvas, thumb) : thumb, el("span", { class: "preview-swatch-name", textContent: choice.name }),
           // The item id, to find the piece in the game's own tables and in rAthena's; a look no item uses has none.
           choice.id ? el("span", { class: "preview-swatch-id", textContent: `#${choice.id}` }) : null)

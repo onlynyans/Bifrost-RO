@@ -27,7 +27,9 @@ export const text = {
   pictures: "Pictures", pictureSize: { small: "Small", medium: "Medium", large: "Large" },
   actions: { 0: "Standing", 1: "Walking", 2: "Sitting", 3: "Picking up", 4: "Ready", 5: "Attacking", 10: "Attacking (2)", 11: "Attacking (3)", 6: "Hurt", 12: "Casting", 8: "Fallen" },
   slots: { headTop: "Upper headgear", headMid: "Middle headgear", headBottom: "Lower headgear", robe: "Garment", weapon: "Weapon", shield: "Shield" },
-  search: "Search by name or id",
+  search: "Search by name, id or sprite",
+  itemId: "Item ID",
+  sprite: "Sprite",
   none: "Nothing",
   lookOnly: "Look #{id} (no item)",
   show: "Show",
@@ -35,4 +37,14 @@ export const text = {
   copyLink: "Copy link", copied: "Copied",
   reset: "Take everything off",
   count: "{shown} of {total}",
+
+  // The standalone page (standalone/), which reads the visitor's own data.grf instead of a host's game files.
+  standalone: {
+    intro: "Try headgear, garments, weapons and shields on any job, drawn from your own Ragnarok Online files. Pick the data.grf from your game folder to begin.",
+    privacy: "Your data.grf is read here in your browser. It is never uploaded, and this site holds no game files.",
+    pick: "Choose your data.grf",
+    reading: "Reading your data.grf…",
+    notData: "This GRF has no item tables. Pick the data.grf from your game folder.",
+    tablesMissing: "This page is missing its item table. Try again later.",
+  },
 }
