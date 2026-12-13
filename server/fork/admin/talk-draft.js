@@ -6,7 +6,7 @@
 // Every value is put on the page as text, with textContent and text nodes, and never as HTML: a bot's line can
 // carry a player's words, and this page holds the admin token. A test (server/fork/test/fork-talk-page.test.mjs) fails
 // if a script of the page uses a way to turn text into HTML.
-import { createTalkData, layerState, pageToken, settingNames, settingsApplied, struckUnread } from "/talk-data.js"
+import { createTalkData, layerState, pageToken, settingNames, settingsApplied } from "/talk-data.js"
 
 const data = createTalkData({ token: pageToken() })
 const $ = id => document.getElementById(id)
@@ -86,7 +86,7 @@ function drawState() {
     if (state.log) facts.push(`Since the bots started: ${count(state.log.lines, "line")} noted, ${state.log.recorded} recorded as heard by a player, ${state.log.capped} left out because a day's record was full.`)
     const errors = state.errors ?? {}
     facts.push(errors.total ? `Errors: ${errors.total} since the bots started, ${errors.recent} in the last 10 minutes; the last at ${clock(errors.last?.at ?? 0)} in ${errors.last?.where}: ${errors.last?.message}. Town talk switches itself off at 20 in 10 minutes.` : "Errors: none since the bots started.")
-    for (const problem of state.settingsProblems ?? []) facts.push(problem === struckUnread ? "The bots now running do not read the struck list yet." : `The bots found a problem in the settings file: ${problem}.`)
+    for (const problem of state.settingsProblems ?? []) facts.push(`The bots found a problem in the settings file: ${problem}.`)
   }
   list("state-facts", facts)
   const cpu = state?.cpu
@@ -142,9 +142,8 @@ function drawSettings() {
     : !saved.exists ? "Nothing is saved yet: these are the defaults."
     : !process.running ? "Saved. The bots are not running; these settings apply when they start."
     : settingsApplied(live) ? "Saved. The bots use these settings." : "Saved. The bots pick it up within about 5 seconds."
-  const problems = saved.problems.filter(problem => problem !== struckUnread)
-  if (problems.length && !formChanged()) {
-    list("settings-problems", problems.map(text => `In the settings file: ${text}`))
+  if (saved.problems.length && !formChanged()) {
+    list("settings-problems", saved.problems.map(text => `In the settings file: ${text}`))
     $("settings-problems").hidden = false
   }
 }
@@ -308,9 +307,6 @@ function drawContent() {
   $("content-summary").textContent = `${count(counts.cards, "card")}: ${count(counts.written, "line")} written for Town talk (${counts.unchecked} not checked yet, ${counts.held} held back and never chosen) and ${count(counts.his, "original bot line")} (${counts.retired} of them never chosen by Town talk). ${counts.struck} struck. Read from the content files.`
   list("content-errors", content.errors, "No file is refused.")
   list("content-untagged", content.untagged.map(line => `${line.pool}: ${line.text}`), "Every original bot line is tagged.")
-  const unread = live?.process.running && live.state.settingsProblems?.includes(struckUnread)
-  $("strike-notice").hidden = !unread
-  $("strike-notice").textContent = unread ? "The bots now running come from a version that does not read the struck list yet. Struck cards are saved, and stop playing once the bots run a version that reads it." : ""
   const [filter, words] = [$("content-filter").value, $("content-find").value.trim().toLowerCase()]
   const found = content.cards.filter(card => {
     if ((filter === "written" && card.his) || (filter === "unchecked" && (card.his || card.reviewed)) || (filter === "his" && !card.his) || (filter === "struck" && !card.struck)) return false
