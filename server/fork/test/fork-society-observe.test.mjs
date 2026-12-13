@@ -100,7 +100,7 @@ test("the facts view is plain data his facts can be worked out from", () => {
   assert.equal(facts["speaker.sitting"], true)
 })
 
-test("a bot of the fork's own classes has its family, from the job's id", () => {
+test("a bot of his four transcendent classes has its family, from the job's id", () => {
   const bots = /** @type {[string, number, string][]} */ ([["Whitesmith", 4011, "merchant"], ["Stalker", 4018, "thief"], ["Clown", 4020, "archer"], ["Gypsy", 4021, "archer"]])
   for (const [job, id, family] of bots) {
     const bot = /** @type {any} */ (new FakeBot({ name: `A ${job}`, role: "sitter", job, level: 90 }, "prontera", 100, 100))
