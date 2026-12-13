@@ -93,6 +93,9 @@ The host leaves that costume out at start and says which item took its id. Make 
 **I made the patch again. Do my costumes keep their ids?**
 Yes. A look the patch had before keeps its look id and item id; only new looks get new ones.
 
+**Some looks of my other install were left out. Why?**
+A patch takes only looks it can draw: a picture file (`.spr`) with its motion file (`.act`) beside it. An install that never finished patching can hold a look's motion files alone, which would make a blank costume. A later patch from another install that has the whole look picks it up.
+
 **Can I have several patches?**
 Yes, one per install, each with its own name. A look one patch already has is left out of the next.
 

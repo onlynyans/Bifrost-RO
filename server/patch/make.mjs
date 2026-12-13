@@ -52,15 +52,19 @@ export async function listPatches(root) {
 }
 
 // The headgear sprite names (without the sex prefix) and garment folders in a set of file names.
-function looksIn(names) {
+// With `drawable`, only sprites the install can draw count: a picture file (.spr) with its motion file (.act) beside
+// it. An install that never finished patching can hold a look's .act files alone, which draw nothing.
+function looksIn(names, { drawable = false } = {}) {
   const headgear = new Set()
   const garments = new Set()
+  const all = drawable ? new Set(names) : undefined
   const prefixes = sexes.map(sex => `data/sprite/${accessories}/${sex}/${sex}_`)
   const robePrefix = `data/sprite/${robes}/`
   for (const name of names) {
+    if (!name.endsWith(".spr") || (all && !all.has(`${name.slice(0, -4)}.act`))) continue
     const prefix = prefixes.find(start => name.startsWith(start))
-    if (prefix && name.endsWith(".spr")) headgear.add(name.slice(prefix.length, -4))
-    else if (name.startsWith(robePrefix) && name.endsWith(".spr")) garments.add(name.slice(robePrefix.length).split("/")[0])
+    if (prefix) headgear.add(name.slice(prefix.length, -4))
+    else if (name.startsWith(robePrefix)) garments.add(name.slice(robePrefix.length).split("/")[0])
   }
   return { headgear, garments }
 }
@@ -141,12 +145,13 @@ export function costumeRow({ id, view, name, slots, patch, sprite }) {
   }
 }
 
-// The files one look needs from the install: its sprites (male and female; a garment's folder holds one per job)
-// and its inventory and collection pictures.
-function filesFor(look, names) {
+// The files one look needs from the install: its sprites (male and female; a garment's folder holds one per job),
+// only where both the .spr and the .act are there, and its inventory and collection pictures.
+function filesFor(look, names, all) {
+  const paired = stem => all.has(`${stem}.spr`) && all.has(`${stem}.act`)
   const files = look.kind === "headgear"
-    ? sexes.flatMap(sex => ["spr", "act"].map(ext => `data/sprite/${accessories}/${sex}/${sex}_${look.sprite}.${ext}`))
-    : names.filter(name => name.startsWith(`data/sprite/${robes}/${look.sprite}/`))
+    ? sexes.map(sex => `data/sprite/${accessories}/${sex}/${sex}_${look.sprite}`).filter(paired).flatMap(stem => [`${stem}.spr`, `${stem}.act`])
+    : names.filter(name => name.startsWith(`data/sprite/${robes}/${look.sprite}/`) && /[.](spr|act)$/.test(name) && paired(name.slice(0, -4)))
   files.push(`data/texture/${ui}/item/${look.sprite}.bmp`, `data/texture/${ui}/collection/${look.sprite}.bmp`)
   return files
 }
@@ -193,7 +198,8 @@ export async function makePatch({ root, name, from, host, renewal = [], taken = 
   const source = await openAssets(from, { log })
   try {
     const names = [...source.names()]
-    const offered = looksIn(names)
+    const all = new Set(names)
+    const offered = looksIn(names, { drawable: true })
     const fresh = [
       ...[...offered.headgear].filter(sprite => !have.headgear.has(sprite)).sort().map(sprite => ({ kind: "headgear", sprite })),
       ...[...offered.garments].filter(sprite => !have.garments.has(sprite)).sort().map(sprite => ({ kind: "garment", sprite })),
@@ -237,7 +243,7 @@ export async function makePatch({ root, name, from, host, renewal = [], taken = 
       const known = keep.get(`${look.kind}|${look.sprite}`)
       let drawn = false
       let icon = false
-      for (const file of filesFor(look, names)) {
+      for (const file of filesFor(look, names, all)) {
         const bytes = await source.read(file).catch(() => undefined)
         if (!bytes) continue
         const target = path.join(folder, ...file.split("/"))
