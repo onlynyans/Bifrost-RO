@@ -23,6 +23,11 @@ async function start(t, { battleground } = {}) {
   await writeFile(path.join(client, "main.mjs"), "export {}")
   await writeFile(path.join(client, "backdrop.webp"), "RIFF")
   await writeFile(path.join(client, "test", "secret.mjs"), "secret")
+  const addons = path.join(directory, "addons")
+  await mkdir(path.join(addons, "item-previewer", "test"), { recursive: true })
+  await writeFile(path.join(addons, "item-previewer", "index.html"), "<title>Item Previewer</title>")
+  await writeFile(path.join(addons, "item-previewer", "preview.mjs"), "export {}")
+  await writeFile(path.join(addons, "item-previewer", "test", "secret.test.mjs"), "secret")
   await writeFile(path.join(locale, "en", "skills.json"), JSON.stringify({ 1: { name: "Basic Skill", pad: "x".repeat(2000) } }))
   await writeFile(path.join(locale, "en", "manifest.json"), JSON.stringify({ generatedAt: "2026-01-01T00:00:00.000Z" }))
   const files = new Map([
@@ -32,7 +37,7 @@ async function start(t, { battleground } = {}) {
     ["data/sprite/인간족/몸통/남/초보자_남.spr", Buffer.from("SP")],
   ])
   const assets = { read: async name => files.get(name) }
-  const server = await startWeb({ assets, client, locale, token, battleground })
+  const server = await startWeb({ assets, client, addons, locale, token, battleground })
   t.after(() => server.close())
   return `http://127.0.0.1:${server.address().port}`
 }
@@ -187,4 +192,21 @@ test("maps and sprites use gzip over the wire and preserve their decoded bytes",
     assert.equal(head.headers.get("content-length"), compressed.headers.get("content-length"))
     assert.equal((await head.arrayBuffer()).byteLength, 0)
   }
+})
+
+test("serves each add-on page from its own folder, but never its tests", async t => {
+  const base = await start(t)
+  const page = await fetch(`${base}/addons/item-previewer/`)
+  assert.equal(page.status, 200)
+  assert.match(page.headers.get("content-type"), /text\/html/)
+  assert.equal(await page.text(), "<title>Item Previewer</title>")
+  const script = await fetch(`${base}/addons/item-previewer/preview.mjs`)
+  assert.match(script.headers.get("content-type"), /text\/javascript/)
+  const bare = await fetch(`${base}/addons/item-previewer`, { redirect: "manual" })
+  assert.equal(bare.status, 301)
+  assert.equal(bare.headers.get("location"), "/addons/item-previewer/")
+  assert.equal((await fetch(`${base}/addons/item-previewer/test/secret.test.mjs`)).status, 404)
+  assert.equal((await fetch(`${base}/addons/item-previewer/missing.mjs`)).status, 404)
+  assert.equal((await fetch(`${base}/addons/Bad_Name/`)).status, 404)
+  assert.equal((await fetch(`${base}/addons/item-previewer/%2e%2e/%2e%2e/client/main.mjs`)).status, 404)
 })

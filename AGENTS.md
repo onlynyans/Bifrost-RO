@@ -16,6 +16,7 @@ Guidance for coding agents working on Bifrost. Read [README.md](README.md) first
 - Add a dependency only when the standard library cannot do the job; the Node side has one (`yaml`).
 - **The desktop app in `launcher/` is the one exception.** It is TypeScript with Electron, React, Vite (electron-vite), Tailwind and shadcn/ui, with its own `package.json`, lockfile and build step, and `electron-updater` as its only runtime dependency. It reuses Bifrost's modules (`server/host-session.mjs`, `server/docker-doctor.mjs`, `server/launcher.mjs`) and never copies them; logic both the terminal and the app need goes in `server/`. Keep the shadcn components' stock look: add one with `npx shadcn@latest add <name>` in `launcher/`, then fix its `from "cn"` import to `@/lib/utils`, give it a header comment and remove the `cn` package the CLI adds. [launcher/README.md](launcher/README.md) says how to run, test, package and release it.
 - Each file opens with a comment that says what the module is for. Comments are full sentences that give the reason, the source or the gotcha, not a restatement of the code.
+- Pages that stand beside the game (the item previewer) live in `addons/<name>/`, served at `/addons/<name>/`. An addon may import client modules from the site root, but nothing in `client/` or `server/` imports an addon, and its text and tests stay in its folder (`npm run test:addons` runs `addons/*/test/`).
 - Commit messages: `feat:`, `fix:`, `docs:`, `test:` or `chore:`, then what changed for the player or the host.
 
 ## Testing

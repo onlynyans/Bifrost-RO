@@ -347,7 +347,7 @@ export async function startHost(options, emitEvent = () => {}) {
     const spectate = createSpectateHub({ root, log: warn })
     startupClosers.push(() => spectate.close())
     const web = await startWeb({
-      assets, client: path.join(root, "client"), locale: path.dirname(localeDir), token, cells: async name => await customMapCells(root, name) ?? mapCache.cells(name), hd,
+      assets, client: path.join(root, "client"), addons: path.join(root, "addons"), locale: path.dirname(localeDir), token, cells: async name => await customMapCells(root, name) ?? mapCache.cells(name), hd,
       preferences, world, battleground: battlegroundCrew, spectate, log: warn,
     })
     startupClosers.push(() => web.close())

@@ -34,6 +34,9 @@ const assetRoots = /^(?:data|system|systemen|bgm|skin)\//
 // The client folders that are served as the web application. Tests and vendored build files stay private.
 const clientFiles = /^\/(?:[a-z0-9_-]+\/)*[a-z0-9_.-]+\.(?:html|css|mjs|js|json|webmanifest|svg|png|webp|ico|woff2)$/
 
+// An add-on's folder name under addons/ (addons/item-previewer).
+const addonName = /^[a-z0-9][a-z0-9-]*$/
+
 class Cache {
   #entries = new Map()
   #size = 0
@@ -61,7 +64,9 @@ class Cache {
 // `cells(map)` gives the game server's walkable cells of a map ({ width, height, cells }), see mapcache.mjs.
 // `hd` holds the sharper map textures the host has made ({ has, read }), see hd.mjs.
 // `battleground` is the host's battleground bots ({ state, choose }), see battleground-crew.mjs.
-export async function startWeb({ assets, client, locale, token, cells, hd, battleground, spectate, preferences, world, log = () => {} }) {
+// `addons` is the folder of Bifrost's add-on pages (addons/<name>/), each served at /addons/<name>/ beside the
+// client, whose modules it imports from the site root. The game itself never loads them.
+export async function startWeb({ assets, client, addons, locale, token, cells, hd, battleground, spectate, preferences, world, log = () => {} }) {
   const cache = new Cache(256 * 1024 * 1024)
   const pending = new Map()
   const unreadable = new Set()
@@ -217,6 +222,20 @@ export async function startWeb({ assets, client, locale, token, cells, hd, battl
         return sendJson(request, response, path.join(locale, pathname.slice(localePrefix.length)))
       }
       if (pathname === "/") return sendFile(request, response, path.join(client, "index.html"), staticTypes[".html"])
+      if (pathname.startsWith("/addons/")) {
+        const [, name, ...rest] = pathname.slice(1).split("/")
+        const file = `/${rest.join("/")}`
+        if (!addons || !addonName.test(name ?? "")) return notFound(response)
+        // An add-on's address without the closing slash goes to its page, so links inside it resolve there.
+        if (!rest.length) {
+          response.writeHead(301, { Location: `/addons/${name}/` })
+          return response.end()
+        }
+        if (file === "/") return sendFile(request, response, path.join(addons, name, "index.html"), staticTypes[".html"])
+        const type = staticTypes[path.extname(file)]
+        if (!type || !clientFiles.test(file) || file.startsWith("/test/")) return notFound(response)
+        return sendFile(request, response, path.join(addons, name, file.slice(1)), type)
+      }
       const type = staticTypes[path.extname(pathname)]
       if (!type || !clientFiles.test(pathname) || pathname.startsWith("/test/")) return notFound(response)
       return sendFile(request, response, path.join(client, pathname.slice(1)), type)
