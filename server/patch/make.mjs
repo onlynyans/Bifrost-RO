@@ -7,13 +7,18 @@
 // A patch folder holds data/... (the copied sprites and icons), the host's own names.json (server/patch/names.mjs)
 // and looks.json:
 //   { name, source, block, accessories: { view: "_sprite" }, robes: { view: folder }, icons: { itemId: resource },
-//     items: [rAthena item rows], palettes: [job names whose clothes colours it copies], paletteFiles: n }
+//     items: [rAthena item rows], palettes: [job names whose clothes colours it copies], paletteFiles: n,
+//     looks: [{ kind, sprite, view, id, name, slots, origin: { file, view, items: [{ id, name }] } }] }
+// `origin` is where a look came from: its file name and look id in the other install, and that install's items that
+// wear it (their ids and, where the install has English item tables, their names).
 // server/patch/assets.mjs reads the files after the host's install, server/patch/locale.mjs adds the looks and
 // items to the English text tables, and server/patch/server.mjs hands the items to the game server. The rest of
 // Bifrost reaches patches only through those three.
 import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises"
 import path from "node:path"
 import { openAssets } from "../assets.mjs"
+import { buildEquipment } from "../locale/equipment.mjs"
+import { loadLua } from "../lua/index.mjs"
 import { applyNames, fitName, namesFile, readNames } from "./names.mjs"
 
 // The game's folder names, spelled with escapes as the text audit asks: accessories, robes, male, female and the
@@ -95,28 +100,77 @@ function colourCodes(renewal) {
 const titleWord = word => (/^\d/.test(word) ? word : word[0].toUpperCase() + word.slice(1))
 
 /**
- * A look's English name and slots: those of rAthena's Renewal item that wears the same sprite, or else made from
- * the sprite's file name ("c_wanderer_curl_jbl" is "Costume Wanderer Curl (Jet Black)"), with the slot guessed
- * from its words. A sprite named in Korean gets a plain numbered name.
+ * A look's English name and slots, from the first of: rAthena's item with the same id as one of the other install's
+ * items that wear it (`byId`), rAthena's Renewal item with the sprite's name (`renewal`, by aegis name), the other
+ * install's own English item name (`origin`), the sprite's file name ("c_wanderer_curl_jbl" is "Costume Wanderer
+ * Curl (Jet Black)"), or a plain numbered name for a sprite named in Korean. The slot is rAthena's where it has
+ * the item, else guessed from the words of the name.
  */
-export function nameLook({ kind, sprite, view }, { renewal, colours }) {
+export function nameLook({ kind, sprite, view, origin }, { renewal, byId = new Map(), colours }) {
   const key = sprite.toLowerCase()
-  const match = renewal.get(key) ?? renewal.get(key.replace(/^c_/, "")) ?? renewal.get(`c_${key}`)
+  const match = (origin?.items ?? []).map(item => byId.get(item.id)).find(item => item && String(item.Type).toLowerCase() === "armor")
+    ?? renewal.get(key) ?? renewal.get(key.replace(/^c_/, "")) ?? renewal.get(`c_${key}`)
+  const english = (origin?.items ?? []).map(item => item.name).filter(name => typeof name === "string" && /^[\x20-\x7e]+$/.test(name) && name.trim())
+  const ownName = english.find(name => /costume/i.test(name)) ?? english[0]
   const costumeSlots = locations => {
     const keys = Object.keys(locations ?? {}).join(" ")
     return ["top", "mid", "low"].filter(slot => new RegExp(`Head_${slot === "low" ? "Low" : slot === "mid" ? "Mid" : "Top"}`).test(keys))
   }
-  const slots = kind === "garment" ? ["garment"] : (match && costumeSlots(match.Locations).length ? costumeSlots(match.Locations) : [guessSlot(key)])
-  if (match) {
-    const name = String(match.Name).replace(/^Costume:?\s*/i, "").replace(/[‘’]/g, "'").replace(/[^\x20-\x7e]/g, "").trim()
-    if (name) return { name: `Costume ${name}`, slots }
-  }
+  const guess = guessSlot(`${key} ${(ownName ?? "").toLowerCase()}`)
+  const slots = kind === "garment" ? ["garment"] : (match && costumeSlots(match.Locations).length ? costumeSlots(match.Locations) : [guess])
+  const costume = name => `Costume ${String(name).replace(/^Costume:?\s*/i, "").replace(/[\u2018\u2019]/g, "'").replace(/[^\x20-\x7e]/g, "").replace(/\s+/g, " ").trim()}`
+  if (match && costume(match.Name) !== "Costume ") return { name: costume(match.Name), slots }
+  if (ownName && costume(ownName) !== "Costume ") return { name: costume(ownName), slots }
   if (/[^\x20-\x7e]/.test(sprite)) return { name: `Costume ${kind === "garment" ? "Garment" : "Headgear"} #${view}`, slots }
   const words = key.replace(/^c_/, "").split(/[_\s]+/).filter(Boolean)
   const colour = words.length > 1 && colours.get(words.at(-1))
   if (colour) words.pop()
-  const name = `Costume ${words.map(titleWord).join(" ")}${colour ? ` (${colour})` : ""}`
-  return { name, slots }
+  return { name: `Costume ${words.map(titleWord).join(" ")}${colour ? ` (${colour})` : ""}`, slots }
+}
+
+// The other install's item tables, English first (an English patch's System tables), then its own.
+const itemTables = ["systemen/luafiles514/iteminfo.lua", "systemen/iteminfo.lua", "system/luafiles514/iteminfo.lua", "system/iteminfo.lua", "system/iteminfo.lub", "data/luafiles514/lua files/datainfo/iteminfo.lub"]
+
+/**
+ * Where each look of an install came from, by sprite (lower case): its look id in that install's own tables and the
+ * install's items that wear it ({ id, name }; names only where they are English). Items rAthena knows as anything
+ * but armor (`byId`) are left out, since a weapon's look number is counted apart from headgear's.
+ */
+export async function readOrigins(source, names, byId = new Map()) {
+  const all = new Set(names)
+  const read = name => source.read(name).catch(() => undefined)
+  const equipment = await buildEquipment({ read, catalog: { hasAsset: name => all.has(name.toLowerCase()) }, names })
+  const looks = new Map()
+  for (const [view, name] of Object.entries(equipment.accessories)) looks.set(`headgear|${name.slice(1).toLowerCase()}`, { view: Number(view), items: [] })
+  for (const [view, folder] of Object.entries(equipment.robes)) looks.set(`garment|${folder.toLowerCase()}`, { view: Number(view), items: [] })
+  const byView = { headgear: new Map(), garment: new Map() }
+  for (const [key, origin] of looks) byView[key.split("|")[0]].set(origin.view, origin)
+  const seen = new Set()
+  for (const file of itemTables) {
+    const bytes = all.has(file) ? await read(file) : undefined
+    if (!bytes) continue
+    let table
+    try { table = loadLua(bytes, { decode: raw => Buffer.from(raw).toString("utf8") }).get("tbl") } catch { continue }
+    if (!table?.entries) continue
+    for (const [id, entry] of table.entries()) {
+      if (typeof id !== "number" || !entry?.get || seen.has(id)) continue
+      const view = entry.get("ClassNum")
+      if (typeof view !== "number" || !view) continue
+      const known = byId.get(id)
+      if (known && String(known.Type).toLowerCase() !== "armor") continue
+      const name = entry.get("identifiedDisplayName")
+      for (const kind of ["headgear", "garment"]) {
+        const origin = byView[kind].get(view)
+        if (!origin) continue
+        // Garments and headgear share item look numbers; rAthena's locations tell them apart where it knows the item.
+        const locations = Object.keys(known?.Locations ?? {}).join(" ")
+        if (known && (kind === "garment") !== /Garment/.test(locations)) continue
+        origin.items.push({ id, name: typeof name === "string" && /^[\x20-\x7e]+$/.test(name) ? name : null })
+        seen.add(id)
+      }
+    }
+  }
+  return looks
 }
 
 // Which headgear slot a look most likely sits in, by the words of its name. A wrong guess changes which other
@@ -211,6 +265,8 @@ export async function makePatch({ root, name, from, host, renewal = [], taken = 
     if (block === undefined || usedBlocks.has(block)) for (block = 0; usedBlocks.has(block); block++);
     if (firstLook + (block + 1) * blockSize - 1 > lastLook) throw new Error("There is no room for another patch: every block of look ids is taken.")
     const byAegis = new Map(renewal.map(item => [String(item.AegisName).toLowerCase(), item]))
+    const byId = new Map(renewal.map(item => [item.Id, item]))
+    const origins = await readOrigins(source, names, byId)
     const colours = colourCodes(renewal)
     const keep = new Map((previous?.looks ?? []).map(look => [`${look.kind}|${look.sprite}`, look]))
     const usedIds = new Set([...taken, ...others.flatMap(patch => (patch.looks.items ?? []).map(item => item.Id))])
@@ -256,11 +312,13 @@ export async function makePatch({ root, name, from, host, renewal = [], taken = 
       if (!drawn) continue
       const view = known?.view ?? nextView(look.kind)
       const id = known?.id ?? nextId()
-      let { name: itemName, slots } = nameLook({ ...look, view }, { renewal: byAegis, colours })
+      const found = origins.get(`${look.kind}|${look.sprite.toLowerCase()}`)
+      const origin = { file: look.sprite, view: found?.view ?? null, items: found?.items ?? [] }
+      let { name: itemName, slots } = nameLook({ ...look, view, origin }, { renewal: byAegis, byId, colours })
       // Two sprites can earn the same name (jRO has "c_x" and "x" copies of some looks); later ones are numbered.
       for (let variant = 2, base = itemName; usedNames.has(itemName); variant++) itemName = `${base} (Variant ${variant})`
       usedNames.add(itemName)
-      looks.push({ ...look, view, id, name: itemName, slots })
+      looks.push({ ...look, view, id, name: itemName, slots, origin })
       if (look.kind === "headgear") result.accessories[view] = `_${look.sprite}`
       else result.robes[view] = look.sprite
       if (icon) result.icons[id] = look.sprite
