@@ -60,6 +60,37 @@ test("exchanges with the short hold: at most 15% cut off, no hold over 12 second
   assert.match(formatReport(held), /Exchanges: \d+ started, \d+ finished, \d+ cut off \(\d+\.\d%, at most 15% wanted\)/)
 })
 
+test("lines that are asked about: none out of place, few cut off, and finding the asker stays cheap", async () => {
+  // Every time a bot that can ask stands near, so the three sample cards are asked about often enough to count.
+  const report = await runHarness({ bots: 800, hours: 3, seed: 1, areaSize: 24, askedShare: 1 })
+  assert.ok(report.asked.started >= 10, `${report.asked.started} lines asked about`)
+  assert.equal(report.asked.started, report.asked.finished + report.asked.cutOff)
+  assert.ok(report.asked.cutOffShare <= 0.15, `${(report.asked.cutOffShare * 100).toFixed(1)}% of asked lines cut off`)
+  assert.deepEqual([report.outOfPlace, report.repeats], [[], []], "a lead-in is checked where its asker stands; a card chosen twice within the window would show here")
+  assert.ok(report.asked.bySpot.some(spot => spot.heard > 0))
+  // A regression ceiling, as for choosing: the budget of 200 us is judged from the harness script's own report on
+  // the host's PC, where the search took about 7 us and, with all 8 bots looked at, about 19 us.
+  assert.ok(report.asked.finding.calls > 1000 && report.asked.finding.quietMedianMicros < 200, `${report.asked.finding.quietMedianMicros.toFixed(1)} us to find the asker`)
+  assert.ok(report.asked.findingWorst.quietMedianMicros < 400, `${report.asked.findingWorst.quietMedianMicros.toFixed(1)} us with every bot near looked at`)
+  assert.match(formatReport(report), /Lines asked about: \d+ tried, \d+ started/)
+  const off = await runHarness({ bots: 800, hours: 1, seed: 1, areaSize: 24, askedShare: 0 })
+  assert.deepEqual([off.asked.tried, off.asked.started], [0, 0], "at 0 nothing is asked about")
+})
+
+test("a player who heard a card walks up between its lead-in and its answer: the stage ends the moment, and the harness would see the repeat if it didn't", async () => {
+  const walking = { bots: 800, hours: 2, seed: 1, areaSize: 24, askedShare: 1, walkIn: true }
+  const checked = await runHarness(walking)
+  assert.ok(checked.asked.started >= 5, `${checked.asked.started} lines asked about`)
+  // The one walk-in player can be at one moment at a time, so a few asked moments play through without them.
+  assert.ok(checked.exchanges.reasons.repeat >= 5 && checked.exchanges.reasons.repeat <= checked.asked.started, `${checked.exchanges.reasons.repeat} of ${checked.asked.started} asked moments ended before their answer`)
+  assert.deepEqual(checked.repeats, [], "so nobody heard a card twice within the hour")
+  // The same run with the stage unable to ask what a listener heard, which is its check taken out: the answer is said
+  // to the player who walked in, and the harness counts it. An asked answer is never excused as overheard.
+  const blind = await runHarness({ ...walking, blindStage: true })
+  assert.ok(blind.repeats.length >= 5 && blind.repeats.every(line => /^Walk-in: sample\.asked\./.test(line)), `${blind.repeats.length} repeats seen: ${blind.repeats.slice(0, 2).join("; ")}`)
+  assert.equal(blind.exchanges.reasons.repeat, undefined)
+})
+
 test("struck cards are never played", async () => {
   const struck = ["sample.plans", "sample.thought.bag", "upstream.wanderer.good-luck-with-your-refines-everyone"]
   const report = await runHarness({ bots: 400, hours: 2, seed: 4, fixedGap: 15000, window: 5 * 60000, struck })
