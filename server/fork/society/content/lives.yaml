@@ -1,0 +1,2259 @@
+# Bifrost fork, living world (spec 01), the content phase of 2026-12-13: what people of each class and trade talk
+# about, true in any town. Solo lines first (job-test memories, the tools and limits of a class, the small rules of
+# hunting), then two-bot exchanges: questions between classes, teasing, small disagreements and wishes. Facts come
+# from docs/living-world/world/ (classes.md, combat.md, player-culture.md) and the phase's scenario list; each card's
+# comment names what it rests on. A bot talks about having a skill only if its build has it, and about a job test
+# only as the class that took it. See town.yaml for how the voices on variants work, and exchanges.yaml for the
+# rules of an exchange: a closing line answers every variant that can come before it, only one part is limited to
+# particular classes (the other may leave some out, so nobody asks about their own class), and a speaker of the ten
+# newer voices says only its own variants, so every newer-voice opener has a closer in that voice.
+#
+# Every card here is `reviewed: false`: the checker agents and the host's sample come first.
+schema: 1
+cards:
+  # classes.md, Knight: seven examiners in the Chivalry; Lady Amy examines manners (rA jobs/2-1/knight.txt), sure.
+  - id: lives.knight.lady-amy
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Knight, Lord Knight] } }
+    beats:
+      - who: a
+        say:
+          - "Of everything in the Knight test, Lady Amy's part surprised me most. She examines your manners, and nobody warns you that a Knight gets tested on being polite."
+          - voices: [courteous]
+            say: "Lady Amy's part of the Knight test was manners, and it has served me better than the sword work. I still think of her whenever I am short with someone."
+          - voices: [blunt]
+            say: "Lady Amy grades your manners in the Knight test. Manners! Mine passed, and that's the last anyone's seeing of them."
+          - voices: [teasing]
+            say: "The Knight test has a manners exam, did you know? Lady Amy runs it. So every rude Knight you meet passed it once and has no excuse, right?"
+          - voices: [proud]
+            say: "Lady Amy examined my manners for the Knight test, and I gave her no cause for complaint. I have tried to give nobody cause since."
+          - voices: [direct]
+            say: "Lady Amy tests manners in the Knight test, so I practised being polite beforehand."
+          - voices: [gloomy]
+            say: "Lady Amy tested my manners for the Knight test, and I was sure I'd failed."
+          - voices: [mean]
+            say: "Lady Amy grades manners in the Knight test, so I said as little as possible."
+          - voices: [cutting]
+            say: "Lady Amy's room is the only part of the Knight test where the candidates look frightened."
+          - voices: [arrogant]
+            say: "Lady Amy's manners exam is the easiest room in the Knight test, for anyone raised properly."
+
+  # classes.md, Swordman: an obstacle course of narrow paths over three small maps; a fall sends you back
+  # (rA pre-re/jobs/1-1/swordman.txt), sure. A fall can also drop you underground to walk back (the fact audit), so the
+  # lines say "back to the start" only loosely.
+  - id: lives.swordman.course
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.family: { any: [swordman] } }
+    beats:
+      - who: a
+        say:
+          - "The Swordman test is only walking, along paths so narrow that one wrong step drops you back at the start. Narrow paths still make me nervous."
+          - voices: [hearty]
+            say: "The Swordman test was a walk along paths about as wide as my boot! Fall, and it's back to the start. Best balance training anyone ever gave me!"
+          - voices: [blunt]
+            say: "The Swordman test is walking a narrow path without falling off. That's it. Fall, and you start again, and it still annoys me that it's harder than it sounds."
+          - voices: [easy]
+            say: "The Swordman test suited me, since it's only walking. Slow and careful along the narrow paths, and nobody's managed to hurry me since."
+          - voices: [direct]
+            say: "One fall on the Swordman test's narrow paths sends you back to the start."
+          - voices: [cold-certain]
+            say: ["The Swordman test is a narrow path over a drop, and I walked it slowly.", "Hurry on it, and you fall and walk the course again from the start."]
+          - voices: [sarcastic]
+            say: ["Oh yes, the fearsome Swordman test, where you walk along a narrow path.", "It's harder than it sounds, mind, and plenty of us fell off."]
+          - voices: [gloomy]
+            say: "The Swordman test was narrow paths over a drop, and I expected to fall."
+          - voices: [cutting]
+            say: "The Swordman test is only a narrow path, and it still sends more candidates back than any monster."
+
+  # classes.md, Merchant: pay 1,000 zeny (or 500 now and 500 later), then deliver a parcel to the town they name
+  # (rA pre-re/jobs/1-1/merchant.txt), sure.
+  - id: lives.merchant.parcel
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.family: { any: [merchant] } }
+    beats:
+      - who: a
+        say:
+          - "The Merchant guild's whole test was delivering one parcel. They charge you a thousand zeny for the privilege, which may have been the real lesson."
+          - voices: [precise]
+            say: "The Merchant test is a fee of a thousand zeny, or five hundred now and five hundred later, and one parcel taken to the town they name. Mine arrived on time."
+          - voices: [teasing]
+            say: "Want to know the Merchant test? You pay the guild a thousand zeny and then carry their parcel for them. That's their first lesson in business, right?"
+          - voices: [easy]
+            say: "The Merchant test was a walk with a parcel. No monsters, no quiz, only a thousand zeny and somewhere to be. If every test were like that, I'd have three jobs."
+          - voices: [direct]
+            say: "The Merchant test is one delivery, and the guild charges a thousand zeny."
+          - voices: [mercenary]
+            say: "I'll carry anyone's parcel to any town for half what the Merchant guild charged me."
+          - voices: [sarcastic]
+            say: ["The Merchant test is paying a thousand zeny to carry someone else's parcel. Shrewd, aren't we?", "It's still the easiest job test there is."]
+          - voices: [gloomy]
+            say: "The Merchant test was one parcel, and somehow even that felt like too much."
+          - voices: [cutting]
+            say: "Merchants pay a thousand zeny to deliver the guild's own parcel, and call it their first bargain."
+          - voices: [arrogant]
+            say: "The Merchant test is a parcel and a fee, and some candidates still manage to fail it."
+
+  # classes.md, Alchemist: a maths exam, a brewing lesson with Darwin, then word puzzles and an errand to Juno; bringing
+  # Darwin an Illusion Flower makes you an Alchemist at once, so the puzzles and Juno are skipped
+  # (rA jobs/2-2/alchemist.txt:995-1011), sure.
+  - id: lives.alchemist.flower
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Alchemist, Creator] } }
+    beats:
+      - who: a
+        say:
+          - ["Every Alchemist sat the guild's maths exam, and most of us did the word puzzles after it.", "The lucky ones brought an Illusion Flower and skipped the puzzles, and they never let the rest of us forget it."]
+          - voices: [precise]
+            say: "After the maths exam, an Illusion Flower lets a candidate skip the word puzzles and the errand to Juno. It's the best trade the Alchemist guild offers."
+          - voices: [eager]
+            say: "Did everyone else have to do the word puzzles for the Alchemist test? Someone told me an Illusion Flower lets you skip them! Is that true? Why did nobody say so?"
+          - voices: [shy]
+            say: "The maths exam for the Alchemist test was fine, but the word puzzles... um, nobody had told me an Illusion Flower would have let me skip them."
+          - voices: [gloomy]
+            say: "An Illusion Flower skips the Alchemist test's puzzles, and I only found out afterwards."
+          - voices: [mercenary]
+            say: "I'll tell any future Alchemist how to skip half the test, for a thousand zeny."
+          - voices: [indifferent]
+            say: "I did the puzzles because nobody mentioned the Illusion Flower, and it made no difference after."
+          - voices: [sarcastic]
+            say: ["Maths, brewing and word puzzles, or one Illusion Flower. Such a hard choice.", "If you can find the flower, take it. The puzzles go on forever."]
+          - voices: [cutting]
+            say: "Half the Alchemists who boast about the word puzzles skipped them with an Illusion Flower."
+          - voices: [arrogant]
+            say: "An Illusion Flower is for candidates afraid of the word puzzles, which a competent Alchemist finishes quickly."
+
+  # classes.md, Rogue: Mr. Smith's item set includes 10,000 zeny; the test ends in a maze where blue tiles summon
+  # monsters (rA jobs/2-2/rogue.txt), sure.
+  - id: lives.rogue.blue-tiles
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Rogue, Stalker] } }
+    beats:
+      - who: a
+        say:
+          - "The last part of the Rogue test is a maze where stepping on a blue tile summons monsters. Blue floors have looked suspicious to me ever since."
+          - voices: [teasing]
+            say: "The Rogue test ends in a maze where the blue tiles summon monsters. So if you see a Rogue hopping about in a dungeon, now you know why, right?"
+          - voices: [easy]
+            say: "The Rogue test's maze punishes you for stepping on blue tiles, so the trick is to step on as little as possible. Doing as little as possible happens to be my strength."
+          - voices: [blunt]
+            say: "Blue tiles summon monsters in the Rogue test's maze, and the guild thinks that's funny. It isn't, and I've stopped saying so because they laugh harder."
+          - voices: [direct]
+            say: "In the Rogue test's maze, the blue tiles summon monsters, so step round them."
+          - voices: [mercenary]
+            say: "Any Thief who wants the Rogue maze explained pays me first, then steps where I say."
+          - voices: [sarcastic]
+            say: ["A maze where blue tiles summon monsters. The Rogue guild does love its little jokes.", "Watch the floor in there, that's the whole trick."]
+          - voices: [gloomy]
+            say: "Blue tiles summon monsters in the Rogue maze, and I still check floors for them."
+          - voices: [mean]
+            say: "The Rogue test's maze summons monsters on blue tiles, and most Thieves walk straight onto them."
+          - voices: [cutting]
+            say: "The blue tiles in the Rogue maze are very blue, and candidates still stand on them."
+
+  # classes.md, Monk: recite a passage for Elder Touha, cross an invisible maze, take an oath at St. Capitolina Abbey
+  # (rA jobs/2-2/monk.txt), sure.
+  - id: lives.monk.passage
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Monk, Champion] } }
+    beats:
+      - who: a
+        say:
+          - "Before the abbey lets you fight anything, Elder Touha has you recite a passage word for word. My fists were ready long before my memory was."
+          - voices: [hearty]
+            say: "Reciting for Elder Touha was the hardest part of becoming a Monk! Give me the laps round the track any day. My memory's the weakest muscle I've got!"
+          - voices: [gentle]
+            say: "Elder Touha asked me to recite a passage before the abbey would take me. It still comes back to me before a fight, and it helps, a little."
+          - voices: [blunt]
+            say: "The abbey makes you recite a passage for Elder Touha before you're a Monk. Word for word. People join to hit things, and get handed homework."
+          - voices: [verdict]
+            say: "The abbey asked me to recite a passage and take an oath before it let me fight. ...I was impatient the whole time."
+          - voices: [direct]
+            say: "Monks recite a passage for Elder Touha and take an oath before they fight."
+          - voices: [indifferent]
+            say: "The abbey wanted a recited passage and an oath, so I gave both and went hunting."
+          - voices: [cold-certain]
+            say: ["Elder Touha has every Monk recite the passage word for word, and then take the oath.", "I learned mine in a day, and I still say it before a hard fight."]
+          - voices: [sarcastic]
+            say: ["Nothing prepares you for punching monsters like reciting a passage for Elder Touha.", "He made me say it word for word, and I still know it."]
+          - voices: [mean]
+            say: "The abbey makes you recite a passage word for word, and Elder Touha corrects every mistake."
+
+  # combat.md, Famous cards: Golden Thief Bug (shield) blocks all magic aimed at the wearer, healing and buffs
+  # included (rA item_db), sure.
+  - id: lives.priest.golden-thief-bug
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Priest, High Priest] } }
+    beats:
+      - who: a
+        say:
+          - "Anyone with a Golden Thief Bug card on their shield can't be healed by me. It blocks every spell aimed at them, Heal included, and they do tend to forget that."
+          - voices: [caretaker]
+            say: "If you've got a Golden Thief Bug card on your shield, tell me before we go out, please. It blocks my Heal along with everything else, so you'll need your own potions."
+          - voices: [gentle]
+            say: "Forgive me for asking, but is anyone here using a Golden Thief Bug card? It stops my Heal from reaching you, and the middle of a fight is a bad time to learn that."
+          - voices: [vain]
+            say: "The Golden Thief Bug card blocks my Heal. MY Heal! Someone finally gets the rarest card there is, and the first thing it does is ignore me."
+          - voices: [precise]
+            say: "A Golden Thief Bug card blocks all magic aimed at its wearer, and that includes Heal and Blessing. A Priest is no use to that person, so they carry potions."
+          - voices: [direct]
+            say: "A Golden Thief Bug card blocks Heal, so bring potions if you wear one."
+          - voices: [gloomy]
+            say: "A Golden Thief Bug card blocks my Heal, and its owner blames the Priest anyway."
+          - voices: [mercenary]
+            say: "I charge for Heals, so with a Golden Thief Bug card, don't pay me for one."
+          - voices: [polite-contempt]
+            say: ["A Golden Thief Bug card does block every spell, my dear, Heal included.", "Its owners do tend to discover that at the least convenient moment, I find."]
+          - voices: [cutting]
+            say: "A Golden Thief Bug card stops every spell, and its owners still stand waiting for a Heal."
+          - voices: [arrogant]
+            say: "A Golden Thief Bug card blocks Heal, so its owner should carry potions and stand behind."
+
+  # combat.md, Famous cards: Mistress (headgear): skills need no gemstones, +25% SP cost (rA item_db), sure.
+  - id: lives.caster.mistress-card
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Wizard, High Wizard, Sage, Professor, Priest, High Priest] } }
+    beats:
+      - who: a
+        say:
+          - "If a Mistress card ever drops for me, that's the end of buying gemstones. Skills cost more SP with it, which seems a fair price for never counting them again."
+          - voices: [precise]
+            say: "A Mistress card removes the gemstone cost from every skill and adds a quarter to the SP cost. For what my casting eats in a week, that trade is easily worth it."
+          - voices: [eager]
+            say: "Has anyone here actually seen a Mistress card? Skills stop needing gemstones with one! Imagine never running out halfway through a hunt again!"
+          - voices: [easy]
+            say: "A Mistress card means never shopping for gemstones again, which is the main appeal. The SP cost goes up, but sitting down to get SP back is no hardship for me."
+          - voices: [gloomy]
+            say: "A Mistress card would end my gemstone bills, and it will never drop for me."
+          - voices: [mercenary]
+            say: "If a Mistress card drops for me, I'll sell it, since it's worth more than gemstones."
+          - voices: [indifferent]
+            say: "Gemstones are cheap enough that I've never bothered hunting for a Mistress card."
+          - voices: [cold-certain]
+            say: ["A Mistress card ends the need for gemstones, but its extra SP cost is real.", "Until one drops, I buy twenty Blue Gemstones before every hunt."]
+          - voices: [arrogant]
+            say: "A Mistress card raises every SP cost, so it suits casters who can manage their SP."
+
+  # combat.md, Elements: a frozen target becomes Water 1, and Wind does 175% to Water 1 (rA status.cpp, attr_fix),
+  # sure. A Wizard's build has Storm Gust and Jupitel Thunder.
+  - id: lives.wizard.frozen-wind
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Wizard, High Wizard] } }
+    beats:
+      - who: a
+        say:
+          - "Anything Storm Gust freezes counts as Water while it's frozen, so Wind hits it far harder. That's why Jupitel Thunder comes straight after, if there's SP left."
+          - voices: [precise]
+            say: "A frozen monster counts as Water, and Wind does about three quarters more to Water. So after Storm Gust freezes a room, Jupitel Thunder goes on what's still standing."
+          - voices: [proud]
+            say: "Storm Gust and then Jupitel Thunder, in that order, because a frozen monster takes Wind far harder. Nobody had to teach me that twice."
+          - voices: [vain]
+            say: "Freeze them with Storm Gust, then hit them with Jupitel Thunder while they're still frozen. It's beautiful, and half the party is looking at the loot when it happens!"
+          - voices: [direct]
+            say: "Frozen monsters take more from Wind, so I cast Storm Gust, then Jupitel Thunder."
+          - voices: [cold-certain]
+            say: ["A frozen monster counts as Water, so Wind does far more to it.", "I cast Storm Gust first, and Jupitel Thunder on what is still standing."]
+          - voices: [gloomy]
+            say: "Frozen monsters take Wind harder, but mine thaw just before the Jupitel Thunder lands."
+          - voices: [arrogant]
+            say: "Frozen monsters take Wind far harder, so a second Storm Gust on a frozen room is wasted."
+          - voices: [cutting]
+            say: "The Wizards who freeze a room and then cast Fire Bolt at it have forgotten their elements."
+
+  # combat.md, Potions: a Berserk Potion may be drunk by Mages and Wizards (and others) but not by Sages
+  # (rA item_db), sure.
+  - id: lives.sage.berserk-potion
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Sage, Professor] } }
+    beats:
+      - who: a
+        say:
+          - "Wizards can drink Berserk Potions and Sages can't. We start out as the same Mages, so somewhere along the way somebody decided we couldn't be trusted with them."
+          - voices: [precise]
+            say: "Berserk Potions are open to Mages and Wizards and closed to Sages. A Mage who means to drink them later should think about that before choosing the academy."
+          - voices: [teasing]
+            say: "Here's one for the Wizards: you can drink Berserk Potions and Sages can't. So who's the scholar and who's the berserker, hm?"
+          - voices: [proud]
+            say: "A Sage is not permitted Berserk Potions, and I have never felt the lack. Free Cast does more for me than any bottle would."
+          - voices: [indifferent]
+            say: "Sages can't drink Berserk Potions, which suits me, since I wasn't going to buy them."
+          - voices: [sarcastic]
+            say: ["No Berserk Potions for Sages. How will we manage without swinging our books faster?", "Free Cast matters far more to a Sage than attack speed anyway."]
+          - voices: [cutting]
+            say: "Wizards may drink Berserk Potions and Sages may not, which is the one thing Wizards boast about."
+          - voices: [arrogant]
+            say: "A Sage has no use for Berserk Potions, since a Sage should never need to swing faster."
+
+  # Heal damages Undead-element monsters (combat.md, Elements: "a Priest's Heal hurts them"; the fact audit, heal.cpp),
+  # sure.
+  - id: lives.priest.heal-undead
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Priest, High Priest] } }
+    beats:
+      - who: a
+        say:
+          - "Against the undead, my Heal is one of the better attacks in the party. It feels wrong, healing something until it falls over, and it works anyway."
+          - voices: [ominous]
+            say: "Heal hurts the undead, you know! There's nothing nicer than healing something to death. I do it as gently as I'd heal any of you."
+          - voices: [gentle]
+            say: "It still unsettles me that Heal harms the undead. The same spell that mends a friend puts them down, and I say a small sorry each time."
+          - voices: [vain]
+            say: "Against the undead, my Heal out-damages half the fighters in the party. Nobody mentions that when they call Priests helpless!"
+          - voices: [direct]
+            say: "Heal damages undead monsters, so against them even a Priest can attack."
+          - voices: [cold-certain]
+            say: ["Heal harms the undead, so in a crypt a Priest does damage too.", "I heal the party first, and turn it on the Zombies when there is SP left."]
+          - voices: [indifferent]
+            say: "Heal hurts undead things, so against them I use it as an attack."
+          - voices: [polite-contempt]
+            say: ["Heal does harm the undead, my dear, which lets a Priest out-damage certain fighters.", "One tries very hard not to mention it in front of the Knights."]
+          - voices: [cutting]
+            say: "A Priest's Heal does more to a Zombie than some Knights manage with a sword."
+
+  # Meltdown (WS_MELTDOWN), which the install and rAthena's description call Shattering Strike: is in every Whitesmith
+  # bot's build (server/bots/builds.mjs:873, `skills.meltdown`), and the bot casts it when a fight is tough or holds
+  # several monsters (server/bots/combat.mjs:1039). For a time each hit may break the target's weapon or armour (rA
+  # pre-re skill_db WS_MELTDOWN; the fact audit), likely as to how much. No bot Whitesmith has Cart Termination; the
+  # first draft's Cart Termination card is kept in the drafts, retired. The lines use the install's name.
+  - id: lives.whitesmith.shattering-strike
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Whitesmith] } }
+    beats:
+      - who: a
+        say:
+          - "When a fight turns hard, Shattering Strike comes out first. For a while after, every hit I land has a chance to crack whatever the monster fights with or wears."
+          - voices: [hearty]
+            say: "Shattering Strike's my favourite! Once it's up, any swing might crack the monster's armor, and I cast it the moment a fight gets big!"
+          - voices: [blunt]
+            say: "I don't waste Shattering Strike on small things. It comes out when there's a crowd, and then every hit has a real shot at breaking something. Bosses shrug it off."
+          - voices: [precise]
+            say: "While Shattering Strike is up, each hit has about one chance in ten to break the monster's weapon and one in fourteen for its armor. Bosses shrug it off."
+          - voices: [direct]
+            say: "I cast Shattering Strike on crowds and big monsters, so hits can break gear."
+          - voices: [mercenary]
+            say: "Shattering Strike costs SP on every cast, so I save it for fights that pay."
+          - voices: [gloomy]
+            say: "Shattering Strike might break a monster's armor, but mine never seems to crack anything."
+          - voices: [cold-certain]
+            say: ["When the fight is hard, I cast Shattering Strike before anything else.", "Each hit after that may break its weapon or armor, so I keep swinging."]
+          - voices: [arrogant]
+            say: "Shattering Strike belongs in large fights, and a Whitesmith who casts it on a Poring wastes SP."
+
+  # An Alchemist's Acid Terror uses one Acid Bottle (item 7136) each cast (rA skill_db AM_ACIDTERROR ItemCost, checked by
+  # the fact audit), sure; the card plays only when the bot carries them.
+  - id: lives.alchemist.acid-bottles
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Alchemist, Creator] }, speaker.carries: { all: [7136] } }
+    beats:
+      - who: a
+        say:
+          - ["Every Acid Terror uses up an {item:7136}, so I set out with a full bag of them.", "Counting what's left is how I know when to leave."]
+          - voices: [precise]
+            say: ["One {item:7136} per Acid Terror, with no exceptions.", "The count in my bag is the number of hard hits left in the hunt, and I plan around it."]
+          - voices: [ominous]
+            say: "My bag's full of {item:7136}s, so do mind your step around me! They're only for the monsters, I promise."
+          - voices: [shy]
+            say: "Sorry about the clinking, that's my {item:7136}s. Acid Terror needs one for each cast, so, um, there are rather a lot of them."
+          - voices: [direct]
+            say: "Acid Terror uses one {item:7136} each cast, so I carry plenty."
+          - voices: [mercenary]
+            say: "Each Acid Terror costs me an {item:7136}, so parties wanting it thrown pay for bottles."
+          - voices: [gloomy]
+            say: "Acid Terror takes an {item:7136} each cast, and they run out before the monsters do."
+          - voices: [indifferent]
+            say: "Acid Terror needs an {item:7136} every cast, so I buy more when I run low."
+
+  # combat.md, HP, SP and weight: at 50% weight natural HP and SP recovery stop; at 90% no attacks or skills
+  # (rA player.conf), sure.
+  - id: lives.rules.weight
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    beats:
+      - who: a
+        say:
+          - ["Past ninety percent weight you can't attack or use a single skill, and the middle of a fight is a bad place to find that out.", "Half full is bad enough, since that's when HP and SP stop coming back by themselves."]
+          - voices: [precise]
+            say: "The two weights to know are half and ninety percent. At half, HP and SP stop coming back unaided, and at ninety, attacks and skills stop altogether."
+          - voices: [blunt]
+            say: "Carry too much and you can't even swing. Ninety percent, that's the line. People stuff their bags with loot and then stand in a fight doing nothing."
+          - voices: [caretaker]
+            say: "Anyone heading out, check your weight first, please. Over half and nothing comes back while you rest, and over ninety percent you can't fight at all."
+          - voices: [hearty]
+            say: "Good thing I'm strong, because past ninety percent weight nobody can swing at all! More strength means a bigger bag, and a bigger bag means more food."
+          - voices: [direct]
+            say: "Over ninety percent weight, you can't attack, so I sell my loot first."
+          - voices: [cold-certain]
+            say: ["At ninety percent weight, no attack or skill will work.", "I sell my loot at half, so it never gets that far."]
+          - voices: [gloomy]
+            say: "Over half weight, nothing comes back when I rest, and mine is always over half."
+          - voices: [mercenary]
+            say: "Past ninety percent weight you can't fight, so I sell loot before it gets me killed."
+          - voices: [mean]
+            say: "Past ninety percent weight you can't swing, which greedy hunters learn in the middle of fights."
+          - voices: [cutting]
+            say: "A bag past ninety percent is why so many hunters stand in a fight without swinging."
+          - voices: [arrogant]
+            say: "Above ninety percent weight, nobody can attack, and a hunter who forgets that deserves the walk back."
+
+  # combat.md, MVPs: MVPs are free for all and hitting one is no kill steal; the prize goes to the most damage; a
+  # mini-boss someone is fighting is left to them by good manners (IWC MVP, Boss_Protocol), likely. Said as a custom.
+  - id: lives.rules.mvp-manners
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    beats:
+      - who: a
+        say:
+          - ["An MVP belongs to nobody until it's dead, so joining in on one isn't stealing, whatever the first party there says.", "An Angeling somebody's already fighting is different, and best left alone."]
+          - voices: [courteous]
+            say: "By custom an MVP is open to everyone, and I would not call it theft to join the fight. A smaller boss someone is already fighting is another matter, and I leave those be."
+          - voices: [blunt]
+            say: "Nobody owns an MVP. Whoever's there can hit it, and whoever whines about that should hit harder. Leave people's Angelings alone, though, that's just rude."
+          - voices: [teasing]
+            say: "Everyone agrees MVPs are free for all, right up until someone else shows up at theirs. Funny how that works, isn't it?"
+          - voices: [direct]
+            say: "MVPs are free for all, but smaller bosses belong to whoever's already fighting them."
+          - voices: [cold-certain]
+            say: ["An MVP's prize goes to whoever does the most damage, so I join without asking.", "An Angeling someone is already fighting, I leave alone."]
+          - voices: [gloomy]
+            say: "MVPs are free for all, and someone stronger turns up at every one I find."
+          - voices: [mercenary]
+            say: "The MVP prize follows damage, so I'll join any MVP party that pays for my potions."
+          - voices: [mean]
+            say: "MVPs are free for all, and anyone who cries about that should do more damage."
+          - voices: [cutting]
+            say: "MVPs are free for all, say the same people who shout thief when a second party arrives."
+          - voices: [arrogant]
+            say: "An MVP is free for all, so parties claiming one by arriving first misread the custom."
+
+  # combat.md, Elements: Neutral attacks do 25% to Ghost 1-2 and nothing to Ghost 3-4 (rA attr_fix), sure. So the lines
+  # say a plain weapon barely hurts a ghost, and nothing at all against the strong ones.
+  - id: lives.rules.ghosts
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.family: { any: [swordman, thief, merchant, archer] } }
+    beats:
+      - who: a
+        say:
+          - "A plain weapon barely scratches a ghost, and against the strong ones it does nothing at all. Ghosts need an element on the weapon, or a Mage standing behind you."
+          - voices: [hearty]
+            say: "Swing a plain weapon at a ghost and it hardly notices, however strong you are! So ghosts get left to the Mages, and I carry their bags."
+          - voices: [blunt]
+            say: "Plain weapons do next to nothing to ghosts. However hard anyone hits, a ghost just floats there until someone with a spell shows up."
+          - voices: [proud]
+            say: "My weapon cannot touch a ghost without an element on it, and I will not pretend otherwise. For ghosts I bring a Mage, and I see to everything else myself."
+          - voices: [direct]
+            say: "Plain weapons barely hurt ghosts, so I bring an element or a Mage."
+          - voices: [cold-certain]
+            say: ["A plain weapon barely hurts a ghost, and the strong ones not at all.", "I bring an elemental weapon into ghost dungeons, or I hunt somewhere else."]
+          - voices: [gloomy]
+            say: "Plain weapons barely touch ghosts, and every dungeon I like is full of them."
+          - voices: [mean]
+            say: "Swinging a plain sword at a ghost does almost nothing, and it's funny watching people try."
+          - voices: [cutting]
+            say: "Plenty of Knights have swung at a ghost for a full minute before asking why."
+          - voices: [arrogant]
+            say: "A neutral weapon barely hurts a ghost, which every fighter should know before entering a ghost dungeon."
+
+  # combat.md, Pets: a pet's intimacy drops when its owner dies (rA pet_db IntimacyOwnerDie), and its bonus comes only
+  # once it is Loyal, sure.
+  - id: lives.rules.pet-and-death
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    beats:
+      - who: a
+        say:
+          - "A pet likes you a little less each time you die, did you know? It's the best reason to hunt carefully I've heard, and also the best reason not to get a pet."
+          - voices: [caretaker]
+            say: "If you keep a pet, mind how you hunt. It grows less fond of you each time you die, and it only gives its bonus once it's truly loyal, so look after yourself for its sake."
+          - voices: [teasing]
+            say: "Pets like their owners less each time the owner dies. So half the Knights around must own pets that can't stand them, right?"
+          - voices: [precise]
+            say: "A pet's affection drops each time its owner dies, and the bonus only comes once it is Loyal. A careless hunter with a pet is paying for nothing."
+          - voices: [eager]
+            say: "Is it true a pet likes you less each time you die? That's so sad! Does it remember? Can you make it up to it with food afterwards?"
+          - voices: [direct]
+            say: "A pet's affection drops when its owner dies, so hunt carefully with one."
+          - voices: [gloomy]
+            say: "A pet likes you less each time you die, and mine would have left already."
+          - voices: [indifferent]
+            say: "Pets lose affection when their owner dies, which is one more reason I don't keep one."
+          - voices: [mean]
+            say: "Pets like their owners less with every death, so plenty of pets must be miserable."
+          - voices: [cutting]
+            say: "A pet loses affection each time its owner dies, so some people's Porings must barely know them."
+
+  # Scenario S-01: Kyrie Eleison and Assumptio cannot be on one target; whichever is cast last stays (rA status.yml,
+  # status.cpp; K-1), sure. Assumptio is a High Priest skill (K-3), sure. A Priest's build has Kyrie Eleison.
+  - id: lives.priest.kyrie-assumptio
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Priest, High Priest] } }
+    beats:
+      - who: a
+        say:
+          - "If you're already under a High Priest's Assumptio, tell me before I cast Kyrie Eleison on you. The two can't sit on one person, and mine would knock theirs off."
+          - voices: [gentle]
+            say: "Please say so if someone has given you Assumptio already. My Kyrie Eleison would take its place, and undoing another Priest's kindness by accident would feel awful."
+          - voices: [caretaker]
+            say: "Before I put Kyrie Eleison on anyone, tell me if you've got Assumptio from a High Priest. Only one of them stays, and you're safer keeping the one you've got."
+          - voices: [shy]
+            say: "Um, if a High Priest has put Assumptio on you, could you tell me first? My Kyrie would push it off, and then there'd be an apology to make."
+          - voices: [precise]
+            say: "Kyrie Eleison and Assumptio never stay on the same person. Whichever goes on last wins, so tell me what you're wearing before I cast."
+          - voices: [direct]
+            say: "Kyrie and Assumptio can't both be on you, so tell me first."
+          - voices: [cold-certain]
+            say: ["Kyrie and Assumptio do not stay on one person, and the last cast wins.", "So I ask before I cast Kyrie on anyone."]
+          - voices: [gloomy]
+            say: "My Kyrie will knock someone's Assumptio off sooner or later, and then I'll apologise."
+          - voices: [mercenary]
+            say: "Kyrie replaces Assumptio, so tell me what you're wearing before you pay for a cast."
+          - voices: [polite-contempt]
+            say: ["Kyrie Eleison does remove any Assumptio already present, I'm afraid.", "So do tell me what you are wearing, before I cast and we both regret it."]
+          - voices: [arrogant]
+            say: "Kyrie removes Assumptio, so a Priest who casts without asking first undoes another's work."
+
+  # S-04: Pneuma blocks ranged physical attacks, Safety Wall melee ones; neither goes down where the other already
+  # covers (K-10), sure. A Priest's build has both.
+  - id: lives.priest.pneuma-wall
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Priest, High Priest] } }
+    beats:
+      - who: a
+        say:
+          - "Pneuma stops arrows and Safety Wall stops swords, and neither will go down where the other already is. So every room is a guess at what it's going to throw."
+          - voices: [precise]
+            say: "Pneuma covers a three by three square against arrows, and Safety Wall one cell against melee. They refuse to overlap, so the choice depends on what's shooting."
+          - voices: [blunt]
+            say: "Pneuma for archers, Safety Wall for everything else. Pick one before the fight, because once one's down the other won't go on top of it."
+          - voices: [teasing]
+            say: "Pneuma or Safety Wall? They won't share a spot, so every room is a guessing game. Want to bet which one gets picked wrong first?"
+          - voices: [direct]
+            say: "Pneuma stops arrows and Safety Wall stops swords, and they can't overlap."
+          - voices: [cold-certain]
+            say: ["Pneuma for arrows, Safety Wall for blades, and they will not share a cell.", "I look at what the room holds before I cast either."]
+          - voices: [gloomy]
+            say: "Whichever one I cast, the room will turn out to need the other."
+          - voices: [arrogant]
+            say: "Pneuma stops arrows and Safety Wall stops blades, yet many Priests still lay the wrong one."
+
+  # S-13: Byalan's attacking monsters are all Water element (K-123, corrected; the Black Mushrooms are Earth), and Wind
+  # beats Water (combat.md, Elements), sure. Wizards and Sages have all three bolts.
+  - id: lives.mage.byalan-bolts
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Wizard, High Wizard, Sage, Professor] } }
+    beats:
+      - who: a
+        say:
+          - "Down in the tunnel under Byalan, everything that fights back is a Water monster. Cold Bolt barely tickles them, so it's Lightning Bolt the whole way down."
+          - voices: [precise]
+            say: "Every attacking monster in the Byalan tunnel is Water, so Lightning Bolt does the most and Cold Bolt next to nothing. The mushrooms there are the exception."
+          - voices: [eager]
+            say: "Did you know everything down in the Byalan tunnel is Water? So Lightning Bolt hits them really hard! Most new Mages waste a lot of Cold Bolts before they notice."
+          - voices: [teasing]
+            say: "Casting Cold Bolt at a monster made of seawater. Every new Mage at Byalan does it once, right? It's Lightning Bolt you want down there."
+          - voices: [direct]
+            say: "Under Byalan, use Lightning Bolt, because everything down there is Water."
+          - voices: [cold-certain]
+            say: ["Under Byalan, every monster that fights back is Water.", "I cast Lightning Bolt the whole way down, and nothing else."]
+          - voices: [sarcastic]
+            say: ["Cold Bolt on Water monsters at Byalan. A bold plan, if you enjoy wasting SP.", "Lightning Bolt is the one that works down there."]
+          - voices: [cutting]
+            say: "Mages cast Cold Bolt at the Byalan monsters for a week before trying Lightning."
+          - voices: [arrogant]
+            say: "Byalan's monsters are all Water, so a Mage casting anything but Lightning Bolt there never studied."
+
+  # S-16: Storm Gust tries to freeze on every third hit; bosses and the undead are never frozen, so they take every
+  # hit (K-22), sure.
+  - id: lives.wizard.storm-gust-undead
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Wizard, High Wizard] } }
+    beats:
+      - who: a
+        say:
+          - "A frozen monster stops taking Storm Gust's hits, so the undead get the worst of it. They never freeze, so they soak up every hit until it ends."
+          - voices: [ominous]
+            say: "My favourite thing to Storm Gust is anything undead! It never freezes, so it takes every single hit, all the way to the end."
+          - voices: [precise]
+            say: "Storm Gust freezes on every third hit or so, and a frozen target takes no more of it. Undead and bosses never freeze, so they take the whole spell."
+          - voices: [proud]
+            say: "Storm Gust is at its best on the undead. They cannot freeze, so not one hit is wasted, and my targets are chosen with that in mind."
+          - voices: [direct]
+            say: "Undead and bosses never freeze, so Storm Gust hits them the whole time."
+          - voices: [cold-certain]
+            say: ["The undead never freeze, so they take every hit of Storm Gust.", "I cast it on the Zombies first and save my bolts for the rest."]
+          - voices: [arrogant]
+            say: "Storm Gust is wasted on what freezes, so a sensible Wizard casts it on the undead."
+
+  # S-27: Provoke has no effect on Undead-element monsters or bosses, and is a success roll (K-31), sure. Every
+  # swordman build has Provoke.
+  - id: lives.swordman.provoke-undead
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Knight, Lord Knight, Crusader, Paladin] } }
+    beats:
+      - who: a
+        say:
+          - "Provoke does nothing at all to the undead, or to a boss, so in a room of Zombies they walk straight past me to the Priest."
+          - voices: [blunt]
+            say: "Provoke won't touch anything undead, and it won't touch a boss. So when the Zombies walk past me to the Priest, it's not because nobody tried."
+          - voices: [hearty]
+            say: "Provoke works on nearly everything! It does nothing to Zombies or bosses, though. They just wander off, like they didn't hear a word!"
+          - voices: [courteous]
+            say: "Provoke has no effect on the undead or on bosses, I'm afraid. In those rooms I keep close to the Priest, since they cannot be pulled away."
+          - voices: [direct]
+            say: "Provoke doesn't work on undead or bosses, so plan for that."
+          - voices: [cold-certain]
+            say: ["Provoke does nothing to the undead or to bosses.", "In those rooms, I stand beside the Priest and take what comes."]
+          - voices: [gloomy]
+            say: "Provoke doesn't work on the undead, so they go straight for the Priest instead."
+          - voices: [mean]
+            say: "Provoke doesn't work on Zombies, so they walk past me, and that's the Priest's problem."
+
+  # S-52: the first Call Homunculus uses an Embryo and the kind is random among four (K-67), sure; its parts cost
+  # 60,000, 20,000 and 5,000 zeny (K-68), sure. An Alchemist's build has Call Homunculus.
+  - id: lives.alchemist.embryo
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Alchemist, Creator] } }
+    beats:
+      - who: a
+        say:
+          - "Nobody chooses their homunculus, you know. The Embryo decides which of the four comes out, and then it's yours to feed whether you wanted that one or not."
+          - voices: [shy]
+            say: "People ask why this homunculus got picked. Nobody picks! The Embryo decides. Mine is lovely anyway, so, um, please don't tell it there were others."
+          - voices: [eager]
+            say: "The Embryo picks which homunculus you get, isn't that wild? Four kinds, and you don't know until it's out! Did any Alchemist here get the one they hoped for?"
+          - voices: [precise]
+            say: "The first Call Homunculus spends the Embryo and picks one of four kinds at random. Each eats something different, so a new Alchemist should check before shopping."
+          - voices: [direct]
+            say: "The Embryo picks your homunculus, and you don't get a say."
+          - voices: [indifferent]
+            say: "The Embryo chose my homunculus, and it fights, which is enough for me."
+          - voices: [gloomy]
+            say: "The Embryo decides which homunculus you get, and nobody gets the one they wanted."
+          - voices: [mercenary]
+            say: "An Embryo costs over eighty thousand zeny in parts, and then it picks for you."
+
+  # S-59: bosses and Insect- and Demon-race monsters see through Hiding and Cloaking (K-71; the fact audit counts most
+  # insects and demons as detectors), sure.
+  - id: lives.thief.insects
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Assassin, Assassin Cross, Stalker] } }
+    beats:
+      - who: a
+        say:
+          - "Insects and demons can see straight through hiding, and bosses too. A beetle walking straight up to a hiding Thief is how most of us find out."
+          - voices: [teasing]
+            say: "Want to know what hiding never tells you? Insects can see you anyway, and every bug in the dungeon will stare right at you."
+          - voices: [blunt]
+            say: "Hiding is useless against insects and demons. They walk right up to you, and I've stopped being surprised by it."
+          - voices: [verdict]
+            say: "...Insects see through it, and demons too. Find another way past them."
+          - voices: [direct]
+            say: "Insects and demons see hidden people, so don't hide from them."
+          - voices: [cold-certain]
+            say: ["Insects, demons and bosses see through hiding.", "Past them I walk in the open and fight, since hiding there only wastes SP."]
+          - voices: [gloomy]
+            say: "Insects can see me when I'm hidden, and they always seem to find me first."
+          - voices: [cutting]
+            say: "Cloaking past an insect works right up until it turns round and walks straight at you."
+
+  # S-95: Porings pick up items lying on the ground (K-116), sure; the field south of Prontera has 70 of them (K-115).
+  - id: lives.rules.porings
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    beats:
+      - who: a
+        say:
+          - "A Poring will pick up anything you leave on the ground, did you know? Drop something to make room in your bag, and one bounces over and swallows it."
+          - voices: [teasing]
+            say: "Porings pick up whatever's lying around. So every Poring south of Prontera is carrying some poor Novice's potions. Think about that next time you hit one."
+          - voices: [hearty]
+            say: "Porings eat anything you drop! Leave a potion on the grass and one hops right over. Good taste, those little things!"
+          - voices: [easy]
+            say: "If you drop something, don't bother bending down for it. A Poring will pick it up, and you can just hit the Poring later."
+          - voices: [direct]
+            say: "Porings pick up whatever you drop, so kill them to get it back."
+          - voices: [gloomy]
+            say: "Drop anything near a Poring and it's gone, which happens to me every time."
+          - voices: [sarcastic]
+            say: ["Porings collect whatever you drop. Such helpful little creatures.", "Kill the Poring and you get it back, at least."]
+          - voices: [mean]
+            say: "Porings eat whatever you drop, so hit them and stop leaving things lying about."
+
+  # S-96: cards drop at 0.01% at the usual rates (combat.md, Cards), sure; LUK does not raise drop rates (combat.md,
+  # Stats; the fact audit, drops_by_luk 0), sure. The rate is the host's setting, so the lines say "about".
+  - id: lives.rules.card-odds
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    beats:
+      - who: a
+        say:
+          - ["At the usual rates a card drops about one time in ten thousand kills, whatever you're hunting.", "People wear luck gear for it anyway. As far as anyone can tell, luck has nothing to do with it."]
+          - voices: [precise]
+            say: "One card in about ten thousand kills, and luck has never been shown to move that. A hunter who wants a card should count kills, not trinkets."
+          - voices: [eager]
+            say: "Ten thousand kills for one card! Is that true? Does luck help at all? Somebody said it doesn't, but this lucky hat is staying on, just in case."
+          - voices: [teasing]
+            say: "About one card in ten thousand kills. So whoever claims they got theirs on the third try is either lying or owes us all a meal, right?"
+          - voices: [direct]
+            say: "A card is about one in ten thousand, and luck doesn't change that."
+          - voices: [gloomy]
+            say: "Cards drop about one in ten thousand, and I'm never the one they drop for."
+          - voices: [mercenary]
+            say: "I sell every card I find, since at those odds it fetches its price."
+          - voices: [cutting]
+            say: "One card in ten thousand kills, and people still blame their luck stat."
+          - voices: [indifferent]
+            say: "Cards are about one in ten thousand, so I hunt until it drops."
+
+  # S-106: Shining Plants take 1 damage per hit and drop Yggdrasil Berries at 0.5% at the usual rates (K-131), sure; a
+  # Berry restores HP and SP fully (combat.md, Potions).
+  - id: lives.rules.shining-plant
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    beats:
+      - who: a
+        say:
+          - "Walking past a Shining Plant is impossible for me. It takes one damage a hit however hard you swing, and once in a long while it drops a Yggdrasil Berry."
+          - voices: [easy]
+            say: "Tapping a Shining Plant is my favourite kind of hunting. It can't fight back, it takes ages, and there's a tiny chance of a Yggdrasil Berry at the end."
+          - voices: [eager]
+            say: "Shining Plants take twenty hits or more! Do they really drop Yggdrasil Berries? Has anyone here actually got one?"
+          - voices: [precise]
+            say: "A Shining Plant takes one damage per hit and, at the usual rates, drops a Yggdrasil Berry half a percent of the time. That's about two hundred plants for one Berry."
+          - voices: [direct]
+            say: "Shining Plants drop Yggdrasil Berries, rarely, so I hit every one I see."
+          - voices: [gloomy]
+            say: "Every Shining Plant takes forever and drops nothing, and I still hit every one."
+          - voices: [mercenary]
+            say: "A Yggdrasil Berry sells well, so every Shining Plant I pass gets my time."
+          - voices: [sarcastic]
+            say: ["Nothing like an hour hitting a plant for one damage at a time.", "Still, a Yggdrasil Berry is worth the boredom."]
+
+  # S-100: Old Blue Boxes come from Nine Tails, Mimics and Requiems, and no shop sells one (K-125), sure; a Dead Branch is
+  # the likeliest single thing in one, about one in sixteen (rA item_group_db BLUEBOX; the fact audit), sure. The bot
+  # carries an Old Blue Box (603).
+  - id: lives.rules.old-blue-box
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.carries: { all: [603] } }
+    beats:
+      - who: a
+        say:
+          - "There's an {item:603} in my bag, saved for the right moment. What the right moment is, nobody knows, but it isn't now."
+          - voices: [teasing]
+            say: "Got an {item:603} here. The likeliest thing in it is a Dead Branch, so it stays shut and gets to be something wonderful. Fair?"
+          - voices: [eager]
+            say: "Look, an {item:603}! What do you think is in it? Should it be opened now, or should it wait? Somebody decide for me!"
+          - voices: [easy]
+            say: "This {item:603} has been in my bag for ages. Opening it means dealing with whatever comes out, so it can stay shut a while longer."
+          - voices: [gloomy]
+            say: "My {item:603} will turn out to be a Dead Branch, I just know it."
+          - voices: [mercenary]
+            say: "An {item:603} sells for more shut than most of what's inside, so I'm selling mine."
+          - voices: [direct]
+            say: "I'll open my {item:603} once I've sorted my storage."
+          - voices: [indifferent]
+            say: "There's an {item:603} in my bag, and I'll open it when I remember."
+
+  # war.md section 2: almost no skill hits the Emperium; rAthena lets Triple Attack and Gravitation Field through
+  # (skill_db TargetEmperium), and the last hit takes the castle, sure. High Wizard bots have Gravitation Field.
+  - id: lives.siege.emperium-hits
+    tier: contextual
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      siege.today: true
+    beats:
+      - who: a
+        say:
+          - "Almost no skill touches the Emperium, so it comes down to plain hits, and the very last one takes the castle. Speed matters more in that room than power."
+          - voices: [teasing]
+            say: "All those Wizards, and the Emperium ignores nearly every spell but a High Wizard's Gravitation Field. So it's mostly the fastest swinger who wins, right?"
+          - voices: [precise]
+            say: "The Emperium ignores nearly every skill, Gravitation Field and Triple Attack being the exceptions, so ordinary attacks break it, and the final hit decides the castle."
+          - voices: [direct]
+            say: "Plain hits break the Emperium, since almost no skill touches it."
+          - voices: [cold-certain]
+            say: ["Almost no skill touches the Emperium, so plain hits break it.", "The guild whose fighter lands the last hit takes the castle."]
+          - voices: [sarcastic]
+            say: ["The great War of Emperium, decided mostly by who hits a crystal fastest.", "Bring someone with quick hands, because spells barely touch it."]
+          - voices: [arrogant]
+            say: "Almost nothing but plain hits touches the Emperium, so a guild needs fast hands more than spells."
+
+  # S-109: Assumptio cannot be cast inside a siege castle; one cast before entering keeps working (K-4; war.md 6), sure.
+  - id: lives.siege.assumptio-outside
+    tier: contextual
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [High Priest] } }
+    needs:
+      siege.today: true
+    beats:
+      - who: a
+        say:
+          - "Anyone going into the castles, come to me for Assumptio before you step inside. It can't be cast once you're in, but one put on outside keeps working."
+          - voices: [caretaker]
+            say: "Siege today, so everyone who's going, line up for Assumptio before you go in. It can't be cast inside the castle, and nobody walks in without it."
+          - voices: [devoted]
+            say: "If you are going into a castle today, let me cast Assumptio on you first. It cannot be cast inside, so I will do it here."
+          - voices: [direct]
+            say: "Assumptio can't be cast inside a castle, so get it from me first."
+          - voices: [cold-certain]
+            say: ["Assumptio cannot be cast inside the castle.", "I cast it on everyone going in, here, before the doors."]
+          - voices: [mercenary]
+            say: "I'll cast Assumptio out here before the castle for five hundred zeny a head."
+          - voices: [polite-contempt]
+            say: ["Assumptio cannot be cast inside a castle, so do come to me first.", "It is remarkable how many people remember that only once they are through the door."]
+
+  # S-110: knockback does nothing in castles (world/war.md sections 6 and 8; the fact audit, unit.cpp), sure. A Knight's
+  # build has Bowling Bash.
+  - id: lives.siege.no-knockback
+    tier: contextual
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Knight, Lord Knight] } }
+    needs:
+      siege.today: true
+    beats:
+      - who: a
+        say:
+          - "Bowling Bash doesn't push anyone inside a castle, so the siege is the one fight where it's only a big swing. Remembering that is the hard part."
+          - voices: [blunt]
+            say: "Nothing gets knocked back in a castle, so Bowling Bash is just a hit there. Don't stand behind the enemy waiting for them to fly."
+          - voices: [proud]
+            say: "In a castle my Bowling Bash moves nobody, and I fight accordingly. A Knight who relies on knockback there will be disappointed."
+          - voices: [direct]
+            say: "Nothing gets knocked back in a castle, so Bowling Bash is just damage."
+          - voices: [cold-certain]
+            say: ["Inside a castle, knockback does nothing at all.", "So at the siege I use Bowling Bash for its damage alone."]
+          - voices: [gloomy]
+            say: "Bowling Bash pushes nobody in a castle, and I'll forget that halfway through anyway."
+
+  # S-113: when an Emperium breaks, everyone but the breaker's guild is sent out, allies included (war.md 2, 8), sure.
+  - id: lives.siege.allies-out
+    tier: contextual
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      siege.endedToday: true
+    beats:
+      - who: a
+        say:
+          - "The thing about the siege nobody believes at first is that when your ally breaks the Emperium, you get thrown out with everyone else, though you were on the same side."
+          - voices: [teasing]
+            say: "Did anyone get thrown out of a castle today by their own allies breaking the Emperium? It happens every time, and somebody's always surprised."
+          - voices: [precise]
+            say: "When an Emperium breaks, everyone outside the breaker's guild is sent out of the castle, allies too. So allied guilds have to agree who breaks it."
+          - voices: [direct]
+            say: "An ally breaking the Emperium throws you out too, so agree on who breaks."
+          - voices: [cold-certain]
+            say: ["When the Emperium breaks, only the breaker's guild stays inside.", "Allied guilds agree before the siege which of them takes the last hit."]
+          - voices: [sarcastic]
+            say: ["Nothing says friendship like your ally breaking the Emperium and throwing you out.", "Agree beforehand who breaks it, it saves a lot of shouting."]
+
+  # ======================= Two-bot exchanges =======================
+
+  # rAthena's pc_steal_item refuses any target that is not a monster (the fe-dialogue skill's fact-check, C125), sure.
+  - id: lives.exchange.rogue.bag
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: { speaker.job: { none: [Rogue, Stalker] } }
+      b: { near: a, within: 7, speaker.job: { any: [Rogue, Stalker] } }
+    beats:
+      - who: a
+        say:
+          - "No offence meant, but should I keep a hand on my bag while a Rogue's standing this close?"
+          - voices: [teasing]
+            say: "A Rogue, right next to my bag. Should I be counting my zeny now, or after you've gone?"
+          - voices: [shy]
+            say: "Um, sorry, this is rude, but... a Rogue can't take things out of my bag, can they?"
+          - voices: [blunt]
+            say: "You're a Rogue, and you're standing very close to my bag. Should I be worried or not?"
+          - voices: [direct]
+            say: "You're a Rogue. Is my bag safe next to you?"
+      - who: b
+        wait: 3
+        say:
+          - "Your bag's safe. Stealing only ever worked on monsters, so the worst I can do to you is get to the Kafra first."
+          - voices: [teasing]
+            say: "Relax, stealing only works on monsters. Though if you were a {monster:1002}, that bag would've been mine an hour ago, right?"
+          - voices: [easy]
+            say: "Far too much effort, even if it worked. It doesn't, stealing is only for monsters, so your bag and I can both relax."
+          - voices: [direct]
+            say: "It's safe. Stealing only works on monsters, never on people."
+          - voices: [sarcastic]
+            say: "Guard it with your life. Or don't, since stealing only ever works on monsters."
+          - voices: [mean]
+            say: "Steal only works on monsters, which is why half this town still has a bag."
+          - voices: [cold-certain]
+            say: "Stealing works on monsters and nothing else. Your bag is safe beside me."
+          - voices: [mercenary]
+            say: "Stealing only works on monsters. From people, I take payment, and only for work."
+          - voices: [gloomy]
+            say: "Stealing only works on monsters. People check their bags round Rogues anyway."
+      - who: a
+        wait: 3
+        say:
+          - "That's a relief, and I'm sorry I asked. Everyone tells stories about Rogues, and I never knew which ones were true."
+          - voices: [teasing]
+            say: "Only monsters, then. I'll save my worrying for them, and keep the bag where it is out of habit."
+          - voices: [shy]
+            say: "Oh, good. S-sorry, I shouldn't have assumed. I'll stop holding it so tightly."
+          - voices: [blunt]
+            say: "Monsters only. Then half the stories about Rogues are rubbish, and I've been listening to the wrong people."
+          - voices: [direct]
+            say: "Monsters only. Good to know, thanks."
+
+  # towns.md, Hugel: the breeder rents falcons only to Hunters with Falconry Mastery (K-45). No bot Hunter has a falcon;
+  # every Sniper bot has True Sight and so Falconry Mastery (builds.mjs), so b is a Hunter only. A falcon is never fed.
+  - id: lives.exchange.hunter.falcon
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: { speaker.job: { none: [Hunter, Sniper] } }
+      b: { near: a, within: 7, speaker.job: { any: [Hunter] } }
+    beats:
+      - who: a
+        say:
+          - "Where's your falcon? Somehow I thought every Hunter came with one."
+          - voices: [eager]
+            say: "Wait, you're a Hunter! Where's your falcon, is it hiding somewhere? Do they really come when you whistle?"
+          - voices: [courteous]
+            say: "Forgive the question, but I had understood that Hunters kept falcons. Do you hunt without one?"
+      - who: b
+        wait: 3
+        say:
+          - "No falcon, I'm afraid. You have to learn to handle one before the breeder will rent it to you, and everything I had went into the bow."
+          - voices: [proud]
+            say: "I never learned to handle one, and I do not miss it. Everything I have went into the bow, and the bow has not let me down."
+          - voices: [gentle]
+            say: "Oh, I never learned to keep one, I'm sorry to disappoint you. The bow is all I have, though I do like watching other people's falcons."
+          - voices: [teasing]
+            say: "No bird. It would take the credit for half my kills, and I'd never hear the end of it, right?"
+          - voices: [direct]
+            say: "I don't have one. I never learned to handle a falcon."
+          - voices: [indifferent]
+            say: "I never learned to handle one. The bow does the job well enough."
+          - voices: [cold-certain]
+            say: "I do not keep a falcon. The bow is enough for what I hunt."
+          - voices: [mercenary]
+            say: "Renting a falcon costs zeny, and the bow kills just fine without one."
+      - who: a
+        wait: 3
+        say:
+          - "No falcon, then. I had no idea not every Hunter keeps one, and the bow seems to serve you well enough."
+          - voices: [eager]
+            say: "Oh! So not every Hunter has one? Nobody told me that! The bow's still really good, though, I've seen what Double Strafe does!"
+          - voices: [courteous]
+            say: "I see, thank you. I had assumed every Hunter kept one, and I'm sorry to have pried."
+
+  # combat.md, Refining: a plain Blacksmith cannot refine; Upgrade Weapon is the Whitesmith's skill, on weapons the
+  # owner trades over (likely). No bot's build has it, so "I never learned it" is true of every Blacksmith and
+  # Whitesmith bot.
+  - id: lives.exchange.blacksmith.refine
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: { speaker.family: { none: [merchant] } }
+      b: { near: a, within: 7, speaker.job: { any: [Blacksmith, Whitesmith] } }
+    beats:
+      - who: a
+        say:
+          - "You're a smith, aren't you? Could you refine my weapon for me? The refiners make me nervous."
+          - voices: [eager]
+            say: "A smith! Could you refine my weapon? Someone said smiths get better odds than the refiner does, is that true?"
+          - voices: [blunt]
+            say: "You're a smith. Refine this for me, will you? I'm tired of paying a refiner to break my things."
+          - voices: [shy]
+            say: "Um, excuse me, you're a smith, so... could you maybe refine something for me? Sorry, I don't know how this works."
+      - who: b
+        wait: 3
+        say:
+          - "Sorry, that's a skill only some Whitesmiths learn, and I never did. You'd have to trade your weapon over to one who had, so most people use the refiner."
+          - voices: [hearty]
+            say: "Not me, friend! That's a Whitesmith's trick, and only some of them learn it. I hit things with the hammer, I don't fix them with it!"
+          - voices: [blunt]
+            say: "No. I don't refine, and I get asked twice a day. Find a Whitesmith who learned it, or go to the refiner like everyone else."
+          - voices: [direct]
+            say: "I can't. Only some Whitesmiths can, and they need your weapon traded over."
+          - voices: [mercenary]
+            say: "Not a service I sell. Some Whitesmiths refine, and they'll want the weapon handed over first."
+          - voices: [gloomy]
+            say: "I can't refine. If I could, it would only break in my hands."
+          - voices: [cold-certain]
+            say: "I do not refine. Some Whitesmiths do, once you hand them the weapon."
+          - voices: [indifferent]
+            say: "It's not something I ever learned. The refiner will do it for you."
+          - voices: [polite-contempt]
+            say: "How flattering. No, that is a skill for certain Whitesmiths, and one hands them the weapon first."
+          - voices: [arrogant]
+            say: "Blacksmiths cannot refine. Only certain Whitesmiths can, and they take the weapon first."
+      - who: a
+        wait: 3
+        say:
+          - "Oh, I had no idea smiths couldn't. The refiner it is, then, nerves and all."
+          - voices: [eager]
+            say: "Really? Everyone I asked said smiths could! Okay, it's the refiner, then, but will you wish me luck anyway?"
+          - voices: [blunt]
+            say: "Huh. Then people have been telling me wrong for years. Fine, the refiner gets my zeny again."
+          - voices: [shy]
+            say: "Oh, I'm sorry, I didn't know. Thank you for explaining. I'll, um, go to the refiner, then."
+
+  # combat.md, Refining: safe to +7 on level 1 weapons, +6 on level 2, +5 on level 3, +4 on level 4 weapons and on
+  # armour (rA refine.yml), sure.
+  - id: lives.exchange.refine.plus-seven
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    beats:
+      - who: a
+        say:
+          - "Is plus seven safe on anything? Somebody in the last town swore to me it was."
+      - who: b
+        wait: 3
+        say:
+          - "Only on the cheapest weapons, the ones like a Knife. Armor is safe to plus four and no further, and so are the best weapons."
+          - voices: [precise]
+            say: "Plus seven is safe on a level one weapon only. Level two is safe to six, level three to five, and level four weapons and all armor to four."
+          - voices: [caretaker]
+            say: "Only on cheap weapons, so please don't test it on anything you love. Armor's only safe to plus four, and past that it can break and take its cards with it."
+          - voices: [teasing]
+            say: "On a Knife, sure. On your armor? Four's the limit. Try seven and I'll start a collection for your new armor."
+          - voices: [direct]
+            say: "Only on cheap weapons. Armor is safe to plus four."
+          - voices: [cold-certain]
+            say: "On cheap weapons, yes. Armor is safe to plus four and breaks past it."
+          - voices: [gloomy]
+            say: "Only on cheap weapons. Armor can break at plus five, and it usually does."
+          - voices: [sarcastic]
+            say: "Sure, on a Knife. Armor stops being safe at four, but who listens to refiners."
+          - voices: [mean]
+            say: "On a Knife, maybe. Armor stops at four, and whoever said seven wanted a show."
+          - voices: [cutting]
+            say: "Plus seven is safe on a Knife, and armor stops at four. Your advisor wasn't risking their own."
+          - voices: [arrogant]
+            say: "Plus seven is safe only on the cheapest weapons. Armor stops being safe at plus four."
+          - voices: [polite-contempt]
+            say: "On a level one weapon, yes. On armor, plus four is the limit, as any refiner will gladly tell you."
+          - voices: [mercenary]
+            say: "Safe to seven on cheap weapons, four on armor. Advice like that costs zeny elsewhere."
+      - who: a
+        wait: 3
+        say:
+          - "So plus four on armor, and seven only on the cheap stuff. I'm glad I asked before going in, because that would have been an expensive way to find out."
+
+  # classes.md, Settled: rAthena's Valkyrie requires zero weight and zero zeny (rA jobs/valkyrie.txt), sure. The asker
+  # is not reborn and in the last level band.
+  - id: lives.exchange.rebirth.hold-zeny
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: { speaker.reborn: false, speaker.level: { any: [81-99] } }
+      b: { near: a, within: 7 }
+    beats:
+      - who: a
+        say:
+          - "When the day comes to be reborn, the Valkyrie won't take anyone carrying so much as a zeny. If I asked you to hold mine for a while, would you?"
+          - voices: [shy]
+            say: "Um, this is a lot to ask. For rebirth you can't carry any zeny at all, and I wondered if you'd hold mine when it's time."
+          - voices: [teasing]
+            say: "Quick question. If I handed you every zeny I own before my rebirth, would I see all of it again? Be truthful."
+          - voices: [proud]
+            say: "I will need someone to hold my zeny when I am reborn, since none may come with me. I am asking you, and I do not ask lightly."
+      - who: b
+        wait: 3
+        say:
+          - "Of course I would. I'd count it in front of you first and again when you came back, so neither of us had to wonder."
+          - voices: [teasing]
+            say: "Sure! You'd even get most of it back. Kidding, kidding. All of it, minus one meal, and you'd be invited to the meal."
+          - voices: [caretaker]
+            say: "Yes, and I'd make you write the sum down as well. Have you thought about your gear? That can't come either, so sort your storage out before the day."
+          - voices: [hearty]
+            say: "Hand it over whenever you're ready! It'll be right here when you're back, and there's a meal in it for the new High Novice."
+          - voices: [verdict]
+            say: "...Yes. Count it before you give it to me, and count it again after."
+          - voices: [direct]
+            say: "Yes. Tell me when, and you'll get it all back afterwards."
+          - voices: [mercenary]
+            say: "For a small fee, yes. Holding zeny is work, and it comes back whole."
+          - voices: [cold-certain]
+            say: "No. I do not hold other people's zeny, for anyone."
+          - voices: [indifferent]
+            say: "If you want. Holding it costs me nothing either way."
+          - voices: [gloomy]
+            say: "I'd hold it, but something always goes wrong near me. Ask someone luckier."
+          - voices: [sarcastic]
+            say: "Hold someone's whole fortune and hand it back untouched? Easy. Yes, fine, I'd hold it."
+          - voices: [arrogant]
+            say: "You may leave it with me. It will be safer there than anywhere else in town."
+      - who: a
+        wait: 3
+        say:
+          - "Thank you, whichever way it goes. It won't be today, so I'll remember what you said when the time comes."
+          - voices: [shy]
+            say: "Oh, thank you. It's not for a while yet, so, um, I'll keep what you said in mind."
+          - voices: [teasing]
+            say: "Noted. It's not today, so I'll be asking around and comparing offers."
+          - voices: [proud]
+            say: "Thank you. The day is some way off, and I will remember what you said."
+
+  # classes.md, Assassin: a quiz (9 of 10), a three-minute room where only six marked monsters may die, an invisible
+  # maze (rA jobs/2-1/assassin.txt), sure.
+  - id: lives.exchange.assassin.test
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: { speaker.job: { none: [Assassin, Assassin Cross] } }
+      b: { near: a, within: 7, speaker.job: { any: [Assassin, Assassin Cross] } }
+    beats:
+      - who: a
+        say:
+          - "What's the Assassin test like? In my head it's all knives in the dark, and something tells me that's wrong."
+          - voices: [eager]
+            say: "You're an Assassin! What was the test like? Was it dangerous? Tell me everything, or as much as you're allowed!"
+          - voices: [hearty]
+            say: "An Assassin! Go on, what do they make you do out there in the desert? Wrestle a scorpion? Don't tell me it's a written exam!"
+      - who: b
+        wait: 3
+        say:
+          - ["It starts with a written quiz, if you can believe it.", "After that comes a room where only six marked monsters may die, and killing the wrong one fails you. Mostly it's about holding back."]
+          - voices: [teasing]
+            say: ["A written quiz, nine right out of ten. Sorry to disappoint you.", "Then a room where you may only kill the six marked monsters. Imagine telling a Knight he could only kill six things, right?"]
+          - voices: [verdict]
+            say: "...A quiz. Then a room where six marked monsters die and nothing else may. People fail by killing too much."
+          - voices: [devoted]
+            say: "A quiz first. Then a room where only the six marked monsters may be killed. I can tell you how to pick them out, if you mean to try it."
+          - voices: [direct]
+            say: "A quiz, then a room where only six marked monsters may die."
+          - voices: [cold-certain]
+            say: "A written quiz, then a room where only the six marked monsters may die."
+          - voices: [indifferent]
+            say: "A quiz, six marked monsters to kill and a maze you can't see. It's over quickly."
+          - voices: [gloomy]
+            say: "A quiz, then a room where only six marked monsters may die. I expected failure."
+          - voices: [mean]
+            say: "A quiz, then six marked monsters and no more. Half the candidates kill a seventh."
+          - voices: [mercenary]
+            say: "A quiz, six marked kills and an invisible maze. The details cost extra."
+          - voices: [arrogant]
+            say: "A quiz, and a room where only six marked monsters may die. Restraint is the whole test."
+      - who: a
+        wait: 3
+        say:
+          - "A quiz and six marked monsters. That's much less frightening than what I'd pictured, and somehow it sounds harder."
+          - voices: [eager]
+            say: "Only a quiz, and only six of them? Everything in that room would be dead by accident if it were me! How do you stop yourself?"
+          - voices: [hearty]
+            say: "A quiz! I knew it! And only six monsters you're allowed to kill? I'd never pass, I can't leave a monster standing once I've hit it."
+
+  # classes.md, Crusader: wear a Rosary throughout, and walk a corridor of monsters; killing one fails the test
+  # (rA jobs/2-2/crusader.txt:415-427, the fact audit), sure. Lines say "without killing", not "without striking".
+  - id: lives.exchange.crusader.test
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: { speaker.job: { none: [Crusader, Paladin] } }
+      b: { near: a, within: 7, speaker.job: { any: [Crusader, Paladin] } }
+    beats:
+      - who: a
+        say:
+          - "Is it true the Crusader test makes you walk through monsters without killing any of them? That sounds like a story someone made up."
+          - voices: [blunt]
+            say: "Someone told me Crusaders have to walk through monsters and not kill a single one to pass their test. That can't be right, can it?"
+          - voices: [teasing]
+            say: "Settle something for me. Did you really get through your Crusader test without killing a single thing, or is that just what Crusaders tell people?"
+      - who: b
+        wait: 3
+        say:
+          - "It's true. There's a corridor of monsters, and you walk it wearing a Rosary without killing one of them. It felt much longer than it was."
+          - voices: [devoted]
+            say: "It is true. I walked a corridor of monsters and killed none of them. Taking hits so that others need not is most of what I have done since."
+          - voices: [grand]
+            say: "Entirely true! I walked a corridor of monsters with a Rosary round my neck, and not one of them fell to me! I count it the proudest walk I have ever taken."
+          - voices: [courteous]
+            say: "It is true, yes. One walks a corridor of monsters wearing a Rosary and must not kill any of them. It seemed strange then, and I have been grateful for it since."
+          - voices: [blunt]
+            say: "True. A corridor of monsters, and you fail if you kill one, so you keep walking with your teeth shut."
+          - voices: [direct]
+            say: "It's true. You walk a corridor of monsters and don't kill any."
+          - voices: [cold-certain]
+            say: "It is true. A corridor of monsters, and killing one fails you."
+          - voices: [gloomy]
+            say: "True. A corridor of monsters I couldn't kill, and I expected an accident."
+          - voices: [indifferent]
+            say: "It's true. It was a corridor of monsters, and then it was over."
+          - voices: [sarcastic]
+            say: "No, we made it up to sound patient. Yes, it's true, a whole corridor of them."
+          - voices: [arrogant]
+            say: "It is true. Few other classes could pass it, which is rather the point of it."
+          - voices: [polite-contempt]
+            say: "Quite true. One walks among monsters without killing any, which is more patience than most classes are asked for."
+      - who: a
+        wait: 3
+        say:
+          - "Then I believe it. That explains a lot about how Crusaders stand there and take it, and I mean that kindly."
+          - voices: [blunt]
+            say: "Huh. So it's true. The first monster would've been dead if it were me, and that's probably why I'm not a Crusader."
+          - voices: [teasing]
+            say: "All right, I believe you. No wonder nothing anyone says ever gets a rise out of a Crusader."
+
+  # combat.md, Status effects: Curse is cured by Blessing (and Holy Water, Panacea, Royal Jelly); stone curse by
+  # Blessing too (rA item_db, IWC Status_Effects; status.cpp per the fact audit), sure.
+  - id: lives.exchange.priest.curse
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: { speaker.family: { none: [acolyte] } }
+      b: { near: a, within: 7, speaker.job: { any: [Priest, High Priest] } }
+    beats:
+      - who: a
+        say:
+          - "Someone told me a Priest's Blessing takes a curse off. Is that true, or were they having me on?"
+          - voices: [eager]
+            say: "Does Blessing really cure a curse? All this time I thought only Holy Water did, and nobody corrected me!"
+          - voices: [blunt]
+            say: "Does Blessing lift a curse or not? Two people have told me two different things, and one of them owes me a Holy Water."
+      - who: b
+        wait: 3
+        say:
+          - "It's true. Blessing lifts a curse, and it can stop you turning to stone as well. Come and find a Priest next time, and save your Holy Water."
+          - voices: [caretaker]
+            say: "It's true, and you should have asked sooner. Next time you're cursed, come straight to a Priest and stand still, because walking around that slowly gets people killed."
+          - voices: [gentle]
+            say: "It is, yes. I'm sorry nobody told you. Blessing lifts a curse, and I'm glad to cast it any time you need, you only have to ask."
+          - voices: [vain]
+            say: "Of course it's true! Blessing does all sorts of things nobody thanks us for. A curse lifted, a stoning stopped, and does anyone say well done, Priest?"
+          - voices: [direct]
+            say: "True. Blessing removes a curse, and stone curse too."
+          - voices: [mercenary]
+            say: "True. Blessing lifts a curse, and I charge less than a Holy Water costs."
+          - voices: [cold-certain]
+            say: "It is true. Stand still, and Blessing takes the curse off."
+          - voices: [gloomy]
+            say: "True. People only remember it once they've crawled back to town cursed."
+          - voices: [indifferent]
+            say: "It's true, Blessing does that. Ask any Priest you see."
+          - voices: [sarcastic]
+            say: "No, Priests keep that one a secret. Yes, it's true, Blessing lifts a curse."
+          - voices: [polite-contempt]
+            say: "Perfectly true, dear. Blessing lifts a curse, and it costs nothing but a moment of a Priest's time."
+      - who: a
+        wait: 3
+        say:
+          - "Good, that's settled, then. The next time something curses me, I'm going looking for a Priest and not a shop."
+          - voices: [eager]
+            say: "It is true! Okay, so next time I'm cursed, a Priest comes first. Thank you, that's going to save me so much zeny!"
+          - voices: [blunt]
+            say: "Right. So one of them told me wrong, and owes me an apology. Next curse, I'm finding a Priest."
+
+  # combat.md, Potions: an Awakening Potion is barred to Acolytes, Priests, Bards and Dancers (rA item_db), sure; it
+  # costs 1,500 zeny.
+  - id: lives.exchange.awakening-potion
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: { speaker.job: { none: [Priest, High Priest, Bard, Dancer, Clown, Gypsy] } }
+      b: { near: a, within: 7, speaker.job: { any: [Priest, High Priest, Bard, Dancer, Clown, Gypsy] } }
+    beats:
+      - who: a
+        say:
+          - "Why don't you drink Awakening Potions? Half the fighters I know swear by them, and you'd attack so much faster."
+          - voices: [hearty]
+            say: "You should try an Awakening Potion, friend! One bottle and people swing like they've got four arms. Why don't you ever drink them?"
+          - voices: [caretaker]
+            say: "Have you thought about Awakening Potions? You work so hard out there, and one of those would make every fight shorter for you."
+      - who: b
+        wait: 3
+        say:
+          - "My class isn't allowed them. Priests, Bards and Dancers can't drink one at all, so everyone else speeds up and we stay exactly as we were."
+          - voices: [teasing]
+            say: "Because we can't! Priests, Bards and Dancers are all barred. So go on, drink yours in front of me, I'm used to watching."
+          - voices: [easy]
+            say: "My class can't drink them, and I've made my peace with it. Nobody can ask me to attack faster, and that's fifteen hundred zeny saved."
+          - voices: [vain]
+            say: "My class is forbidden them, if you can believe it. As though I needed one! I'm quick enough, and it would hardly be fair on the rest of you."
+          - voices: [direct]
+            say: "My class can't drink them. Priests, Bards and Dancers are barred."
+          - voices: [sarcastic]
+            say: "Because my class can't. No, it's fine, somebody has to be the slow one."
+          - voices: [gloomy]
+            say: "My class can't drink them, so I'll be the slowest one there, as usual."
+          - voices: [indifferent]
+            say: "They don't work for my class. That's one less thing to buy."
+          - voices: [cold-certain]
+            say: "My class is barred from them. I attack at the speed I have."
+          - voices: [mercenary]
+            say: "My class can't drink them, so fifteen hundred zeny a bottle stays in my purse."
+          - voices: [polite-contempt]
+            say: "My class may not drink them, I'm afraid. We contrive to be useful without, somehow."
+      - who: a
+        wait: 3
+        say:
+          - "Barred? That hardly seems fair. Then I'll stop recommending them to you, and drink mine where you can't see."
+          - voices: [hearty]
+            say: "What, not allowed at all? That's a crime! Right, the next meal's on me, since you can't have the potion."
+          - voices: [caretaker]
+            say: "Oh, I didn't know that, I'm sorry. Then we'll find you another way to make those fights shorter."
+
+  # A tank's complaint about Storm Gust, which never hits the party (combat.md, Parties: a tank takes the hits, a Wizard
+  # deals the damage). Opinions only.
+  - id: lives.exchange.tank.storm-gust
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: { speaker.family: { any: [swordman] } }
+      b: { near: a, within: 7, speaker.family: { none: [mage] } }
+    beats:
+      - who: a
+        say:
+          - "Do Wizards have any idea what it's like in the middle of their Storm Gust, holding eight monsters still while everything around me goes white?"
+          - voices: [hearty]
+            say: "Wizards have it easy! Try standing in the middle of a Storm Gust with eight monsters chewing on you! Do they have any idea, do you think?"
+      - who: b
+        wait: 3
+        say:
+          - "Probably not, but look at it from the back. One monster slips past you and the Wizard's on the floor, so they're trusting you more than you think."
+          - voices: [teasing]
+            say: "Probably not. Then again, you're the only one in there the storm can't touch, so who's got it easy?"
+          - voices: [blunt]
+            say: "No, and they don't care, as long as nothing reaches them. That suits me fine, since I'd rather hold than cast."
+          - voices: [proud]
+            say: "A good Wizard knows precisely what the tank is doing. The good ones cast only because they trust you to hold."
+          - voices: [gentle]
+            say: "I don't think they do. It must be frightening in there. For what it's worth, I'd say thank you after every cast, if it were me."
+          - voices: [direct]
+            say: "Probably not. Tell the next one, they should hear it."
+          - voices: [sarcastic]
+            say: "I'm sure they think of nothing else. Right after they count their kills."
+          - voices: [cold-certain]
+            say: "They know. A Wizard who loses the tank is on the floor a moment later."
+          - voices: [indifferent]
+            say: "No idea. I've never asked one, and I don't stand in there."
+          - voices: [gloomy]
+            say: "No. They'll only think about the tank once something gets past."
+          - voices: [mercenary]
+            say: "Charge them for it. A tank who holds eight is worth a bigger share."
+          - voices: [polite-contempt]
+            say: "I expect they do, dear. It is why the wiser ones stand so very far back."
+      - who: a
+        wait: 3
+        say:
+          - "All I want is for one of them to say thanks before the next cast, and I'd hold as many as they liked."
+          - voices: [hearty]
+            say: "Eight more held for any Wizard who says thanks first, and that's a promise!"
+
+  # A trade the life record holds (speaker.recent: traded). Opinions about prices; no price is quoted as fact.
+  - id: lives.exchange.recent.fair-price
+    tier: contextual
+    moment: exchange
+    reviewed: false
+    cast:
+      a: { speaker.recent: { any: [traded] } }
+      b: { near: a, within: 7 }
+    beats:
+      - who: a
+        say:
+          - "That trade's done, and now I can't stop wondering if I got it wrong. How do you ever know what a thing's really worth?"
+      - who: b
+        wait: 3
+        say:
+          - "You don't, mostly. My way is to ask three different people and take the middle answer, and afterwards try very hard not to look at anyone else's price."
+          - voices: [precise]
+            say: "Check what the shops pay for it first, since nobody should sell below that. Above it, I go by whatever two people last agreed on."
+          - voices: [teasing]
+            say: "Easy. Look at who walked away smiling. Was it you or them? Because I can see your face from here."
+          - voices: [caretaker]
+            say: "Don't torment yourself over it. Next time, ask around before you agree to anything, and sleep on any price that makes your stomach turn."
+          - voices: [direct]
+            say: "You can't know for sure. Ask around before the next one."
+          - voices: [mercenary]
+            say: "Whatever the shop pays is the floor. Above that, stop counting and go earn it back."
+          - voices: [gloomy]
+            say: "You never really know. Somebody will sell it cheaper the next day."
+          - voices: [indifferent]
+            say: "No idea. I buy what I need and stop thinking about it."
+          - voices: [cold-certain]
+            say: "You will not know now. Ask three sellers before the next trade."
+          - voices: [sarcastic]
+            say: "Simple, just ask the seller. They're always so honest about prices."
+      - who: a
+        wait: 3
+        say:
+          - "It's done now, anyway, so I'm going to stop turning it over and go and hunt."
+
+  # A wish for a skill no bot's build lets it use (Teleport, Warp Portal, Vending, Overcharge, a falcon, riding), so no
+  # answer can be false of its speaker. Acolytes and Merchants are left out, since players of those classes have the
+  # skills. Lord Knight bots have Riding as a prerequisite but never mount (the fact audit), so the wish still holds.
+  - id: lives.exchange.skill-wish
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: { speaker.family: { none: [acolyte] } }
+      b: { near: a, within: 7, speaker.family: { none: [acolyte, merchant] } }
+    beats:
+      - who: a
+        say:
+          - "If you could wake up tomorrow with one skill you don't have, what would you pick? Mine's Teleport. Walking back from places is most of my day."
+      - who: b
+        wait: 3
+        say:
+          - "Warp Portal. One cast and the whole party's home, and no more waiting on a Kafra teleport for me."
+          - voices: [eager]
+            say: "Ooh, a falcon! Does a falcon count as a skill? If not, riding a Peco Peco, or can I pick both?"
+          - voices: [teasing]
+            say: "Whatever lets a Merchant sell at those prices. Overcharge, is it? I'd sell {item:909} to the shops all day and call it a career."
+          - voices: [easy]
+            say: "Warp Portal, without a doubt. Think of all the walking that would never happen again. I'd open one to the shop across the street."
+          - voices: [verdict]
+            say: "...Warp Portal. I'd open one, send everyone through it, and stay behind where it's quiet."
+          - voices: [proud]
+            say: "I would not trade for any of them. If pressed, Warp Portal, so that my party arrived as quickly as I would like."
+          - voices: [direct]
+            say: "Warp Portal. I'm tired of walking everywhere."
+          - voices: [cold-certain]
+            say: "Warp Portal. The walk between hunts is time I do not get back."
+          - voices: [mercenary]
+            say: "Vending. A shop that earns while I sit there is the only skill worth having."
+          - voices: [gloomy]
+            say: "Warp Portal. I'd still end up somewhere worse than I meant."
+          - voices: [indifferent]
+            say: "None, really. I've got enough to keep track of already."
+          - voices: [polite-contempt]
+            say: "Warp Portal, I think. It would be so pleasant to leave a dull hunting ground instantly."
+      - who: a
+        wait: 3
+        say:
+          - "Fair enough. Mine's still Teleport, and I'd wave at you from wherever it landed me."
+
+  # What a party says about Wizards: glass cannons (classes.md, Mage: fragile and SP-hungry). Opinions only.
+  - id: lives.exchange.wizard.reputation
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Wizard, High Wizard] } }
+      b: { near: a, within: 7, speaker.family: { none: [mage] } }
+    beats:
+      - who: a
+        say:
+          - "Be truthful with me. What do people say about Wizards once we've left the party?"
+          - voices: [proud]
+            say: "I should like to know what is said of Wizards once we have left a party. You may be frank with me."
+          - voices: [vain]
+            say: "People must talk about Wizards after we leave a party. All of it admiring, surely? Go on, what do they say about us?"
+      - who: b
+        wait: 3
+        say:
+          - "That you clear a room faster than anyone, right up until something touches you. And that you count your kills out loud."
+          - voices: [blunt]
+            say: "That you hit hard and fall over if a monster looks at you. And that we'd take two of you anyway."
+          - voices: [gentle]
+            say: "Only kind things, mostly. That it's frightening how fast a room empties, and that we wish you'd stand a little further back for your own sake."
+          - voices: [teasing]
+            say: "That you hit like a falling wall and break like a teacup. Mostly we argue about who has to stand in front of you."
+          - voices: [direct]
+            say: "That you hit hard and go down fast. Both are true."
+          - voices: [cold-certain]
+            say: "That a Wizard hits hardest and is worth protecting for it."
+          - voices: [indifferent]
+            say: "Only that you hit hard. I don't listen to much else."
+          - voices: [gloomy]
+            say: "That you hit hard and you'll be the first to die. Then me."
+          - voices: [sarcastic]
+            say: "Only good things. We all love guarding someone so powerful and so very breakable."
+          - voices: [mercenary]
+            say: "That a Wizard clears a room fast, and fast means more loot."
+      - who: a
+        wait: 3
+        say:
+          - "That's fairer than I expected. For the record, we do know how fragile we are, and it's why we're so polite to tanks."
+          - voices: [proud]
+            say: "Hm. That is more or less what I expected, and I will not dispute it."
+          - voices: [vain]
+            say: "Well, the part about the damage is true, at least! Anything else they say, I'll put down to envy."
+
+  # A junior asks a veteran when the dying stops. Advice and opinion; no deed is claimed.
+  - id: lives.exchange.levels.when-it-stops
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: { speaker.level: { any: [31-60] } }
+      b: { near: a, within: 7, speaker.level: { any: [81-99] } }
+    beats:
+      - who: a
+        say:
+          - "How long did it take you to stop dying to everything? I'm asking for someone who is me."
+          - voices: [shy]
+            say: "Um, can I ask you something? You're so much higher than me. When does it stop, the dying to everything?"
+          - voices: [eager]
+            say: "You're so high level! When did you stop dying all the time? Is there a level where it just stops? Please say there's a level!"
+      - who: b
+        wait: 3
+        say:
+          - "It never really stops, you only start dying to bigger things. What helped me most was leaving a hunt while it was still going well."
+          - voices: [caretaker]
+            say: "Longer than I'd like to admit. Buy more potions than you think you need, save before every trip, and leave while it's still going well. That's most of it."
+          - voices: [hearty]
+            say: "Who says I've stopped? My save point and I are old friends! Eat well, keep at it, and one day it's the monsters that are worried."
+          - voices: [verdict]
+            say: "...When I learned to leave before I wanted to. Most people stay one fight too long."
+          - voices: [direct]
+            say: "When I started checking a monster before fighting it."
+          - voices: [gloomy]
+            say: "It doesn't stop. I still die every week, only further from town."
+          - voices: [cold-certain]
+            say: "When you learn where to stand. Ask before you enter a new floor."
+          - voices: [indifferent]
+            say: "I'm not sure it did. I stopped counting, that's all."
+          - voices: [sarcastic]
+            say: "Stop dying? I'll let you know when it happens to me."
+          - voices: [mercenary]
+            say: "Around when I could afford enough potions. Zeny fixes most of it."
+          - voices: [polite-contempt]
+            say: "One never stops entirely, dear. One simply learns which floors to avoid."
+      - who: a
+        wait: 3
+        say:
+          - "That's not quite the answer I was hoping for, but it sounds like the true one. Thanks, I'll remember it."
+          - voices: [shy]
+            say: "Oh. Okay. Thank you for telling me the truth, I'll try to remember it."
+          - voices: [eager]
+            say: "Okay! Not the answer I wanted, but I'd rather know. Thank you, I'll keep at it!"
+
+  # A small disagreement about party size; a party holds up to twelve (combat.md, Parties), likely.
+  - id: lives.exchange.party.size
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    beats:
+      - who: a
+        say:
+          - "Two people or twelve? The best party is the smallest one that works, if you ask me, but everyone seems to have their own number."
+      - who: b
+        wait: 3
+        say:
+          - "Twelve, if I can get them. More people means someone else is there when things go wrong."
+          - voices: [hearty]
+            say: "Twelve, the more the better! More people means more food and more stories on the way home."
+          - voices: [easy]
+            say: "The biggest one going. In a party of twelve, nobody notices if one of us sits down."
+          - voices: [verdict]
+            say: "...Two. One to fight and one to watch. More than that, and someone is waiting to be carried."
+          - voices: [caretaker]
+            say: "Big enough that nobody goes without a healer, and small enough that I can watch everyone. Five or six, and all of them fed."
+          - voices: [teasing]
+            say: "Depends who's in it. Out of twelve, I'd keep two: you, and whoever brings the food."
+          - voices: [direct]
+            say: "Three. A tank, a healer, and someone to do the damage."
+          - voices: [cold-certain]
+            say: "Two. Each person past that is one more I wait for."
+          - voices: [mercenary]
+            say: "Small. The fewer of us there are, the bigger each share is."
+          - voices: [gloomy]
+            say: "Six, maybe. Any more and someone always wanders off and dies."
+          - voices: [indifferent]
+            say: "Whatever's leaving next. The number doesn't bother me."
+          - voices: [sarcastic]
+            say: "Twelve, so there's always someone else to blame when it goes wrong."
+      - who: a
+        wait: 3
+        say:
+          - "Everyone I ask has a different answer, and a reason that sounds right. I still think small is best."
+
+  # Cloaking is in every Assassin's build; it costs SP. Banter about what it is for.
+  - id: lives.exchange.assassin.cloak
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: { speaker.job: { none: [Assassin, Assassin Cross] } }
+      b: { near: a, within: 7, speaker.job: { any: [Assassin, Assassin Cross] } }
+    beats:
+      - who: a
+        say:
+          - "Tell me the truth. Do Assassins ever uncloak right behind people on purpose, to see them jump?"
+      - who: b
+        wait: 3
+        say:
+          - "Never on a hunt, since that's work. In town the thought crosses my mind more than it should, and so far I've behaved."
+          - voices: [teasing]
+            say: "On purpose? Never, not me. Why, were you planning to stand anywhere in particular later on?"
+          - voices: [verdict]
+            say: "...No. If I am behind you and you cannot see me, there is a reason, and it is not a joke."
+          - voices: [devoted]
+            say: "No. If I am cloaked near you, it is to see what is coming before it sees you."
+          - voices: [ominous]
+            say: "Oh, constantly! The jump is the best part. Don't worry, it's only for people I like, and I haven't decided about you yet."
+          - voices: [shy]
+            say: "N-no! I'd be more scared than they were. Cloaking is mostly so that nobody talks to me, um, no offence."
+          - voices: [direct]
+            say: "No. Cloaking costs SP, and I don't spend it on jokes."
+          - voices: [cold-certain]
+            say: "No. Cloaking is for work, and I do not waste SP on jokes."
+          - voices: [indifferent]
+            say: "No. I'd have to care whether people jumped."
+          - voices: [gloomy]
+            say: "No. With my luck they'd swing first and ask after."
+          - voices: [sarcastic]
+            say: "Never. Assassins are famous for our gentle, harmless sense of fun."
+          - voices: [mercenary]
+            say: "Not for free. Scaring someone on request is fifty zeny."
+      - who: a
+        wait: 3
+        say:
+          - "I'll take your word for it. I'm still going to look over my shoulder for a while, so thanks for that."
+
+  # combat.md, Famous cards (rA item_db), sure. Ghostring armour shrugs off Neutral hits from players only: monsters'
+  # normal attacks deal 100% to every armour element on this server (battle.conf attack_attr_none, the fact audit).
+  - id: lives.exchange.card-wish
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    beats:
+      - who: a
+        say:
+          - "If one card could drop for you tomorrow, any card at all, which would you want?"
+      - who: b
+        wait: 3
+        say:
+          - "A Raydric card for my garment. A fifth off every neutral hit, which is nearly every hit I take."
+          - voices: [precise]
+            say: "A Raydric card for my garment. A fifth off every neutral hit is the plainest improvement any one card gives."
+          - voices: [teasing]
+            say: "A Golden Thief Bug card. No spell could touch me, and no Priest could heal me either, so you'd have to be very nice to me."
+          - voices: [hearty]
+            say: "An Orc Hero card! Three more vitality and nothing could stun me. I'd walk into rooms just to be hit!"
+          - voices: [vain]
+            say: "A Moonlight Flower card for my shoes! Faster walking, so everyone sees me arrive first. And the name suits me, doesn't it?"
+          - voices: [eager]
+            say: "Is there one that makes you never miss? There is! Phreeoni! A hundred more accuracy! That one, please, my aim needs all the help it can get!"
+          - voices: [direct]
+            say: "A Marc card. I'm tired of being frozen."
+          - voices: [cold-certain]
+            say: "A Ghostring card. In a siege, players' plain swings would barely touch me."
+          - voices: [mercenary]
+            say: "Whichever sells for the most. It would go to market, not into my gear."
+          - voices: [gloomy]
+            say: "Any of them. None of them are ever going to drop for me."
+          - voices: [indifferent]
+            say: "The one I'm hunting now. After that, I don't much care."
+          - voices: [arrogant]
+            say: "An Abysmal Knight card. Boss monsters are the only fights worth improving at."
+      - who: a
+        wait: 3
+        say:
+          - "Mine changes every week, so ask me tomorrow and there'll be a different answer ready."
+
+  # towns.md, Comodo: a beach town inside a cave, dark at all hours; home of the Bard and Dancer guilds, sure. The Bard
+  # test has no stage (the fact audit), so no line says every performer's test had one. Not said in Comodo itself.
+  - id: lives.exchange.performer.comodo
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    elsewhere: comodo
+    cast:
+      a: { speaker.job: { none: [Bard, Dancer, Clown, Gypsy] } }
+      b: { near: a, within: 7, speaker.job: { any: [Bard, Dancer, Clown, Gypsy] } }
+    beats:
+      - who: a
+        say:
+          - "Why do Bards and Dancers talk about Comodo as if it were home? You all get the same look when someone mentions it."
+      - who: b
+        wait: 3
+        say:
+          - "Because it's where we became what we are. Both guilds are there, in a town inside a cave where the lights never go out, and ordinary towns feel a bit plain after it."
+          - voices: [teasing]
+            say: "Because it's ours! Both our guilds are there, and a cave roof so it's dark all day. You'd get the look too, if you'd seen it."
+          - voices: [vain]
+            say: "Because in Comodo people stop to watch a performer! Both our guilds are there. Everywhere else, I have to explain what I do."
+          - voices: [grand]
+            say: "Because Comodo is where a performer is made! Both our guilds are there, in a town lit day and night! I mean to play there again before the year is out."
+          - voices: [shy]
+            say: "Oh, um, both our guilds are there. It's a town in a cave with lights everywhere. I was too nervous to enjoy it then, so I'd like to go back."
+          - voices: [direct]
+            say: "Both our guilds are in Comodo. It's where the job starts."
+          - voices: [indifferent]
+            say: "Both guilds are there. Otherwise it's a cave with lights."
+          - voices: [gloomy]
+            say: "Both our guilds are there, and it's dark all day, which suits me."
+          - voices: [sarcastic]
+            say: "Both guilds in one dark cave full of gamblers. What's not to miss?"
+          - voices: [mercenary]
+            say: "Both guilds are there, and a performer can make a living where people stop."
+          - voices: [cold-certain]
+            say: "Both guilds are in Comodo. Every performer begins there."
+          - voices: [polite-contempt]
+            say: "Both our guilds are there, dear, along with rather more appreciative audiences than most towns offer."
+      - who: a
+        wait: 3
+        say:
+          - "Both your guilds in one town. All right, that explains the look, and I'll have to go and see it for myself one day."
+
+  # towns.md, Geffen: the Wizard guild is on the top floor of Geffen Tower (likely), and the Geffen Dungeon lies
+  # beneath it (rA jobs/2-1/wizard.txt, guides_geffen), sure. Not said in Geffen itself.
+  - id: lives.exchange.wizard.tower
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    elsewhere: geffen
+    cast:
+      a: { speaker.family: { none: [mage] } }
+      b: { near: a, within: 7, speaker.job: { any: [Wizard, High Wizard] } }
+    beats:
+      - who: a
+        say:
+          - "Is the Wizard guild really at the very top of Geffen Tower? It seems a long climb for people who hate walking."
+      - who: b
+        wait: 3
+        say:
+          - "The very top, yes. And there's a dungeon underneath the same tower, so a Wizard in Geffen is never far from something to practise on."
+          - voices: [proud]
+            say: "The top, as it should be. A candidate who cannot manage the climb will not manage the three rooms of the test."
+          - voices: [vain]
+            say: "At the very top, naturally! Where else would you put us? The view is wasted on most of the people who come up to ask us for things."
+          - voices: [easy]
+            say: "It's the top, and yes, every one of us complains about the climb. Putting the guild up there was somebody's idea of a first test."
+          - voices: [precise]
+            say: "The guild is at the top, and the Geffen Dungeon is under the tower's base. The whole of a Wizard's training fits in one building."
+          - voices: [direct]
+            say: "Yes, the top. The dungeon is under the same tower."
+          - voices: [cold-certain]
+            say: "The guild is at the top. The dungeon lies beneath the tower."
+          - voices: [indifferent]
+            say: "The top, yes. You get used to the climb after a while."
+          - voices: [gloomy]
+            say: "The top. The climb was the worst part of the whole test."
+          - voices: [sarcastic]
+            say: "Yes, the top. Wizards love a long climb before a hard test, obviously."
+          - voices: [arrogant]
+            say: "The top. The climb removes the candidates who were never serious about it."
+          - voices: [mercenary]
+            say: "The top. Carrying candidates' bags up there would be good money."
+      - who: a
+        wait: 3
+        say:
+          - "The very top, then. I suppose that's one way to make sure everyone who joins really means it."
+
+  # S-01's two-person angle: Kyrie Eleison absorbs about ten hits (120 s at most), Assumptio halves damage until its time
+  # runs out (100 s at level 5) (K-4, K-5; skill_db per the fact audit), sure.
+  - id: lives.exchange.kyrie-or-assumptio
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Priest, High Priest] } }
+      b: { near: a, within: 7, speaker.family: { none: [acolyte] } }
+    beats:
+      - who: a
+        say:
+          - "If you could only have one on you, Kyrie Eleison or a High Priest's Assumptio, which would you pick? They can't both be on you at once."
+          - voices: [precise]
+            say: "Kyrie Eleison takes about ten hits and is gone, and Assumptio halves every hit until its time runs out. Only one can be on you. Which would you pick?"
+          - voices: [mercenary]
+            say: "Kyrie or Assumptio, which would you rather pay for? Only one can be on you."
+      - who: b
+        wait: 3
+        say:
+          - "Kyrie, probably. Most of what hits me is small and comes in crowds, so soaking up ten hits sounds better than halving them."
+          - voices: [blunt]
+            say: "Assumptio. Half of everything until it runs out beats ten hits and gone."
+          - voices: [proud]
+            say: "Assumptio, if I must choose. Half of a large blow is better than a shield that a crowd wears through."
+          - voices: [easy]
+            say: "Whichever means you cast less often. Assumptio, then, since a crowd eats through Kyrie in no time."
+          - voices: [teasing]
+            say: "Both, obviously. No? Fine, Kyrie, so I can watch the little shield pop and count down to the next one."
+          - voices: [direct]
+            say: "Assumptio. Kyrie's gone after ten hits."
+          - voices: [cold-certain]
+            say: "Assumptio. Halving every blow matters more than stopping ten of them."
+          - voices: [indifferent]
+            say: "Whichever you happen to have. It makes no difference to me."
+          - voices: [gloomy]
+            say: "Doesn't matter. Something will get through either one of them."
+          - voices: [mercenary]
+            say: "Whichever's cheaper. If it's Kyrie, I'll take Kyrie."
+      - who: a
+        wait: 3
+        say:
+          - "Good to know. Tell me whichever one you're wearing before I cast anything on you, because the last one on is the only one that stays."
+          - voices: [precise]
+            say: "Noted. Whatever you're wearing, tell me first, because whichever goes on last is the one that stays."
+          - voices: [mercenary]
+            say: "Noted. If you're already wearing either, say so, or you've paid twice."
+
+  # S-39: Frost Joker (Unbarring Octave) freezes enemies and, by chance, the caster's own party (K-50, corrected), sure.
+  # A Bard's build has it; it never freezes the caster.
+  - id: lives.exchange.bard.frost-joke
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Bard, Clown] } }
+      b: { near: a, within: 7, speaker.family: { none: [archer] } }
+    beats:
+      - who: a
+        say:
+          - "If you ever party with me, fair warning: my bad joke can freeze you along with the monsters. It's only some of the time, and it does make me feel terrible."
+          - voices: [teasing]
+            say: "Fair warning before we party: when I tell my joke, there's a chance you freeze with the monsters. It's a very funny joke, though, right?"
+          - voices: [vain]
+            say: "When my joke lands in a fight, the monsters freeze, and sometimes my own party does too. That's how good it is, honestly!"
+          - voices: [direct]
+            say: "My joke skill can freeze my own party too, now and then."
+      - who: b
+        wait: 3
+        say:
+          - "Frozen by my own Bard. At least nothing hits a frozen person very hard. Wait, no, Wind does."
+          - voices: [hearty]
+            say: "Frozen by a joke! I'd laugh, except I'd be frozen, so I'm laughing now instead!"
+          - voices: [blunt]
+            say: "Then don't tell it next to me. Tell it at the monsters, from over there."
+          - voices: [shy]
+            say: "O-oh. Um, could you warn me before you tell it? So there's time to stand a bit further away?"
+          - voices: [caretaker]
+            say: "Then tell me before you use it, please, so nobody's standing frozen next to something with a big axe."
+          - voices: [direct]
+            say: "Then warn me before you tell it."
+          - voices: [cold-certain]
+            say: "Then warn me first, and I will stand where it cannot reach."
+          - voices: [sarcastic]
+            say: "Wonderful. Frozen solid by a joke I didn't even laugh at."
+          - voices: [gloomy]
+            say: "It'll freeze me. It always catches whoever's next to the monster."
+          - voices: [mercenary]
+            say: "Freeze me and you pay for the potions I drink while I thaw."
+      - who: a
+        wait: 3
+        say:
+          - "I'll give you a look before I tell it, and you can be as far away as you like."
+          - voices: [teasing]
+            say: "I'll wink before the joke, and you get to decide how far you can run in a second."
+          - voices: [vain]
+            say: "I'll give you a moment's warning before it. It seems a shame to waste good timing on caution, but for you, I'll do it."
+          - voices: [direct]
+            say: "I'll warn you before I use it."
+
+  # S-49: under Power-Thrust each attack has a 0.1% chance of breaking the attacker's own weapon; axes, maces, staves,
+  # books and bare fists never break this way (K-63, corrected; skill.cpp per the fact audit), sure. A Blacksmith's build
+  # has Power-Thrust. b carries a sword or a dagger, so b is a swordman or a Rogue.
+  - id: lives.exchange.blacksmith.power-thrust
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Blacksmith, Whitesmith] } }
+      b: { near: a, within: 7, speaker.job: { any: [Knight, Lord Knight, Crusader, Paladin, Rogue, Stalker] } }
+    beats:
+      - who: a
+        say:
+          - ["Before you take my Power-Thrust, you should know each hit has about one chance in a thousand of breaking your weapon.", "Axes and maces never break from it, but swords and daggers can."]
+          - voices: [precise]
+            say: "Under my Power-Thrust, each hit has about one chance in a thousand to break the weapon. Axes, maces, staves and books are exempt; swords and daggers are not."
+          - voices: [hearty]
+            say: "Power-Thrust makes everyone hit harder! About one hit in a thousand snaps a blade, mind, so with an axe or a mace you've nothing to fear!"
+          - voices: [mercenary]
+            say: "Power-Thrust breaks a blade about one hit in a thousand. Repairs aren't on me."
+      - who: b
+        wait: 3
+        say:
+          - "One in a thousand? Worth it. Hitting harder beats spending the whole hunt worrying about my weapon."
+          - voices: [proud]
+            say: "My weapon is well kept. I accept the risk, and you will hear no complaint from me if it comes."
+          - voices: [shy]
+            say: "Um, it could break my weapon? That's, um, fine, probably, but please don't tell me when you cast it."
+          - voices: [teasing]
+            say: "So if my blade breaks, I get to blame you forever? Sounds like a good deal for me."
+          - voices: [direct]
+            say: "One in a thousand is fine. Cast it."
+          - voices: [cold-certain]
+            say: "The risk is small, and I accept it. Cast it."
+          - voices: [gloomy]
+            say: "One in a thousand. It'll be my weapon, then, it always is."
+          - voices: [indifferent]
+            say: "Fine. Weapons break sometimes, and another one can be bought."
+          - voices: [arrogant]
+            say: "One in a thousand is no risk worth discussing. Cast it."
+      - who: a
+        wait: 3
+        say:
+          - "Good, then it's on. And if a blade does go, let's hope it's somebody else's and not yours."
+          - voices: [precise]
+            say: "Then I'll cast it. At that rate you'd have to swing a very long time before it caught up with you."
+          - voices: [hearty]
+            say: "Power-Thrust it is, then! And if anything snaps, I'll buy the first round while we mourn it!"
+          - voices: [mercenary]
+            say: "Then it's cast. Remember you agreed, if the worst happens."
+
+  # S-57: Enchant Deadly Poison uses a Poison Bottle; anyone but an Assassin Cross who drinks one loses all HP and SP
+  # (K-75), sure. b carries Poison Bottles (678); a asks in general, since nobody can see another's bag.
+  - id: lives.exchange.poison-bottle
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: { speaker.family: { none: [thief] } }
+      b: { near: a, within: 7, speaker.job: { any: [Assassin Cross] }, speaker.carries: { all: [678] } }
+    beats:
+      - who: a
+        say:
+          - "What does an Assassin Cross actually carry on a hunt? I've heard it's mostly bottles, and not the drinking kind."
+          - voices: [eager]
+            say: "Is it true Assassin Crosses carry poison around in little bottles? Can you drink it? What happens if you do?"
+          - voices: [teasing]
+            say: "Settle a rumour for me. Do Assassin Crosses really carry bottles of poison, or is that something people say to sound interesting?"
+      - who: b
+        wait: 3
+        say:
+          - "It's true, I've got Poison Bottles on me, for Enchant Deadly Poison. If anyone but an Assassin Cross drinks one, it takes all their HP and SP, so please don't."
+          - voices: [verdict]
+            say: "...Poison Bottles, yes. Anyone but an Assassin Cross who drinks one is on the floor before they finish swallowing."
+          - voices: [devoted]
+            say: "I carry Poison Bottles, for Enchant Deadly Poison. Do not touch them. If you drank one, it would take all your health."
+          - voices: [teasing]
+            say: "Poison Bottles, true! One sip and anyone but me is flat on the floor, no health, no SP. Still want to try?"
+          - voices: [ominous]
+            say: "Oh, the Poison Bottles! Perfectly safe for me, and the last thing anyone else would ever drink. Lovely colour, though."
+          - voices: [direct]
+            say: "Poison Bottles, yes. Don't drink one, it empties your HP and SP."
+          - voices: [cold-certain]
+            say: "I carry Poison Bottles. Anyone but an Assassin Cross who drinks one falls."
+          - voices: [indifferent]
+            say: "Poison Bottles, for my blades. Don't drink them, that's all."
+          - voices: [mercenary]
+            say: "Poison Bottles, and each one costs me, so I'm not handing them out."
+          - voices: [sarcastic]
+            say: "Fruit juice, obviously. No, Poison Bottles, and they'd flatten anyone but me."
+      - who: a
+        wait: 3
+        say:
+          - "Poison, then, and not for drinking. I'll keep well away from those bottles."
+
+  # S-92: the taming item is used up either way; on this server the chance grows as the monster's HP drops; a Poring's
+  # base rate is 20% (K-110), sure. a carries Unripe Apples (619).
+  - id: lives.exchange.pet.weaken-first
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: { speaker.carries: { all: [619] } }
+      b: { near: a, within: 7 }
+    beats:
+      - who: a
+        say:
+          - "Does it really help to hit a monster a few times before you try to tame it? Throwing an Unripe Apple at a Poring with full health feels like a waste."
+          - voices: [shy]
+            say: "Um, to tame a Poring, should it be hit first? Hitting it feels mean, it looks so happy, but people keep telling me different things."
+          - voices: [eager]
+            say: "Is it true you should hurt a monster before you tame it? Does it actually work? I've got Unripe Apples and I want to get it right!"
+      - who: b
+        wait: 3
+        say:
+          - "It does help. The lower its health, the better your chance, and the Apple's gone either way, so it's worth wearing it down first."
+          - voices: [precise]
+            say: "A Poring starts at one in five, and the chance rises as its health falls. The Apple is used up whether it works or not, so lower the health first."
+          - voices: [gentle]
+            say: "It does help, I'm sorry to say. Just a few gentle hits, so it's tired. It won't hold it against you once it's yours."
+          - voices: [teasing]
+            say: "It helps. Rough it up a bit, then offer it the Apple. Very romantic, taming."
+          - voices: [direct]
+            say: "Yes. Lower its health first, then use the Apple."
+          - voices: [cold-certain]
+            say: "Yes. The weaker it is, the better the chance, and the Apple goes either way."
+          - voices: [gloomy]
+            say: "It helps a little. You'll still lose a few Apples before one works."
+          - voices: [mercenary]
+            say: "It helps. Each Apple wasted is zeny gone, so weaken it first."
+          - voices: [sarcastic]
+            say: "It helps. Hit the poor thing first, then ask it to be your friend."
+      - who: a
+        wait: 3
+        say:
+          - "Then that's the plan. Wear the Poring down first, and throw the Apple after."
+          - voices: [shy]
+            say: "Okay. I'll be gentle about it and throw the Apple after. Thank you, that helps a lot."
+          - voices: [eager]
+            say: "Okay! Hit it a few times, then the Apple! I'm going to go and try right now!"
+
+  # S-93: feeding raises intimacy unless the pet is fuller than Satisfied; a starving pet loses intimacy and at zero it
+  # leaves for good (K-111, corrected), sure.
+  - id: lives.exchange.pet.feeding
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    beats:
+      - who: a
+        say:
+          - "Is it true a pet runs away if you feed it too much? Someone said so, and now feeding one at all seems frightening."
+          - voices: [caretaker]
+            say: "Someone said feeding a pet too much makes it unhappy. That can't be right, can it? A pet ought to be fed properly."
+      - who: b
+        wait: 3
+        say:
+          - "Only if you keep feeding it when it's already full. Feed it when it's hungry and it likes you more. Starving it is far worse, because at nothing it leaves for good."
+          - voices: [precise]
+            say: "Feeding lowers its fondness only when it's fuller than satisfied. Feed it hungry and it rises; let it starve and it falls, and at zero the pet leaves."
+          - voices: [gentle]
+            say: "Only when it's already full. When it's hungry, feeding it makes it love you more. Please don't stop feeding it, that's what really makes them leave."
+          - voices: [blunt]
+            say: "Only if you stuff it when it's full. Starving it is what makes it leave, so feed the thing when it's hungry."
+          - voices: [direct]
+            say: "Only when it's full. Feed it when it's hungry."
+          - voices: [cold-certain]
+            say: "Only when it is already full. Starving it is what drives it off."
+          - voices: [gloomy]
+            say: "Overfeeding upsets it and starving drives it off, so feed it when it's hungry."
+          - voices: [indifferent]
+            say: "Only when it's already full, I think. Hungry is fine."
+          - voices: [mean]
+            say: "Only if you keep feeding it when it's full. Plenty of owners manage that somehow."
+      - who: a
+        wait: 3
+        say:
+          - "So it's about when you feed it, not how much it gets. That's much less frightening."
+          - voices: [caretaker]
+            say: "So it's about when, not how much. Good, then I'll feed it when it's hungry and not a moment before."
+
+  # S-107: the tap bonus is 25% per extra attacker, and even share works within 15 levels on this server (combat.md,
+  # sections 2 and 10), sure. A lower-level bot asks a higher one.
+  - id: lives.exchange.levels.tag-along
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: { speaker.level: { any: [61-80] } }
+      b: { near: a, within: 7, speaker.level: { any: [81-99] } }
+    beats:
+      - who: a
+        say:
+          - "Would you let me come along somewhere you'd normally go alone? I'd hit everything in reach, so you'd still get a bit extra from every kill."
+          - voices: [proud]
+            say: "Somewhere harder than I can manage alone is where I would like to hunt. If you would allow me along, I would pull my own weight, as far as I am able."
+          - voices: [shy]
+            say: "Um, could I maybe come with you somewhere, one day? I'd stay out of the way and hit whatever's close. It wouldn't slow you down much, promise."
+      - who: b
+        wait: 3
+        say:
+          - "If our levels are close enough for even share, sure. Everyone who lands a hit makes the kill worth a little more, so you'd be helping, not just watching."
+          - voices: [caretaker]
+            say: "Yes, but stay right behind me and bring more potions than you think you need. Slowing down beats walking you back from your save point."
+          - voices: [teasing]
+            say: "Only if you promise to look impressed when I do something clever. That's my price, and I think it's very fair."
+          - voices: [verdict]
+            say: "...If you stay where I put you. One step ahead of me, and we turn back."
+          - voices: [direct]
+            say: "Yes. Stay close and hit everything you can."
+          - voices: [cold-certain]
+            say: "You may come. You stand behind me, and we leave when I say."
+          - voices: [indifferent]
+            say: "If you want. I'm going either way, so it's no trouble."
+          - voices: [gloomy]
+            say: "You can come. Something will go wrong, though, so bring extra potions."
+          - voices: [mercenary]
+            say: "For a share of the loot, yes. Every hit you land is worth something."
+          - voices: [arrogant]
+            say: "You may come, provided you stand where I place you and do nothing clever."
+      - who: a
+        wait: 3
+        say:
+          - "Thank you. Whenever you're ready, then, and the potions are on me."
+
+  # S-99: a Dead Branch summons a random monster (never an MVP), and branches cannot be used in towns; fields outside are
+  # open (K-124; player-culture.md 5), sure. a carries Dead Branches (604).
+  - id: lives.exchange.dead-branch
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: { speaker.carries: { all: [604] } }
+      b: { near: a, within: 7 }
+    needs:
+      place.inTown: true
+    beats:
+      - who: a
+        say:
+          - ["There are a few {item:604}s in my bag. Do you want to go outside the gate later and snap them?", "You can't use them in town, which is probably for the best."]
+          - voices: [teasing]
+            say: ["Got some {item:604}s. Who wants to go outside the gate and see what comes out?", "It might be a Poring, and it might very much not be."]
+          - voices: [eager]
+            say: "Look, {item:604}s! Do you want to snap them outside with me? Anything could come out, and that's what makes it fun!"
+      - who: b
+        wait: 3
+        say:
+          - "Go on, then. If something terrible comes out, though, I'm running and you're explaining it to whoever's on that field."
+          - voices: [caretaker]
+            say: "Only if we both have full health and a Butterfly Wing ready. Some of what comes out of those can kill a whole party."
+          - voices: [hearty]
+            say: "Yes! A branch party! Whatever comes out, we fight it, and if it's too big, we run and laugh about it later!"
+          - voices: [easy]
+            say: "Watching sounds good. You snap, I'll stand well back, and we'll both pretend I'm helping."
+          - voices: [proud]
+            say: "I will come. Whatever appears, I intend to be the one who deals with it."
+          - voices: [direct]
+            say: "Sure. Full health first, though."
+          - voices: [cold-certain]
+            say: "I will come. If something strong appears, we leave at once."
+          - voices: [gloomy]
+            say: "I'll come. Something we can't kill will come out, you'll see."
+          - voices: [sarcastic]
+            say: "Summoning a random monster on purpose. Sure, why not, I'll come."
+          - voices: [mercenary]
+            say: "If whatever comes out drops anything, I want half of it."
+      - who: a
+        wait: 3
+        say:
+          - "Outside the gate, then, whenever you're ready. Whoever runs first buys the potions after."
+
+  # S-96's two-person angle: LUK does not raise drop rates (combat.md, Stats; drops_by_luk 0), said as what each believes.
+  - id: lives.exchange.luck.drops
+    tier: ambient
+    moment: exchange
+    reviewed: false
+    cast:
+      a: {}
+      b: { near: a, within: 7 }
+    beats:
+      - who: a
+        say:
+          - "Do you think luck makes cards drop more often? Half the people I know wear luck gear for it."
+      - who: b
+        wait: 3
+        say:
+          - "Everything I've heard says it doesn't. Drops come out at the same rate whatever your luck is, though I'd never tell someone to take their gear off."
+          - voices: [precise]
+            say: "As far as anyone has worked out, luck doesn't touch drop rates. A card is about one in ten thousand kills either way, so I'd count kills, not luck."
+          - voices: [teasing]
+            say: "It doesn't, no. Though if anyone wants to hand me their lucky gear, I'll test it very scientifically."
+          - voices: [gentle]
+            say: "It doesn't seem to, I'm sorry. But I wouldn't tell anyone to stop wearing something that makes them feel hopeful."
+          - voices: [eager]
+            say: "Nobody knows! Some people swear it does, and some say it doesn't! Has anyone ever counted properly? We should count!"
+          - voices: [direct]
+            say: "No, luck doesn't change drops. Keep counting kills."
+          - voices: [cold-certain]
+            say: "It does not. The drop rate is the same whatever you wear."
+          - voices: [gloomy]
+            say: "No. I've tried everything, and the card still never drops."
+          - voices: [indifferent]
+            say: "Probably not. Luck gear never interested me much."
+          - voices: [sarcastic]
+            say: "Oh, absolutely. That's why everyone in luck gear has a bag full of cards."
+          - voices: [cutting]
+            say: "No. People wear luck gear so they can blame something besides the odds."
+          - voices: [mercenary]
+            say: "No. But luck gear sells well to people who believe it does."
+      - who: a
+        wait: 3
+        say:
+          - "I'll tell the others what you said, though I doubt anyone will take theirs off."
