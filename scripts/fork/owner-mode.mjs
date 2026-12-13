@@ -11,6 +11,7 @@
 // bifrost-game and bifrost-db are never retagged, and every Docker call of his is held to the bifrost-test project.
 import { realpathSync } from "node:fs"
 import path from "node:path"
+import { fileURLToPath } from "node:url"
 
 export const ownerProject = "bifrost-test"
 export const ownerImages = Object.freeze({ db: "bifrost-owner-db", game: "bifrost-owner-game", bridge: "bifrost-owner-bridge" })
@@ -48,6 +49,8 @@ export const ownerFiles = (/** @type {string} */ checkout) => ({
   dir: path.join(checkout, ".bifrost", "test-world"),
   override: path.join(checkout, ".bifrost", "test-world", "compose.owner.yml"),
   refusals: path.join(checkout, ".bifrost", "test-world", "refusals.log"),
+  // The bridge stand-in's process id, written once it listens, so a start can check it is the one serving.
+  standIn: path.join(checkout, ".bifrost", "test-world", "bridge.json"),
   compose: path.join(checkout, "compose.yml"),
   launcher: path.join(checkout, "scripts", "host.mjs"),
   bridge: path.join(checkout, "host", "bin", process.platform === "win32" ? "bifrost-host.exe" : "bifrost-host"),
@@ -92,9 +95,9 @@ const ownNames = [
   /^bifrost-owner-(db|game|bridge)(:[\w.-]+)?$/, new RegExp(`^${bridgeContainer}$`), /^bifrost-test-(db|game)-\d+$/,
   new RegExp(`^${ownerVolume}$`), /^bifrost-test_default$/, new RegExp(`^${ownerProject}$`),
 ]
-/** Whether a Docker argument names a Docker object that is not owner mode's own. */
+/** Whether a Docker argument names a Docker object that is not owner mode's own (name:path and name:tag by the name). */
 export const foreignName = (/** @type {string} */ arg) => {
-  const name = arg.toLowerCase()
+  const name = arg.toLowerCase().split(":")[0]
   return (name === "bifrost" || /^bifrost[-_]/.test(name)) && !ownNames.some(own => own.test(name))
 }
 
@@ -117,10 +120,10 @@ function operands(/** @type {string[]} */ args, /** @type {string[]} */ valued) 
  * project, a project other than bifrost-test or a name not owner mode's is refused.
  * @param {readonly unknown[]} args
  * @param {Env} env the environment the call runs with, after forceComposeEnv
- * @param {{ composeFile: string }} expected
+ * @param {{ composeFile: string, checkout: string }} expected
  * @returns {string[]}
  */
-export function dockerDecision(args, env, { composeFile }) {
+export function dockerDecision(args, env, { composeFile, checkout }) {
   const given = args.map(String)
   const no = (/** @type {string} */ why) => refuse(`docker ${given.join(" ")}: ${why}`)
   if (!given.length) no("no command, so there is no telling what it does")
@@ -146,6 +149,8 @@ export function dockerDecision(args, env, { composeFile }) {
     const effective = project ?? env.COMPOSE_PROJECT_NAME
     if (effective !== ownerProject) no(`its Compose project would be ${effective ? `"${effective}"` : "unnamed (compose.yml's bifrost)"}, not ${ownerProject}`)
     if (env.COMPOSE_FILE !== composeFile) no("its Compose files would not be his compose.yml and owner mode's override")
+    if (!composeCommands.includes(sub)) no(`Compose's ${sub} is not one the owner's code or owner mode is known to run`)
+    if (sub === "run") runFlagProblem(rest.slice(index + 1), checkout, no)
     return list
   }
   const valued = ["-f", "--format", "--type"]
@@ -177,9 +182,41 @@ export function dockerDecision(args, env, { composeFile }) {
   return no("this is not a Docker command the owner's code is known to run")
 }
 
+// The Compose commands his launcher, admin page, bots and text build run, and owner mode's own (run for the bridge,
+// down at stop). Anything else is refused, since there is no telling what it does to the host's machine.
+const composeCommands = ["build", "up", "ps", "exec", "restart", "logs", "run", "down", "config", "stop", "start"]
+
+/**
+ * The flags of `docker compose run` that reach beyond the project: published ports, mounts of the host's
+ * volumes or folders outside his checkout, and other networks.
+ * @param {string[]} args the arguments after "run"
+ * @param {string} checkout
+ * @param {(why: string) => never} no
+ */
+function runFlagProblem(args, checkout, no) {
+  for (let index = 0; index < args.length; index++) {
+    const [flag, inline] = args[index].includes("=") && args[index].startsWith("--") ? [args[index].slice(0, args[index].indexOf("=")), args[index].slice(args[index].indexOf("=") + 1)] : [args[index], undefined]
+    if (!flag.startsWith("-")) break
+    if (["-p", "--publish", "--service-ports", "--network", "--net", "--mount", "--privileged", "--cap-add"].includes(flag)) no(`compose run's ${flag} reaches beyond the test world's own containers`)
+    if (flag === "-v" || flag === "--volume") {
+      const value = inline ?? args[++index] ?? ""
+      const source = /^([A-Za-z]:[\\/][^:]*|[^:]*):/.exec(value)?.[1] ?? value
+      const hostPath = /[\\/]/.test(source) || /^[A-Za-z]:/.test(source) || source.startsWith(".")
+      if (hostPath ? !inside(source, checkout) : source !== ownerVolume) no(`compose run's ${flag} ${value} mounts what is not owner mode's (only his checkout's folders and ${ownerVolume})`)
+    } else if (["-e", "--env", "--name", "-u", "--user", "-w", "--workdir", "--entrypoint", "-l", "--label"].includes(flag) && inline === undefined) index++
+  }
+}
+
+/** Whether a path is inside a folder (a relative one counts from the folder). */
+export function inside(/** @type {string} */ place, /** @type {string} */ folder) {
+  const fold = (/** @type {string} */ text) => (process.platform === "win32" ? text.toLowerCase() : text)
+  const relative = path.relative(fold(path.resolve(folder)), fold(path.resolve(folder, place)))
+  return relative !== "" && !relative.startsWith("..") && !path.isAbsolute(relative)
+}
+
 /** A command line run through a shell: refused when it could run Docker or a bridge, since its words can't be checked. */
 export function shellDecision(/** @type {string} */ commandLine) {
-  if (/docker|bifrost-host/i.test(commandLine)) refuse(`A shell command that runs Docker or a bridge cannot be checked: ${commandLine}`)
+  if (/docker|compose|bifrost-host/i.test(commandLine)) refuse(`A shell command that runs Docker or a bridge cannot be checked: ${commandLine}`)
 }
 
 /**
@@ -197,6 +234,75 @@ export function bridgeDecision(kind, command, args, { checkout }) {
   if (!samePath(file, ownerFiles(checkout).bridge)) refuse(`A bridge binary other than his launcher's own (${file})`)
   standInArgs(args.map(String))
   return true
+}
+
+// Shells whose words could run Docker, Compose or a bridge out of the guard's sight.
+const shells = ["cmd", "powershell", "pwsh", "wsl", "bash", "sh"]
+
+/**
+ * What the guard runs in place of a call of his (owner-guard.mjs): Docker with owner mode's environment and renamed
+ * images, the stand-in for his bridge, a Node process that loads the guard too, or the call as it came. Anything
+ * refused throws an OwnerRefusal, and the guard stops the process.
+ * @param {"spawn" | "spawnSync" | "execFile" | "execFileSync" | "fork"} kind
+ * @param {unknown} command
+ * @param {readonly unknown[]} args
+ * @param {any} options
+ * @param {{ checkout: string, composeFile: string, standIn: string, guardUrl: string, execPath: string, env: Env }} context
+ * @returns {{ command: string, args: string[], options: any }}
+ */
+export function spawnPlan(kind, command, args, options, context) {
+  const file = String(command)
+  const list = args.map(String)
+  const base = path.basename(file).toLowerCase().replace(/\.(exe|cmd|bat|com)$/, "")
+  if (options?.shell) shellDecision([file, ...list].join(" "))
+  if (base === "docker-compose") refuse(`docker-compose (Compose v1) does not read owner mode's environment the same way: ${[file, ...list].join(" ")}`)
+  if (base === "docker") {
+    const env = forceComposeEnv(options?.env ?? context.env, context.composeFile)
+    return { command: file, args: dockerDecision(list, env, context), options: { ...options, env } }
+  }
+  if (shells.includes(base) && /docker|compose|bifrost-host/i.test(list.join(" "))) refuse(`${base} running Docker, Compose or a bridge cannot be checked: ${list.join(" ")}`)
+  if (kind !== "fork" && bridgeDecision(kind, file, list, context)) return { command: context.execPath, args: [context.standIn, ...list], options: nodeOptions(options, context) }
+  if (/^(cloudflared|tailscale)$/.test(base)) refuse(`${base}: owner mode is local only, with no tunnel`)
+  const node = kind === "fork" || samePath(file, context.execPath) || base === "node"
+  if (node) return { command: file, args: list, options: nodeOptions(options, context) }
+  // A bridge renamed or moved inside his checkout must not run here either: from his checkout only Node runs.
+  const cwd = options?.cwd instanceof URL ? fileURLToPath(options.cwd) : String(options?.cwd ?? context.checkout)
+  if (/[\\/]/.test(file) && inside(path.resolve(cwd, file), context.checkout)) refuse(`${path.resolve(cwd, file)} is an executable from his checkout, and only Node may run from there in owner mode`)
+  return { command: file, args: list, options }
+}
+
+/** A Node process's options with the guard in its NODE_OPTIONS, whatever environment he passed it. */
+function nodeOptions(/** @type {any} */ options, /** @type {{ checkout: string, guardUrl: string, env: Env }} */ context) {
+  const env = { ...(options?.env ?? context.env) }
+  const flag = `--import=${context.guardUrl}`
+  if (!String(env.NODE_OPTIONS ?? "").split(/\s+/).includes(flag)) env.NODE_OPTIONS = [env.NODE_OPTIONS, flag].filter(Boolean).join(" ")
+  env.BIFROST_OWNER_CHECKOUT = context.checkout
+  return { ...options, env }
+}
+
+/**
+ * Why the bridge serving owner mode is not the one in the container, after his launcher is ready: the bridge
+ * container must be running, his host.json must name the stand-in's address, and the stand-in must be alive.
+ * @param {{ containerRunning: boolean, hostUrl: string | undefined, standIn: { pid?: number, alive: boolean, isStandIn: boolean } }} facts
+ */
+export function servingProblems({ containerRunning, hostUrl, standIn }) {
+  const problems = []
+  if (!containerRunning) problems.push(`the bridge container ${bridgeContainer} is not running`)
+  if (hostUrl !== `http://127.0.0.1:${ownerPorts.web}/`) problems.push(`his host.json names ${hostUrl ?? "no address"}, not the stand-in's http://127.0.0.1:${ownerPorts.web}/`)
+  if (!standIn.pid || !standIn.alive || !standIn.isStandIn) problems.push(`the bridge stand-in (owner-bridge.mjs) is not running${standIn.pid ? ` as process ${standIn.pid}` : ""}`)
+  return problems
+}
+
+/**
+ * Why owner-checkout may not move an existing folder to his code, decided before any git command changes it.
+ * @param {{ isMain: boolean, isWorktreeOfThisRepo: boolean, onBranch: string | undefined, problems: string[] }} facts
+ */
+export function refreshRefusal({ isMain, isWorktreeOfThisRepo, onBranch, problems }) {
+  if (isMain) return "it is the repository's main checkout, where the host's own world runs"
+  if (!isWorktreeOfThisRepo) return "it is not a worktree of this repository"
+  if (onBranch) return `it is on the branch ${onBranch}, so it is a fork worktree; his clean checkout's HEAD is detached`
+  if (problems.length) return `it ${problems.join("; it ")}`
+  return undefined
 }
 
 /**
@@ -290,9 +396,12 @@ volumes:
 
 /**
  * What `docker compose --profile owner config --format json` says owner mode would be, checked before it starts.
+ * Besides the project, images and ports: no fixed container name, no host network, no network or volume that is
+ * not the project's own, and no folder mounted from outside his checkout.
  * @param {any} config
+ * @param {string} [checkout] his checkout, for the folders a service mounts
  */
-export function ownerConfigProblems(config) {
+export function ownerConfigProblems(config, checkout) {
   const problems = []
   if (config?.name !== ownerProject) problems.push(`the Compose project would be "${config?.name}", not ${ownerProject}`)
   const volume = config?.volumes?.database?.name
@@ -308,6 +417,24 @@ export function ownerConfigProblems(config) {
     const published = (/** @type {any} */ (service).ports ?? []).map((/** @type {any} */ port) => `${port.host_ip}:${port.published}:${port.target}`)
     const wanted = name === "game" ? [`127.0.0.1:${ownerPorts.bridge}:${ownerPorts.bridge}`] : []
     if (published.join() !== wanted.join()) problems.push(`${name} would publish ${published.join(", ") || "nothing"}, not ${wanted.join(", ") || "nothing"}`)
+    const settings = /** @type {any} */ (service)
+    if (settings.container_name) problems.push(`${name} would have the fixed container name ${settings.container_name}`)
+    if (settings.network_mode && !(name === "bridge" && settings.network_mode === "service:game")) problems.push(`${name} would use the network mode ${settings.network_mode}`)
+    const networks = Object.keys(settings.networks ?? {})
+    if (networks.some(network => network !== "default")) problems.push(`${name} would join the networks ${networks.join(", ")}, not only the project's default`)
+    for (const mount of settings.volumes ?? []) {
+      if (mount.type === "volume" && !(mount.source in (config?.volumes ?? {}))) problems.push(`${name} would mount the volume ${mount.source}, which is not the project's`)
+      else if (mount.type === "bind" && (!checkout || !inside(mount.source, checkout))) problems.push(`${name} would mount ${mount.source}, which is outside his checkout`)
+      else if (!["volume", "bind"].includes(mount.type)) problems.push(`${name} would mount a ${mount.type}`)
+    }
+  }
+  for (const [key, network] of Object.entries(config?.networks ?? {})) {
+    const settings = /** @type {any} */ (network)
+    if (settings?.external || !String(settings?.name ?? "").startsWith(`${ownerProject}_`)) problems.push(`the network ${key} would be ${settings?.external ? "an external one" : `"${settings?.name}"`}, not one of the ${ownerProject} project's own`)
+  }
+  for (const [key, volume] of Object.entries(config?.volumes ?? {})) {
+    const settings = /** @type {any} */ (volume)
+    if (settings?.external || !String(settings?.name ?? "").startsWith(`${ownerProject}_`)) problems.push(`the volume ${key} would be ${settings?.external ? "an external one" : `"${settings?.name}"`}, not one of the ${ownerProject} project's own`)
   }
   return problems
 }
