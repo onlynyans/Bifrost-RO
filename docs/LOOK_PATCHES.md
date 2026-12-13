@@ -98,6 +98,32 @@ To find a costume's file name, open the patch's `looks.json` in Notepad and sear
 
 Making the patch again keeps your `names.json`.
 
+## Choosing what a patch brings in
+
+Don't want everything? Leave costumes or hairstyles out by their file names (how to find one is in the section above), or `hairstyle` and its number. Your host must be stopped, or restarted afterwards.
+
+Leave some out:
+
+```powershell
+npm run patch -- --name kro --skip "c_ab_hair_pk,hairstyle 44"
+```
+
+Take them back:
+
+```powershell
+npm run patch -- --name kro --keep "c_ab_hair_pk,hairstyle 44"
+```
+
+Or keep only a few and leave out everything else:
+
+```powershell
+npm run patch -- --name kro --only "c_ab_hair_pk,c_doram_headband"
+```
+
+(`--only ""` turns that off again.) `npm run patch -- --list` then shows, for example, `kro: 253 of 254 costumes`.
+
+A costume you leave out keeps its item id, so if you take it back later it comes back as the same item. Characters who own a left-out costume keep the item, but it shows nothing until you take it back. Your choices are saved in the patch's `choose.json`, and making the patch again keeps them.
+
 ## Updating or removing a patch
 
 - **Got a newer version of the other client?** Run the same command as in step 2 again. Costumes you already had keep their item ids, so nobody loses what they own; only new looks get new ids.
@@ -139,6 +165,7 @@ Any whose files aren't locked: jRO, kRO installs like the one this was made with
 | `data/` | The copied pictures, icons and palettes, in the game's own layout. |
 | `looks.json` | Everything the patch worked out: its costumes and their ids, the colours it copied and replaced. Made by the patch; don't edit it, as making the patch again rewrites it. |
 | `names.json` | Your own names. Never touched by the patch. |
+| `choose.json` | What you left out (`skip`) or kept only (`only`): costume file names or `hairstyle <number>`. Never touched by the patch. |
 
 The host also writes `.bifrost/patch-server/items.yml` at each start: every patch's costume items, for the game server. None of these are committed; git ignores `.bifrost/`.
 

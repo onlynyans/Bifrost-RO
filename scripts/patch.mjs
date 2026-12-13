@@ -4,19 +4,23 @@
 //   node scripts/patch.mjs --from <folder> [--name <name>] [--palettes "Royal Guard,Assassin Cross"]
 //                                                               (npm run patch -- --from <folder>)
 //   node scripts/patch.mjs --list
+//   node scripts/patch.mjs --name <name> --skip "c_usa_pis,hairstyle 44"   leave looks out (the patch's choose.json)
+//   node scripts/patch.mjs --name <name> --only "c_usa_pis,c_kanahei_fam"  keep only these (an empty "" clears it)
+//   node scripts/patch.mjs --name <name> --keep "c_usa_pis"                take skipped looks back
 //
 // The name defaults to the folder's name ("RagnarokJP" is "ragnarokjp"). Making a patch again with the same name
 // keeps the ids of the looks it already had. --palettes also copies the clothes colours of the jobs named (as the
 // host's job table names them) where the host lacks them; a remake without it keeps the earlier choice. Restart
 // the host afterwards.
 import { execFile } from "node:child_process"
-import { mkdtemp, readFile, rm } from "node:fs/promises"
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import path from "node:path"
 import { promisify } from "node:util"
 import YAML from "yaml"
 import { readConfig } from "../server/launcher.mjs"
-import { listPatches, makePatch } from "../server/patch/make.mjs"
+import { listPatches, makePatch, patchRoot } from "../server/patch/make.mjs"
+import { choicesFile } from "../server/patch/names.mjs"
 import { takenItemIds } from "../server/patch/server.mjs"
 
 const root = path.resolve(import.meta.dirname, "..")
@@ -26,7 +30,31 @@ const flag = name => (args.includes(name) ? args[args.indexOf(name) + 1] : undef
 if (args.includes("--list")) {
   const patches = await listPatches(root)
   if (!patches.length) console.log("No look patches yet. Make one with: npm run patch -- --from <folder>")
-  for (const patch of patches) console.log(`${patch.name}: ${patch.looks.items?.length ?? 0} costumes from ${patch.looks.source}`)
+  for (const patch of patches) {
+    const chosen = patch.looks.items?.length ?? 0
+    const all = patch.raw.items?.length ?? 0
+    console.log(`${patch.name}: ${chosen}${chosen === all ? "" : ` of ${all}`} costumes from ${patch.raw.source}`)
+  }
+  process.exit(0)
+}
+
+// Changing a patch's choices only edits its choose.json; the next host start uses them.
+const choiceFlags = ["--skip", "--only", "--keep"].filter(name => args.includes(name))
+if (choiceFlags.length) {
+  const name = flag("--name")
+  if (!name) {
+    console.error("Say which patch: --name <name> (npm run patch -- --list shows them).")
+    process.exit(1)
+  }
+  const file = choicesFile(path.join(patchRoot(root), name))
+  const choices = await readFile(file, "utf8").then(JSON.parse).catch(() => ({}))
+  const entries = value => (value ?? "").split(",").map(entry => entry.trim()).filter(Boolean)
+  const skip = new Set(choices.skip ?? [])
+  for (const entry of entries(flag("--skip"))) skip.add(entry)
+  for (const entry of entries(flag("--keep"))) for (const held of [...skip]) if (held.toLowerCase() === entry.toLowerCase()) skip.delete(held)
+  const only = args.includes("--only") ? entries(flag("--only")) : choices.only ?? []
+  await writeFile(file, `${JSON.stringify({ skip: [...skip], only }, null, 1)}\n`)
+  console.log(`Patch ${name}: leaving out ${skip.size} looks${only.length ? `, keeping only ${only.length}` : ""}. Restart the host to use it.`)
   process.exit(0)
 }
 

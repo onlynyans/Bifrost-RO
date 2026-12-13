@@ -8,7 +8,7 @@ import path from "node:path"
 export async function patchFingerprint(assets) {
   const parts = []
   for (const folder of assets.patchFolders ?? []) {
-    for (const file of ["looks.json", "names.json"]) {
+    for (const file of ["looks.json", "names.json", "choose.json"]) {
       const location = path.join(folder, file)
       parts.push(await stat(location).then(info => `${location}:${info.size}:${Math.trunc(info.mtimeMs)}`, () => `${location}:missing`))
     }

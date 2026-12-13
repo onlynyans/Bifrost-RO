@@ -6,7 +6,7 @@
 import { readFile, readdir } from "node:fs/promises"
 import path from "node:path"
 import { normalizeName } from "../grf.mjs"
-import { applyNames, readNames } from "./names.mjs"
+import { applyChoices, applyNames, leftOutFile, readChoices, readNames } from "./names.mjs"
 
 async function indexFolder(directory, prefix, files) {
   for (const entry of await readdir(directory, { withFileTypes: true }).catch(() => [])) {
@@ -31,8 +31,12 @@ export async function withPatches(assets, folders = []) {
   for (const folder of folders) {
     const read = await readFile(path.join(folder, "looks.json"), "utf8").then(JSON.parse).catch(() => undefined)
     if (!read) continue
-    const looks = applyNames(read, await readNames(folder))
-    await indexFolder(path.join(folder, "data"), "data", files)
+    const choices = await readChoices(folder)
+    const looks = applyChoices(applyNames(read, await readNames(folder)), choices)
+    const found = new Map()
+    await indexFolder(path.join(folder, "data"), "data", found)
+    // A hairstyle the host's choose.json leaves out is not served at all.
+    for (const [name, location] of found) if (!leftOutFile(name, choices)) files.set(name, location)
     for (const part of ["accessories", "robes", "icons"]) Object.assign(patchLooks[part], looks[part] ?? {})
     patchLooks.items.push(...(looks.items ?? []))
     for (const file of looks.replaces ?? []) replaced.add(normalizeName(file))
