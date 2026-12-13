@@ -1,5 +1,5 @@
 // @ts-check
-// Bifrost fork, bot classes: the zeny refill at each start of the bot process (server/fork/zeny.mjs) and its hook in
+// Bifrost fork, bot zeny: the zeny refill at each start of the bot process (server/fork/zeny.mjs) and its hook in
 // server/bots.mjs, run as written under each state of the fork.
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
