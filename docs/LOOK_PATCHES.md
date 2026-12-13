@@ -9,6 +9,7 @@ This is Bifrost's own addition; the original game has no such patches.
 - **New costumes.** Every headgear and garment look the other client has and yours doesn't becomes a costume item you can give to a character. A jRO patch adds about 116, a kRO patch about 250.
 - **Real names.** Costumes are named in English automatically. You can rename any of them.
 - **Clothes colours.** Dye colours for jobs your client has none for, such as the Royal Guard or Assassin Cross.
+- **Hairstyles.** Any hairstyle the other client has and yours doesn't, with all its hair colours. A kRO patch adds hairstyles 43 to 45 for both sexes. This happens by itself.
 - **Fixes for broken colours.** If your client's colours for a job don't fit that job's picture (iRO's Dancer, for example), the patch swaps in the other client's working ones. This happens by itself.
 
 Your friends don't need anything: the host sends the pictures to everyone's browser.
@@ -120,6 +121,9 @@ A patch only takes looks it can draw. An install that never finished updating ca
 **Why can't I dye a new colour in the game?**
 A colour shows in the game only if the server's dye settings let a player pick it. The item previewer shows them all.
 
+**Why can't anyone pick the new hairstyles in the game?**
+The server only allows hairstyles up to its own limit, 42 in Pre-Renewal. The new ones show in the item previewer once it knows the host has them, but players can only pick them after that limit is raised.
+
 **Will bot players wear the new costumes?**
 No. Bots stick to their own list.
 
@@ -145,6 +149,7 @@ The host also writes `.bifrost/patch-server/items.yml` at each start: every patc
 - `accessories`, `robes`, `icons`: which picture each look id and item id uses.
 - `palettes`, `paletteFiles`: the jobs you asked colours for, and how many files that copied.
 - `replaces`: your client's palette files the patch replaces, because they don't fit their job's picture.
+- `hairstyles`, `hairFiles`: the hairstyle numbers the patch added for each sex, and how many files they took (each head's two sprite files and its hair colours). Two patches never add the same hairstyle.
 - `block`, `source`: the patch's id block and the folder it was made from.
 
 ### How names are chosen

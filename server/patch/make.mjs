@@ -9,6 +9,7 @@
 //   { name, source, block, accessories: { view: "_sprite" }, robes: { view: folder }, icons: { itemId: resource },
 //     items: [rAthena item rows], palettes: [job names whose clothes colours it copies], paletteFiles: n,
 //     replaces: [the host's palette files it replaces, because they do not fit the host's own body sprites],
+//     hairstyles: { male: [numbers], female: [numbers] } (hairstyles the host lacks, with their hair colours), hairFiles: n,
 //     looks: [{ kind, sprite, view, id, name, slots, origin: { file, view, items: [{ id, name }] } }] }
 // `origin` is where a look came from: its file name and look id in the other install, and that install's items that
 // wear it (their ids and, where the install has English item tables, their names).
@@ -31,6 +32,10 @@ const ui = "\uc720\uc800\uc778\ud130\ud398\uc774\uc2a4"
 // The clothes palette folder ("body"): a job's colours are data/palette/<body>/<its body sprite's file>_<n>.pal,
 // as client/render/look.mjs looks them up.
 const bodyPalettes = "\ubab8"
+// The human heads' folder (a hairstyle is data/sprite/<heads>/<sex>/<n>_<sex>) and the hair palette folder (its
+// colours are data/palette/<hair>/<hair><n>_<sex>_<colour>.pal), as client/render/look.mjs looks them up.
+const humanHeads = "\uc778\uac04\uc871/\uba38\ub9ac\ud1b5"
+const hairPalettes = "\uba38\ub9ac"
 // The human job bodies' folder, whose sprites the clothes palettes recolour.
 const humanBodies = "\uc778\uac04\uc871/\ubab8\ud1b5"
 
@@ -379,11 +384,36 @@ export async function makePatch({ root, name, from, host, renewal = [], taken = 
       result.replaces.push(file)
       log(`Replacing the host's ${file}: it keeps ${fitsTheirs} of its body's 256 colours, this install's keeps ${fitsOurs}.`)
     }
+    // Hairstyles the host lacks (kRO has 43 to 45 beyond iRO's 42), each with its hair colours, where the install
+    // can draw them and no other patch already brings them.
+    result.hairstyles = { male: [], female: [] }
+    result.hairFiles = 0
+    const sexNames = { [sexes[0]]: "male", [sexes[1]]: "female" }
+    const hairElsewhere = new Set(others.flatMap(patch => Object.entries(patch.looks.hairstyles ?? {}).flatMap(([sex, list]) => list.map(n => `${sex}|${n}`))))
+    for (const file of names) {
+      const match = new RegExp(`^data/sprite/${humanHeads}/(${sexes.join("|")})/(\\d+)_(${sexes.join("|")})\\.spr$`).exec(file)
+      if (!match || match[1] !== match[3]) continue
+      const [, sex, number] = match
+      const stem = file.slice(0, -4)
+      if (hostNames.includes(file) || !all.has(`${stem}.act`) || hairElsewhere.has(`${sexNames[sex]}|${number}`)) continue
+      const colours = names.filter(name => name.startsWith(`data/palette/${hairPalettes}/${hairPalettes}${number}_${sex}_`) && name.endsWith(".pal"))
+      for (const part of [file, `${stem}.act`, ...colours]) {
+        const bytes = await source.read(part).catch(() => undefined)
+        if (!bytes) continue
+        const target = path.join(folder, ...part.split("/"))
+        await mkdir(path.dirname(target), { recursive: true })
+        await writeFile(target, bytes)
+        copied++
+        result.hairFiles++
+      }
+      result.hairstyles[sexNames[sex]].push(Number(number))
+    }
+    for (const list of Object.values(result.hairstyles)) list.sort((a, b) => a - b)
     // Written last: a patch without its looks.json is not read, so an interrupted run leaves nothing half-made.
     await mkdir(folder, { recursive: true })
     await writeFile(path.join(folder, "looks.json"), `${JSON.stringify(result, null, 1)}\n`)
     const named = applyNames(result, await readNames(folder))
-    return { folder, block, palettes: result.palettes, paletteFiles: result.paletteFiles, replaces: result.replaces, looks: looks.map(look => ({ ...look, name: named.items.find(item => item.Id === look.id)?.Name ?? look.name })), copied }
+    return { folder, block, palettes: result.palettes, paletteFiles: result.paletteFiles, replaces: result.replaces, hairstyles: result.hairstyles, hairFiles: result.hairFiles, looks: looks.map(look => ({ ...look, name: named.items.find(item => item.Id === look.id)?.Name ?? look.name })), copied }
   } finally {
     await source.close()
     await hostAssets.close()

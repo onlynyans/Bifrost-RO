@@ -79,3 +79,5 @@ const headgear = result.looks.filter(look => look.kind === "headgear").length
 console.log(`Found ${result.looks.length} looks this host lacks (${headgear} headgear, ${result.looks.length - headgear} garments) and copied ${result.copied} files into ${path.relative(root, result.folder)}.`)
 if (result.looks.length) console.log(`Their costumes are items ${Math.min(...result.looks.map(look => look.id))} to ${Math.max(...result.looks.map(look => look.id))}. Restart the host to use them.`)
 if (result.palettes.length) console.log(`Copied ${result.paletteFiles} clothes palettes for ${result.palettes.join(", ")}.`)
+const hairs = Object.entries(result.hairstyles ?? {}).filter(([, list]) => list.length).map(([sex, list]) => `${sex} ${list.join(", ")}`)
+if (hairs.length) console.log(`Copied hairstyles this host lacks, with their hair colours: ${hairs.join("; ")}.`)
