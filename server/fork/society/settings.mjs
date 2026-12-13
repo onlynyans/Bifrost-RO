@@ -1,7 +1,6 @@
 // @ts-check
 // Bifrost fork, living world (spec 01, "Settings"): the host's Town talk settings, read from
-// .bifrost/world/society/settings.json, which the Town talk page will write (phase 1c) and a host can edit by hand
-// until then. Every value is checked: a missing file gives the defaults, a value out of range gives that setting's
+// .bifrost/world/society/settings.json, which the Town talk page writes and a host may also edit by hand. Every value is checked: a missing file gives the defaults, a value out of range gives that setting's
 // default, and a file that can't be read as JSON (cut off mid-save) keeps the settings read last, so a half-written
 // file never flips Town talk. It also holds the struck cards, which the host struck from the Town talk page and
 // which are never chosen again, and finds the game server's area_size, which sets how far chat is heard. It must
