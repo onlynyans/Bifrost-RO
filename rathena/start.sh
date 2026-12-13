@@ -147,6 +147,11 @@ EOF
 if [ -f conf/import/bifrost_rates.txt ]; then
     cat conf/import/bifrost_rates.txt >> conf/import/battle_conf.txt
 fi
+# Bifrost fork: the Population Engine's settings and table, only in a server built with it (BIFROST_POPULATION=on,
+# rathena/addons/population-engine/install.sh); one built without it has no such file.
+if [ -f conf/population_engine/start.sh ]; then
+    source conf/population_engine/start.sh
+fi
 # Players create their own account on the Bifrost sign-in screen (rAthena's "_M/_F" registration). Only
 # holders of the host's invite can reach the login server, because the login port is bound to loopback and
 # every browser connection needs the invite token. All players share the bridge's address, so the

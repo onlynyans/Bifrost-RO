@@ -321,6 +321,7 @@ export async function runBots({
     return enteredNews.get(map)
   }
   const names = new Set(roster.map(bot => bot.name))
+  const noteShells = await import("./fork/population.mjs").then(population => population.shellNoter(names), () => undefined) // Bifrost fork: Population Engine shells (server-side players, rathena/addons/population-engine) join `names` when a bot sees one, so every check that tells bots from humans by name leaves them out (fork/population.mjs); without the fork, nothing.
   // Tracks which maps currently have a human player so those maps run at 1.0x full speed while empty maps stay calm.
   // Deduplicated background error reporter: logs each unique error at most once per minute instead of hiding it or flooding.
   const reportedErrors = new Map()
@@ -1036,6 +1037,7 @@ export async function runBots({
 
     #event(event) {
       const now = Date.now()
+      noteShells?.(event) // Bifrost fork: before anything reads `names` for this event (fork/population.mjs).
       if (telemetry && activeHunt) this.#trace(event, now)
       switch (event.type) {
         case "map":

@@ -1,0 +1,49 @@
+# Population Engine add-on (Bifrost fork)
+
+[Population Engine](https://github.com/YlenXWalker/Population-Engine) (GPL-3.0, by Louis T Steinhil) is an rAthena mod that fills maps with server-side "shells": players the map server creates itself, with no client, connection or account. Shells walk, fight monsters, sit, vend and chat, and every client draws them as ordinary players. Bifrost's own bots are different: they are scripted players that sign in like real clients. Bifrost builds the mod in only when asked, beside its own bots.
+
+## Switches
+
+All are read by Compose from the environment or the checkout's `.env`:
+
+| Setting | Values | What it does | Applies after |
+| --- | --- | --- | --- |
+| `BIFROST_POPULATION` | `off` (default), `on` | Builds the mod into the game server. When off, nothing of the mod is in the build. | A rebuild. `npm start` rebuilds by itself, because the image label changes (`server/fork/population.mjs`). |
+| `BIFROST_POPULATION_COUNT` | 1 to 30000 | The most shells at once (`population_engine_max_count`). Unset, `bifrost.conf` gives 1000. | A game server restart. |
+| `BIFROST_RULESET` | `pre-re` (default) | Which data layer the mod gets. `re` is refused until Bifrost supports Renewal. | A rebuild. |
+
+Shells fill in at 100 every 10 seconds after each start. In game, an administrator can use `@populate` (see `doc/population_engine.txt` in the patch).
+
+## What is here
+
+- `population-engine.patch`: the mod's own files, unedited, cut against `RATHENA_REF` by `cut.sh`. `cut.sh` leaves out what would break Bifrost and says why:
+  - the mod's `PACKETVER 20250716` override,
+  - its server's import files, including a Renewal `job_stats.yml`,
+  - Windows project files, tools and CI.
+- `install.sh`: run by `rathena/Dockerfile` before rAthena compiles, only when the switch is on. It applies the patch, then picks the data layer:
+  - **Renewal**: the mod's own databases as shipped. It keeps Renewal and third jobs, and its Footers import `db/re/` in Renewal mode. Never edited.
+  - **Pre-Renewal**: the mod's `prerenewal_4000` preset replaces its engine, spawn and pvp files, as the preset's README says to do.
+  - **Bifrost's changes for a ruleset**: `pre-re/population_*.yml` or `re/population_*.yml` in this folder, installed as `db/import/population_*.yml`, which load last. Add a folder when there is something to change.
+- `start.sh`: run by `rathena/start.sh` at every start, only in a server built with the mod. It:
+  - loads the mod's settings, then `bifrost.conf`, then `BIFROST_POPULATION_COUNT`;
+  - makes the mod's `cp_population_stats` table.
+- `bifrost.conf`: Bifrost's settings for the mod.
+
+## Bifrost's bots and shells
+
+Bifrost's bots tell each other from humans by name. Shells have account ids from 95,000,000 to 99,999,999, which the mod reserves. `server/fork/population.mjs` adds a shell's name to the bots' list of names as soon as a bot sees it. So bots do not greet shells, answer their chat, follow them as party leaders, remember them, or keep a map at full speed for them.
+
+## Known costs and gaps
+
+- rAthena runs monster AI at full rate near every player, and shells count as players. The mod limits only its own shells' thinking, so many shells cost the single-threaded map server CPU. Keep the count modest and watch the map server.
+- Shells are not in the character table: the admin page's online count leaves them out, while `@who` counts them.
+- The gear sets and skill rules are shared with Renewal. On Pre-Renewal, the mod drops entries whose items or skills do not exist, with a warning in the map server's log at start.
+
+## Updating or removing
+
+- **New mod commit, or a new `RATHENA_REF`:** run `bash rathena/addons/population-engine/cut.sh <mod-commit>`, then check `git diff --stat`. `server/fork/test/fork-population.test.mjs` fails while the patch names an older `RATHENA_REF`.
+- **Removing it:**
+  1. Delete this folder and `server/fork/population.mjs` with its test.
+  2. Delete the lines marked "Population Engine" in `rathena/Dockerfile`, `rathena/start.sh`, `compose.yml`, `scripts/host.mjs` and `server/bots.mjs`.
+  
+  Each of those lines already does nothing when the switch is off.

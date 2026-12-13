@@ -266,3 +266,22 @@ test("paths compare as the file system does", () => {
   if (process.platform === "win32") assert.ok(samePath(root.toUpperCase(), root.toLowerCase()))
   assert.ok(!samePath(root, path.join(root, "server")))
 })
+
+test("the second slot has its own project and ports, and a checkout keeps the slot its .env names", async () => {
+  const { chooseSlot, slots, hostPorts: host } = await import("../../../scripts/fork/test-world.mjs")
+  const used = [...host, ...Object.values(slots[1].ports)]
+  for (const port of Object.values(slots[2].ports)) assert.ok(!used.includes(port), `slot 2's port ${port} is taken by the host or slot 1`)
+  assert.notEqual(slots[2].project, slots[1].project)
+  const dir = mkdtempSync(path.join(os.tmpdir(), "bifrost-slot-"))
+  try {
+    assert.equal(chooseSlot([], {}, dir), 1)
+    assert.equal(chooseSlot(["start", "--slot", "2"], {}, dir), 2)
+    assert.equal(chooseSlot([], { BIFROST_TEST_SLOT: "2" }, dir), 2)
+    assert.throws(() => chooseSlot(["--slot", "3"], {}, dir), /slots 1 and 2/)
+    writeFileSync(path.join(dir, ".env"), "COMPOSE_PROJECT_NAME=bifrost-test-2\r\n")
+    assert.equal(chooseSlot(["status"], {}, dir), 2)
+    assert.equal(chooseSlot(["status", "--slot", "1"], {}, dir), 1, "--slot wins; start then refuses, as the .env names the other project")
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})

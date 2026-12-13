@@ -20,6 +20,19 @@ COPY patches/battleground-requeue.patch patches/battleground-support-balance.pat
 RUN sed -i 's/\r$//' /tmp/battleground-requeue.patch /tmp/battleground-support-balance.patch /tmp/battleground-party.patch /tmp/battleground-admission.patch \
     && git apply /tmp/battleground-requeue.patch && git apply /tmp/battleground-support-balance.patch && git apply /tmp/battleground-party.patch && git apply /tmp/battleground-admission.patch \
     && python3 /tmp/quest-markers.py /rathena /tmp/quest-markers.json
+# Bifrost fork: the ruleset, and the Population Engine mod (server-side shell players), only when
+# BIFROST_POPULATION=on (rathena/addons/population-engine/README.md). Off, nothing of the mod reaches the source and
+# the server is built as before. Bifrost itself is Pre-Renewal only; BIFROST_RULESET=re is refused until it supports
+# Renewal, and the mod's data layer already follows the ruleset when it does.
+ARG BIFROST_RULESET=pre-re
+ARG BIFROST_POPULATION=off
+COPY addons/population-engine /tmp/population-engine/
+RUN if [ "$BIFROST_RULESET" != pre-re ]; then echo "Bifrost builds Pre-Renewal only (BIFROST_RULESET=pre-re), not '$BIFROST_RULESET'." >&2; exit 1; fi \
+    && case "$BIFROST_POPULATION" in \
+        on) bash /tmp/population-engine/install.sh "$BIFROST_RULESET" ;; \
+        off) ;; \
+        *) echo "BIFROST_POPULATION must be on or off, not '$BIFROST_POPULATION'." >&2; exit 1 ;; \
+    esac
 # OFFICIAL_GUILD_STORAGE (config/packets.hpp, on for PACKETVER >= 20131223) makes a guild's storage need the guild
 # skill GD_GUILD_STORAGE, which only Renewal's skill_db has, so on Pre-Renewal no guild could ever open its storage.
 # The guild storage is Bifrost's addition here (the original Pre-Renewal game had none; npc/bifrost_storage.txt
@@ -30,7 +43,7 @@ RUN sed -i 's/\r$//' /tmp/battleground-requeue.patch /tmp/battleground-support-b
 # map server's 1024, after which it refuses every new sign-in ("accept failed ... error 24") and spins on the
 # refused accepts. 16384 leaves room; compose.yml gives the game container an open-file limit that matches.
 RUN printf '\n#undef PACKET_OBFUSCATION\n#undef PACKET_OBFUSCATION_WARN\n#undef OFFICIAL_GUILD_STORAGE\n' >> src/custom/defines_post.hpp \
-    && ./configure --enable-prere=yes --enable-packetver=20220406 --enable-epoll --with-maxconn=16384 \
+    && ./configure --enable-prere="$([ "$BIFROST_RULESET" = re ] && echo no || echo yes)" --enable-packetver=20220406 --enable-epoll --with-maxconn=16384 \
     && make -j"$(nproc)" server
 # Bifrost's card-drop announcement: every card gets DropAnnounce in an item_db import of its own, which
 # db/bifrost_item_db.yml loads from its Footer. After the compile, so changing the script does not rebuild rAthena.

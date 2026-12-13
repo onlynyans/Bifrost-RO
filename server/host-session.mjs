@@ -50,6 +50,9 @@ import { startWeb } from "./web.mjs"
 import { createSpectateHub } from "./spectate.mjs"
 import { lanAddresses, tailscaleName, tailscaleServeArgs } from "./sharing.mjs"
 
+// Bifrost fork: the Population Engine module failed to load. Missing, the label is the fingerprint, as before; broken, the same, said once, since BIFROST_POPULATION=on would then not rebuild the game server.
+const populationUnread = (error, source, say) => { if (error?.code !== "ERR_MODULE_NOT_FOUND") say(`  Bifrost fork: the Population Engine switches are not read (${error?.message ?? error}).`, "warn"); return source }
+
 export const totalSteps = 5
 export const stepTitles = Object.freeze([
   "Checking this computer",
@@ -266,7 +269,8 @@ export async function startHost(options, emitEvent = () => {}) {
     if (bridgeHow === "downloaded" || bridgeHow === "built") say(`  Bridge ${bridgeHow}: ${path.relative(root, binary)}`)
     // Download the images CI built from this exact rathena/ source, or build them here when that is not possible.
     const project = process.env.COMPOSE_PROJECT_NAME || "bifrost"
-    const source = await sourceFingerprint(path.join(root, "rathena"))
+    const rathenaSource = await sourceFingerprint(path.join(root, "rathena")) // Bifrost fork: the next line may add to it.
+    const source = await import("./fork/population.mjs").then(population => population.launcherSource(rathenaSource, { root, log: say }), error => populationUnread(error, rathenaSource, say)) // Bifrost fork: the Population Engine add-on's build switches change what the game image holds, so they change its label too, and a wrong value stops here (fork/population.mjs); without the fork, the fingerprint as before.
     const images = await prepareImages({
       source, project, log: message => say(`  ${message}`), signal,
       progress: fraction => progress("images", fraction, "Downloading the game server"),

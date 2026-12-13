@@ -2,6 +2,7 @@
 // checkout this script is in, so an agent checks its own branch there and never in the host's own world.
 //
 //   node scripts/fork/test-world.mjs start [--bots N] [--assets <folder>]   20 bots unless told; up to 2,000, or 1,000 beside the host's world
+//   node scripts/fork/test-world.mjs start --slot 2 [...]                    the second slot, beside the first (see slots below)
 //   node scripts/fork/test-world.mjs status                                   exits 0 while it runs, 3 when not
 //   node scripts/fork/test-world.mjs stop
 //   node scripts/fork/test-world.mjs account <name> [--admin | --player]      a new test account, or its group
@@ -31,8 +32,35 @@ import os from "node:os"
 import path from "node:path"
 import { samePath } from "./owner-mode.mjs"
 
-export const project = "bifrost-test"
-export const ports = Object.freeze({ login: 16900, char: 16121, map: 15121, web: 18099, admin: 18100 })
+// Two slots, so two branches can each have a test world beside the host's (the host's request, 2026-12-12: the main
+// branch's test world stays up while the Population Engine branch is tried). Slot 1 is the test world as it always
+// was; slot 2 has its own project, volume and ports, 10,000 above slot 1's. A checkout keeps the slot it first started
+// in, because its .env names the slot's project (nameProjectInEnvFile), so status and stop need no --slot after that.
+export const slots = Object.freeze({
+  1: Object.freeze({ project: "bifrost-test", ports: Object.freeze({ login: 16900, char: 16121, map: 15121, web: 18099, admin: 18100 }) }),
+  2: Object.freeze({ project: "bifrost-test-2", ports: Object.freeze({ login: 26900, char: 26121, map: 25121, web: 28099, admin: 28100 }) }),
+})
+
+/**
+ * The slot for this run: --slot, else BIFROST_TEST_SLOT, else the slot whose project this checkout's .env names, else 1.
+ * @param {string[]} argv
+ * @param {Record<string, string | undefined>} env
+ * @param {string} dir the checkout
+ */
+export function chooseSlot(argv, env, dir) {
+  const given = argv.includes("--slot") ? argv[argv.indexOf("--slot") + 1] : env.BIFROST_TEST_SLOT
+  if (given !== undefined && given !== "") {
+    if (!(given in slots)) throw new Error(`There are test world slots 1 and 2, not "${given}".`)
+    return Number(given)
+  }
+  const file = path.join(dir, ".env")
+  const named = existsSync(file) ? readFileSync(file, "utf8").match(/^[ \t]*COMPOSE_PROJECT_NAME[ \t]*=[ \t]*(\S*)[ \t\r]*$/m)?.[1] : undefined
+  return Number(Object.keys(slots).find(key => slots[/** @type {1 | 2} */ (Number(key))].project === named) ?? 1)
+}
+
+export const slot = chooseSlot(process.argv.slice(2), process.env, path.resolve(import.meta.dirname, "..", ".."))
+export const project = slots[/** @type {1 | 2} */ (slot)].project
+export const ports = slots[/** @type {1 | 2} */ (slot)].ports
 // The host's world: never published, listened on or signed into from here.
 export const hostPorts = Object.freeze([6900, 6121, 5121, 8099, 8100])
 export const defaultBots = 20
@@ -530,6 +558,7 @@ async function account(args) {
 const usage = `Usage: node scripts/fork/test-world.mjs <command>
 
   start [--bots N] [--assets <folder>]   start the test world from this checkout (${defaultBots} bots unless told, 0 to ${maxBots}; ${maxBotsBesideHost} at most while the host's world is up)
+  --slot 2                               with any command: the second test world slot (its own project and ports); a checkout keeps the slot it started in
   status                                 whether it runs, its invite link and its bots (exit status 0 running, 3 not)
   stop                                   stop it, wherever it was started from; its database volume stays
   account <name> [--admin | --player]    make a test world account, or change its group (in owner mode, in his database)
