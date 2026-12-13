@@ -1,7 +1,7 @@
 # Bifrost fork, living world (spec 01): sample cards, so the tests, the harness and the test world exercise
 # exchanges, thoughts of several messages, slots, tiers and speaker facts before any line is written. They are
-# unread (reviewed: false), so they play only where the playUnreviewed setting is on, as in the test world. Phase 1e
-# replaces them with the first batch of lines, written in the style guide's voice, checked, and read by the host.
+# unread (reviewed: false), so they play only where the playUnreviewed setting is on, as in the test world. The
+# written lines came after them; they stay because the tests read them from this folder and the test world plays them.
 # A variant of `say` is one message, or a list of one to three messages the speaker says in a row.
 schema: 1
 cards:
