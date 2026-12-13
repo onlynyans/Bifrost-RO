@@ -11,8 +11,8 @@
 // process writes every map's feed. The content is read from the content files here too, so the page lists the
 // cards while no bot process runs. Bad input is refused with a reason, and nothing here reaches into bots.
 //
-// Being understood (spec 02) has two actions of its own on the same page, `understood.status` and `understood.save`:
-// its state from live.json and its section of the same settings file, which this module still writes alone.
+// Being understood (spec 02) has an action of its own on the same page, `understood.save`, for its section of the same
+// settings file, which this module still writes alone; the page reads its state from `townTalk.live`.
 import { mkdir, readdir, stat, writeFile } from "node:fs/promises"
 import path from "node:path"
 import { roles } from "../../bots/builds.mjs"
@@ -320,13 +320,8 @@ export function createTalkActions(root, { now = Date.now, alive = isAlive, conte
     },
   }
 
-  /** Being understood's two actions (spec 02). */
+  /** Being understood's action (spec 02). */
   const understoodActions = {
-    /** Its state as the bot process last wrote it, and its saved settings. */
-    async status() {
-      const [live, file] = [await readLive(), await saved()]
-      return { state: live?.understood ?? null, at: live?.at ?? null, saved: file.settings.understood }
-    },
     /**
      * Changes the settings it names in Being understood's section; one bad value refuses the whole save.
      * @param {{ settings?: unknown }} input
