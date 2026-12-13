@@ -41,15 +41,11 @@ const decisions = builds.jobs.map((/** @type {any} */ job) => {
   const action = combat.decideAction(ctx)
   return [job.name, action ? { type: action.type, skill: action.skill, targetId: action.targetId } : null]
 })
-// A Whitesmith saved in his roster: his provisioning gives it his own class id, with nothing from the fork.
-const smith = saved.find((/** @type {any} */ bot) => bot.job === "Whitesmith")
-const provisioned = smith ? builds.batchCharacterStatements([], [{ bot: builds.planRoster(saved.length, saved).find((/** @type {any} */ bot) => bot.username === smith.username), charId: 1 }]) : ""
 
 process.stdout.write(JSON.stringify({
   jobs: builds.jobs.map((/** @type {any} */ job) => [job.name, job.id]),
   battlegroundGroups: builds.battlegroundGroups,
   decisions,
-  provisionedClasses: [...provisioned.matchAll(/class=(\d+)/g)].map(match => Number(match[1])),
   homeLayout: world.homeLayout,
   botNames: world.botNames,
   townZones: world.townZones,

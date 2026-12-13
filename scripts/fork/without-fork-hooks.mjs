@@ -11,7 +11,7 @@ const folders = [path.join(root, "server", "fork"), path.join(root, "scripts", "
 const entry = pathToFileURL(path.join(root, "server", "fork", "upstream.mjs")).href.toLowerCase()
 // The entries "inner" mode keeps: the fork's own (upstream.mjs) and the zeny refill's (zeny.mjs), which
 // server/bots.mjs imports on a marked line of its own.
-const entries = [entry, ...[["zeny.mjs"]].map(parts => pathToFileURL(path.join(root, "server", "fork", ...parts)).href.toLowerCase())]
+const entries = [entry, pathToFileURL(path.join(root, "server", "fork", "zeny.mjs")).href.toLowerCase()]
 const broken = `data:text/javascript,${encodeURIComponent('throw new Error("a broken fork (the removal test)")')}`
 // The removal test's own files stay reachable: `node --test` loads the hook again in each test file's process, and
 // the probe is what runs under it (it imports only the owner's modules).

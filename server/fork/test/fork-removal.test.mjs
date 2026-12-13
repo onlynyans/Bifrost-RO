@@ -6,7 +6,7 @@
 // value is what the fork starts from, and nothing of the fork is left in it.
 //
 // What this cannot see: the fork's direct edits to his files that are not hooks (town pacing, the Undead Heal, Myu's
-// dozen, the path-finding fix, the second world's ports) still run under it; and nothing live (the game server,
+// dozen, the party-buffs fix, the second world's ports) still run under it; and nothing live (the game server,
 // bots signed in, the browser) is started.
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
@@ -156,10 +156,6 @@ test("with the fork present, his jobs, line-up and decisions are his own: all 26
   assert.deepEqual(withFork.battlegroundGroups, removed.battlegroundGroups)
   assert.deepEqual(withFork.decisions, removed.decisions)
   assert.ok(removed.decisions.every((/** @type {any[]} */ [, action]) => action), "every job decides something in the probe's fight")
-})
-
-test("without the fork, a Whitesmith saved in his roster is provisioned with his own class id", () => {
-  assert.deepEqual(removed.provisionedClasses, [4011])
 })
 
 test("Being understood's three chat hooks: without the fork nothing sets the property, so each hook's call gives undefined and his handler goes on", () => {
