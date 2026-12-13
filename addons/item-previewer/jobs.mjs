@@ -83,16 +83,14 @@ export function jobLines(jobs, parents) {
   return { lines, lineOf, isMount }
 }
 
-// Draws one job tree (jobLines) as a grid: each job once, in the middle of the space its branches take, with lines
-// joining it to the jobs it leads to. `across` runs it left to right; otherwise it runs top to bottom, the branches
-// side by side. `swatch` makes a job's picture; `showMounts` adds its mounted versions beside it.
-export function treeGrid(tree, swatch, { showMounts = true, across = true } = {}) {
-  const grid = el("div", { class: `preview-tree ${across ? "across" : "down"}` })
+// Draws one job tree (jobLines) as a grid, left to right: each job once, in the middle of the rows its branches take,
+// with lines joining it to the jobs it leads to. `swatch` makes a job's picture; `showMounts` adds its mounted
+// versions beside it.
+export function treeGrid(tree, swatch, { showMounts = true } = {}) {
+  const grid = el("div", { class: "preview-tree" })
   const span = node => (node.children.length ? node.children.reduce((sum, child) => sum + span(child), 0) : 1)
-  // `depth` is how far along the tree runs; `lane` is where among the branches. Across, depth is the column.
-  const cell = (depth, lane, lanes) => (across
-    ? { gridColumn: String(depth), gridRow: `${lane} / span ${lanes}` }
-    : { gridRow: String(depth), gridColumn: `${lane} / span ${lanes}` })
+  // `depth` is the column; `lane` is the row among the branches.
+  const cell = (depth, lane, lanes) => ({ gridColumn: String(depth), gridRow: `${lane} / span ${lanes}` })
   const place = (node, depth, lane) => {
     const lanes = span(node)
     grid.append(el("div", { class: "preview-tree-node", style: cell(depth * 2 + 1, lane, lanes) },

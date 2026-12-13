@@ -61,7 +61,7 @@ function readState() {
     headTop: number("top", 0), headMid: number("mid", 0), headBottom: number("low", 0), robe: number("robe", 0),
     weapon: number("weapon", 0), shield: number("shield", 0),
     direction: number("dir", 0), action: number("act", 0), zoom: number("zoom", 3), pictures: number("pics", 1),
-    jobView: number("jv", 0) === 1 ? "line" : "stage", showMounts: number("mt", 1) === 1, treeAcross: number("td", 0) === 0, bothSexes: number("bs", 0) === 1, hideUnshown: number("hu", 0) === 1, showIcons: number("ic", 0) === 1, headShow: ["item", "bare", "worn"][number("hm", 2)] ?? "worn", lookShow: number("lm", 0) ? "worn" : "bare",
+    jobView: number("jv", 0) === 1 ? "line" : "stage", showMounts: number("mt", 1) === 1, bothSexes: number("bs", 0) === 1, hideUnshown: number("hu", 0) === 1, showIcons: number("ic", 0) === 1, headShow: ["item", "bare", "worn"][number("hm", 2)] ?? "worn", lookShow: number("lm", 0) ? "worn" : "bare",
   }
 }
 
@@ -76,7 +76,6 @@ function writeState(state, invite) {
   hash.set("pics", state.pictures)
   hash.set("jv", state.jobView === "line" ? 1 : 0)
   hash.set("mt", state.showMounts ? 1 : 0)
-  hash.set("td", state.treeAcross ? 0 : 1)
   hash.set("bs", state.bothSexes ? 1 : 0)
   hash.set("hu", state.hideUnshown ? 1 : 0)
   hash.set("ic", state.showIcons ? 1 : 0)
@@ -431,7 +430,6 @@ async function start() {
   const tabBar = el("div", { class: "preview-tabs", role: "tablist" })
   const jobViewSelect = select(text.jobView, [[0, text.jobViews.stage], [1, text.jobViews.line]], state.jobView === "line" ? 1 : 0, value => {
     state.jobView = value ? "line" : "stage"
-    showTreeSelect()
     lineShown = lineOf(state.job)
     jobTabShown = jobTab(locale.job(state.job) ?? { id: 0, name: "" })
     writeState(state, invite)
@@ -440,28 +438,22 @@ async function start() {
   })
   jobViewSelect.hidden = !hasLines
   // Mounted jobs (Peco Peco, dragons, gryphons, wargs, Madogear ...) shown or left out, in either view.
-  // The tree runs left to right or top to bottom; each job shows one sex (the chosen one) or both side by side.
+  // Each job shows one sex (the chosen one) or both side by side.
   const jobOption = (key, label) => {
     const box = el("input", { type: "checkbox", checked: state[key] })
     box.addEventListener("change", () => { state[key] = box.checked; writeState(state, invite); renderSwatches() })
     return el("label", { class: "preview-check" }, box, el("span", { textContent: label }))
   }
-  const treeSelect = select(text.treeDirection, [[0, text.treeDirections.across], [1, text.treeDirections.down]], state.treeAcross ? 0 : 1, value => {
-    state.treeAcross = !value
-    writeState(state, invite)
-    renderSwatches()
-  })
   const jobHead = el("div", { class: "preview-job-head" },
-    el("div", { class: "preview-job-options" }, jobViewSelect, treeSelect, jobOption("showMounts", text.showMounts), jobOption("bothSexes", text.bothSexes)), tabBar)
-  const showTreeSelect = () => { treeSelect.hidden = state.jobView !== "line" }
-  showTreeSelect()
+    el("div", { class: "preview-job-options" }, jobViewSelect, jobOption("showMounts", text.showMounts), jobOption("bothSexes", text.bothSexes)), tabBar)
+
   const swatchGroups = [
     { key: "sex", label: text.sex, values: ["Male", "Female"], caption: value => (value === "Female" ? text.female : text.male),
       crop: "full", size: [60, 90], room: [44, 84], depends: ["job", "hair", "hairColor", "clothesColor", "pictures", "lookShow", "wornKey"] },
     { key: "job", label: text.job, caption: id => locale.jobName(id),
       values: () => (state.jobView === "line" ? { trees: lines.get(lineShown) ?? [] }
         : jobs.filter(job => jobTab(job) === jobTabShown && (state.showMounts || !isMount(job))).map(job => job.id)),
-      crop: "full", size: [60, 90], room: [44, 84], plain: true, depends: ["sex", "hair", "hairColor", "pictures", "jobTabShown", "showMounts", "treeAcross", "bothSexes", "lookShow", "wornKey"], head: jobHead, bothSexes: true },
+      crop: "full", size: [60, 90], room: [44, 84], plain: true, depends: ["sex", "hair", "hairColor", "pictures", "jobTabShown", "showMounts", "bothSexes", "lookShow", "wornKey"], head: jobHead, bothSexes: true },
     { key: "hair", label: text.hair, values: range(1, hairStyles), crop: "bust", size: [64, 64], room: [44, 50], depends: ["sex", "job", "hairColor", "pictures", "lookShow", "wornKey"] },
     { key: "hairColor", label: text.hairColor, values: range(0, hairColors - 1), crop: "bust", size: [64, 64], room: [44, 50], depends: ["sex", "job", "hair", "pictures", "lookShow", "wornKey"] },
     { key: "clothesColor", label: text.clothesColor, values: range(0, clothesColors - 1), crop: "full", size: [60, 90], room: [44, 84], depends: ["sex", "job", "hair", "hairColor", "pictures", "lookShow", "wornKey"] },
@@ -628,7 +620,7 @@ async function start() {
         const values = group.values()
         // Job lines come as trees (the main one, then the babies'), each drawn with its branches (jobs.mjs).
         group.grid.replaceChildren(...(values.trees
-          ? values.trees.map(tree => treeGrid(tree, swatch, { showMounts: state.showMounts, across: state.treeAcross }))
+          ? values.trees.map(tree => treeGrid(tree, swatch, { showMounts: state.showMounts }))
           : values.map(swatch)))
       }
       for (const button of group.grid.querySelectorAll(".preview-swatch")) {
