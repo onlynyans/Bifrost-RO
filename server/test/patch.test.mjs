@@ -24,7 +24,7 @@ async function put(root, name, text = "x") {
   await writeFile(path.join(root, name), text)
 }
 const hat = (root, sprite, sex = male) => Promise.all(["spr", "act"].map(ext => put(root, `data/sprite/${accessories}/${sex}/${sex}_${sprite}.${ext}`, `${sprite}.${ext}`)))
-const garment = (root, folder) => put(root, `data/sprite/${robes}/${folder}/${male}/job_${male}.spr`, folder)
+const garment = (root, folder, exts = ["spr", "act"]) => Promise.all(exts.map(ext => put(root, `data/sprite/${robes}/${folder}/${male}/job_${male}.${ext}`, `${folder}.${ext}`)))
 
 async function world(t) {
   const directory = await mkdtemp(path.join(tmpdir(), "bifrost-patch-"))
@@ -53,7 +53,7 @@ test("a patch takes only the looks the host lacks, with their files, ids and cos
     ["headgear", "c_lots_braided_hair", 30001, 100001, "Costume Lots Braided Hair", ["low"]],
     ["garment", "big_bag", 30001, 100002, "Costume Big Bag", ["garment"]],
   ])
-  assert.equal(made.copied, 6, "both sexes' sprites, the icon and the garment")
+  assert.equal(made.copied, 7, "both sexes' sprites, the icon and the garment's two files")
   const looks = JSON.parse(await readFile(path.join(root, ".bifrost", "patch", "jro", "looks.json"), "utf8"))
   assert.equal(looks.accessories[30001], "_c_lots_braided_hair")
   assert.equal(looks.robes[30001], "big_bag")
@@ -80,6 +80,7 @@ test("a patch takes only the looks the host lacks, with their files, ids and cos
   const assets = await withPatches(await openAssets(host), (await listPatches(root)).map(patch => patch.folder))
   t.after(() => assets.close())
   assert.equal(String(await assets.read(`data/sprite/${accessories}/${male}/${male}_kro_only.spr`)), "kro_only.spr")
+  assert.equal(String(await assets.read(`data/sprite/${robes}/big_bag/${male}/job_${male}.spr`)), "big_bag.spr")
   assert.equal(assets.patchLooks.items.length, 4)
   const names = new Set(assets.names())
   const catalog = { hasAsset: name => names.has(name.toLowerCase()) }
@@ -160,4 +161,22 @@ test("--palettes copies the named jobs' clothes colours the host lacks, and a re
   t.after(() => assets.close())
   assert.equal(String(await assets.read(`data/palette/${body}/${guard}_${male}_2.pal`)), `${guard}_${male}_2`)
   assert.equal(String(await assets.read(`data/palette/${body}/${guard}_${male}_1.pal`)), "host")
+})
+
+test("a look an install cannot draw (motion files without pictures) is left for a later patch that can", async t => {
+  const { directory, root, host } = await world(t)
+  const jro = path.join(directory, "jro")
+  await hat(jro, "fine_hat")
+  await garment(jro, "pitaya_bag", ["act"])
+  await put(jro, `data/sprite/${accessories}/${male}/${male}_half_hat.act`)
+  const first = await makePatch({ root, name: "jro", from: jro, host, renewal })
+  assert.deepEqual(first.looks.map(look => look.sprite), ["fine_hat"])
+  const kro = path.join(directory, "kro")
+  await hat(kro, "fine_hat")
+  await garment(kro, "pitaya_bag")
+  const second = await makePatch({ root, name: "kro", from: kro, host, renewal })
+  assert.deepEqual(second.looks.map(look => [look.sprite, look.id]), [["pitaya_bag", 101000]])
+  // jRO made again from the same install still leaves it to kRO: no costume twice.
+  const again = await makePatch({ root, name: "jro", from: jro, host, renewal })
+  assert.deepEqual(again.looks.map(look => look.sprite), ["fine_hat"])
 })
