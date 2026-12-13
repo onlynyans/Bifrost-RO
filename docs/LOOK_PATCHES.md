@@ -127,9 +127,37 @@ A costume you leave out keeps its item id, so if you take it back later it comes
 ## Updating or removing a patch
 
 - **Got a newer version of the other client?** Run the same command as in step 2 again. Costumes you already had keep their item ids, so nobody loses what they own; only new looks get new ids.
-- **Remove a patch:** stop the host, delete its folder from `.bifrost\patch\`, and start the host again. Characters keep the items, which show as "Unknown Item" until the patch is back; nothing breaks.
-- **Bring a removed patch back:** make it again with the same command. Every costume gets its old item id back, in whatever order you make your patches, so characters see their costumes again. Bifrost keeps a record of every id it ever gave in `.bifrost\patch-ids.json`; don't delete that file, and copy it along if you move your patches to another Bifrost folder.
+- **Remove a patch:** stop the host, delete its folder from `.bifrost\patch\`, and start the host again. Characters keep the items; see the Uninstall section for more details.
+- **Bring a removed patch back:** make it again with the same command. Every costume gets its old item id back; see the Uninstall section for more details.
 - **See your patches:** `npm run patch -- --list`.
+
+## Uninstall
+
+### Removing patches
+
+Stop the host, delete the patch folders from `.bifrost\patch\` (one, or all of them), and start the host again.
+
+- **Nobody loses anything.** The costumes stay in every inventory, cart and storage. Your game server never deletes items it doesn't recognise (its `item_check` setting is off).
+- **They show as "Unknown Item"** while their patch is gone: a weightless item with no picture. A costume someone was wearing shows nothing, and nobody can wear one until the patch is back.
+- **Nothing breaks.** "Unknown Item" is the game server's own normal way of handling an item it doesn't know.
+- **The item names rebuild once** at the next start, without the patch's costumes.
+- **Browsers may keep a patched colour for up to an hour**, until their saved copy expires.
+
+### Bringing patches back
+
+Make them again with the same commands. Every costume gets its old item id back, in whatever order you make the patches, so characters see their own costumes again and nothing turns into something else.
+
+That works because Bifrost keeps a record of every id it ever gave, in `.bifrost\patch-ids.json`. Deleting patch folders doesn't touch it. **Never delete that file**, and copy it along with `.bifrost\patch\` if you move your patches to another Bifrost folder. Without it, patches made again could hand the same ids to different costumes, so characters would see the wrong costumes.
+
+To switch patches off for a while, you don't need to delete anything: move the patch folders somewhere else and move them back later, or leave costumes out with `--skip` or `--only` (see "Choosing what a patch brings in").
+
+### Removing the look patch feature itself
+
+The look patch tool only runs when you use it: the patch command copies files and stops, and the host keeps one fixed list of patch file paths, read only when a browser asks for a picture. Nothing runs in the background, and nothing grows over time, so removing the feature leaves no memory leaks or slowdowns behind.
+
+- **The costumes behave as when you remove patches:** "Unknown Item", still in every inventory, nothing broken.
+- **Leftover files only take disk space:** `.bifrost\patch\`, `.bifrost\patch-server\` and `.bifrost\patch-ids.json`. Delete them, or keep them in case you bring the feature back; with `patch-ids.json` kept, the costumes come back with the same ids.
+- **Remove it all at once.** The feature touches a few game-server files together: the folder `compose.yml` hands to the game server, the copy step in `rathena/start.sh`, the empty file in `rathena/Dockerfile`, and the import line at the end of `rathena/db/bifrost_item_db.yml`. Taking it out as one change (reverting it whole) removes all of them together, which is safe. Removing only some could leave the item table asking for a file that isn't there, and the game server would complain when it starts.
 
 ## Questions
 
