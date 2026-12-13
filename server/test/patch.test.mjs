@@ -239,3 +239,31 @@ test("a patch copies hairstyles the host lacks with their hair colours, once acr
   const second = await makePatch({ root, name: "other", from: other, host, renewal })
   assert.deepEqual(second.hairstyles, { male: [], female: [] })
 })
+
+test("choose.json leaves costumes and hairstyles out, keeps their ids, and outlives making the patch again", async t => {
+  const { directory, root, host } = await world(t)
+  const heads = "인간족/머리통"
+  const kro = path.join(directory, "kro")
+  for (const sprite of ["one_hat", "two_hat", "three_hat"]) await hat(kro, sprite)
+  for (const ext of ["spr", "act"]) await put(kro, `data/sprite/${heads}/${male}/43_${male}.${ext}`, `43.${ext}`)
+  const made = await makePatch({ root, name: "kro", from: kro, host, renewal })
+  const idOf = sprite => made.looks.find(look => look.sprite === sprite).id
+  const folder = path.join(root, ".bifrost", "patch", "kro")
+  await writeFile(path.join(folder, "choose.json"), JSON.stringify({ skip: ["two_hat", "hairstyle 43"] }))
+  let [patch] = await listPatches(root)
+  assert.deepEqual(patch.looks.looks.map(look => look.sprite), ["one_hat", "three_hat"])
+  assert.deepEqual(patch.looks.items.map(item => item.Id), [idOf("one_hat"), idOf("three_hat")])
+  assert.equal(patch.raw.items.length, 3, "the raw patch still holds every look")
+  assert.deepEqual(patch.looks.hairstyles.male, [])
+  const assets = await withPatches(await openAssets(host), [folder])
+  t.after(() => assets.close())
+  assert.equal(await assets.read(`data/sprite/${heads}/${male}/43_${male}.spr`), undefined, "a left-out hairstyle is not served")
+  assert.deepEqual(Object.values(assets.patchLooks.accessories).sort(), ["_one_hat", "_three_hat"])
+  // only narrows the list; made again, the file stays and a costume taken back has its old id.
+  await writeFile(path.join(folder, "choose.json"), JSON.stringify({ only: ["three_hat", "two_hat"], skip: ["three_hat"] }))
+  ;[patch] = await listPatches(root)
+  assert.deepEqual(patch.looks.looks.map(look => look.sprite), ["two_hat"])
+  const again = await makePatch({ root, name: "kro", from: kro, host, renewal })
+  assert.equal(again.looks.find(look => look.sprite === "two_hat").id, idOf("two_hat"))
+  assert.match(await readFile(path.join(folder, "choose.json"), "utf8"), /three_hat/)
+})

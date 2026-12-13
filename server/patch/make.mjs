@@ -21,7 +21,7 @@ import path from "node:path"
 import { openAssets } from "../assets.mjs"
 import { buildEquipment } from "../locale/equipment.mjs"
 import { loadLua } from "../lua/index.mjs"
-import { applyNames, fitName, namesFile, readNames } from "./names.mjs"
+import { applyChoices, applyNames, choicesFile, fitName, namesFile, readChoices, readNames } from "./names.mjs"
 
 // The game's folder names, spelled with escapes as the text audit asks: accessories, robes, male, female and the
 // interface folder.
@@ -51,7 +51,11 @@ const lastLook = 65535
 /** Where the host keeps its patches. */
 export const patchRoot = root => path.join(root, ".bifrost", "patch")
 
-/** Every patch folder the host has made (each with a looks.json), by name. */
+/**
+ * Every patch folder the host has made (each with a looks.json), by name: `looks` as the host uses it (the host's
+ * names.json and choose.json applied), and `raw` with every look it holds, names applied, for working out which
+ * looks, ids and blocks are taken.
+ */
 export async function listPatches(root) {
   const folders = await readdir(patchRoot(root), { withFileTypes: true }).catch(() => [])
   const patches = []
@@ -59,9 +63,11 @@ export async function listPatches(root) {
     if (!entry.isDirectory()) continue
     const folder = path.join(patchRoot(root), entry.name)
     const looks = await readFile(path.join(folder, "looks.json"), "utf8").then(JSON.parse).catch(() => undefined)
-    if (looks) patches.push({ name: entry.name, folder, looks: applyNames(looks, await readNames(folder)) })
+    if (!looks) continue
+    const raw = applyNames(looks, await readNames(folder))
+    patches.push({ name: entry.name, folder, raw, looks: applyChoices(raw, await readChoices(folder)) })
   }
-  return patches.sort((a, b) => (a.looks.block ?? 0) - (b.looks.block ?? 0))
+  return patches.sort((a, b) => (a.raw.block ?? 0) - (b.raw.block ?? 0))
 }
 
 // The headgear sprite names (without the sex prefix) and garment folders in a set of file names.
@@ -265,8 +271,8 @@ export async function makePatch({ root, name, from, host, renewal = [], taken = 
   const have = looksIn(hostNames)
   const hostPalettes = new Set(hostNames.filter(file => file.startsWith(`data/palette/${bodyPalettes}/`)))
   for (const patch of others) {
-    for (const sprite of Object.values(patch.looks.accessories ?? {})) have.headgear.add(sprite.replace(/^_/, ""))
-    for (const folderName of Object.values(patch.looks.robes ?? {})) have.garments.add(folderName)
+    for (const sprite of Object.values(patch.raw.accessories ?? {})) have.headgear.add(sprite.replace(/^_/, ""))
+    for (const folderName of Object.values(patch.raw.robes ?? {})) have.garments.add(folderName)
   }
 
   const source = await openAssets(from, { log })
@@ -280,7 +286,7 @@ export async function makePatch({ root, name, from, host, renewal = [], taken = 
     ]
 
     // The patch's block: its own from before, or the first one no other patch holds.
-    const usedBlocks = new Set(others.map(patch => patch.looks.block))
+    const usedBlocks = new Set(others.map(patch => patch.raw.block))
     let block = previous?.block
     if (block === undefined || usedBlocks.has(block)) for (block = 0; usedBlocks.has(block); block++);
     if (firstLook + (block + 1) * blockSize - 1 > lastLook) throw new Error("There is no room for another patch: every block of look ids is taken.")
@@ -289,7 +295,7 @@ export async function makePatch({ root, name, from, host, renewal = [], taken = 
     const origins = await readOrigins(source, names, byId)
     const colours = colourCodes(renewal)
     const keep = new Map((previous?.looks ?? []).map(look => [`${look.kind}|${look.sprite}`, look]))
-    const usedIds = new Set([...taken, ...others.flatMap(patch => (patch.looks.items ?? []).map(item => item.Id))])
+    const usedIds = new Set([...taken, ...others.flatMap(patch => (patch.raw.items ?? []).map(item => item.Id))])
     const usedViews = { headgear: new Set(), garment: new Set() }
     for (const look of keep.values()) {
       usedIds.add(look.id)
@@ -304,12 +310,13 @@ export async function makePatch({ root, name, from, host, renewal = [], taken = 
       throw new Error(`Patch ${name} has more ${kind} looks than its block of ${blockSize} look ids.`)
     }
 
-    // The host's own names (names.json) outlive the remake.
-    const ownNames = await readFile(namesFile(folder), "utf8").catch(() => undefined)
+    // The host's own files (names.json, choose.json) outlive the remake.
+    const own = await Promise.all([namesFile(folder), choicesFile(folder)].map(async file => [file, await readFile(file, "utf8").catch(() => undefined)]))
     await rm(folder, { recursive: true, force: true })
-    if (ownNames !== undefined) {
+    for (const [file, text] of own) {
+      if (text === undefined) continue
       await mkdir(folder, { recursive: true })
-      await writeFile(namesFile(folder), ownNames)
+      await writeFile(file, text)
     }
     const looks = []
     const usedNames = new Set()
@@ -365,7 +372,7 @@ export async function makePatch({ root, name, from, host, renewal = [], taken = 
     // reads it in place of its own (server/patch/assets.mjs). Only clear cases count.
     result.replaces = []
     const sprites = new Map()
-    const replacedElsewhere = new Set(others.flatMap(patch => patch.looks.replaces ?? []))
+    const replacedElsewhere = new Set(others.flatMap(patch => patch.raw.replaces ?? []))
     for (const file of names) {
       const match = new RegExp(`^data/palette/${bodyPalettes}/(.+_(${sexes.join("|")}))_\\d+\\.pal$`).exec(file)
       if (!match || !hostPalettes.has(file) || replacedElsewhere.has(file)) continue
@@ -389,7 +396,7 @@ export async function makePatch({ root, name, from, host, renewal = [], taken = 
     result.hairstyles = { male: [], female: [] }
     result.hairFiles = 0
     const sexNames = { [sexes[0]]: "male", [sexes[1]]: "female" }
-    const hairElsewhere = new Set(others.flatMap(patch => Object.entries(patch.looks.hairstyles ?? {}).flatMap(([sex, list]) => list.map(n => `${sex}|${n}`))))
+    const hairElsewhere = new Set(others.flatMap(patch => Object.entries(patch.raw.hairstyles ?? {}).flatMap(([sex, list]) => list.map(n => `${sex}|${n}`))))
     for (const file of names) {
       const match = new RegExp(`^data/sprite/${humanHeads}/(${sexes.join("|")})/(\\d+)_(${sexes.join("|")})\\.spr$`).exec(file)
       if (!match || match[1] !== match[3]) continue
