@@ -50,3 +50,8 @@ Guidance for coding agents working on Bifrost. Read [README.md](README.md) first
 - The client plans walks on the server's map cache (served at `/cells/`), not on the install's `.gat` files: the two disagree on some cells.
 - A decoded map event must not be named `status`; `client/main.mjs` uses that type for sign-in progress. Buffs and debuffs are `statusEffect`.
 - The browser caches locale tables, so the page adds `?v=<generatedAt>` from a freshly read `manifest.json`. Keep that when you add a table.
+
+## Bifrost fork: release files
+
+- Each fork feature has a file in `release/` (`release/README.md` gives the format) listing every file it adds and every file it changes, its settings, and how to turn it off and remove it. **A commit that adds, changes or removes a feature's files updates that feature's release file in the same commit**, and a new feature starts one.
+- Mark a feature's hooks and new files with its marker text (the release file's `Marker:` line). `server/fork/test/fork-release.test.mjs` fails when a file holding the marker is not listed, or a listed file is missing.
