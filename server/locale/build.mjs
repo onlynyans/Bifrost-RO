@@ -83,6 +83,8 @@ import { buildWarps } from "./warps.mjs"
 import { readGarmentLayers } from "./garment-layers.mjs"
 import { readLayerPriority } from "./layer-priority.mjs"
 import { buildWorldMap } from "./worldmap.mjs"
+// Bifrost's look patches add to the tables only through these (server/patch/locale.mjs).
+import { addPatchLooks, patchFingerprint, withPatchIcons, withPatchItems } from "../patch/locale.mjs"
 
 export const localeVersion = 17
 
@@ -117,6 +119,7 @@ export async function inputFingerprint({ assets, rathenaDir }) {
     parts.push(await describeFile(path.join(rathenaDir, "db", "import", "item_db.yml")))
   }
   for (const archive of assets.archives ?? []) parts.push(await describeFile(archive.path))
+  parts.push(...(await patchFingerprint(assets)))
   if (assets.root) {
     const top = await readdir(assets.root).catch(() => [])
     const find = (directory, name) => directory.find(entry => entry.toLowerCase() === name)
@@ -286,10 +289,10 @@ export async function buildLocale({ assets, rathenaDir, outDir, log = () => {}, 
   // The client's own item names: where they are English (iRO's), they show the ids it gave to items of its own.
   const itemNamesBytes = await tryRead(assets, "data/idnum2itemdisplaynametable.txt")
   const { items, replaced: otherItems } = buildItems({
-    entries: itemEntries,
+    entries: withPatchItems(itemEntries, assets),
     itemInfo,
     names: itemNamesBytes ? readItemNames(itemNamesBytes) : new Map(),
-    resources: resourceBytes ? readIdTable(resourceBytes) : new Map(),
+    resources: withPatchIcons(resourceBytes ? readIdTable(resourceBytes) : new Map(), assets),
     cardArt: cardArtBytes ? readIdTable(cardArtBytes) : new Map(),
     catalog,
     log,
@@ -346,7 +349,7 @@ export async function buildLocale({ assets, rathenaDir, outDir, log = () => {}, 
   const mobFacts = new Map(mobDb.map(mob => [mob.Id, { level: Number(mob.Level) || 0, hp: Number(mob.Hp) || 0 }]))
   const { entities } = buildEntities({ jobs, entityNames, mobs: mobById, facts: mobFacts, catalog, log })
   const appearance = buildAppearance({ names: known })
-  appearance.equipment = await buildEquipment({ read: name => tryRead(assets, name), catalog, names: known, log })
+  appearance.equipment = addPatchLooks(await buildEquipment({ read: name => tryRead(assets, name), catalog, names: known, log }), assets, catalog, known)
   // Whether each garment is drawn over or under the body, frame by frame, from the client's own scripts.
   const garmentLayers = await readGarmentLayers({ read: name => tryRead(assets, name), robes: Object.keys(appearance.equipment.robes), jobs: Object.keys(jobs), sprites: Object.fromEntries(Object.values(jobs).map(job => [job.id, job.bodySprite?.male ?? job.bodySprite?.female])), log })
   if (garmentLayers) appearance.equipment.garmentLayers = garmentLayers
@@ -540,7 +543,10 @@ async function main(argv) {
     ? path.resolve(options.rathena)
     : await fetchRathenaData({ cacheDir: path.join(repoRoot, ".bifrost", "rathena"), projectDir: repoRoot, log })
   const { openAssets } = await import("../assets.mjs")
-  const assets = await openAssets(path.resolve(assetsDir), { log })
+  const { listPatches } = await import("../patch/make.mjs")
+  const { withPatches } = await import("../patch/assets.mjs")
+  // The same patches the host reads (scripts/host.mjs), so a standalone build matches the host's.
+  const assets = await withPatches(await openAssets(path.resolve(assetsDir), { log }), (await listPatches(repoRoot)).map(patch => patch.folder))
   try {
     const manifest = await buildLocale({ assets, rathenaDir, outDir, log })
     console.log(JSON.stringify(manifest.counts))

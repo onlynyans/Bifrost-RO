@@ -195,6 +195,12 @@ for ((number = 2; number <= storages; number++)); do
         -e "CREATE TABLE IF NOT EXISTS \`storage_$number\` LIKE \`storage\`;"
 done
 
+# The host's look patches' costumes (server/patch/server.mjs), mounted at /bifrost-patch; Bifrost's item table
+# loads this file from its Footer. Without a mount it stays the image's empty one.
+if [[ -f /bifrost-patch/items.yml ]]; then
+    cp /bifrost-patch/items.yml db/import/bifrost_patch_items.yml
+fi
+
 # Populate lightweight Pre-Renewal item catalog in MariaDB so Prontera NPCs can search any item by ID or
 # partial name across all categories without requiring a category selection first.
 {
@@ -253,7 +259,7 @@ SQL
         flush()
         if (batch > 0) printf ";\n"
     }
-    ' db/pre-re/item_db_usable.yml db/pre-re/item_db_equip.yml db/pre-re/item_db_etc.yml db/import/item_db.yml
+    ' db/pre-re/item_db_usable.yml db/pre-re/item_db_equip.yml db/pre-re/item_db_etc.yml db/import/item_db.yml db/import/bifrost_patch_items.yml
 } | MYSQL_PWD=ragnarok mariadb --host=db --user=ragnarok --skip-ssl ragnarok
 mkdir -p npc/custom
 sed "s/__STORAGES__/$storages/g" /usr/local/share/bifrost/storage.txt > npc/custom/bifrost_storage.txt
