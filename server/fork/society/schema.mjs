@@ -4,10 +4,11 @@
 // none, and true or false for yes-or-no facts; the cast, a and an
 // exchange's b standing near it; needs and preferences in the closed list of facts (facts.mjs); the reserved keys
 // later schemas define, refused; and the rule that a line naming a feature needs it. Split from cards.mjs, which
-// loads the files, checks the fact sheets and his lines, and indexes what passes. It must not read files or reach
-// into bots.
+// loads the files, checks the fact sheets and his lines, and indexes what passes. A solo card may also carry asker
+// lead-ins (`asked`): what another bot says first, so the card's line comes as an answer (asked.mjs plays them).
+// It must not read files or reach into bots.
 import { emotes } from "../../bots/builds.mjs"
-import { factList, featuresNamed } from "./facts.mjs"
+import { factList, familyOfJobName, featuresNamed } from "./facts.mjs"
 import { checkLine, literalText, messagesMost } from "./lines.mjs"
 
 /** Tiers, lowest first: a fitting card of a higher tier always wins (spec 01, "Choosing a card"). */
@@ -22,7 +23,19 @@ export const reservedKeys = Object.freeze(["requires", "effects", "llm", "branch
  */
 export const partnerReach = 7
 
-const cardKeys = new Set(["id", "tier", "moment", "reviewed", "cast", "needs", "prefer", "beats", "elsewhere", "repeat", "retired"])
+const cardKeys = new Set(["id", "tier", "moment", "reviewed", "cast", "needs", "prefer", "beats", "elsewhere", "repeat", "retired", "asked"])
+/** A card carries at most this many lead-ins: a question, a remark and a jab are already three ways in. */
+export const leadsMost = 3
+/** A lead-in is one or two messages: it opens a moment whose weight is the answer. */
+export const leadMessagesMost = 2
+/**
+ * How `asked.read` is written: r and 8 hex digits, so YAML always reads it as text. Bare digits would be read as a
+ * number ("1234e567" as Infinity, "00123456" as 123456) and never match what the content test prints.
+ */
+export const readPattern = /^r[0-9a-f]{8}$/
+const askedKeys = new Set(["read", "leads"])
+const leadKeys = new Set(["id", "reviewed", "by", "needs", "answers", "say", "retired"])
+const leadIdPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 const beatKeys = new Set(["who", "say", "emote", "wait"])
 const idPattern = /^[a-z0-9-]+(?:\.[a-z0-9-]+)*$/
 
@@ -54,6 +67,19 @@ const idPattern = /^[a-z0-9-]+(?:\.[a-z0-9-]+)*$/
  * @property {boolean} voiced  whether a variant is written for some voices only, or marked neutral
  * @property {Record<string, ReadonlySet<string>>} named  by part, the voices and leanings the card has a variant for:
  *   choosing prefers a card in the speaker's own voice
+ * @property {{ read: string, leads: Lead[] }} [asked]  its asker lead-ins; `read`: the fingerprint of the card's line
+ *   when the lead-ins were last read against it (asked.mjs `fingerprintOf`), which only the content test compares
+ *
+ * One asker lead-in: what another bot says first, so the card's line comes as an answer.
+ * @typedef {object} Lead
+ * @property {string} id  unique within its card
+ * @property {boolean} reviewed  its own mark: the card was read long before its lead-ins
+ * @property {string} [retired]  why it is never played
+ * @property {Condition[]} by  what the asker must be
+ * @property {Condition[]} place  place and world needs, checked where the asker stands
+ * @property {ReadonlySet<string>} answers  the voices and leanings whose variant of the card's line was read as an
+ *   answer to this lead-in; the variants that name no voice always answer
+ * @property {Beat} beat  the lead-in itself, said by part b
  */
 
 const isMap = (/** @type {unknown} */ value) => value !== null && typeof value === "object" && !Array.isArray(value)
@@ -342,6 +368,7 @@ export function checkCards(list, file, context, error, warn = error) {
     checkAbsence(needs.place, context.places, `${where}.needs`, cardError)
     checkSiegeWords(beats, where, cardError)
     const positive = [...needs.place, ...Object.values(cast).flat()].filter(condition => condition.op !== "none").length
+    const asked = raw.asked === undefined ? undefined : checkAsked(raw, cast.a ?? [], needs.place, beats, where, context, cardError, warn)
     found.push({
       id: raw.id, file, tier: raw.tier, rank: tiers.indexOf(raw.tier), moment: raw.moment, reviewed: raw.reviewed === true,
       retired: raw.retired, elsewhere: raw.elsewhere, repeat: (raw.repeat ?? 0) * 60000, place, cast, within,
@@ -349,9 +376,130 @@ export function checkCards(list, file, context, error, warn = error) {
       slotted: beats.some(beat => beat.say.some(variant => variant.some(message => message.parts.some(part => "slot" in part && part.slot !== "cast")))),
       voiced: beats.some(beat => beat.say.some(variant => variant.voices !== undefined || variant.neutral === true)),
       named: Object.fromEntries(parts.map(part => [part, new Set(beats.filter(beat => beat.who === part).flatMap(beat => beat.say.flatMap(variant => variant.voices ?? [])))])),
+      asked,
     })
   }
   return found
+}
+
+/**
+ * The families a part is pinned to, and the jobs when it is pinned by job: what `speaker.family` or `speaker.job`
+ * with `any` or `all` leave it (both hold one value, so `all: [swordman]` pins as `any` does). Undefined when it
+ * names neither. The listing of lead-ins (scripts/fork/asked-pairs.mjs) reads classes the same way.
+ * @param {readonly Condition[]} conditions
+ * @returns {{ families: Set<string>, jobs?: Set<string> } | undefined}
+ */
+export function pinnedClass(conditions) {
+  const any = (/** @type {string} */ fact) => {
+    const found = conditions.find(condition => condition.fact === fact && (condition.op === "any" || condition.op === "all"))
+    return found && "values" in found ? found.values : undefined
+  }
+  const jobs = any("speaker.job")
+  if (jobs) return { families: new Set(jobs.map(name => familyOfJobName(name) ?? "")), jobs: new Set(jobs) }
+  const families = any("speaker.family")
+  return families ? { families: new Set(families) } : undefined
+}
+
+/**
+ * Whether a lead-in's `by` keeps the asker out of the class the card's own speaker is pinned to, so nobody asks about
+ * their own class: it leaves those families out, or pins families or jobs that are none of them. A card pinned by job
+ * may be asked by another job of the same family (a Wizard asks a Sage).
+ * @param {readonly Condition[]} by
+ * @param {{ families: Set<string>, jobs?: Set<string> }} pinned
+ */
+function asksFromOutside(by, pinned) {
+  const left = by.find(condition => condition.fact === "speaker.family" && condition.op === "none")
+  if (left && "values" in left && [...pinned.families].every(family => left.values.includes(family))) return true
+  const asker = pinnedClass(by)
+  if (!asker) return false
+  if (pinned.jobs && asker.jobs) return [...asker.jobs].every(job => !pinned.jobs?.has(job))
+  return [...asker.families].every(family => !pinned.families.has(family))
+}
+
+/**
+ * A card's asker lead-ins (`asked`): a fingerprint and one to three lead-ins, on a solo idle card. Only what is
+ * mechanical and rests on the fork's own lists is checked here, since a refused file leaves Town talk off on a first
+ * start: the shape, the conditions, the voices named in `answers`, the lead-in's own lines, and that nobody asks about
+ * their own class. Whether a class word or a "you" is fair is read by the checker (scripts/fork/asked-pairs.mjs lists
+ * them), and the fingerprint's value is compared by the content test alone.
+ * @param {any} raw  the card as written
+ * @param {readonly Condition[]} answerer  what the card's own speaker must be
+ * @param {readonly Condition[]} cardPlace  the card's own place needs: its town also bounds where a lead-in is said
+ * @param {Beat[]} beats  the card's beats
+ * @param {string} where
+ * @param {{ places: import("./facts.mjs").Places, vocab: Map<string, Set<string> | RegExp | undefined> }} context
+ * @param {(where: string, message: string) => void} error
+ * @param {(where: string, message: string) => void} warn  where a retired lead-in's problems go
+ * @returns {{ read: string, leads: Lead[] } | undefined}
+ */
+function checkAsked(raw, answerer, cardPlace, beats, where, context, error, warn) {
+  const at = `${where}.asked`
+  const given = raw.asked
+  if (raw.moment !== "idle") error(at, "only a solo idle card can be asked about: an exchange has its own beats, and a bot on an errand is busy")
+  if (!isMap(given)) {
+    error(at, "asked: read (the line's fingerprint) and leads (one to three lead-ins)")
+    return undefined
+  }
+  for (const key of Object.keys(given)) if (!askedKeys.has(key)) error(at, `unknown key ${key}`)
+  if (typeof given.read !== "string") error(`${at}.read`, `read: the fingerprint the content test prints, in quotes, such as "r9c41e07a"${given.read === undefined ? "" : "; without quotes YAML reads it as a number"}`)
+  else if (!readPattern.test(given.read)) error(`${at}.read`, "read: r and 8 hex digits, as the content test prints it")
+  if (!Array.isArray(given.leads) || !given.leads.length || given.leads.length > leadsMost) {
+    error(`${at}.leads`, `leads: a list of one to ${leadsMost} lead-ins`)
+    if (!Array.isArray(given.leads)) return undefined
+  }
+  const named = beats[0]?.gate?.named ?? new Set()
+  const pinned = pinnedClass(answerer)
+  const seen = new Set()
+  /** @type {Lead[]} */
+  const leads = []
+  for (const [index, lead] of given.leads.entries()) {
+    const spot = `${at}.${isMap(lead) && typeof lead.id === "string" ? lead.id : `leads[${index}]`}`
+    if (!isMap(lead)) {
+      error(spot, "a lead-in is a map: id, reviewed, by, needs, answers, say")
+      continue
+    }
+    const retired = typeof lead.retired === "string" && lead.retired.trim() !== ""
+    const leadError = retired ? (/** @type {string} */ place, /** @type {string} */ message) => warn(place, `in a retired lead-in: ${message}`) : error
+    for (const key of Object.keys(lead)) if (!leadKeys.has(key)) leadError(spot, `unknown key ${key}`)
+    if (typeof lead.id !== "string" || !leadIdPattern.test(lead.id)) error(spot, "id: lowercase words joined by hyphens, such as what-like")
+    else if (seen.has(lead.id)) error(spot, "id used twice on this card")
+    seen.add(lead.id)
+    if (typeof lead.reviewed !== "boolean") leadError(`${spot}.reviewed`, "reviewed: true once the checker has read the lead-in against every answer it allows and the host has approved its sample, false until then")
+    if (lead.retired !== undefined && !retired) error(`${spot}.retired`, "retired: why it is never played")
+    /** @type {Condition[]} */
+    const by = []
+    if (lead.by !== undefined && !isMap(lead.by)) leadError(`${spot}.by`, "by: a map of the speaker facts the asker must meet")
+    for (const [key, value] of Object.entries(isMap(lead.by) ? lead.by : {})) {
+      if (factList[key]?.scope !== "speaker") leadError(`${spot}.by.${key}`, factList[key] ? `by takes speaker facts; ${factList[key].scope} facts go in the lead-in's needs` : `unknown fact ${key}`)
+      else by.push(...checkCondition(key, value, `${spot}.by.${key}`, context, leadError))
+    }
+    for (const key of Object.keys(isMap(lead.needs) ? lead.needs : {})) {
+      if (/(^|\.)speaker\./.test(key)) leadError(`${spot}.needs.${key}`, "a lead-in's needs are place facts, checked where the asker stands; what the asker must be goes in by")
+    }
+    const place = checkNeeds(isMap(lead.needs) ? Object.fromEntries(Object.entries(lead.needs).filter(([key]) => !/(^|\.)speaker\./.test(key))) : lead.needs, [], `${spot}.needs`, context, leadError).place
+    // A lead-in may rest on a feature being absent only where the fact sheet is complete, as a card may: its own
+    // town need says where, or else the card's (the asker stands within 7 cells of the card's speaker).
+    checkAbsence(place.some(condition => condition.fact === "place.town") ? place : [...place, ...cardPlace.filter(condition => condition.fact === "place.town")], context.places, `${spot}.needs`, leadError)
+    if (pinned && !asksFromOutside(by, pinned)) {
+      leadError(`${spot}.by`, `nobody asks about their own class: this card's speaker is ${[...(pinned.jobs ?? pinned.families)].join(" or ")}, so by leaves that out (speaker.family: { none: [${[...pinned.families].join(", ")}] }) or names another class`)
+    }
+    const answers = lead.answers ?? []
+    if (!Array.isArray(answers) || answers.some(id => typeof id !== "string")) leadError(`${spot}.answers`, "answers: a list of the voices whose variant of the card's line was read as an answer")
+    else for (const id of answers) if (!named.has(id)) leadError(`${spot}.answers`, `${id} names no variant of this card's line`)
+    if (!Array.isArray(lead.say) || !lead.say.length) leadError(`${spot}.say`, "say: a list of variants, one picked each time")
+    const say = Array.isArray(lead.say) ? lead.say.map((/** @type {unknown} */ variant, /** @type {number} */ order) => checkVariant(variant, ["a", "b"], `${spot}.say[${order}]`, leadError, context)) : []
+    for (const variant of say) {
+      if (variant.length > leadMessagesMost) leadError(`${spot}.say`, `a lead-in is one message or two: "${variant[0].text}" opens a thought of ${variant.length}`)
+      // {district} fills from where the card's own speaker stands, and the lead-in is said from the asker's cell.
+      for (const message of variant) if (message.parts.some(part => "slot" in part && part.slot === "district")) leadError(`${spot}.say`, `"${message.text}" names {district}, which is the answerer's and not the asker's; need a district in the lead-in's needs and write its name`)
+    }
+    /** @type {Beat} */
+    const beat = { who: "b", say, emote: undefined, wait: undefined, gate: gateOf(say) }
+    if (!retired) checkFeatureWords([beat], place, raw.elsewhere, context.places, spot, leadError)
+    checkSiegeWords([beat], spot, leadError)
+    leads.push({ id: String(lead.id), reviewed: lead.reviewed === true, retired: retired ? lead.retired : undefined, by, place, answers: new Set(Array.isArray(answers) ? answers.filter(id => typeof id === "string") : []), beat })
+  }
+  return { read: typeof given.read === "string" ? given.read : "", leads }
 }
 
 /**

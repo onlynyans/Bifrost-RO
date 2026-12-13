@@ -165,7 +165,7 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
       content, fix, on: writing && chosen.townTalk && contentGood, logging: writing, hearing: hearingOf(areaSize),
       window: chosen.noRepeatMinutes * 60000, fixedGap: chosen.fixedGapSeconds ? chosen.fixedGapSeconds * 1000 : undefined,
       shortest: chosen.shortestGapSeconds * 1000,
-      playUnreviewed: chosen.playUnreviewed, struck, exchangeShare: chosen.exchangeShare, names: install,
+      playUnreviewed: chosen.playUnreviewed, struck, exchangeShare: chosen.exchangeShare, askedShare: chosen.askedShare, names: install,
       world: siege.facts, siege: siege.fill,
     }
   }

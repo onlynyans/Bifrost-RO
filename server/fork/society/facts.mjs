@@ -402,6 +402,12 @@ function recentOf(view, now) {
   return recent
 }
 
+/** The class family of a job by its name in the upstream's `jobs`, or undefined for a name he doesn't have. @param {string} name */
+export const familyOfJobName = name => {
+  const job = jobByName.get(name)
+  return job ? familyOfJob.get(job.id) : undefined
+}
+
 /**
  * The speaker facts of a plain view.
  * @param {SpeakerView} view

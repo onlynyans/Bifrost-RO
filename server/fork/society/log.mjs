@@ -40,6 +40,8 @@ const textKinds = new Set(["idle", "card", "errand", "answer"])
  * @property {string} [moment]  for an idle, errand or card line: idle, errand.shop and so on
  * @property {string} [card]  the card's id
  * @property {number} [beat]  which beat of the card, from 0
+ * @property {string} [lead]  for a card that was asked about: the id of the lead-in another bot said first. The asker's
+ *   line is then beat 0 and the card's own line beat 1, under the card's id
  * @property {number} [part]  which message of the beat, from 0, when the beat is a thought of several messages
  * @property {string} [voice]  for a card's line: the speaker's voice
  * @property {boolean} [own]  for a card's line: whether it was written for the speaker's voice, not the ordinary one
@@ -113,7 +115,7 @@ export function createTalkLog({ perMap = logDefaults.perMap, perMapDay = logDefa
       if (!(kept.heard > 0) || (kept.dropped && kept.dropped !== "nothingFit")) return
       const record = {
         v: recordVersion, play: Math.round(kept.play), at: kept.at, map: kept.map, x: kept.x, y: kept.y, district: kept.district, username: kept.username, name: kept.name,
-        kind: kept.kind, pool: kept.pool, moment: kept.moment, card: kept.card, beat: kept.beat, part: kept.part, text: kept.dropped ? undefined : kept.text, heard: kept.heard,
+        kind: kept.kind, pool: kept.pool, moment: kept.moment, card: kept.card, lead: kept.lead, beat: kept.beat, part: kept.part, text: kept.dropped ? undefined : kept.text, heard: kept.heard,
         nothingFit: kept.dropped ? true : undefined, added: kept.added, why: kept.why, voice: kept.voice, own: kept.own,
         intent: kept.intent, channel: kept.channel,
       }

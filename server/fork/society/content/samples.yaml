@@ -157,3 +157,98 @@ cards:
     beats:
       - { who: a, say: ["You can sit down here if you like. There's plenty of room and nobody minds."] }
       - { who: b, say: ["Thanks, but if I sit down now I don't think I'll get up again today."], wait: 3 }
+
+  # Three cards that can be asked about (the asker lead-in spec, 2026-12-13), so the tests, the harness and the test
+  # world play the two-bot form: another bot says a lead-in, and the card's speaker says its line as the answer. Like
+  # the rest of this file they are unread and play only where playUnreviewed is on. `asked.read` is the line's
+  # fingerprint; the content test prints the value to write when a line changes.
+  - id: sample.asked.storage
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: {}
+    needs:
+      place.inTown: true
+    asked:
+      read: "r1de65ed6"
+      leads:
+        - id: tidy
+          reviewed: false
+          answers: [blunt]
+          say:
+            - neutral: true
+              say: "Does anyone here actually keep their storage tidy?"
+            - voices: [teasing]
+              say: "Be honest, now. Does anyone here keep their storage tidy, or do we all just say so?"
+        - id: chore
+          reviewed: false
+          say:
+            - "Sorting storage must be the one chore nobody ever admits to skipping."
+    beats:
+      - who: a
+        say:
+          - "I keep meaning to sort my storage, and then something better to do always turns up."
+          - neutral: true
+            say: "My storage is a mess, and I keep putting off sorting it."
+          - voices: [blunt]
+            say: "My storage is a mess. I know where the potions are, and that's enough."
+          - voices: [gloomy]
+            say: "I sorted my storage once. It was a mess again within the week."
+
+  - id: sample.asked.front
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.family: { any: [swordman] } }
+    needs:
+      place.inTown: true
+    asked:
+      read: "rf656ed9f"
+      leads:
+        - id: who-first
+          reviewed: false
+          by: { speaker.family: { none: [swordman] } }
+          answers: [blunt, mean]
+          say:
+            - neutral: true
+              say: "Who goes in first when a party hunts, the tank or just whoever's fastest?"
+            - voices: [cutting]
+              say: "Most tanks want the front for the look of it, and give it up at the first boss."
+    beats:
+      - who: a
+        say:
+          - "Somebody has to walk in first, and it may as well be the one in the heavy armor."
+          - neutral: true
+            say: "The one in the heaviest armor walks in first, and that's usually me."
+          - voices: [blunt]
+            say: "I go in first, since somebody has to, and so far it has worked."
+          - voices: [mean]
+            say: "Half the parties out there send the Priest in first and then act surprised."
+
+  - id: sample.asked.heal
+    tier: ambient
+    moment: idle
+    reviewed: false
+    cast:
+      a: { speaker.job: { any: [Priest, High Priest] } }
+    needs:
+      place.inTown: true
+    asked:
+      read: "r19ae93b5"
+      leads:
+        - id: dull
+          reviewed: false
+          by: { speaker.family: { none: [acolyte] } }
+          needs:
+            place.inTown: true
+          say:
+            - neutral: true
+              say: ["Is healing as dull as it looks from the front?", "All I ever see of it is the green numbers."]
+    beats:
+      - who: a
+        say:
+          - "Heal looks simple from the outside, but picking who gets it first is most of the work."
+          - neutral: true
+            say: "Healing is mostly picking who gets it first."

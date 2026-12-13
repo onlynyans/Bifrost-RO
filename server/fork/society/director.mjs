@@ -15,6 +15,12 @@
 // counted again every half minute. Exchanges are cast from bots sitting or standing still in their town routine,
 // sitters first, and played by play.mjs. It must not reach into bots or act on them (the observer and the performer
 // do), read a clock, or set a timer of its own.
+//
+// A solo card may be asked about (asked.mjs): once the card is chosen, and only then, the director looks for a bot
+// near the speaker that can say one of the card's lead-ins. When there is one, for the host's share of those times,
+// the card plays as a two-bot exchange under its own id, the lead-in and then the line. In every other case it plays
+// alone, as it would have. Choosing the card does no work for this.
+import { askedForm, findAsker } from "./asked.mjs"
 import { chooseCard, countSayable } from "./choose.mjs"
 import { districtAt, placeFacts, speakerFacts } from "./facts.mjs"
 import { voicesOf } from "./lines.mjs"
@@ -83,7 +89,7 @@ export function createDirector({ observer, stage, state, heard, log, fits, playN
   const ears = new Map()
   /** When each bot last said a fork line outside an exchange, or ended one, in play time. @type {Map<string, number>} */
   const lastFork = new Map()
-  const tally = { ticks: 0, maps: 0, listeners: 0, still: 0, solo: 0, exchangesCast: 0, nothingFit: 0, nothingToAdd: 0, notDue: 0, noSpeaker: 0, tooLong: 0, counts: 0 }
+  const tally = { ticks: 0, maps: 0, listeners: 0, still: 0, solo: 0, exchangesCast: 0, nothingFit: 0, nothingToAdd: 0, notDue: 0, noSpeaker: 0, tooLong: 0, counts: 0, askedTried: 0, askedCast: 0 }
 
   /**
    * The gap of one listener, counted again when it is old, when they have walked on (at most once in 6 seconds), or
@@ -202,10 +208,67 @@ export function createDirector({ observer, stage, state, heard, log, fits, playN
       listener.told = true
       return
     }
+    // The card is chosen. If it can be asked about and a bot near the speaker can ask, it plays as their exchange.
+    if (choice.card.asked && a.settled && current.exchangeShare > 0) {
+      if (current.askedShare > 0 && random() < current.askedShare && asked(choice, a, first.facts, aloneWith, player, scene, map, current, now, wall, fill)) {
+        listener.told = false
+        return void tally.askedCast++
+      }
+    }
     if (!stage.start({ kind: "solo", card: choice.card, moment: "idle", map, cast, script, why: choice.why, added: true })) return
     listener.told = false
     lastFork.set(a.username, now)
     tally.solo++
+  }
+
+  /**
+   * Plays a chosen solo card as an asked exchange, when a bot near its speaker can ask: settled and ready like any
+   * partner, within hearing of the listener, and with nobody in its own hearing who isn't due a line or has heard
+   * this card within the window. False when nobody can, and then nothing was said or held and the card plays alone.
+   * @param {import("./choose.mjs").Choice} choice
+   * @param {Stand} a  the card's speaker
+   * @param {import("./facts.mjs").Facts} facts  its speaker facts
+   * @param {Player[]} aloneWith  the listeners in the speaker's hearing, already known to be due and new to the card
+   * @param {Player} player
+   * @param {import("./observe.mjs").Scene} scene
+   * @param {string} map
+   * @param {import("./swap.mjs").State} current
+   * @param {number} now
+   * @param {number} wall
+   * @param {import("./lines.mjs").Fill} solo  the fill the card was chosen with
+   */
+  function asked(choice, a, facts, aloneWith, player, scene, map, current, now, wall, solo) {
+    tally.askedTried++
+    const { card } = choice
+    const reach = current.hearing + hearingMargin
+    const window = Math.max(current.window, card.repeat)
+    const own = voicesOf(facts)
+    const found = findAsker(card, {
+      speaker: a, own, speakers: scene.speakers, playUnreviewed: current.playUnreviewed, random,
+      ready: other => other.settled && ready(other, now) && cells(other.at, player.at) <= current.hearing,
+      factsOf(other) {
+        const view = observer.view(other.username)
+        return view && speakerFacts(view, wall)
+      },
+      placeOf: other => placeFacts(current.content.places, map, other.at, 0, current.world),
+      fillFor: (other, asker) => ({ ...solo, cast: { a: a.name, b: other.name }, voices: { a: own, b: voicesOf(asker) } }),
+      accept(other) {
+        for (const one of scene.players.values()) {
+          if (aloneWith.includes(one) || cells(one.at, other.at) > reach) continue
+          const before = heard.heardAt(one.key, card.id)
+          if (before !== undefined && now - before < window) return false
+          const known = ears.get(one.key)
+          if (known && !isDue(heard.lastLine(one.key), now, paceOf(known, scene.speakers, map, current, now, wall).gap)) return false
+        }
+        return true
+      },
+    })
+    if (!found) return false
+    const form = askedForm(card, found.lead)
+    const script = scriptOf(form, { fill: found.fill, random, fits })
+    if ("problem" in script) return false
+    return stage.start({ kind: "exchange", card: form, moment: "exchange", map, lead: found.lead.id, script, why: choice.why, added: true,
+      cast: { a: { username: a.username, name: a.name }, b: { username: found.asker.username, name: found.asker.name } } })
   }
 
   return {

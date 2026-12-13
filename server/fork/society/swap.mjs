@@ -50,6 +50,7 @@ import { gapAfter } from "./script.mjs"
  * @property {boolean} playUnreviewed
  * @property {ReadonlySet<string>} struck  the ids of the cards the host struck, which are never chosen
  * @property {number} exchangeShare  the share of the director's moments that are two-bot exchanges
+ * @property {number} askedShare  how often a line is asked about when a bot that can ask stands near
  * @property {import("./lines.mjs").Names} names
  * @property {import("./facts.mjs").WorldFacts} world  the War of Emperium's facts now (siege.mjs)
  * @property {{ day?: string, last?: string, hour?: string }} siege  its slots now

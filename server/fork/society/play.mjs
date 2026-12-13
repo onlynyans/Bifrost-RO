@@ -12,6 +12,11 @@
 // themselves a moment after the last word. Either way the listeners are taken off. Everyone who heard any step
 // counts as having heard the card.
 //
+// A card that was asked about (asked.mjs) is an exchange of two beats under the card's own id: another bot's lead-in,
+// then the card's line. Its answer gets the check a solo line gets: it isn't said to a player who heard the card
+// within the no-repeat window before this playing began, such as one who walked up after the lead-in. The exchange
+// ends there instead, so the line asked and the line said alone never both reach one listener within the window.
+//
 // A solo thought of several messages has no hold and no listener; it stops when its speaker gets busy or leaves, and
 // before a message that would reach a player who heard the card within the no-repeat window: a speaker may walk
 // on between two messages, and no listener hears a card twice within the window.
@@ -41,6 +46,7 @@ export const holdTail = 800
  * @property {number} [since]  play time its first message was said, when the wrapper said it
  * @property {import("./log.mjs").Line["why"]} [why]
  * @property {boolean} [added]  the director added it, rather than the wrapper putting it in place of a line of the upstream's
+ * @property {string} [lead]  for a card that was asked about: the lead-in's id; its `card` is the two-beat form (asked.mjs)
  *
  * @typedef {object} StageDeps
  * @property {{ stand(username: string, now: number, reach?: number): import("./observe.mjs").Standing | undefined }} observer
@@ -64,6 +70,8 @@ export function createStage({ observer, performer, state, heard, log, playNow, w
   const playing = new Map()
   const tally = {
     exchanges: { started: 0, finished: 0, cutOff: 0, reasons: /** @type {Record<string, number>} */ ({}) },
+    /** The exchanges that were a card asked about: counted in `exchanges` too, and here by themselves. */
+    asked: { started: 0, finished: 0, cutOff: 0 },
     solos: { started: 0, finished: 0, cutOff: 0 },
     said: 0,
     holds: { set: 0, liftedEarly: 0, longestMs: 0 },
@@ -109,6 +117,7 @@ export function createStage({ observer, performer, state, heard, log, playNow, w
       if (run.held && reason !== undefined) performer.release(actor.username)
     }
     const counts = script.kind === "exchange" ? tally.exchanges : tally.solos
+    if (script.lead !== undefined) tally.asked[reason === undefined ? "finished" : "cutOff"]++
     if (reason === undefined) counts.finished++
     else {
       counts.cutOff++
@@ -117,7 +126,7 @@ export function createStage({ observer, performer, state, heard, log, playNow, w
         if (run.held) tally.holds.liftedEarly++
         // For the live feed alone: the exchange stopped before this beat, and why.
         const a = script.cast.a
-        log.note({ at: wallNow(), play: playNow(), map: script.map, username: a.username, name: a.name, kind: "card", moment: script.moment, card: script.card.id,
+        log.note({ at: wallNow(), play: playNow(), map: script.map, username: a.username, name: a.name, kind: "card", moment: script.moment, card: script.card.id, lead: script.lead,
           beat: script.script.steps[run.next]?.beat, heard: 0, dropped: "cutOff", cut: reason, added: script.added })
       }
     }
@@ -150,7 +159,8 @@ export function createStage({ observer, performer, state, heard, log, playNow, w
     const due = steps[run.next]
     const speaker = script.cast[due.who]
     const stand = due.who === "b" && stands.b ? stands.b : stands.a
-    if (script.kind === "solo" && due.text !== undefined) {
+    // A solo line, and the answer of a card that was asked about: not to a player who heard the card before this began.
+    if ((script.kind === "solo" || (script.lead !== undefined && due.who === "a")) && due.text !== undefined) {
       const window = Math.max(state().window, script.card.repeat)
       for (const listener of stand.listeners) {
         const before = heard.heardAt(listener.key, script.card.id)
@@ -166,7 +176,7 @@ export function createStage({ observer, performer, state, heard, log, playNow, w
       const places = state().content.places
       log.note({
         at: wall, play: now, map: script.map, x: stand.at?.x, y: stand.at?.y, district: stand.at ? districtAt(places, script.map, stand.at)?.name : undefined,
-        username: speaker.username, name: speaker.name, kind: "card", moment: script.moment, card: script.card.id, beat: due.beat,
+        username: speaker.username, name: speaker.name, kind: "card", moment: script.moment, card: script.card.id, lead: script.lead, beat: due.beat,
         part: due.messages > 1 ? due.message : undefined, text: due.text, heard: stand.listeners.length, why: run.next === 0 ? script.why : undefined, added: script.added,
         voice: due.voice, own: due.own,
       })
@@ -206,6 +216,7 @@ export function createStage({ observer, performer, state, heard, log, playNow, w
         tally.holds.set += actors.length
         tally.holds.longestMs = Math.max(tally.holds.longestMs, ms)
         tally.exchanges.started++
+        if (script.lead !== undefined) tally.asked.started++
       } else tally.solos.started++
       for (const actor of actors) playing.set(actor.username, run)
       if (from === 0) step(run)

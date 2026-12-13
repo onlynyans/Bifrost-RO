@@ -161,6 +161,19 @@ export function checkContent(files) {
 const wordsOf = text => text.replace(/\{[^}]*\}/g, "X").split(/\s+/).filter(word => /[A-Za-z0-9]/.test(word)).length
 
 /**
+ * Every beat of a card that has words: its own, then the lead-ins another bot may say before its line (asked.mjs),
+ * each with where it is, for the warnings below. Retired lead-ins are left out, as retired cards are.
+ * @param {Card} card
+ * @returns {{ beat: import("./schema.mjs").Beat, where: string, lead?: import("./schema.mjs").Lead }[]}
+ */
+function spokenBeats(card) {
+  return [
+    ...card.beats.map(beat => ({ beat, where: `card ${card.id}` })),
+    ...(card.asked?.leads ?? []).filter(lead => !lead.retired).map(lead => ({ beat: lead.beat, where: `card ${card.id}.asked.${lead.id}`, lead })),
+  ]
+}
+
+/**
  * Counts over the written cards that play, and warnings for what the review of phase 1e asked the check to flag: a
  * variant written for one of the ten newer voices that runs outside its length, and too many variants opening on "I".
  * @param {Map<string, Card>} cards
@@ -173,7 +186,7 @@ function styleOf(cards, warnings) {
   const phrases = Object.fromEntries(countedPhrases.map(phrase => [phrase, 0]))
   for (const card of cards.values()) {
     if (card.pool || card.retired || card.file === "samples.yaml") continue
-    for (const beat of card.beats) for (const variant of beat.say) {
+    for (const { beat, where } of spokenBeats(card)) for (const variant of beat.say) {
       const text = variant.map(message => message.text).join(" ")
       variants++
       if (/^(I|I'm|I'll|I'd|I've)(?![A-Za-z])/.test(text)) iOpenings++
@@ -184,7 +197,7 @@ function styleOf(cards, warnings) {
       const most = Math.max(...ranges.map(range => range[1])) + voiceWordsSlack
       for (const message of variant) {
         const words = wordsOf(message.text)
-        if (words < least || words > most) warnings.push({ file: card.file, where: `card ${card.id}`, message: `"${message.text}" runs ${words} words; ${variant.voices?.join(", ")} talks in ${least + voiceWordsSlack} to ${most - voiceWordsSlack}` })
+        if (words < least || words > most) warnings.push({ file: card.file, where, message: `"${message.text}" runs ${words} words; ${variant.voices?.join(", ")} talks in ${least + voiceWordsSlack} to ${most - voiceWordsSlack}` })
       }
     }
   }
@@ -346,21 +359,26 @@ export function nameProblems(content, names) {
   const problems = []
   for (const card of content.cards.values()) {
     if (card.retired || card.pool) continue
+    // Each problem is said once for the card's own beats together, and once for each lead-in it is in.
     /** @type {Set<string>} */
     const said = new Set()
-    for (const beat of card.beats) for (const variant of beat.say) for (const message of variant) for (const part of message.parts) {
-      if (!("slot" in part) || (part.slot !== "item" && part.slot !== "monster" && part.slot !== "map")) continue
-      const raw = part.slot === "map" ? names.map?.(part.id) : names[part.slot]?.(part.id)
-      const name = raw?.split(",")[0].trim()
-      const slot = `{${part.slot}:${part.id}}`
-      const lacking = name === undefined ? [] : featuresNamed(name).filter(id => !townsOf(card, content).every(town => content.places.towns.get(town)?.featureIds.has(id)))
-      const why = name === undefined ? `${slot} has no name in this install`
-        : lacking.length ? `${slot} is "${name}" here, which names a ${lacking.join(", ")} some town it plays in lacks`
-        : "plural" in part && part.plural && pluralOf(name) === undefined ? `${slot}s: the plural of "${name}" can't be written for sure`
-        : undefined
-      if (why && !said.has(why)) {
-        said.add(why)
-        problems.push({ file: card.file, where: `card ${card.id}`, message: `${why}, so the line is skipped` })
+    for (const { beat, where, lead } of spokenBeats(card)) {
+      // A lead-in is said where its asker stands: in the towns its own needs name, when it names any.
+      const towns = lead?.place.some(condition => condition.fact === "place.town" && condition.op === "any") ? townsOf({ ...card, place: lead.place }, content) : townsOf(card, content)
+      for (const variant of beat.say) for (const message of variant) for (const part of message.parts) {
+        if (!("slot" in part) || (part.slot !== "item" && part.slot !== "monster" && part.slot !== "map")) continue
+        const raw = part.slot === "map" ? names.map?.(part.id) : names[part.slot]?.(part.id)
+        const name = raw?.split(",")[0].trim()
+        const slot = `{${part.slot}:${part.id}}`
+        const lacking = name === undefined ? [] : featuresNamed(name).filter(id => !towns.every(town => content.places.towns.get(town)?.featureIds.has(id)))
+        const why = name === undefined ? `${slot} has no name in this install`
+          : lacking.length ? `${slot} is "${name}" here, which names a ${lacking.join(", ")} some town it plays in lacks`
+          : "plural" in part && part.plural && pluralOf(name) === undefined ? `${slot}s: the plural of "${name}" can't be written for sure`
+          : undefined
+        if (why && !said.has(`${where}: ${why}`)) {
+          said.add(`${where}: ${why}`)
+          problems.push({ file: card.file, where, message: `${why}, so the ${lead ? "lead-in is never said" : "line is skipped"}` })
+        }
       }
     }
   }

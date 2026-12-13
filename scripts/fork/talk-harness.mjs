@@ -9,12 +9,13 @@
 // Listeners stand at the spec's named spots, leave and come back, speak now and then, and heard memory goes through
 // a restart halfway. It reports what they heard: lines out of place and cards repeated within the window, which
 // must both be 0, then for tuning the cards at each spot, lines an hour, cards never chosen or chosen far more than
-// the rest, the share of exchanges cut off and why, and how long choosing a card takes. It proves fit, repetition
+// the rest, the share of exchanges cut off and why, how long choosing a card takes, and for the cards that can be
+// asked about (asked.mjs): how often they were, by spot, how many were cut off, and how long finding the asker takes. It proves fit, repetition
 // and coverage, not feel or pace: each phase also gets a live run in the test world. It runs without a server and
 // without .bifrost.
 //
 //   node scripts/fork/talk-harness.mjs [--bots 2000] [--hours 8] [--seed 1] [--area-size 14] [--fixed-gap 60] [--window 60]
-//     [--exchanges 0.25] [--no-hold] [--json]
+//     [--exchanges 0.25] [--asked 0.5] [--no-hold] [--json]
 // --window is the no-repeat window in minutes; a short one and a large --exchanges play many exchanges from few cards,
 // which is how the share cut off is measured before phase 1e's lines exist.
 import path from "node:path"
@@ -22,6 +23,7 @@ import { fileURLToPath } from "node:url"
 import { parseArgs } from "node:util"
 import { chatMessage } from "../../client/protocol.mjs"
 import { roles, seeded } from "../../server/bots/builds.mjs"
+import { findAsker } from "../../server/fork/society/asked.mjs"
 import { lines } from "../../server/bots/social.mjs"
 import { contentDir as liveContent, loadContent } from "../../server/fork/society/cards.mjs"
 import { chooseCard, countFitting, countSayable } from "../../server/fork/society/choose.mjs"
@@ -32,6 +34,7 @@ import { isNewer, literalText, voicesOf } from "../../server/fork/society/lines.
 import { createHeard, paceDefaults } from "../../server/fork/society/pace.mjs"
 import { createStage } from "../../server/fork/society/play.mjs"
 import { holdLimit } from "../../server/fork/society/script.mjs"
+import { settingsDefaults } from "../../server/fork/society/settings.mjs"
 import { parseSchedule, rathenaSchedule, siegeAt } from "../../server/fork/society/siege.mjs"
 import { createSwap, hearingMargin, speechKinds } from "../../server/fork/society/swap.mjs"
 import { crowdOf, madeUpNames, outOfPlace, outsideBifrost, pointIn, rawSheets, spots, wallStart } from "./talk-crowd.mjs"
@@ -73,6 +76,12 @@ const justArrived = 30000
  * @property {number} [checkWindow]  the window repeats are counted in, ms: the window, unless a test sets it apart to see the count work
  * @property {number} [fixedGap]  a fixed gap between lines a listener hears, ms, in place of matching the writing
  * @property {number} [exchangeShare]  the share of moments that are exchanges
+ * @property {number} [askedShare]  how often a line is asked about when a bot that can ask stands near
+ * @property {boolean} [walkIn]  at every asked moment a player who heard that card five minutes ago walks into hearing
+ *   between the lead-in and the answer. The crowd's own listeners can't: they come and go on the tick, and the answer
+ *   plays before the next one. With it, the stage must end the moment before its answer, or the harness counts a repeat
+ * @property {boolean} [blindStage]  the stage can't ask what a listener heard, which is its repeat check taken out:
+ *   only for showing that the harness sees the repeat that check prevents
  * @property {boolean} [hold]  whether a cast bot is held in place; false shows what the hold is worth
  * @property {string[]} [struck]  card ids that are never chosen
  * @property {number} [targetPerHour]  the pace the pool depth is judged against: a line a minute
@@ -96,7 +105,7 @@ export function quietMedian(timings) {
 }
 
 /** @param {HarnessOptions} [options] */
-export async function runHarness({ bots = 600, hours = 2, seed = 1, areaSize = 14, window = paceDefaults.window, checkWindow = window, fixedGap, exchangeShare = 0.25, hold = true, struck = [], targetPerHour = 60, contentDir = liveContent } = {}) {
+export async function runHarness({ bots = 600, hours = 2, seed = 1, areaSize = 14, window = paceDefaults.window, checkWindow = window, fixedGap, exchangeShare = 0.25, askedShare = settingsDefaults.askedShare, walkIn = false, blindStage = false, hold = true, struck = [], targetPerHour = 60, contentDir = liveContent } = {}) {
   const content = await loadContent(outsideBifrost(contentDir))
   if (content.errors.length) throw new Error(`content refused: ${content.errors.map(problem => problem.message).join("; ")}`)
   const sheets = rawSheets(contentDir)
@@ -104,6 +113,8 @@ export async function runHarness({ bots = 600, hours = 2, seed = 1, areaSize = 1
   const random = seeded(seed * 7919 + 1)
   /** A second sequence, for the timing probe, so probing never changes what is played. */
   const probeRandom = seeded(seed * 104729 + 3)
+  /** A third, for timing the search for the asker, so the choosing probe times the same bots whether or not it runs. */
+  const askRandom = seeded(seed * 1299709 + 5)
   const crowd = crowdOf(bots, seed)
   /** @type {Map<string, Member[]>} */
   const byMap = new Map()
@@ -126,10 +137,15 @@ export async function runHarness({ bots = 600, hours = 2, seed = 1, areaSize = 1
     fitting: countFitting(content, placeFacts(content.places, spot.map, spot, hearing), { playUnreviewed: true, struck: new Set(struck) }),
     lastHeard: new Map(), heard: 0, presentMs: 0,
   }))
+  /** The player who walks in on asked moments (`walkIn`): away, and never one of the spots. @type {Listener | undefined} */
+  const walker = walkIn ? { name: "Walk-in", map: "", x: 0, y: 0, spot: { x: 0, y: 0 }, key: "2999999/WalkIn", present: false, since: 0, nextChange: Infinity, nextStep: Infinity, fitting: 0, lastHeard: new Map(), heard: 0, presentMs: 0 } : undefined
+  if (walker) listeners.push(walker)
   const byKey = new Map(listeners.map(listener => [listener.key, listener]))
   const stats = {
     lines: 0, outOfPlace: /** @type {string[]} */ ([]), repeats: /** @type {string[]} */ ([]), overheard: /** @type {string[]} */ ([]),
-    chosen: /** @type {Map<string, number>} */ (new Map()), timings: /** @type {number[]} */ ([]), hisSaid: 0, errandsSaid: 0, faced: 0, emoted: 0, listenerSpoke: 0,
+    chosen: /** @type {Map<string, number>} */ (new Map()), timings: /** @type {number[]} */ ([]),
+    /** Finding the asker, timed apart from what is played: as the director asks, and with every bot near looked at. */
+    asking: /** @type {number[]} */ ([]), askingWorst: /** @type {number[]} */ ([]), askedBySpot: /** @type {Map<string, number>} */ (new Map()), hisSaid: 0, errandsSaid: 0, faced: 0, emoted: 0, listenerSpoke: 0,
     longest: { messages: 0, characters: 0 }, struckPlayed: /** @type {string[]} */ ([]),
     /** By the speaker's voice: written card lines heard by a listener (not his own lines), and how many were its own. */
     voices: /** @type {Map<string, { lines: number, own: number }>} */ (new Map()),
@@ -171,8 +187,11 @@ export async function runHarness({ bots = 600, hours = 2, seed = 1, areaSize = 1
   const log = {
     note(/** @type {import("../../server/fork/society/log.mjs").Line} */ line) {
       for (const { listener, id, after } of again) {
+        // The answer of a card that was asked about is never excused: the stage checks who is in hearing before it
+        // says the card's line, so whoever heard the card within the window and hears it again here is a repeat.
+        const answer = line.lead !== undefined && (line.beat ?? 0) >= 1
         const audience = line.moment === "exchange" ? audiences.get(line.username) : undefined
-        const late = now - listener.since < justArrived || (audience !== undefined && !audience.has(listener.key))
+        const late = !answer && (now - listener.since < justArrived || (audience !== undefined && !audience.has(listener.key)))
         ;(late ? stats.overheard : stats.repeats).push(`${listener.name}: ${id} again after ${Math.round(after / 60000)} min`)
       }
       again = []
@@ -180,6 +199,9 @@ export async function runHarness({ bots = 600, hours = 2, seed = 1, areaSize = 1
       const card = line.card ? content.cards.get(line.card) : undefined
       if (!card || line.x === undefined || line.y === undefined) return
       // An exchange is cast for the place its first speaker stands in, so its partner's lines are checked there too.
+      // A card that was asked about: its lead-in (beat 0) is checked where the asker said it, against the lead-in's
+      // own needs, and its line (beat 1) where the card's speaker stands, against the card's.
+      const lead = line.lead ? card.asked?.leads.find(one => one.id === line.lead) : undefined
       const first = card.moment === "exchange" ? byUsername.get(firstOf.get(line.username) ?? "") : undefined
       const at = first?.at ?? { x: line.x, y: line.y }
       if (line.kind !== "card") {
@@ -198,8 +220,10 @@ export async function runHarness({ bots = 600, hours = 2, seed = 1, areaSize = 1
       if (struck.includes(card.id)) stats.struckPlayed.push(card.id)
       stats.longest.characters = Math.max(stats.longest.characters, line.text.length)
       stats.longest.messages = Math.max(stats.longest.messages, (line.part ?? 0) + 1)
-      for (const message of card.beats[line.beat ?? 0]?.say.flat() ?? []) {
-        const why = outOfPlace(sheets, card, literalText(message), line.map, at, siegeAt(siegeWindows, "UTC", line.at).facts)
+      const leading = lead !== undefined && line.beat === 0
+      const checked = leading ? { ...card, place: lead.place } : card
+      for (const message of (leading ? lead.beat : card.beats[lead ? 0 : line.beat ?? 0])?.say.flat() ?? []) {
+        const why = outOfPlace(sheets, checked, literalText(message), line.map, at, siegeAt(siegeWindows, "UTC", line.at).facts)
         if (why) stats.outOfPlace.push(`${card.id} on ${line.map} at ${at.x},${at.y}: ${why}`)
       }
     },
@@ -270,7 +294,7 @@ export async function runHarness({ bots = 600, hours = 2, seed = 1, areaSize = 1
   const siegeWindows = /** @type {{ windows: import("../../server/fork/society/siege.mjs").Window[] }} */ (parseSchedule(rathenaSchedule)).windows
   const siegeStart = siegeAt(siegeWindows, "UTC", wallStart)
   /** @type {import("../../server/fork/society/swap.mjs").State} */
-  const state = { content, fix, on: true, logging: true, hearing, window, fixedGap, shortest: paceDefaults.shortest, playUnreviewed: true, struck: new Set(struck), exchangeShare, names: madeUpNames, world: siegeStart.facts, siege: siegeStart.fill }
+  const state = { content, fix, on: true, logging: true, hearing, window, fixedGap, shortest: paceDefaults.shortest, playUnreviewed: true, struck: new Set(struck), exchangeShare, askedShare, names: madeUpNames, world: siegeStart.facts, siege: siegeStart.fill }
   // The fewest cards one bot standing within hearing of each spot can say there, on its own: the content plan's floor
   // (phase 1e), since at rAthena's default hearing a listener has two or three bots in reach.
   for (const listener of listeners) {
@@ -295,7 +319,7 @@ export async function runHarness({ bots = 600, hours = 2, seed = 1, areaSize = 1
   const clocks = { playNow: () => now, wallNow: () => wallStart + now }
   /** @type {ReturnType<typeof createDirector>} */
   let director
-  const stage = createStage({ observer, performer, state: () => state, heard, log, ...clocks, schedule, hearingMargin, holdLimit,
+  const stage = createStage({ observer, performer, state: () => state, heard: blindStage ? { ...heard, heardAt: () => undefined } : heard, log, ...clocks, schedule, hearingMargin, holdLimit,
     ended: playing => void (playing.kind === "exchange" && Object.values(playing.cast).forEach(actor => director.spoke(actor.username, now))) })
   const cast = { speaking: stage.speaking, start(/** @type {import("../../server/fork/society/play.mjs").Playing} */ playing) {
     if (playing.kind === "exchange") {
@@ -304,6 +328,18 @@ export async function runHarness({ bots = 600, hours = 2, seed = 1, areaSize = 1
       firstOf.set(b.username, a.username)
       const audience = new Set([a, b].flatMap(actor => near(/** @type {Member} */ (byUsername.get(actor.username)), hearing + hearingMargin).map(listener => listener.key)))
       for (const actor of [a, b]) audiences.set(actor.username, audience)
+      const started = stage.start(playing)
+      if (started && playing.lead) for (const key of audience) stats.askedBySpot.set(key, (stats.askedBySpot.get(key) ?? 0) + 1)
+      const speaker = byUsername.get(a.username)
+      if (started && playing.lead && walker && speaker && !walker.present) {
+        // The lead-in has been said. A player who heard this card alone five minutes ago steps up beside its speaker.
+        const before = now - 5 * 60000
+        memory.record(walker.key, playing.card.id, before)
+        walker.lastHeard.set(playing.card.id, before)
+        Object.assign(walker, { map: speaker.map, x: speaker.at.x, y: speaker.at.y, present: true, since: now - justArrived })
+        schedule(() => void (walker.present = false), 4000)
+      }
+      return started
     }
     return stage.start(playing)
   } }
@@ -356,7 +392,28 @@ export async function runHarness({ bots = 600, hours = 2, seed = 1, areaSize = 1
     const started = process.hrtime.bigint()
     chooseCard(content, "idle", moment)
     stats.timings.push(Number(process.hrtime.bigint() - started) / 1000)
+    // Finding the asker for each card that can be asked about, with this bot as its speaker: once as the director
+    // asks (it stops at the first bot that fits), and once with every bot near refused at the last step, which is
+    // the most the search can cost: 8 bots looked at closely.
+    const around = byMap.get(listener.map) ?? []
+    const search = (/** @type {boolean} */ worst) => ({
+      speaker: member, own: moment.fill.voices.a, speakers: around, playUnreviewed: true, random: askRandom,
+      ready: (/** @type {Member} */ other) => free(other) && other.role !== "hunter" && cells(other.at, listener) <= hearing,
+      factsOf: (/** @type {Member} */ other) => speakerFacts(viewOf(other), wallStart + now),
+      placeOf: (/** @type {Member} */ other) => placeFacts(content.places, other.map, other.at, 0, state.world),
+      fillFor: (/** @type {Member} */ other, /** @type {import("../../server/fork/society/facts.mjs").Facts} */ asker) => ({ ...moment.fill, cast: { a: member.name, b: other.name }, voices: { a: moment.fill.voices.a, b: voicesOf(asker) } }),
+      accept: () => !worst,
+    })
+    for (const card of askable) {
+      for (const worst of [false, true]) {
+        const from = process.hrtime.bigint()
+        findAsker(card, search(worst))
+        ;(worst ? stats.askingWorst : stats.asking).push(Number(process.hrtime.bigint() - from) / 1000)
+      }
+    }
   }
+  /** The cards that can be asked about. */
+  const askable = [...content.cards.values()].filter(card => card.asked && !card.retired)
 
   /** @type {Map<string, number>} */
   const mapNext = new Map()
@@ -406,8 +463,8 @@ export async function runHarness({ bots = 600, hours = 2, seed = 1, areaSize = 1
   // exchange started is counted as finished or cut off.
   runTimers(end + 15000)
   const played = stage.tally()
-  return reportOf({ bots, hours, seed, areaSize, hearing, window, checkWindow, fixedGap, exchangeShare, hold, struck, targetPerHour }, content, stats, {
-    spots: listeners.map(listener => ({ listener, gap: director.gapOf(listener.key) })), swap: swap.tally(), director: director.tally(), played, fieldWithPlayer,
+  return reportOf({ bots, hours, seed, areaSize, hearing, window, checkWindow, fixedGap, exchangeShare, askedShare, hold, struck, targetPerHour }, content, stats, {
+    spots: listeners.filter(listener => listener !== walker).map(listener => ({ listener, gap: director.gapOf(listener.key) })), swap: swap.tally(), director: director.tally(), played, fieldWithPlayer,
   })
 }
 
@@ -423,7 +480,11 @@ function reportOf(options, content, stats, ran) {
   const at = (/** @type {number} */ share) => timings[Math.min(timings.length - 1, Math.floor(share * timings.length))] ?? 0
   const playable = [...content.cards.values()].filter(card => !card.retired && !options.struck.includes(card.id))
   const average = playable.reduce((sum, card) => sum + (stats.chosen.get(card.id) ?? 0), 0) / (playable.length || 1)
-  const { exchanges, solos, holds } = ran.played
+  const { exchanges, solos, holds, asked } = ran.played
+  const timed = (/** @type {number[]} */ list) => {
+    const sorted = [...list].sort((one, other) => one - other)
+    return { calls: sorted.length, quietMedianMicros: quietMedian(list), medianMicros: sorted[Math.floor(sorted.length / 2)] ?? 0, p99Micros: sorted[Math.min(sorted.length - 1, Math.floor(0.99 * sorted.length))] ?? 0 }
+  }
   const { pace: _pace, ...directed } = ran.director
   return {
     options,
@@ -444,6 +505,12 @@ function reportOf(options, content, stats, ran) {
     },
     choosing: { calls: timings.length, meanMicros: timings.reduce((sum, value) => sum + value, 0) / (timings.length || 1), medianMicros: at(0.5), p99Micros: at(0.99), quietMedianMicros: quietMedian(stats.timings) },
     exchanges: { ...exchanges, cutOffShare: exchanges.cutOff / (exchanges.started || 1) },
+    // The cards that were asked about: exchanges too, counted in `exchanges` and here by themselves.
+    asked: {
+      ...asked, cutOffShare: asked.cutOff / (asked.started || 1), tried: ran.director.askedTried, cast: ran.director.askedCast,
+      bySpot: ran.spots.map(({ listener }) => ({ name: listener.name, heard: stats.askedBySpot.get(listener.key) ?? 0, perHour: (stats.askedBySpot.get(listener.key) ?? 0) / (listener.presentMs / 3600000 || 1) })),
+      finding: timed(stats.asking), findingWorst: timed(stats.askingWorst),
+    },
     solos,
     holds,
     longest: stats.longest,
@@ -472,6 +539,8 @@ export function formatReport(report) {
     listed(report.cards.neverChosen.map(id => `never: ${id}`)), listed(report.cards.overChosen.map(id => `often: ${id}`)),
     `Choosing a card: ${report.choosing.calls} timed, mean ${report.choosing.meanMicros.toFixed(1)} us, median ${report.choosing.medianMicros.toFixed(1)} us, p99 ${report.choosing.p99Micros.toFixed(1)} us; the quietest tenth's median ${report.choosing.quietMedianMicros.toFixed(1)} us, ${report.choosing.quietMedianMicros < 50 ? "within" : "OVER"} the 50 us budget (spec 01; judge it on the host's PC)`,
     `Exchanges: ${exchanges.started} started, ${exchanges.finished} finished, ${exchanges.cutOff} cut off (${(exchanges.cutOffShare * 100).toFixed(1)}%, at most 15% wanted)${exchanges.cutOff ? `: ${JSON.stringify(exchanges.reasons)}` : ""}`,
+    `Lines asked about: ${report.asked.tried} tried, ${report.asked.started} started, ${report.asked.finished} finished, ${report.asked.cutOff} cut off (${(report.asked.cutOffShare * 100).toFixed(1)}%); heard an hour present, by spot: ${report.asked.bySpot.map(spot => `${spot.name} ${spot.perHour.toFixed(1)}`).join(", ")}`,
+    `Finding the asker: ${report.asked.finding.calls} timed, the quietest tenth's median ${report.asked.finding.quietMedianMicros.toFixed(1)} us, p99 ${report.asked.finding.p99Micros.toFixed(1)} us; with every bot near looked at, ${report.asked.findingWorst.quietMedianMicros.toFixed(1)} us and p99 ${report.asked.findingWorst.p99Micros.toFixed(1)} us (the budget is 200 us; judge it on the host's PC)`,
     `Holds: ${report.holds.set} set, ${report.holds.liftedEarly} lifted early, the longest ${(report.holds.longestMs / 1000).toFixed(1)} s (never over ${holdLimit / 1000} s)`,
     `Solo lines the director added, and thoughts of several messages played on after their first: ${JSON.stringify(report.solos)}; the longest thought ${report.longest.messages} messages, the longest message ${report.longest.characters} characters`,
     `His lines, through the wrapper: ${JSON.stringify(report.his)}`,
@@ -483,13 +552,13 @@ export function formatReport(report) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const { values } = parseArgs({ options: {
     bots: { type: "string", default: "2000" }, hours: { type: "string", default: "8" }, seed: { type: "string", default: "1" },
-    "area-size": { type: "string", default: "14" }, "fixed-gap": { type: "string" }, window: { type: "string" }, exchanges: { type: "string" },
+    "area-size": { type: "string", default: "14" }, "fixed-gap": { type: "string" }, window: { type: "string" }, exchanges: { type: "string" }, asked: { type: "string" },
     "no-hold": { type: "boolean", default: false }, json: { type: "boolean", default: false },
   } })
   const report = await runHarness({
     bots: Number(values.bots), hours: Number(values.hours), seed: Number(values.seed), areaSize: Number(values["area-size"]),
     fixedGap: values["fixed-gap"] ? Number(values["fixed-gap"]) * 1000 : undefined, hold: !values["no-hold"],
-    window: values.window ? Number(values.window) * 60000 : undefined, exchangeShare: values.exchanges ? Number(values.exchanges) : undefined,
+    window: values.window ? Number(values.window) * 60000 : undefined, exchangeShare: values.exchanges ? Number(values.exchanges) : undefined, askedShare: values.asked ? Number(values.asked) : undefined,
   })
   console.log(values.json ? JSON.stringify(report, null, 2) : formatReport(report))
   if (report.outOfPlace.length || report.repeats.length || report.struckPlayed.length) process.exitCode = 1
