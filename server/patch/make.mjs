@@ -8,6 +8,7 @@
 // and looks.json:
 //   { name, source, block, accessories: { view: "_sprite" }, robes: { view: folder }, icons: { itemId: resource },
 //     items: [rAthena item rows], palettes: [job names whose clothes colours it copies], paletteFiles: n,
+//     replaces: [the host's palette files it replaces, because they do not fit the host's own body sprites],
 //     looks: [{ kind, sprite, view, id, name, slots, origin: { file, view, items: [{ id, name }] } }] }
 // `origin` is where a look came from: its file name and look id in the other install, and that install's items that
 // wear it (their ids and, where the install has English item tables, their names).
@@ -30,6 +31,8 @@ const ui = "\uc720\uc800\uc778\ud130\ud398\uc774\uc2a4"
 // The clothes palette folder ("body"): a job's colours are data/palette/<body>/<its body sprite's file>_<n>.pal,
 // as client/render/look.mjs looks them up.
 const bodyPalettes = "\ubab8"
+// The human job bodies' folder, whose sprites the clothes palettes recolour.
+const humanBodies = "\uc778\uac04\uc871/\ubab8\ud1b5"
 
 // Each patch takes one block of ids, the nth patch the nth block: item ids from 100000 (far from Bifrost's own
 // items at 32101 and up and from the ids Gravity gives official items) and look ids from 30001 (far above the
@@ -211,6 +214,19 @@ function filesFor(look, names, all) {
 }
 
 /**
+ * How many of a body sprite's 256 colours `palette` leaves as they are. A dye recolours only the clothes, so a
+ * palette made for the sprite keeps most of its colours, and one made for an older drawing of it keeps almost none.
+ * The sprite's own palette is its last 1024 bytes (SPR 1.1 and later); undefined without one.
+ */
+export function paletteFit(sprite, palette) {
+  if (!sprite || !palette || palette.length < 1024 || sprite.length < 1030 || sprite[0] !== 0x53 || sprite[1] !== 0x50 || sprite[2] + (sprite[3] << 8) < 0x101) return undefined
+  const own = sprite.subarray(sprite.length - 1024)
+  let kept = 0
+  for (let i = 0; i < 1024; i += 4) if (own[i] === palette[i] && own[i + 1] === palette[i + 1] && own[i + 2] === palette[i + 2]) kept++
+  return kept
+}
+
+/**
  * The clothes palette stems ("<body sprite file>") of the jobs whose names contain one of `wanted` (case aside),
  * from the host's job table (.bifrost/locale/en/jobs.json): "Royal Guard" takes every Royal Guard body, the
  * gryphon and lion ones too.
@@ -243,7 +259,6 @@ export async function makePatch({ root, name, from, host, renewal = [], taken = 
   const hostNames = [...hostAssets.names()]
   const have = looksIn(hostNames)
   const hostPalettes = new Set(hostNames.filter(file => file.startsWith(`data/palette/${bodyPalettes}/`)))
-  await hostAssets.close()
   for (const patch of others) {
     for (const sprite of Object.values(patch.looks.accessories ?? {})) have.headgear.add(sprite.replace(/^_/, ""))
     for (const folderName of Object.values(patch.looks.robes ?? {})) have.garments.add(folderName)
@@ -340,12 +355,37 @@ export async function makePatch({ root, name, from, host, renewal = [], taken = 
       copied++
       result.paletteFiles++
     }
+    // The host's palettes that were made for an older drawing of its body sprite (the iRO Dancer's keep 3 of 256
+    // colours), where this install's copy fits the host's sprite: the patch carries this install's copy and the host
+    // reads it in place of its own (server/patch/assets.mjs). Only clear cases count.
+    result.replaces = []
+    const sprites = new Map()
+    const replacedElsewhere = new Set(others.flatMap(patch => patch.looks.replaces ?? []))
+    for (const file of names) {
+      const match = new RegExp(`^data/palette/${bodyPalettes}/(.+_(${sexes.join("|")}))_\\d+\\.pal$`).exec(file)
+      if (!match || !hostPalettes.has(file) || replacedElsewhere.has(file)) continue
+      const [, stem, sex] = match
+      if (!sprites.has(stem)) sprites.set(stem, await hostAssets.read(`data/sprite/${humanBodies}/${sex}/${stem}.spr`).catch(() => undefined))
+      const sprite = sprites.get(stem)
+      const ours = await source.read(file).catch(() => undefined)
+      const theirs = await hostAssets.read(file).catch(() => undefined)
+      const fitsOurs = paletteFit(sprite, ours)
+      const fitsTheirs = paletteFit(sprite, theirs)
+      if (fitsOurs === undefined || fitsTheirs === undefined || fitsOurs < 128 || fitsTheirs >= 32) continue
+      const target = path.join(folder, ...file.split("/"))
+      await mkdir(path.dirname(target), { recursive: true })
+      await writeFile(target, ours)
+      copied++
+      result.replaces.push(file)
+      log(`Replacing the host's ${file}: it keeps ${fitsTheirs} of its body's 256 colours, this install's keeps ${fitsOurs}.`)
+    }
     // Written last: a patch without its looks.json is not read, so an interrupted run leaves nothing half-made.
     await mkdir(folder, { recursive: true })
     await writeFile(path.join(folder, "looks.json"), `${JSON.stringify(result, null, 1)}\n`)
     const named = applyNames(result, await readNames(folder))
-    return { folder, block, palettes: result.palettes, paletteFiles: result.paletteFiles, looks: looks.map(look => ({ ...look, name: named.items.find(item => item.Id === look.id)?.Name ?? look.name })), copied }
+    return { folder, block, palettes: result.palettes, paletteFiles: result.paletteFiles, replaces: result.replaces, looks: looks.map(look => ({ ...look, name: named.items.find(item => item.Id === look.id)?.Name ?? look.name })), copied }
   } finally {
     await source.close()
+    await hostAssets.close()
   }
 }

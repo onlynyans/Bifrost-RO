@@ -1,6 +1,7 @@
 // The host's install with its look patches (server/patch/make.mjs) read after it: an opened install
 // (server/assets.mjs) wrapped so that a file the install lacks is looked for in the patch folders, which lists their
-// files too and carries their looks. The install's own files always win. The asset reader itself knows nothing of
+// files too and carries their looks. The install's own files win, except the few a patch says it replaces (a
+// palette made for an older drawing of a body). The asset reader itself knows nothing of
 // patches; this wrapper is the only way they reach it.
 import { readFile, readdir } from "node:fs/promises"
 import path from "node:path"
@@ -25,6 +26,8 @@ export async function withPatches(assets, folders = []) {
   const files = new Map()
   const patchLooks = { accessories: {}, robes: {}, icons: {}, items: [] }
   const patchFolders = []
+  // The host's files a patch replaces (looks.json's replaces): read from the patch first.
+  const replaced = new Set()
   for (const folder of folders) {
     const read = await readFile(path.join(folder, "looks.json"), "utf8").then(JSON.parse).catch(() => undefined)
     if (!read) continue
@@ -32,12 +35,15 @@ export async function withPatches(assets, folders = []) {
     await indexFolder(path.join(folder, "data"), "data", files)
     for (const part of ["accessories", "robes", "icons"]) Object.assign(patchLooks[part], looks[part] ?? {})
     patchLooks.items.push(...(looks.items ?? []))
+    for (const file of looks.replaces ?? []) replaced.add(normalizeName(file))
     patchFolders.push(folder)
   }
   const wrapped = Object.assign(Object.create(assets), { patchFolders, patchLooks })
   if (!files.size) return wrapped
   return Object.assign(wrapped, {
     async read(name, options) {
+      const own = replaced.has(normalizeName(name)) && !options?.from ? files.get(normalizeName(name)) : undefined
+      if (own) return readFile(own)
       let failure
       const bytes = await assets.read(name, options).catch(error => { failure = error })
       if (bytes) return bytes
