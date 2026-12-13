@@ -11,8 +11,8 @@ import path from "node:path"
 import { test } from "node:test"
 import { pathToFileURL } from "node:url"
 import {
-  OwnerRefusal, bridgeContainer, composeFileValue, dockerDecision, forceComposeEnv, ownerConfigProblems, ownerFiles, ownerImages,
-  ownerPorts, ownerProject, ownerVolume, servingProblems, spawnPlan,
+  OwnerRefusal, bridgeContainer, bridgeDecision, composeFileValue, dockerDecision, fileName, forceComposeEnv, inside, ownerConfigProblems,
+  ownerFiles, ownerImages, ownerPorts, ownerProject, ownerVolume, resolveIn, servingProblems, spawnPlan,
 } from "../../../scripts/fork/owner-mode.mjs"
 
 const root = path.resolve(import.meta.dirname, "../../..")
@@ -143,6 +143,43 @@ test("config check refuses: fixed container names, host networks, networks and v
   assert.equal(broken(config => config.services.game.volumes.push({ type: "bind", source: path.join(os.tmpdir(), "outside"), target: "/x" })).length, 1)
   assert.equal(broken(config => config.services.db.volumes.push({ type: "volume", source: "bifrost_database", target: "/x" })).length, 1)
   assert.equal(ownerConfigProblems(goodConfig()).length, 1, "with no checkout to compare, a bind mount is refused")
+})
+
+// The fork's CI runs on Linux and the host on Windows: every path check gives the same answer under both
+// platforms' rules, so the Linux answers are tested here on Windows too, and the other way round.
+test("path checks: Windows paths by Windows' rules on every platform, Linux paths by Linux's, the same answer on both", () => {
+  const linux = "/home/runner/work/checkout"
+  for (const platformPath of [path.posix, path.win32]) {
+    const name = platformPath === path.posix ? "Linux rules" : "Windows rules"
+    assert.equal(inside("C:\\Mine\\Code\\Github\\bifrost-ro", linux, platformPath), false, `${name}: a drive path is never inside a Linux folder`)
+    assert.equal(inside("\\\\server\\share\\x", linux, platformPath), false, `${name}: nor is a network path`)
+    assert.equal(inside("C:\\owner\\.bifrost\\runtime", "C:\\owner", platformPath), true, `${name}: a drive path inside a drive folder`)
+    assert.equal(inside("c:\\OWNER\\x", "C:\\owner", platformPath), true, `${name}: Windows paths fold case`)
+    assert.equal(inside("C:\\owner-other\\x", "C:\\owner", platformPath), false, `${name}: a sibling folder is outside`)
+    assert.equal(inside("D:\\owner\\x", "C:\\owner", platformPath), false, `${name}: another drive is outside`)
+    assert.equal(inside("./host/bin", "C:\\owner", platformPath), true, `${name}: relative to a drive folder`)
+    assert.equal(inside("..\\elsewhere", "C:\\owner", platformPath), false, `${name}: climbing out of a drive folder`)
+    assert.equal(inside("C:\\owner", "C:\\owner", platformPath), false, `${name}: the folder itself is not inside it`)
+    assert.equal(resolveIn("C:\\owner", "host\\bin\\x.exe", platformPath), "C:\\owner\\host\\bin\\x.exe", name)
+    assert.equal(fileName("C:\\owner\\host\\bin\\bifrost-host.exe"), "bifrost-host.exe")
+    assert.equal(fileName("/home/runner/work/checkout/host/bin/bifrost-host"), "bifrost-host")
+  }
+  assert.equal(inside(`${linux}/.bifrost`, linux, path.posix), true, "Linux rules: inside")
+  assert.equal(inside("/home/runner/work/Checkout/x", linux, path.posix), false, "Linux rules: Linux paths keep their case")
+  assert.equal(inside("../elsewhere", linux, path.posix), false, "Linux rules: climbing out")
+})
+
+test("path checks: a Windows-style bridge, docker-compose or program in a Windows checkout is caught by name and place on every platform", () => {
+  const windows = "C:\\owner"
+  const winContext = { ...context, checkout: windows }
+  assert.throws(() => bridgeDecision("spawnSync", "C:\\owner\\host\\bin\\bifrost-host.exe", ["-version"], { checkout: windows }), OwnerRefusal)
+  assert.throws(() => bridgeDecision("spawn", "C:\\elsewhere\\bifrost-host.exe", hisBridgeArgs, { checkout: windows }), OwnerRefusal)
+  assert.throws(() => spawnPlan("spawn", "C:\\tools\\docker-compose.exe", ["ps"], { cwd: "C:\\tools" }, winContext), /Compose v1/)
+  assert.throws(() => spawnPlan("spawn", "C:\\owner\\host\\bin\\renamed.exe", [], undefined, winContext), /executable from his checkout/)
+  assert.throws(() => spawnPlan("spawn", ".\\host\\bin\\renamed.exe", [], { cwd: windows }, winContext), /executable from his checkout/)
+  assert.doesNotThrow(() => spawnPlan("spawn", "C:\\tools\\ffmpeg.exe", [], undefined, winContext))
+  assert.throws(() => dockerDecision(["compose", "run", "--volume=C:\\Mine\\Code\\Github\\bifrost-ro:/x", "game"], forceComposeEnv({}, composeFileValue(windows)), { composeFile: composeFileValue(windows), checkout: windows }), OwnerRefusal)
+  assert.doesNotThrow(() => dockerDecision(["compose", "run", "-v", "C:\\owner\\.bifrost:/x", "game"], forceComposeEnv({}, composeFileValue(windows)), { composeFile: composeFileValue(windows), checkout: windows }))
 })
 
 // The guard in real Node processes; only Node runs.
