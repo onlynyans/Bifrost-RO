@@ -91,3 +91,10 @@ body.preview-full .preview-frame { flex: 1; aspect-ratio: auto; min-height: 0; }
 .preview-pick { position: relative; cursor: pointer; }
 /* The file input fills its button invisibly, so the whole button opens the file picker. */
 .preview-pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+/* Jobs by first class: the view choice above the line buttons, then a row per path that scrolls sideways when it is
+   longer than the panel, so each row stays one line. */
+.preview-job-head { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.preview-line { flex: 0 0 100%; display: flex; align-items: center; gap: 4px; overflow-x: auto; padding-bottom: 2px; }
+.preview-line .preview-swatch { flex: none; }
+.preview-line-arrow { flex: none; color: var(--muted); }

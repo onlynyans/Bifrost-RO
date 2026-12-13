@@ -51,7 +51,7 @@ async function main(args) {
   const out = flag("--out")
   if (!tables || !out) throw new Error("Usage: node build-site.mjs --tables <dir> --out <dir>")
   await rm(out, { recursive: true, force: true })
-  const files = [...(await moduleTree()), `${page}index.html`, "addons/item-previewer/preview.css", "style.css"]
+  const files = [...(await moduleTree()), `${page}index.html`, "addons/item-previewer/preview.css", "addons/item-previewer/job-lines.json", "style.css"]
   for (const sitePath of files) {
     await mkdir(path.dirname(path.join(out, sitePath)), { recursive: true })
     await copyFile(source(sitePath), path.join(out, sitePath))
