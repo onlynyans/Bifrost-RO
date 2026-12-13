@@ -180,3 +180,12 @@ test("a look an install cannot draw (motion files without pictures) is left for 
   const again = await makePatch({ root, name: "jro", from: jro, host, renewal })
   assert.deepEqual(again.looks.map(look => look.sprite), ["fine_hat"])
 })
+
+test("a look is named after rAthena's item with an original item id, or else the original client's English name", () => {
+  const byId = new Map([[20206, { Id: 20206, Name: "Costume Chicken Hat", Type: "Armor", Locations: { Costume_Head_Top: true } }], [1101, { Id: 1101, Name: "Sword", Type: "Weapon" }]])
+  const look = (sprite, items) => ({ kind: "headgear", sprite, view: 31005, origin: { file: sprite, view: 1296, items } })
+  const korean = "\uaf2c\uaf2c\ub2ed\ubaa8\uc7901"
+  assert.deepEqual(nameLook(look(korean, [{ id: 1101, name: "Sword" }, { id: 20206, name: null }]), { renewal: new Map(), byId, colours: new Map() }), { name: "Costume Chicken Hat", slots: ["top"] })
+  assert.deepEqual(nameLook(look(korean, [{ id: 99999, name: "Costume Waltz of Flowers" }]), { renewal: new Map(), byId, colours: new Map() }), { name: "Costume Waltz of Flowers", slots: ["top"] })
+  assert.deepEqual(nameLook(look(korean, []), { renewal: new Map(), byId, colours: new Map() }), { name: "Costume Headgear #31005", slots: ["top"] })
+})

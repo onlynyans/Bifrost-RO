@@ -36,9 +36,13 @@ A look patch adds headgear and garment costumes from another Ragnarok Online ins
 
 Each costume's name comes from, in order:
 
-1. rAthena's Renewal item that uses the same picture (rAthena's database is in English);
-2. the picture's file name, made readable: `c_rocking_short_om` is "Costume Rocking Short (Brown)";
-3. for a file name in Korean, a numbered name such as "Costume Headgear #30111".
+1. rAthena's item with the same id as one of the other install's items that wear the look (rAthena's database is in English);
+2. rAthena's Renewal item that uses the same picture file;
+3. the other install's own English item name, where it has English item tables (some kRO installs carry an English patch's tables);
+4. the picture's file name, made readable: `c_rocking_short_om` is "Costume Rocking Short (Brown)";
+5. for a file name in Korean, a numbered name such as "Costume Headgear #30111".
+
+`looks.json` records where every look came from, under `looks`, as `origin`: its file name in the other install (`file`), its look number there (`view`), and that install's items that wear it (`items`, each an `id` and, where the install's tables are English, a `name`). Those are the ids to look up when you want to know which original item a costume copies.
 
 To change any of them, write a `names.json` in the patch's folder (`.bifrost/patch/<name>/names.json`), keyed by the picture's file name:
 
