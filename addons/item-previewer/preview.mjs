@@ -64,59 +64,60 @@ function jobTab({ id, name }) {
   if (id >= 4054 && id <= 4079) return "third"
   return "later"
 }
-// The job lines for "Show jobs by: First class": rows of jobs, left to right, from a first class to each job it
-// leads to. `parents` (job-lines.json, made by tools/job-lines.mjs from the client's own inheritance table) gives the
-// job each job comes from. A mounted job is not in that table; rAthena names it after its job with a number
-// ("Knight2" is a mounted Knight), so it is shown right after that job.
+// The job lines for "Show jobs by: First class": each line is a tree drawn left to right, from a first class through
+// every job it branches into. `parents` (job-lines.json, made by tools/job-lines.mjs from the client's own
+// inheritance table) gives the job each job comes from. A mounted job is not in that table, so it is kept on its
+// job's node, found one of two ways: rAthena names a class mount after its job with a number ("Knight2" is a mounted
+// Knight), and a costume mount's body sprite is its job's sprite name with the animal in front ("Peco" + Swordman's
+// sprite) or "_riding" after it. Baby and High in the name pick between jobs that share a sprite.
 function jobLines(jobs, parents) {
   const parentOf = job => parents[job?.id]
   const byId = new Map(jobs.map(job => [job.id, job]))
   const byKey = new Map(jobs.filter(job => job.key).map(job => [job.key, job]))
-  const baseOf = job => (job?.key && /\d$/.test(job.key) ? byKey.get(job.key.replace(/\d+$/, "")) : undefined)
+  // A job's body sprite name without its sex mark (the last "_" part of the file name).
+  const stemOf = job => (job?.bodySprite?.male ?? job?.bodySprite?.female ?? "").split("/").pop().replace(/_[^_]+$/, "")
+  const isCostumeMount = job => /\((?:[^)]*, )?(?:Mounted|Riding)\)/.test(job?.name ?? "") && !(job?.key && /\d$/.test(job.key))
+  const unmounted = jobs.filter(job => !isCostumeMount(job) && !(job.key && /\d$/.test(job.key)) && stemOf(job))
+  const flag = (job, word) => new RegExp(`\\b${word}\\b`).test(job.name)
+  const costumeBase = new Map()
+  for (const mount of jobs.filter(isCostumeMount)) {
+    const stem = stemOf(mount)
+    const fits = unmounted.filter(job => stem === `${stemOf(job)}_riding` || (stem.endsWith(stemOf(job)) && stem !== stemOf(job)))
+    const longest = Math.max(0, ...fits.map(job => stemOf(job).length))
+    const score = job => (flag(job, "Baby") === flag(mount, "Baby") ? 2 : 0) + (flag(job, "High") === flag(mount, "High") ? 1 : 0)
+    const best = fits.filter(job => stemOf(job).length === longest).sort((a, b) => score(b) - score(a) || a.id - b.id)[0]
+    costumeBase.set(mount.id, best ?? null)
+  }
+  const baseOf = job => (job?.key && /\d$/.test(job.key) ? byKey.get(job.key.replace(/\d+$/, "")) : costumeBase.get(job?.id) ?? undefined)
+  const isMount = job => Boolean(job?.key && /\d$/.test(job.key)) || isCostumeMount(job)
   const mounts = new Map()
   const children = new Map()
   const add = (map, key, value) => (map.get(key) ?? map.set(key, []).get(key)).push(value)
   for (const job of jobs) {
     const base = baseOf(job)
     if (base) add(mounts, base.id, job.id)
-    else if (byId.has(parentOf(job))) add(children, parentOf(job), job)
+    else if (!isMount(job) && byId.has(parentOf(job))) add(children, parentOf(job), job)
   }
   // "Baby" anywhere in the name: Baby Knight, Super Baby, Expanded Super Baby.
   const isBaby = job => /\bBaby\b/.test(job?.name ?? "")
   // The client files a baby job under its grown-up job (Baby Knight under Knight), so babies are left out of the
-  // main rows and get rows of their own that follow them: Baby Swordman, Baby Knight, Baby Rune Knight.
+  // main tree and get a tree of their own that follows it: Baby Swordman, Baby Knight, Baby Rune Knight.
   const kids = id => (children.get(id) ?? []).filter(job => !isBaby(job)).sort((a, b) => a.id - b.id)
   const babyOf = id => (children.get(id) ?? []).find(isBaby)
   // A line starts at Novice, at each job that comes from Novice and leads on (the first classes, Super Novice,
   // Taekwon, Gunslinger, Ninja), and at a job with no parent that leads on (Summoner).
-  const isRoot = job => !baseOf(job) && !isBaby(job) && (job.id === 0 || ((parentOf(job) === 0 || !byId.has(parentOf(job))) && (children.get(job.id) ?? []).length > 0))
-  // Each step is a job and its mounted versions, which share one place in a row.
-  const step = id => [id, ...(mounts.get(id) ?? [])]
+  const isRoot = job => !isMount(job) && !isBaby(job) && (job.id === 0 || ((parentOf(job) === 0 || !byId.has(parentOf(job))) && (children.get(job.id) ?? []).length > 0))
+  // A node is a job, its mounted versions, and the jobs it leads to.
+  const node = job => ({ id: job.id, mounts: mounts.get(job.id) ?? [], children: kids(job.id).filter(child => !isRoot(child)).map(node) })
+  // The baby tree follows the main tree as far as each job has a baby version.
+  const baby = tree => {
+    const job = babyOf(tree.id)
+    return job && { id: job.id, mounts: mounts.get(job.id) ?? [], children: tree.children.map(baby).filter(Boolean) }
+  }
   const lines = new Map()
   for (const root of jobs.filter(isRoot)) {
-    const paths = []
-    const walk = (job, path) => {
-      const here = [...path, job.id]
-      const next = kids(job.id).filter(child => !isRoot(child))
-      if (!next.length) paths.push(here)
-      for (const child of next) walk(child, here)
-    }
-    walk(root, [])
-    // A baby row follows a row as far as each job has a baby version; one that only repeats the start of another
-    // is left out.
-    const babies = paths.map(path => {
-      const row = []
-      for (const id of path) {
-        const baby = babyOf(id)
-        if (!baby) break
-        row.push(baby.id)
-      }
-      return row
-    }).filter(row => row.length)
-    const key = row => `${row.join(",")},`
-    const babyRows = babies.filter((row, index) => !babies.some((other, at) => at !== index && other.length > row.length && key(other).startsWith(key(row)))
-      && babies.findIndex(other => key(other) === key(row)) === index)
-    lines.set(root.id, [...paths, ...babyRows].map(row => row.map(step)))
+    const tree = node(root)
+    lines.set(root.id, [tree, baby(tree)].filter(Boolean))
   }
   // The line a job is in: its own, or the one its job (for a mount) or nearest parent starts. Jobs outside every
   // line (the wedding and festival outfits) show Novice's.
@@ -126,7 +127,34 @@ function jobLines(jobs, parents) {
     for (let steps = 0; job && steps < 16; steps++, job = byId.get(parentOf(job))) if (lines.has(job.id)) return job.id
     return 0
   }
-  return { lines, lineOf }
+  return { lines, lineOf, isMount }
+}
+
+// Draws one job tree (jobLines) as a grid, left to right: each job once, in the middle of the rows its branches take,
+// with lines joining it to the jobs it leads to. `swatch` makes a job's picture; `showMounts` adds its mounted
+// versions beside it.
+function treeGrid(tree, swatch, showMounts) {
+  const grid = el("div", { class: "preview-tree" })
+  const span = node => (node.children.length ? node.children.reduce((sum, child) => sum + span(child), 0) : 1)
+  const place = (node, depth, row) => {
+    const rows = span(node)
+    grid.append(el("div", { class: "preview-tree-node", style: { gridColumn: String(depth * 2 + 1), gridRow: `${row} / span ${rows}` } },
+      ...[node.id, ...(showMounts ? node.mounts : [])].map(swatch)))
+    if (!node.children.length) return
+    // A short line out of the job, at its middle, then one line to each job it leads to.
+    grid.append(el("div", { class: "preview-tree-stub", "aria-hidden": "true", style: { gridColumn: String(depth * 2 + 2), gridRow: `${row} / span ${rows}` } }))
+    let at = row
+    node.children.forEach((child, index) => {
+      const childRows = span(child)
+      const last = node.children.length - 1
+      const kind = !last ? "only" : index === 0 ? "first" : index === last ? "last" : "middle"
+      grid.append(el("div", { class: `preview-tree-link ${kind}`, "aria-hidden": "true", style: { gridColumn: String(depth * 2 + 2), gridRow: `${at} / span ${childRows}` } }))
+      place(child, depth + 1, at)
+      at += childRows
+    })
+  }
+  place(tree, 0, 1)
+  return grid
 }
 
 const range = (from, to) => Array.from({ length: to - from + 1 }, (_, index) => from + index)
@@ -140,7 +168,7 @@ function readState() {
     headTop: number("top", 0), headMid: number("mid", 0), headBottom: number("low", 0), robe: number("robe", 0),
     weapon: number("weapon", 0), shield: number("shield", 0),
     direction: number("dir", 0), action: number("act", 0), zoom: number("zoom", 3), pictures: number("pics", 1),
-    jobView: number("jv", 0) === 1 ? "line" : "stage", hideUnshown: number("hu", 0) === 1, showIcons: number("ic", 0) === 1, headShow: ["item", "bare", "worn"][number("hm", 2)] ?? "worn", lookShow: number("lm", 0) ? "worn" : "bare",
+    jobView: number("jv", 0) === 1 ? "line" : "stage", showMounts: number("mt", 1) === 1, hideUnshown: number("hu", 0) === 1, showIcons: number("ic", 0) === 1, headShow: ["item", "bare", "worn"][number("hm", 2)] ?? "worn", lookShow: number("lm", 0) ? "worn" : "bare",
   }
 }
 
@@ -154,6 +182,7 @@ function writeState(state, invite) {
   hash.set("zoom", state.zoom)
   hash.set("pics", state.pictures)
   hash.set("jv", state.jobView === "line" ? 1 : 0)
+  hash.set("mt", state.showMounts ? 1 : 0)
   hash.set("hu", state.hideUnshown ? 1 : 0)
   hash.set("ic", state.showIcons ? 1 : 0)
   hash.set("hm", ["item", "bare", "worn"].indexOf(state.headShow))
@@ -499,7 +528,7 @@ async function start() {
   // Or, with "Show jobs by: First class", by line (jobLines): one first class at a time, a row per path.
   let jobTabShown = jobTab(locale.job(state.job) ?? { id: 0, name: "" })
   const jobTabs = jobTabOrder.filter(tab => jobs.some(job => jobTab(job) === tab))
-  const { lines, lineOf } = jobLines(jobs, jobParents)
+  const { lines, lineOf, isMount } = jobLines(jobs, jobParents)
   // Without the job-lines table there are no lines to show; the choice is then left out.
   const hasLines = Object.keys(jobParents).length > 0
   if (!hasLines) state.jobView = "stage"
@@ -514,13 +543,18 @@ async function start() {
     renderSwatches()
   })
   jobViewSelect.hidden = !hasLines
-  const jobHead = el("div", { class: "preview-job-head" }, jobViewSelect, tabBar)
+  // Mounted jobs (Peco Peco, dragons, gryphons, wargs, Madogear ...) shown or left out, in either view.
+  const mountToggle = el("input", { type: "checkbox", checked: state.showMounts })
+  mountToggle.addEventListener("change", () => { state.showMounts = mountToggle.checked; writeState(state, invite); renderSwatches() })
+  const jobHead = el("div", { class: "preview-job-head" },
+    el("div", { class: "preview-job-options" }, jobViewSelect, el("label", { class: "preview-check" }, mountToggle, el("span", { textContent: text.showMounts }))), tabBar)
   const swatchGroups = [
     { key: "sex", label: text.sex, values: ["Male", "Female"], caption: value => (value === "Female" ? text.female : text.male),
       crop: "full", size: [60, 90], room: [44, 84], depends: ["job", "hair", "hairColor", "clothesColor", "pictures", "lookShow", "wornKey"] },
     { key: "job", label: text.job, caption: id => locale.jobName(id),
-      values: () => (state.jobView === "line" ? { rows: lines.get(lineShown) ?? [] } : jobs.filter(job => jobTab(job) === jobTabShown).map(job => job.id)),
-      crop: "full", size: [60, 90], room: [44, 84], plain: true, depends: ["sex", "hair", "hairColor", "pictures", "jobTabShown", "lookShow", "wornKey"], head: jobHead },
+      values: () => (state.jobView === "line" ? { trees: lines.get(lineShown) ?? [] }
+        : jobs.filter(job => jobTab(job) === jobTabShown && (state.showMounts || !isMount(job))).map(job => job.id)),
+      crop: "full", size: [60, 90], room: [44, 84], plain: true, depends: ["sex", "hair", "hairColor", "pictures", "jobTabShown", "showMounts", "lookShow", "wornKey"], head: jobHead },
     { key: "hair", label: text.hair, values: range(1, hairStyles), crop: "bust", size: [64, 64], room: [44, 50], depends: ["sex", "job", "hairColor", "pictures", "lookShow", "wornKey"] },
     { key: "hairColor", label: text.hairColor, values: range(0, hairColors - 1), crop: "bust", size: [64, 64], room: [44, 50], depends: ["sex", "job", "hair", "pictures", "lookShow", "wornKey"] },
     { key: "clothesColor", label: text.clothesColor, values: range(0, clothesColors - 1), crop: "full", size: [60, 90], room: [44, 84], depends: ["sex", "job", "hair", "hairColor", "pictures", "lookShow", "wornKey"] },
@@ -682,11 +716,9 @@ async function start() {
           return button
         }
         const values = group.values()
-        // Job lines come as rows of steps: each row reads left to right, an arrow between one stage and the next,
-        // and a job's mounted versions beside it.
-        group.grid.replaceChildren(...(values.rows
-          ? values.rows.map(row => el("div", { class: "preview-line" }, ...row.flatMap((step, index) => [
-            index ? el("span", { class: "preview-line-arrow", "aria-hidden": "true", textContent: "\u2192" }) : null, ...step.map(swatch)]).filter(Boolean)))
+        // Job lines come as trees (the main one, then the babies'), each drawn left to right with its branches.
+        group.grid.replaceChildren(...(values.trees
+          ? values.trees.map(tree => treeGrid(tree, swatch, state.showMounts))
           : values.map(swatch)))
       }
       for (const button of group.grid.querySelectorAll(".preview-swatch")) {
