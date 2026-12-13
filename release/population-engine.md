@@ -29,7 +29,7 @@ Off by default. With it off, the game server is built exactly as before.
 - **Known gaps:**
   - Shells skip skills' weapon and item requirements (the mod's design), so they never use up Gemstones. Knights carry both swords and spears.
   - Shop stock that sells out comes back only when the game server restarts.
-- **Measured** (`docs/population-engine-qa.md`, Results): 1000 shells cost the map server about 10% of one core and 620 MB; 2000 cost 16% and 850 MB; 4000 cost 27% and 1.3 GB. No crashes and no shell rows in the database at any count. Each shell takes about 240 KB, not the 70–110 KB the mod's docs claim. Recommended daily count: 1000 to 2000.
+- **Measured** (`docs/population-engine-qa.md`, Results): 1000 shells cost the map server about 10% of one core and 620 MB; 2000 cost 16% and 850 MB; 4000 cost 27% and 1.3 GB. No crashes and no shell rows in the database at any count, and a one-hour soak at 1000 shells held its memory flat (16 KB a minute) with no errors. Each shell takes about 240 KB, not the 70–110 KB the mod's docs claim. Recommended daily count: 1000 to 2000.
   - Shells don't appear in the admin page's online count, but `@who` lists them.
   - `@populate stop` stops the mod until the next restart.
 
