@@ -14,12 +14,12 @@ import os from "node:os"
 import path from "node:path"
 import { pathToFileURL } from "node:url"
 import {
-  bridgeContainer, checkoutProblems, composeFileValue, envFileText, goVersionOf, hostWorldChanges, hostWorldReads,
+  bridgeContainer, checkoutProblems, composeFileValue, envFileText, goVersionOf, hostWorldChanges, hostWorldReads, inside,
   ownerConfigProblems, ownerDefaultBots, ownerEnv, ownerFiles, ownerImages, ownerPorts, ownerProject, ownerVolume, overrideText,
-  readHostWorld, rosterNotReady, samePath,
+  readHostWorld, refreshRefusal, rosterNotReady, samePath, servingProblems,
 } from "./owner-mode.mjs"
 import {
-  alive, borrowBridge, botCount, checkoutOf, containers, crowdRefusal, files, flag, follow, gameFolder, hostWebPort, launcher, maxBots, maxBotsBesideHost, portAnswers,
+  alive, borrowBridge, botCount, checkoutOf, commandLine, containers, crowdRefusal, files, flag, follow, gameFolder, hostWebPort, launcher, maxBots, maxBotsBesideHost, portAnswers,
   portTaken, ports, printWorld, readJson, refuse, say, stop, takeStartLock,
 } from "./test-world.mjs"
 
@@ -27,7 +27,10 @@ const forkRoot = path.resolve(import.meta.dirname, "..", "..")
 const guardUrl = pathToFileURL(path.join(import.meta.dirname, "owner-guard.mjs")).href
 const docker = (/** @type {string[]} */ args, options = {}) => spawnSync("docker", args, { encoding: "utf8", windowsHide: true, ...options })
 const dockerRead = (/** @type {string[]} */ args) => docker(args)
-const git = (/** @type {string} */ dir, /** @type {string[]} */ ...args) => spawnSync("git", args, { cwd: dir, encoding: "utf8", windowsHide: true })
+// Reads only; GIT_OPTIONAL_LOCKS=0 keeps git status from refreshing the index of a checkout it only looks at.
+const git = (/** @type {string} */ dir, /** @type {string[]} */ ...args) => spawnSync("git", args, { cwd: dir, encoding: "utf8", windowsHide: true, env: { ...process.env, GIT_OPTIONAL_LOCKS: "0" } })
+// The git commands owner-checkout changes things with; the tests pass their own, which runs nothing.
+const runGit = (/** @type {string[]} */ args, /** @type {string} */ cwd) => spawnSync("git", args, { cwd, stdio: ["ignore", "inherit", "inherit"], windowsHide: true }).status
 
 /** Where owner-checkout keeps his clean checkout: outside the repository and outside .claude\worktrees. */
 export function defaultOwnerPlace() {
@@ -89,7 +92,7 @@ function hostSummary(/** @type {ReturnType<typeof readHostWorld>} */ world) {
 function proveOwner(/** @type {string} */ checkout, /** @type {Record<string, string | undefined>} */ env) {
   const result = docker(["compose", "--profile", "owner", "config", "--format", "json"], { cwd: checkout, env })
   if (result.status !== 0) refuse(`docker compose config failed: ${result.stderr.trim()}`)
-  return ownerConfigProblems(JSON.parse(result.stdout))
+  return ownerConfigProblems(JSON.parse(result.stdout), checkout)
 }
 
 /** Every Docker command a start runs, its own and his through the guard, for the dry run. */
@@ -182,6 +185,7 @@ export async function ownerStart(/** @type {string[]} */ args) {
     mkdirSync(of.dir, { recursive: true })
     writeFileSync(of.override, overrideText({ goVersion }))
     rmSync(of.refusals, { force: true })
+    rmSync(of.standIn, { force: true })
     const problems = proveOwner(checkout, env)
     if (problems.length) refuse(`Not starting, because ${problems.join("; ")}. Nothing was started.`)
     say(`  Checked: his docker compose calls act on the ${ownerProject} project, volume ${ownerVolume}, images bifrost-owner-*, and publish only 127.0.0.1:${ownerPorts.bridge}.`)
@@ -211,16 +215,20 @@ export async function ownerStart(/** @type {string[]} */ args) {
       await follow({ dir: checkout, child, bots, exited: () => exited })
     } catch (error) {
       say(`\nOwner mode did not come up, so it is being stopped.${existsSync(of.refusals) ? `\nThe guard refused:\n${readFileSync(of.refusals, "utf8").trimEnd()}` : ""}`)
-      await stop()
+      await endFailedStart(before)
       throw error
     }
     const refused = existsSync(of.refusals) ? readFileSync(of.refusals, "utf8").trim() : ""
+    const serving = servingProblems(servingFacts(checkout))
     const changes = hostWorldChanges(before, readHostWorld(dockerRead))
-    if (refused || changes.length) {
-      say(refused ? `\nThe guard refused:\n${refused}` : `\nThe host's world changed while owner mode started:\n${changes.map(line => `  ${line}`).join("\n")}`)
-      await stop()
+    if (refused || serving.length || changes.length) {
+      if (refused) say(`\nThe guard refused:\n${refused}`)
+      if (serving.length) say(`\nHis bridge in the container is not the one serving: ${serving.join("; ")}.`)
+      if (changes.length) say(`\nThe host's world changed while owner mode started:\n${changes.map(line => `  ${line}`).join("\n")}`)
+      await endFailedStart(before)
       refuse("Owner mode was stopped.")
     }
+    say(`  Checked: his bridge serves from its container (${bridgeContainer} running, the stand-in alive, his invite at 127.0.0.1:${ownerPorts.web}).`)
     say("  Checked: the host's world is as it was before the start.")
   } finally {
     release()
@@ -260,25 +268,69 @@ async function dryRunReport(/** @type {{ checkout: string, head: string, goVersi
   say("\nNothing was started.")
 }
 
-/** stop's part for owner mode: his containers down with the owner environment, then the host's world compared. */
-export function ownerStop(/** @type {string} */ checkout, /** @type {any} */ owner) {
+/**
+ * stop's part for owner mode: his containers down with the owner environment and project, from his checkout.
+ * @param {string} checkout
+ * @param {any} owner the owner part of the test world's state
+ * @param {{ run?: typeof docker, list?: () => { name: string }[] }} [io] Docker and the test project's containers, for tests
+ */
+export function ownerStop(checkout, owner, { run = docker, list = containers } = {}) {
   const env = ownerEnv(process.env, { checkout, override: owner.override, guardUrl })
-  if (existsSync(owner.override) && containers().length) {
+  if (existsSync(owner.override) && list().length) {
     say(`Taking down owner mode's game server, database and bridge (the volume ${ownerVolume} stays).`)
-    const result = docker(["compose", "--project-name", ownerProject, "down", "--remove-orphans"], { cwd: checkout, env, stdio: ["ignore", "inherit", "inherit"] })
+    const result = run(["compose", "--project-name", ownerProject, "down", "--remove-orphans"], { cwd: checkout, env, stdio: ["ignore", "inherit", "inherit"] })
     if (result.status !== 0) refuse(`docker compose --project-name ${ownerProject} down failed (status ${result.status}).`)
   }
-  if (containers().some(box => box.name === bridgeContainer)) docker(["rm", "-f", bridgeContainer])
+  if (list().some(box => box.name === bridgeContainer)) run(["rm", "-f", bridgeContainer])
 }
 
-/** The host's world compared with the record owner mode's start made; prints what changed. */
-export function compareHostWorld(/** @type {any} */ owner) {
+/**
+ * The host's world compared with the record owner mode's start made; prints what changed.
+ * @param {any} owner
+ * @param {{ read?: () => ReturnType<typeof readHostWorld>, tell?: (text: string) => void }} [io]
+ */
+export function compareHostWorld(owner, { read = () => readHostWorld(dockerRead), tell = say } = {}) {
   if (!owner?.hostSnapshot) return []
-  const changes = hostWorldChanges(owner.hostSnapshot, readHostWorld(dockerRead))
-  say(changes.length
-    ? `\nThe host's world is NOT as it was before owner mode started:\n${changes.map(line => `  ${line}`).join("\n")}`
+  const changes = hostWorldChanges(owner.hostSnapshot, read())
+  tell(changes.length
+    ? `\nThe host's world is NOT as it was before owner mode started:\n${changes.map(line => `  ${line}`).join("\n")}\n(A change the host made in its own world meanwhile, such as its admin page restarting its game server, shows here too.)`
     : "Checked: the host's world (its containers, its images bifrost-game and bifrost-db, the test world's images and the bifrost volumes) is as it was before owner mode started.")
   return changes
+}
+
+/**
+ * A start that failed or was refused: owner mode is stopped, and the host's world is compared with the record made
+ * before the start, whatever the stop did. follow() may already have removed the state that held the record, so it
+ * comes from memory.
+ * @param {ReturnType<typeof readHostWorld>} before
+ * @param {{ stopWorld?: (options: { compare: boolean }) => Promise<unknown>, read?: () => ReturnType<typeof readHostWorld>, tell?: (text: string) => void }} [io]
+ */
+export async function endFailedStart(before, { stopWorld = stop, read = () => readHostWorld(dockerRead), tell = say } = {}) {
+  let failure
+  try {
+    await stopWorld({ compare: false })
+  } catch (error) {
+    failure = error
+  }
+  let changes = /** @type {string[]} */ ([])
+  try {
+    changes = compareHostWorld({ hostSnapshot: before }, { read, tell })
+  } catch (error) {
+    tell(`\nThe host's world could not be read after the failed start, so there is no telling whether it changed: ${/** @type {Error} */ (error).message}`)
+  }
+  if (failure) throw failure
+  return changes
+}
+
+/** What servingProblems needs to know, read from Docker, his host.json and the stand-in's state. */
+function servingFacts(/** @type {string} */ checkout) {
+  const pid = readJson(ownerFiles(checkout).standIn)?.pid
+  const running = docker(["ps", "--filter", `name=^/${bridgeContainer}$`, "--filter", "status=running", "--format", "{{.Names}}"]).stdout.trim()
+  return {
+    containerRunning: running === bridgeContainer,
+    hostUrl: readJson(files(checkout).host)?.url,
+    standIn: { pid, alive: Boolean(pid && alive(pid)), isStandIn: Boolean(pid && /owner-bridge\.mjs/i.test(commandLine(pid))) },
+  }
 }
 
 /** account <name> while owner mode runs: his own scripts/account.mjs, against his database, under the guard. */
@@ -298,28 +350,45 @@ export async function ownerAccount(/** @type {string} */ checkout, /** @type {an
   say(`An account in owner mode's world (his database):\n  Username: ${username}\n  Password: ${password}`)
 }
 
-/** owner-checkout [--ref <ref>] [--place <folder>]: makes or refreshes his clean checkout, a worktree of this repo. */
-export async function ownerCheckout(/** @type {string[]} */ args) {
+/**
+ * Why owner-checkout may not move an existing folder to his code, asked before any git command changes anything.
+ * The cheap questions come first, so the main checkout and a fork worktree are refused from what HEAD says alone.
+ */
+export function placeRefusal(/** @type {string} */ place, /** @type {string} */ main) {
+  if (samePath(place, main)) return refreshRefusal({ isMain: true, isWorktreeOfThisRepo: true, onBranch: undefined, problems: [] })
+  const common = git(place, "rev-parse", "--path-format=absolute", "--git-common-dir")
+  const branch = git(place, "symbolic-ref", "-q", "--short", "HEAD")
+  const facts = {
+    isMain: false,
+    isWorktreeOfThisRepo: common.status === 0 && samePath(common.stdout.trim(), path.join(main, ".git")),
+    onBranch: branch.status === 0 ? branch.stdout.trim() : undefined,
+    problems: /** @type {string[]} */ ([]),
+  }
+  return refreshRefusal(facts) ?? refreshRefusal({ ...facts, problems: checkoutProblems(checkoutFacts(place)) })
+}
+
+/**
+ * owner-checkout [--ref <ref>] [--place <folder>]: makes or refreshes his clean checkout, a worktree of this repo.
+ * @param {string[]} args
+ * @param {{ run?: (args: string[], cwd: string) => number | null }} [io] the git commands that change things, for tests
+ */
+export async function ownerCheckout(args, { run = runGit } = {}) {
   const { main, refusal } = checkoutOf(forkRoot)
   if (refusal || !main) return refuse(refusal ?? "No main checkout.")
   const ref = flag(args, "--ref") ?? "origin/main"
   const place = path.resolve(flag(args, "--place") ?? defaultOwnerPlace())
+  // Every refusal comes before the first git command that changes anything (the fetch included).
+  if (existsSync(place)) {
+    const why = placeRefusal(place, main)
+    if (why) refuse(`Not touching ${place}: ${why}. Nothing was changed.`)
+    if (launcher(place).pid) refuse(`Owner mode is running from ${place}. Stop it first: node scripts/fork/test-world.mjs stop`)
+  } else if (inside(place, main)) refuse(`${place} is inside the main checkout, where the host's own world runs. Nothing was changed.`)
   say(`Fetching origin (the owner's repository)…`)
-  const fetched = spawnSync("git", ["fetch", "origin"], { cwd: main, stdio: ["ignore", "inherit", "inherit"], windowsHide: true })
-  if (fetched.status !== 0) refuse("git fetch origin failed.")
+  if (run(["fetch", "origin"], main) !== 0) refuse("git fetch origin failed.")
   if (!existsSync(place)) {
     mkdirSync(path.dirname(place), { recursive: true })
-    const added = spawnSync("git", ["worktree", "add", "--detach", place, ref], { cwd: main, stdio: ["ignore", "inherit", "inherit"], windowsHide: true })
-    if (added.status !== 0) refuse(`git worktree add ${place} ${ref} failed.`)
-  } else {
-    const common = git(place, "rev-parse", "--path-format=absolute", "--git-common-dir").stdout.trim()
-    if (!common || !samePath(common, path.join(main, ".git"))) refuse(`${place} is not a worktree of this repository; leaving it alone.`)
-    if (launcher(place).pid) refuse(`Owner mode is running from ${place}. Stop it first: node scripts/fork/test-world.mjs stop`)
-    const changed = git(place, "status", "--porcelain").stdout.trim()
-    if (changed) refuse(`${place} has changes of its own; leaving it alone:\n${changed}`)
-    const moved = spawnSync("git", ["checkout", "--detach", ref], { cwd: place, stdio: ["ignore", "inherit", "inherit"], windowsHide: true })
-    if (moved.status !== 0) refuse(`git checkout --detach ${ref} failed in ${place}.`)
-  }
+    if (run(["worktree", "add", "--detach", place, ref], main) !== 0) refuse(`git worktree add ${place} ${ref} failed.`)
+  } else if (run(["checkout", "--detach", ref], place) !== 0) refuse(`git checkout --detach ${ref} failed in ${place}.`)
   borrowModules(main, place)
   const head = checkClean(place)
   say(`\nHis clean checkout: ${place}\n  ${head}\nStart it with: node scripts/fork/test-world.mjs start --owner "${place}"`)

@@ -141,7 +141,7 @@ export function alive(pid) {
   }
 }
 
-function commandLine(pid) {
+export function commandLine(pid) {
   const result = process.platform === "win32"
     ? spawnSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", `(Get-CimInstance Win32_Process -Filter 'ProcessId=${Number(pid)}').CommandLine`], { encoding: "utf8", windowsHide: true })
     : spawnSync("ps", ["-o", "args=", "-p", String(Number(pid))], { encoding: "utf8" })
@@ -472,7 +472,8 @@ function status() {
   process.exitCode = running ? 0 : 3
 }
 
-export async function stop() {
+// compare: false when owner mode's failed start compares the host's world itself (owner-world.mjs endFailedStart).
+export async function stop({ compare = true } = {}) {
   const found = containers()
   const places = [root, ...found.map(box => box.workingDir).filter(Boolean)]
   const dirs = places.filter((dir, index) => places.findIndex(other => samePath(other, dir)) === index)
@@ -501,7 +502,7 @@ export async function stop() {
   const left = containers()
   if (left.length) refuse(`Still there: ${left.map(box => box.name).join(", ")}.`)
   say("The test world is stopped.")
-  const changed = owners.flatMap(({ owner }) => ownerWorld?.compareHostWorld(owner) ?? [])
+  const changed = compare ? owners.flatMap(({ owner }) => ownerWorld?.compareHostWorld(owner) ?? []) : []
   if (changed.length) refuse("Owner mode is stopped, and the host's world is not as it was before it started; what changed is listed above.")
 }
 
@@ -543,7 +544,7 @@ async function main(argv) {
   const [command, ...args] = argv
   if (command === "start") return start(args)
   if (command === "status") return status()
-  if (command === "stop") return stop()
+  if (command === "stop") return stop({ compare: true })
   if (command === "account") return account(args)
   if (command === "owner-checkout") return (await import("./owner-world.mjs")).ownerCheckout(args)
   say(usage)
