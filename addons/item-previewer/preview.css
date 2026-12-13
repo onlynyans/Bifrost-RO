@@ -1,7 +1,10 @@
 /* Bifrost's item previewer (addons/item-previewer). Colours, lines and radii come from style.css's root properties;
    this file holds only the arrangement. */
 
-html, body.previewer { overflow: auto; height: auto; min-height: 100%; background: var(--surface); }
+/* Only the page scrolls (the game's stylesheet turns scrolling off): with the body scrolling too, it would be the
+   box the picture sticks to, and it never scrolls itself, so the picture would not stay in view. */
+html:has(body.previewer) { overflow: auto; height: auto; }
+body.previewer { overflow: visible; height: auto; min-height: 100%; background: var(--surface); }
 
 #preview { max-width: 1800px; margin: 0 auto; padding: 16px; font: 14px/1.4 system-ui, sans-serif; color: var(--text); }
 
@@ -12,7 +15,8 @@ html, body.previewer { overflow: auto; height: auto; min-height: 100%; backgroun
 .preview-body { display: grid; grid-template-columns: minmax(300px, 380px) 1fr; gap: 16px; align-items: start; }
 @media (max-width: 760px) { .preview-body { grid-template-columns: 1fr; } }
 
-.preview-stage { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 8px; }
+/* The picture and its controls stay in view while the lists beside them scroll. */
+.preview-stage { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
 .preview-frame { width: 100%; aspect-ratio: 1; touch-action: none; cursor: grab; background: var(--well); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
 /* No border or padding on the canvas itself: its page size must be exactly its pixels (preview.mjs). */
 .preview-canvas { display: block; box-sizing: content-box; border: 0; padding: 0; image-rendering: pixelated; }
@@ -74,7 +78,7 @@ html, body.previewer { overflow: auto; height: auto; min-height: 100%; backgroun
 
 /* Full view: the picture and its controls fill the window. */
 body.preview-full { overflow: hidden; }
-body.preview-full .preview-stage { position: fixed; inset: 0; z-index: 10; padding: 16px; background: var(--surface); }
+body.preview-full .preview-stage { position: fixed; inset: 0; max-height: none; z-index: 10; padding: 16px; background: var(--surface); }
 body.preview-full .preview-frame { flex: 1; aspect-ratio: auto; min-height: 0; }
 .preview-canvas:active { cursor: grabbing; }
 .preview-export { display: inline-flex; gap: 4px; }
