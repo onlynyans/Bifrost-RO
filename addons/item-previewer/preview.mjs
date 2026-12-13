@@ -692,7 +692,8 @@ async function start() {
             ? group.size.map(side => Math.round(side * pictureSizes[state.pictures]))
             : group.room.map((side, index) => Math.max(Math.round(group.size[index] * 0.9), Math.ceil((side * multiple * 1.08) / ratio)))
           // With "Show both sexes", a job's picture is the male and the female side by side; otherwise the chosen sex.
-          const sexes = group.bothSexes && state.bothSexes ? ["Male", "Female"] : [state.sex]
+          // (The look below has the sex each tile shows: the chosen one, or the tile's own in the Sex section.)
+          const sexes = group.bothSexes && state.bothSexes ? ["Male", "Female"] : [undefined]
           const thumbs = sexes.map(() => el("canvas", { width: Math.round(width * ratio), height: Math.round(height * ratio), "aria-hidden": "true",
             style: { width: `${width}px`, height: `${height}px` } }))
           // Job pictures wear each job's own colours: a dye number means a different palette on every job.
@@ -703,7 +704,7 @@ async function start() {
           // (or a whole body) usually takes, so long and short hairstyles come out the same size.
           // A job the game draws for one sex only (Bard, Dancer) has no picture for the other; hide that tile.
           // With both sexes, a sex the job lacks leaves its half empty; the tile goes only when neither is drawn.
-          Promise.all(sexes.map((sex, index) => drawLook(thumbs[index], { assets, locale, look: { ...look, sex }, crop: group.crop, whole: multiple }).catch(() => false)))
+          Promise.all(sexes.map((sex, index) => drawLook(thumbs[index], { assets, locale, look: sex ? { ...look, sex } : look, crop: group.crop, whole: multiple }).catch(() => false)))
             .then(drawn => { if (!drawn.some(Boolean) && group.plain) button.hidden = true })
           const button = el("button", { type: "button", class: "preview-swatch", role: "radio", title: group.caption ? group.caption(value) : `${group.label} ${value}`, dataset: { value },
             style: group.caption ? { width: `${width * sexes.length + 12}px` } : null,
