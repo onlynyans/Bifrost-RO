@@ -114,3 +114,13 @@ body.preview-full .preview-frame { flex: 1; aspect-ratio: auto; min-height: 0; }
 .preview-tree-link.first::after { top: 50%; }
 .preview-tree-link.last::after { bottom: 50%; }
 .preview-tree-link.only::after { display: none; }
+
+/* Favourites and saved outfits (wardrobe.mjs): a star in the corner of each equipment tile, filled for a favourite,
+   and a cross in the corner of each saved outfit. */
+.preview-swatches.headgear .preview-swatch, .preview-outfit { position: relative; }
+.preview-star, .preview-outfit-remove { position: absolute; top: 2px; right: 4px; line-height: 1; cursor: pointer; color: var(--muted); }
+.preview-star { font-size: 16px; }
+.preview-star.chosen { color: var(--accent); }
+.preview-outfit-remove { font-size: 16px; }
+.preview-star:hover, .preview-outfit-remove:hover { color: var(--text); }
+.preview-outfits { margin-top: 6px; }

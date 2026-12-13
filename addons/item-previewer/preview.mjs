@@ -15,6 +15,7 @@ import { encodeWebp } from "./formats/webp.mjs"
 import { encodeZip } from "./formats/zip.mjs"
 import { jobLines, jobTab, jobTabOrder, otherLine, treeGrid } from "./jobs.mjs"
 import { paletteCounter } from "./palettes.mjs"
+import { openWardrobe } from "./wardrobe.mjs"
 import { drawLook, lookFiles } from "./render.mjs"
 import { lookPalettes } from "../../render/look.mjs"
 import { text } from "./strings.mjs"
@@ -63,7 +64,7 @@ function readState() {
     headTop: number("top", 0), headMid: number("mid", 0), headBottom: number("low", 0), robe: number("robe", 0),
     weapon: number("weapon", 0), shield: number("shield", 0),
     direction: number("dir", 0), action: number("act", 0), zoom: number("zoom", 3), pictures: number("pics", 1),
-    jobView: number("jv", 0) === 1 ? "line" : "stage", showMounts: number("mt", 1) === 1, bothSexes: number("bs", 0) === 1, hideUnshown: number("hu", 0) === 1, showIcons: number("ic", 0) === 1, headShow: ["item", "bare", "worn"][number("hm", 2)] ?? "worn", lookShow: number("lm", 0) ? "worn" : "bare",
+    jobView: number("jv", 0) === 1 ? "line" : "stage", showMounts: number("mt", 1) === 1, bothSexes: number("bs", 0) === 1, hideUnshown: number("hu", 0) === 1, showIcons: number("ic", 0) === 1, onlyFavourites: number("fv", 0) === 1, headShow: ["item", "bare", "worn"][number("hm", 2)] ?? "worn", lookShow: number("lm", 0) ? "worn" : "bare",
   }
 }
 
@@ -81,6 +82,7 @@ function writeState(state, invite) {
   hash.set("bs", state.bothSexes ? 1 : 0)
   hash.set("hu", state.hideUnshown ? 1 : 0)
   hash.set("ic", state.showIcons ? 1 : 0)
+  hash.set("fv", state.onlyFavourites ? 1 : 0)
   hash.set("hm", ["item", "bare", "worn"].indexOf(state.headShow))
   hash.set("lm", state.lookShow === "worn" ? 1 : 0)
   history.replaceState(null, "", `#${hash}`)
@@ -515,18 +517,79 @@ async function start() {
     ["item", "bare", "worn"].indexOf(state.headShow), value => { state.headShow = ["item", "bare", "worn"][value]; changed() })
   const iconToggle = el("input", { type: "checkbox", checked: state.showIcons })
   iconToggle.addEventListener("change", () => { state.showIcons = iconToggle.checked; writeState(state, invite); renderHeadgear(true) })
+  // Favourite pieces (wardrobe.mjs): a star on each tile, and a choice to list only those.
+  const wardrobe = openWardrobe()
+  const favouriteToggle = el("input", { type: "checkbox", checked: state.onlyFavourites })
+  favouriteToggle.addEventListener("change", () => { state.onlyFavourites = favouriteToggle.checked; headShown = headPage; writeState(state, invite); renderHeadgear(true) })
   const hideToggle = el("input", { type: "checkbox", checked: state.hideUnshown })
   hideToggle.addEventListener("change", () => { state.hideUnshown = hideToggle.checked; writeState(state, invite); renderHeadgear(true) })
   const headSection = fold(text.equipment,
     headShowSelect,
     headTabs,
     el("div", { class: "preview-picker-head" }, headSearch, headLooseToggle, el("label", { class: "preview-check" }, hideToggle, el("span", { textContent: text.hideUnshown })),
-      el("label", { class: "preview-check" }, iconToggle, el("span", { textContent: text.showIcons }))),
+      el("label", { class: "preview-check" }, iconToggle, el("span", { textContent: text.showIcons })),
+      el("label", { class: "preview-check" }, favouriteToggle, el("span", { textContent: text.onlyFavourites }))),
     headCount, headGrid, headMore)
   headSearch.addEventListener("input", () => { headShown = headPage; renderHeadgear(true) })
   headLooseToggle.addEventListener("change", () => { headShown = headPage; renderHeadgear(true) })
   headMore.addEventListener("click", () => { headShown += headPage; renderHeadgear(true) })
   let headDrawn = ""
+  // A favourite is an item (by its id), or a look no item uses (by its look id), so items sharing a look stay apart.
+  const pieceOf = choice => (choice.id ? `item ${choice.id}` : `look ${choice.value}`)
+  // A tile's star: filled for a favourite. Clicking it changes only the favourite, not what is worn.
+  const star = (slot, value) => {
+    const chosen = wardrobe.isFavourite(slot, value)
+    const mark = el("span", { class: `preview-star${chosen ? " chosen" : ""}`, role: "button", tabIndex: 0, textContent: chosen ? "\u2605" : "\u2606",
+      title: chosen ? text.unfavourite : text.favourite, "aria-label": chosen ? text.unfavourite : text.favourite, "aria-pressed": String(chosen) })
+    const flip = event => {
+      event.stopPropagation()
+      event.preventDefault()
+      const now = wardrobe.toggleFavourite(slot, value)
+      mark.classList.toggle("chosen", now)
+      mark.textContent = now ? "\u2605" : "\u2606"
+      mark.title = now ? text.unfavourite : text.favourite
+      mark.setAttribute("aria-label", mark.title)
+      mark.setAttribute("aria-pressed", String(now))
+      if (state.onlyFavourites && !now) renderHeadgear(true)
+    }
+    mark.addEventListener("click", flip)
+    mark.addEventListener("keydown", event => { if (event.key === "Enter" || event.key === " ") flip(event) })
+    return mark
+  }
+
+  // Saved outfits (wardrobe.mjs): the look as it is now, under a name, with a small picture of it; clicking one puts
+  // it back on, and its cross forgets it.
+  const outfitName = el("input", { type: "text", class: "preview-search", placeholder: text.outfitName, "aria-label": text.outfitName, maxLength: 40 })
+  const outfitGrid = el("div", { class: "preview-swatches full preview-outfits" })
+  const saveOutfit = () => {
+    wardrobe.saveOutfit(outfitName.value || text.outfitDefault.replace("{n}", wardrobe.outfits().length + 1), state)
+    outfitName.value = ""
+    renderOutfits()
+  }
+  outfitName.addEventListener("keydown", event => { if (event.key === "Enter") saveOutfit() })
+  const outfitSection = fold(text.savedOutfits,
+    el("div", { class: "preview-picker-head" }, outfitName, el("button", { type: "button", class: "btn", textContent: text.saveOutfit, onclick: saveOutfit })),
+    el("p", { class: "preview-note", textContent: text.outfitsKept }),
+    outfitGrid)
+  function renderOutfits() {
+    const outfits = wardrobe.outfits()
+    if (!outfits.length) {
+      outfitGrid.replaceChildren(el("p", { class: "preview-status", textContent: text.noOutfits }))
+      return
+    }
+    const ratio = devicePixelRatio || 1
+    outfitGrid.replaceChildren(...outfits.map((outfit, index) => {
+      const thumb = el("canvas", { width: Math.round(60 * ratio), height: Math.round(90 * ratio), "aria-hidden": "true", style: { width: "60px", height: "90px" } })
+      drawLook(thumb, { assets, locale, look: outfit.look, crop: "full", whole: Math.max(1, Math.floor(ratio)) }).catch(() => {})
+      const remove = el("span", { class: "preview-outfit-remove", role: "button", tabIndex: 0, textContent: "\u00d7", title: text.deleteOutfit, "aria-label": `${text.deleteOutfit} ${outfit.name}` })
+      const forget = event => { event.stopPropagation(); event.preventDefault(); wardrobe.deleteOutfit(index); renderOutfits() }
+      remove.addEventListener("click", forget)
+      remove.addEventListener("keydown", event => { if (event.key === "Enter" || event.key === " ") forget(event) })
+      return el("button", { type: "button", class: "preview-swatch preview-outfit", title: outfit.name, style: { width: "72px" },
+        onclick: () => { Object.assign(state, outfit.look); changed() } }, thumb, el("span", { class: "preview-swatch-name", textContent: outfit.name }), remove)
+    }))
+  }
+  renderOutfits()
 
   function renderHeadgear(force = false) {
     headTabs.replaceChildren(...headSlots.map(slot => el("button", {
@@ -534,7 +597,7 @@ async function start() {
       textContent: text.slots[slot], onclick: () => { headTab = slot; headShown = headPage; renderHeadgear(true) },
     })))
     // The pictures show the whole look, so they are drawn again when anything but this slot's own choice changes.
-    const key = [headTab, headShown, headSearch.value, headLooseToggle.value, state.hideUnshown, state.showIcons, state.headShow, state.robe, state.sex, state.job, state.hair, state.hairColor, state.pictures,
+    const key = [headTab, headShown, headSearch.value, headLooseToggle.value, state.onlyFavourites, state.hideUnshown, state.showIcons, state.headShow, state.robe, state.sex, state.job, state.hair, state.hairColor, state.pictures,
       ...headSlots.filter(slot => slot !== headTab).map(slot => state[slot])].join("|")
     if (force || key !== headDrawn) {
       headDrawn = key
@@ -542,8 +605,9 @@ async function start() {
       const pool = pick(headLooseToggle.value, headTab, choices, loose)
       // A name or sprite name matches anywhere; an id ("1101" or "#1101") matches the item id or the look id.
       const id = query.replace(/^#/, "")
-      const matches = query ? pool.filter(choice => choice.name.toLowerCase().includes(query) || choice.sprite?.toLowerCase().includes(query)
-        || String(choice.id) === id || String(choice.value) === id) : pool
+      const favourite = choice => !state.onlyFavourites || wardrobe.isFavourite(headTab, pieceOf(choice))
+      const matches = (query ? pool.filter(choice => choice.name.toLowerCase().includes(query) || choice.sprite?.toLowerCase().includes(query)
+        || String(choice.id) === id || String(choice.value) === id) : pool).filter(favourite)
       headCount.textContent = text.count.replace("{shown}", Math.min(matches.length, headShown)).replace("{total}", matches.length)
       headMore.hidden = matches.length <= headShown
       const ratio = devicePixelRatio || 1
@@ -562,7 +626,7 @@ async function start() {
         const button = el("button", { type: "button", class: "preview-swatch", role: "radio", style: { width: `${Math.max(side, tileWidth) + 12 + (iconCanvas ? iconSide + 4 : 0)}px` }, title: [choice.name, choice.id && `${text.itemId}: ${choice.id}`, choice.sprite && `${text.sprite}: ${choice.sprite}`].filter(Boolean).join("\n"), dataset: { value: choice.value },
           onclick: () => { state[headTab] = choice.value; changed() } }, iconCanvas ? el("span", { class: "preview-swatch-row" }, iconCanvas, thumb) : thumb, el("span", { class: "preview-swatch-name", textContent: choice.name }),
           // The item id, to find the piece in the game's own tables and in rAthena's; a look no item uses has none.
-          choice.id ? el("span", { class: "preview-swatch-id", textContent: `#${choice.id}` }) : null)
+          choice.id ? el("span", { class: "preview-swatch-id", textContent: `#${choice.id}` }) : null, star(headTab, pieceOf(choice)))
         button.paint = () => {
           if (iconCanvas && choice.icon) {
             assets.image(`data/texture/${choice.icon}`).then(image => {
@@ -730,7 +794,7 @@ async function start() {
   const reset = el("button", { type: "button", class: "btn", textContent: text.reset, onclick: () => { for (const slot of slots) state[slot] = 0; changed() } })
   root.replaceChildren(
     el("header", { class: "preview-head" }, el("h1", { textContent: text.title }), el("div", { class: "preview-actions" }, reset, copyButton)),
-    el("div", { class: "preview-body" }, stage, el("div", { class: "preview-side" }, swatchSection, slotRows, el("div", { class: "preview-swatch-groups" }, headSection))))
+    el("div", { class: "preview-body" }, stage, el("div", { class: "preview-side" }, el("div", { class: "preview-swatch-groups" }, outfitSection), swatchSection, slotRows, el("div", { class: "preview-swatch-groups" }, headSection))))
   root.setAttribute("aria-busy", "false")
   document.title = `Bifrost · ${text.title}`
   changed()
