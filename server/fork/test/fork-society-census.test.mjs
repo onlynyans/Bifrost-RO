@@ -28,11 +28,12 @@ test("the observer names what each bot is doing in the town it stands in, in the
     make("Leaving", {}, { worldExplore: { zone: { map: "geffen", x: 100, y: 100 }, until: now + 60000 } }),
     make("Resting", field, { sitting: true, life: { goal: "rest", goalUntil: now + 120000 } }),
     make("Stranded", field, { homeUnreachableUntil: now + 60000 }),
-    make("Passing", field),
+    // Three whose life goal is "rest" and who aren't resting: travelling on, on an errand, and in a party.
+    make("Passing", field, { life: { goal: "rest", goalUntil: now + 120000 } }),
     make("Homeward", elsewhere, { walkEnd: now + 5000, walkStart: now - 100, walkFrom: { x: 100, y: 100 }, walkTo: { x: 105, y: 100 } }),
-    make("Shopper", field, { errand: { kind: "town" } }),
+    make("Shopper", field, { errand: { kind: "town" }, sitting: true, life: { goal: "rest", goalUntil: now + 120000 } }),
     make("Vendor", {}, { marketOpen: true }),
-    make("Member", {}, { party: { name: "P", members: new Map() } }),
+    make("Member", field, { party: { name: "P", members: new Map() }, life: { goal: "rest", goalUntil: now + 120000 } }),
     make("Hired", {}, { companion: { owner: { accountId: 1 } } }),
     make("Talking", {}, { busyDialog: true }),
     make("Fallen", {}, { dead: true }),
@@ -47,7 +48,7 @@ test("the observer names what each bot is doing in the town it stands in, in the
   })
   // Naming changes nothing about who may be cast: only the bots at home in their routine are settled, as before.
   assert.deepEqual(scene.speakers.filter(one => one.settled && one.free).map(one => one.name), ["Local", "Sitting"])
-  assert.deepEqual(scene.speakers.filter(one => one.spell).map(one => [one.name, one.spell?.what]), [["Tourist", "tour"], ["Resting", "rest"]], "the tour and the rest a bot is on, whatever it is doing this second")
+  assert.deepEqual(scene.speakers.filter(one => one.spell).map(one => [one.name, one.spell?.what]), [["Tourist", "tour"], ["Resting", "rest"]], "the tour a visitor is on, and a rest only for a bot that is resting: a traveller, a bot on an errand and one in a party have the same life goal and are on no rest")
   assert.deepEqual([observer.stand("bot_tourist", now)?.free, observer.stand("bot_resting", now)?.free], [false, true], "a bot on a trip isn't free, as before")
 
   // The host's setting on: a visitor in the town its tour is to, and a bot resting away from home, may be cast.

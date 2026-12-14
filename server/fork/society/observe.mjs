@@ -258,9 +258,12 @@ export function createObserver({ bots, humanMaps, names, castOf, castVisitors = 
    */
   const standing = (bot, now, visitors) => {
     const kind = kindOf(bot, now)
-    const away = Boolean(bot.plan.home?.map && bot.plan.home.map !== bot.map)
+    // A tour is timed whatever the visitor is doing this second (a stroll makes it "walking" for a moment). A rest is
+    // timed only while the bot is resting: its life goal is "rest" just as well while it travels, runs an errand or
+    // stands in a party, and none of that is a rest (the test world of 2026-12-14 counted 701 such "rests" of 30
+    // seconds where 50 real ones lasted 153).
     const spell = visiting(bot, now) ? { what: /** @type {const} */ ("tour"), until: bot.worldExplore.until }
-      : away && !bot.worldExplore && bot.life?.goal === "rest" && Number.isFinite(bot.life.goalUntil) ? { what: /** @type {const} */ ("rest"), until: bot.life.goalUntil } : undefined
+      : kind === "resting" && Number.isFinite(bot.life?.goalUntil) ? { what: /** @type {const} */ ("rest"), until: bot.life.goalUntil } : undefined
     return { settled: settled(bot) || (visitors && (kind === "visitor" || kind === "resting")), kind, spell }
   }
 
