@@ -158,6 +158,14 @@ With `BIFROST_POPULATION=off`, the image label is the plain fingerprint of `rath
 
 **Out of scope:** none. This is the guarantee to hosts who leave the switch off.
 
+**Result (2026-12-14): passed.** Slot 2 was rebuilt with `BIFROST_POPULATION=off` and checked four ways:
+- **No trace of the mod.** No `conf/population_engine/`, no `db/population_*`, no Population Engine NPC lines or battle settings, not one `POPULATION_ENGINE` string in the map server binary, nothing in the start log. The image label is the plain fingerprint.
+- **The tuner stays out of the way.** Its saved settings were skipped, because the server has no mod.
+- **Same game files as the host's world.** Every file under `conf/`, `db/` and `npc/` (1,544) has the same hash as in the host's own world's image, built from `mine`. The one exception is `db/import/item_db.yml`, which `mine` changed after this branch was cut.
+- **The live player tests pass.** All nine pass against slot 2 (`BIFROST_RATHENA_PORTS=26900,26121,25121 npm run test:rathena`), with the helper NPCs on as CI has them (`BIFROST_HELPERS=on`). Without helpers, the Trainer test cannot find its NPCs, as it would anywhere.
+
+The binaries were not compared byte for byte, because a rebuild never gives the same bytes.
+
 ### R10. Removal (low)
 
 `release/population-engine.md` lists every file. `fork-release.test.mjs` keeps the list complete.

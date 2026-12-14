@@ -8,7 +8,7 @@ Builds the [Population Engine](https://github.com/YlenXWalker/Population-Engine)
 
 ## For hosts
 
-Off by default. With it off, the game server is built exactly as before.
+Off by default. With it off, the game server is built exactly as before. This was checked on 2026-12-14: no trace of the mod in the image, the same game files as the host's own world, and all nine live player tests passing (`docs/population-engine-qa.md`, R9). Turning it off later needs no wipe: shells are never saved, so nothing of theirs is left in the database.
 
 | Setting (environment or `.env`) | Values | Takes effect after |
 | --- | --- | --- |
@@ -74,6 +74,7 @@ Off by default. With it off, the game server is built exactly as before.
 - `server/admin-ui/admin.js`: one line that links the Population Engine page, shown only when the fork serves it.
 - `server/fork/admin/pages.mjs`: serves the Population Engine page's two files.
 - `server/fork/test/fork-talk-page.test.mjs`: the fork's page list now holds the tuner's files.
+- `client/test/rathena.test.mjs`: with `BIFROST_RATHENA_PORTS` set, the live player tests run against a test world's ports. That is how the switched-off build was tested. Unset, the tests run as before.
 - `server/bots.mjs`: every bot event first adds any shell it names to the bots' names.
 - `scripts/fork/test-world.mjs`: the second test-world slot (`--slot 2`, its own project and ports).
 - `server/fork/test/fork-test-world.test.mjs`: tests for the second slot.
