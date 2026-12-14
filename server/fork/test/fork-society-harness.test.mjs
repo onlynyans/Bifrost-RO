@@ -47,7 +47,8 @@ test("a short run: no line out of place, no card repeated within the hour, a typ
 
 test("exchanges with the short hold: at most 15% cut off, no hold over 12 seconds, and far fewer cut off than without it", async () => {
   // A no-repeat window of 5 minutes and half of all moments as exchanges, to play many exchanges from the few samples.
-  const busy = { bots: 800, hours: 3, seed: 1, fixedGap: 15000, window: 5 * 60000, exchangeShare: 0.5 }
+  // Only a town's own bots are cast here (castVisitors off): every one of them is held.
+  const busy = { bots: 800, hours: 3, seed: 1, fixedGap: 15000, window: 5 * 60000, exchangeShare: 0.5, castVisitors: false }
   const held = await runHarness(busy)
   assert.ok(held.exchanges.started >= 200, `${held.exchanges.started} exchanges played`)
   assert.equal(held.exchanges.started, held.exchanges.finished + held.exchanges.cutOff)
@@ -61,6 +62,27 @@ test("exchanges with the short hold: at most 15% cut off, no hold over 12 second
   assert.ok(loose.exchanges.cutOffShare > 2 * held.exchanges.cutOffShare, `${(loose.exchanges.cutOffShare * 100).toFixed(1)}% without it`)
   assert.ok(loose.exchanges.reasons.walkedOff > 0)
   assert.match(formatReport(held), /Exchanges: \d+ started, \d+ finished, \d+ cut off \(\d+\.\d%, at most 15% wanted\)/)
+  assert.deepEqual(held.exchanges.outsiders, { visitor: 0, resting: 0, first: 0 }, "with the setting off no visitor and no resting bot is cast")
+  // With visitors and resting bots cast (the default): a visitor runs the town routine, so the hold reaches it; a
+  // bot resting away from home sits by itself and is not held, so now and then its rest ends mid-exchange and it
+  // walks off. That is the one new way an exchange is cut, and it stays rare.
+  const wider = await runHarness({ ...busy, castVisitors: true })
+  assert.ok(wider.exchanges.outsiders.visitor > 0 && wider.exchanges.outsiders.resting > 0, JSON.stringify(wider.exchanges.outsiders))
+  assert.ok(wider.exchanges.started > held.exchanges.started, `${wider.exchanges.started} exchanges against ${held.exchanges.started}`)
+  assert.ok(wider.exchanges.cutOffShare <= 0.15 && (wider.exchanges.reasons.walkedOff ?? 0) <= 0.1 * wider.exchanges.outsiders.resting + 1, `${JSON.stringify(wider.exchanges.reasons)} of ${wider.exchanges.started}, ${wider.exchanges.outsiders.resting} with a resting bot`)
+  assert.deepEqual([wider.outOfPlace, wider.repeats], [[], []])
+  // The crowd itself: about half a town's bots are in its routine, as the test world's census found, and a town with only its own bots is still on offer.
+  const kinds = (/** @type {typeof held} */ report) => {
+    /** @type {Record<string, number>} */
+    const sums = {}
+    for (const map of Object.values(report.census.maps)) for (const [kind, sum] of Object.entries(map.onMap)) sums[kind] = (sums[kind] ?? 0) + sum / map.samples
+    const all = Object.values(sums).reduce((total, sum) => total + sum, 0)
+    return Object.fromEntries(Object.entries(sums).map(([kind, sum]) => [kind, sum / all]))
+  }
+  const mix = kinds(wider)
+  assert.ok(mix.routine > 0.4 && mix.routine < 0.6 && mix.party > 0.2 && mix.party < 0.35 && mix.travelling > 0.03 && mix.travelling < 0.11 && mix.resting > 0.005 && mix.resting < 0.04, JSON.stringify(mix))
+  const plain = kinds(await runHarness({ ...busy, hours: 1, outsiders: false }))
+  assert.ok(plain.party === undefined && plain.travelling === undefined && plain.routine > 0.75, JSON.stringify(plain))
 })
 
 test("lines that are asked about: none out of place, few cut off, and finding the asker stays cheap", async () => {

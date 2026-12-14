@@ -71,6 +71,10 @@ export const madeUpNames = {
  * @property {number} heldUntil  held in place by an exchange until then (the short hold); its errands still start
  * @property {any} life  his life record (server/world/life.mjs)
  * @property {number} [questDoneAt]
+ * @property {number} [partyUntil]  in a bot party in town until then: busy, in place (talk-harness.mjs, the measured crowd)
+ * @property {number} [nextParty]  when it may next be in one
+ * @property {{ restUntil: number, travelUntil: number }} [passer]  a bot of another map passing through this town: it
+ *   travels (walking) until `travelUntil`, then rests (sitting) until `restUntil`, and so on
  * @property {any} [cache]
  */
 

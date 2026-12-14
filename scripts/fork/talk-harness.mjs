@@ -15,7 +15,9 @@
 // without .bifrost.
 //
 //   node scripts/fork/talk-harness.mjs [--bots 2000] [--hours 8] [--seed 1] [--area-size 14] [--fixed-gap 60] [--window 60]
-//     [--exchanges 0.25] [--asked 0.5] [--no-hold] [--json]
+//     [--exchanges 0.25] [--asked 0.5] [--no-hold] [--no-outsiders] [--no-cast-visitors] [--json]
+// --no-outsiders leaves a town only its own bots in their routine, as the harness had them before the counting run of
+// 2026-12-14; --no-cast-visitors is the host's castVisitors setting off.
 // --window is the no-repeat window in minutes; a short one and a large --exchanges play many exchanges from few cards,
 // which is how the share cut off is measured before phase 1e's lines exist.
 import path from "node:path"
@@ -30,6 +32,7 @@ import { chooseCard, countFitting, countSayable } from "../../server/fork/societ
 import { createDirector, tickEvery } from "../../server/fork/society/director.mjs"
 import { placeFacts, speakerFacts } from "../../server/fork/society/facts.mjs"
 import { createFix } from "../../server/fork/society/fix.mjs"
+import { createLife } from "../../server/world/life.mjs"
 import { isNewer, literalText, voicesOf } from "../../server/fork/society/lines.mjs"
 import { createHeard, paceDefaults } from "../../server/fork/society/pace.mjs"
 import { createStage } from "../../server/fork/society/play.mjs"
@@ -48,6 +51,23 @@ export const poolLeast = 90
  * say only their own and the neutral ones, and speak less often, which suits them: 12 still lets one such bot near a
  * listener say something new every quarter hour within the hour's no-repeat window.
  */
+/**
+ * What stands in a town beside the bots in its routine, as the test world's census counted it on 2026-12-14 (500
+ * bots, five towns with a listener, 46 minutes after 20 to settle; `cast-anyone-counting-run.md` in the lead's
+ * notes). Shares are of all the bots on a town map at a time: in its routine 47.5%, in a party 27.5%, on an errand
+ * 9.8%, travelling through 6.9%, a local mid-stroll 5.3%, resting away from home 2.0%, a visitor on a tour 1.1%.
+ * Without these the harness cast a partner or an asker far more often than the game does (42 to 45% of asked tries
+ * against 29% and 11.5%), since every bot near a listener was ready.
+ *
+ * - `party`: the share of a town's own bots that are in a bot party at a time, gathering in town: busy, in place.
+ *   27.5 of the 82.6 that are a town's own (routine, stroll, party; errands are modelled apart). A spell lasts 3 to 7
+ *   minutes: the census can't time one (a stroll breaks its count), so this is a guess that keeps the share right.
+ * - `passers`: bots of another map passing through, for each of a town's own: travelling (6.9) and resting (2.0)
+ *   over the 90 that are its own or on an errand. Each walks through for 5 to 16 minutes, then sits out a rest of 90
+ *   to 270 seconds (the upstream's life goal, server/world/life.mjs), which keeps about 2 in 9 of them resting.
+ */
+export const townMix = Object.freeze({ party: 0.33, partySeconds: [180, 420], passers: 0.099, travelSeconds: [300, 940], restSeconds: [90, 270] })
+
 export const sayableLeast = 40
 export const sayableLeastNewer = 12
 /** His chat pacer: a line per map every 11 s, and per bot every 70 s (server/bots.mjs `pacerFor`). */
@@ -82,6 +102,8 @@ const justArrived = 30000
  *   plays before the next one. With it, the stage must end the moment before its answer, or the harness counts a repeat
  * @property {boolean} [blindStage]  the stage can't ask what a listener heard, which is its repeat check taken out:
  *   only for showing that the harness sees the repeat that check prevents
+ * @property {boolean} [outsiders]  whether a town holds the bots the game's do beside those in its routine (`townMix`)
+ * @property {boolean} [castVisitors]  the host's setting: a visitor and a bot resting away from home may be cast
  * @property {boolean} [hold]  whether a cast bot is held in place; false shows what the hold is worth
  * @property {string[]} [struck]  card ids that are never chosen
  * @property {number} [targetPerHour]  the pace the pool depth is judged against: a line a minute
@@ -105,7 +127,7 @@ export function quietMedian(timings) {
 }
 
 /** @param {HarnessOptions} [options] */
-export async function runHarness({ bots = 600, hours = 2, seed = 1, areaSize = 14, window = paceDefaults.window, checkWindow = window, fixedGap, exchangeShare = 0.25, askedShare = settingsDefaults.askedShare, walkIn = false, blindStage = false, hold = true, struck = [], targetPerHour = 60, contentDir = liveContent } = {}) {
+export async function runHarness({ bots = 600, hours = 2, seed = 1, areaSize = 14, window = paceDefaults.window, checkWindow = window, fixedGap, exchangeShare = 0.25, askedShare = settingsDefaults.askedShare, outsiders = true, castVisitors = settingsDefaults.castVisitors, walkIn = false, blindStage = false, hold = true, struck = [], targetPerHour = 60, contentDir = liveContent } = {}) {
   const content = await loadContent(outsideBifrost(contentDir))
   if (content.errors.length) throw new Error(`content refused: ${content.errors.map(problem => problem.message).join("; ")}`)
   const sheets = rawSheets(contentDir)
@@ -123,6 +145,36 @@ export async function runHarness({ bots = 600, hours = 2, seed = 1, areaSize = 1
   for (const member of crowd) {
     byMap.set(member.map, [...(byMap.get(member.map) ?? []), member])
     byUsername.set(member.username, member)
+  }
+  // The measured crowd (`townMix`): a third of a town's own bots are in a party at a time, and bots of other maps
+  // pass through, walking and now and then resting. Drawn from a sequence of their own, so the rest of the run's
+  // draws are the same with and without them.
+  const modelRandom = seeded(seed * 15485863 + 7)
+  const between = (/** @type {readonly number[]} */ [least, most]) => (least + modelRandom() * (most - least)) * 1000
+  if (outsiders) {
+    for (const [map, members] of [...byMap]) {
+      if (!content.places.towns.has(map)) continue
+      const own = members.filter(member => member.home === map && member.role !== "hunter")
+      for (const member of own) {
+        const cycle = between(townMix.partySeconds) / townMix.party
+        if (modelRandom() < townMix.party) Object.assign(member, { partyUntil: modelRandom() * between(townMix.partySeconds), nextParty: cycle })
+        else member.nextParty = modelRandom() * cycle
+      }
+      if (!own.length) continue
+      const wanted = own.length * townMix.passers
+      for (let index = 0; index < Math.floor(wanted) + (modelRandom() < wanted % 1 ? 1 : 0); index++) {
+        const like = crowd[Math.floor(modelRandom() * crowd.length)]
+        const name = `Passer ${map.slice(0, 8)} ${index}`
+        const place = own[Math.floor(modelRandom() * own.length)].anchor
+        const travelUntil = modelRandom() * between(townMix.travelSeconds)
+        /** @type {Member} */
+        const passer = { username: `passer_${map}_${index}`, name, job: like.job, role: "hunter", level: like.level, home: "prt_fild08", map, anchor: place, at: pointIn(place, modelRandom), sitting: false,
+          busyUntil: 0, walkUntil: 0, nextStroll: 0, nextSit: 0, lastHis: -Infinity, heldUntil: 0, life: createLife(name), passer: { restUntil: 0, travelUntil } }
+        crowd.push(passer)
+        members.push(passer)
+        byUsername.set(passer.username, passer)
+      }
+    }
   }
   // One player stands on the busiest map without a fact sheet, out of every bot's hearing and never a listener, so
   // his lines there still go through the always-on fix: with Town talk on, a map with no player hears nothing.
@@ -145,6 +197,8 @@ export async function runHarness({ bots = 600, hours = 2, seed = 1, areaSize = 1
     lines: 0, outOfPlace: /** @type {string[]} */ ([]), repeats: /** @type {string[]} */ ([]), overheard: /** @type {string[]} */ ([]),
     chosen: /** @type {Map<string, number>} */ (new Map()), timings: /** @type {number[]} */ ([]),
     /** Finding the asker, timed apart from what is played: as the director asks, and with every bot near looked at. */
+    /** The exchanges, written or asked, that had a visitor or a resting bot in them, and those it opened. */
+    outsiders: { visitor: 0, resting: 0, first: 0 },
     asking: /** @type {number[]} */ ([]), askingWorst: /** @type {number[]} */ ([]), askedBySpot: /** @type {Map<string, number>} */ (new Map()), hisSaid: 0, errandsSaid: 0, faced: 0, emoted: 0, listenerSpoke: 0,
     longest: { messages: 0, characters: 0 }, struckPlayed: /** @type {string[]} */ ([]),
     /** By the speaker's voice: written card lines heard by a listener (not his own lines), and how many were its own. */
@@ -152,9 +206,17 @@ export async function runHarness({ bots = 600, hours = 2, seed = 1, areaSize = 1
   }
 
   const cells = (/** @type {{ x: number, y: number }} */ one, /** @type {{ x: number, y: number }} */ other) => Math.max(Math.abs(one.x - other.x), Math.abs(one.y - other.y))
-  const idle = (/** @type {Member} */ member) => member.busyUntil <= now && member.walkUntil <= now
+  const inParty = (/** @type {Member} */ member) => (member.partyUntil ?? 0) > now
+  const resting = (/** @type {Member} */ member) => Boolean(member.passer && now < member.passer.restUntil)
+  const visiting = (/** @type {Member} */ member) => !member.passer && member.map !== member.home && content.places.towns.has(member.map)
+  const idle = (/** @type {Member} */ member) => member.busyUntil <= now && member.walkUntil <= now && !inParty(member)
+  /** What a member is doing in its town, in the observer's words (observe.mjs `kindOf`). @param {Member} member */
+  const kindOf = member => (member.passer ? (resting(member) ? "resting" : "travelling") : inParty(member) ? "party" : member.busyUntil > now ? "errand"
+    : member.walkUntil > now ? "walking" : visiting(member) ? "visitor" : "routine")
   // A bot visiting another town is on a trip (his `worldExplore`), which is never cast; it still speaks its own lines.
-  const free = (/** @type {Member} */ member) => idle(member) && member.map === member.home
+  // free and settled as the observer has them: a traveller is never cast, a resting bot and a visitor only with the host's setting.
+  const free = (/** @type {Member} */ member) => idle(member) && (member.passer ? resting(member) : member.map === member.home || (castVisitors && visiting(member)))
+  const settled = (/** @type {Member} */ member) => (member.passer ? castVisitors && resting(member) : member.role !== "hunter" && (member.map === member.home || (castVisitors && visiting(member))))
   const near = (/** @type {Member} */ member, /** @type {number} */ reach) => listeners.filter(listener => listener.present && listener.map === member.map && cells(listener, member.at) <= reach)
   const playerOf = (/** @type {Listener} */ listener) => ({ key: listener.key, id: 0, name: listener.name, at: { x: listener.x, y: listener.y } })
   const viewOf = (/** @type {Member} */ member) => ({ username: member.username, job: member.job, role: member.role, level: member.level, sitting: member.sitting,
@@ -239,7 +301,7 @@ export async function runHarness({ bots = 600, hours = 2, seed = 1, areaSize = 1
         let scene = found.get(listener.map)
         if (!scene) {
           scene = { players: new Map(), speakers: (byMap.get(listener.map) ?? []).map(member => ({ username: member.username, name: member.name, at: member.at,
-            free: free(member), sitting: member.sitting, walking: member.walkUntil > now, settled: member.role !== "hunter" })) }
+            free: free(member), sitting: member.sitting, walking: member.walkUntil > now, settled: settled(member), kind: kindOf(member) })) }
           found.set(listener.map, scene)
         }
         scene.players.set(listener.key, playerOf(listener))
@@ -298,7 +360,7 @@ export async function runHarness({ bots = 600, hours = 2, seed = 1, areaSize = 1
   // The fewest cards one bot standing within hearing of each spot can say there, on its own: the content plan's floor
   // (phase 1e), since at rAthena's default hearing a listener has two or three bots in reach.
   for (const listener of listeners) {
-    const counts = (byMap.get(listener.map) ?? []).filter(member => cells(member.at, listener) <= hearing).map(member => {
+    const counts = (byMap.get(listener.map) ?? []).filter(member => !member.passer && cells(member.at, listener) <= hearing).map(member => {
       const facts = speakerFacts(viewOf(member), wallStart)
       const one = { place: placeFacts(content.places, member.map, member.at, 0, state.world), facts, paired: false }
       return { newer: isNewer(voicesOf(facts)), count: countSayable(content, [one], { playUnreviewed: true, struck: new Set(struck) }).sayable }
@@ -329,6 +391,12 @@ export async function runHarness({ bots = 600, hours = 2, seed = 1, areaSize = 1
       const audience = new Set([a, b].flatMap(actor => near(/** @type {Member} */ (byUsername.get(actor.username)), hearing + hearingMargin).map(listener => listener.key)))
       for (const actor of [a, b]) audiences.set(actor.username, audience)
       const started = stage.start(playing)
+      if (started) {
+        const kinds = [a, b].map(actor => kindOf(/** @type {Member} */ (byUsername.get(actor.username))))
+        if (kinds.includes("visitor")) stats.outsiders.visitor++
+        if (kinds.includes("resting")) stats.outsiders.resting++
+        if (kinds[0] === "visitor" || kinds[0] === "resting") stats.outsiders.first++
+      }
       if (started && playing.lead) for (const key of audience) stats.askedBySpot.set(key, (stats.askedBySpot.get(key) ?? 0) + 1)
       const speaker = byUsername.get(a.username)
       if (started && playing.lead && walker && speaker && !walker.present) {
@@ -355,7 +423,32 @@ export async function runHarness({ bots = 600, hours = 2, seed = 1, areaSize = 1
   }
   /** Errands, strolls and changes of seat: what interrupts exchanges. A held bot keeps its place, but not from an errand. @param {Member} member */
   const routine = member => {
+    if (member.passer) {
+      // Passing through: walks from place to place, then sits out a rest, then walks on.
+      const { passer } = member
+      if (now < passer.restUntil) return
+      if (now >= passer.travelUntil) {
+        member.sitting = true
+        passer.restUntil = now + between(townMix.restSeconds)
+        passer.travelUntil = passer.restUntil + between(townMix.travelSeconds)
+        return
+      }
+      member.sitting = false
+      if (member.walkUntil > now) return
+      const others = byMap.get(member.map) ?? []
+      const to = pointIn(others[Math.floor(modelRandom() * others.length)].anchor, modelRandom)
+      member.walkUntil = now + Math.max(1, cells(member.at, to)) * 150
+      member.at = to
+      return
+    }
+    if (inParty(member)) return
     if (!idle(member)) return
+    if (outsiders && member.nextParty !== undefined && now >= member.nextParty && member.heldUntil <= now && member.map === member.home && member.role !== "hunter") {
+      // A bot party gathers: this one stands with it for a few minutes, busy.
+      member.partyUntil = now + between(townMix.partySeconds)
+      member.nextParty = member.partyUntil + between(townMix.partySeconds) * (1 - townMix.party) / townMix.party * (0.5 + modelRandom())
+      return
+    }
     if (random() < tickEvery / errandEvery) {
       member.busyUntil = now + (60 + random() * 180) * 1000
       if (random() >= errandSays) return
@@ -383,7 +476,7 @@ export async function runHarness({ bots = 600, hours = 2, seed = 1, areaSize = 1
   }
   /** Times choosing a card for a bot near a listener, apart from what is played. @param {Listener} listener */
   const probe = listener => {
-    const local = (byMap.get(listener.map) ?? []).filter(member => cells(member.at, listener) <= hearing)
+    const local = (byMap.get(listener.map) ?? []).filter(member => !member.passer && cells(member.at, listener) <= hearing)
     const member = local[Math.floor(probeRandom() * local.length)]
     if (!member) return
     const facts = speakerFacts(viewOf(member), wallStart + now)
@@ -406,7 +499,7 @@ export async function runHarness({ bots = 600, hours = 2, seed = 1, areaSize = 1
    */
   const probeAsking = listener => {
     if (!askable.length) return
-    const local = (byMap.get(listener.map) ?? []).filter(member => cells(member.at, listener) <= hearing)
+    const local = (byMap.get(listener.map) ?? []).filter(member => !member.passer && cells(member.at, listener) <= hearing)
     const member = local[Math.floor(askRandom() * local.length)]
     if (!member) return
     const facts = speakerFacts(viewOf(member), wallStart + now)
@@ -469,7 +562,7 @@ export async function runHarness({ bots = 600, hours = 2, seed = 1, areaSize = 1
     for (const [map, members] of byMap) {
       if ((mapNext.get(map) ?? 0) > now || random() < 0.5) continue
       const member = members[Math.floor(random() * members.length)]
-      if (!idle(member) || now - member.lastHis < ownGap) continue
+      if (member.passer || !idle(member) || now - member.lastHis < ownGap) continue
       member.lastHis = now
       mapNext.set(map, now + mapGap)
       stats.hisSaid++
@@ -482,7 +575,7 @@ export async function runHarness({ bots = 600, hours = 2, seed = 1, areaSize = 1
   // exchange started is counted as finished or cut off.
   runTimers(end + 15000)
   const played = stage.tally()
-  return reportOf({ bots, hours, seed, areaSize, hearing, window, checkWindow, fixedGap, exchangeShare, askedShare, hold, struck, targetPerHour }, content, stats, {
+  return reportOf({ bots, hours, seed, areaSize, hearing, window, checkWindow, fixedGap, exchangeShare, askedShare, outsiders, castVisitors, hold, struck, targetPerHour }, content, stats, {
     spots: listeners.filter(listener => listener !== walker).map(listener => ({ listener, gap: director.gapOf(listener.key) })), swap: swap.tally(), director: director.tally(), played, fieldWithPlayer,
   })
 }
@@ -504,7 +597,7 @@ function reportOf(options, content, stats, ran) {
     const sorted = [...list].sort((one, other) => one - other)
     return { calls: sorted.length, quietMedianMicros: quietMedian(list), medianMicros: sorted[Math.floor(sorted.length / 2)] ?? 0, p99Micros: sorted[Math.min(sorted.length - 1, Math.floor(0.99 * sorted.length))] ?? 0 }
   }
-  const { pace: _pace, ...directed } = ran.director
+  const { pace: _pace, census, ...directed } = ran.director
   return {
     options,
     lines: stats.lines,
@@ -523,7 +616,7 @@ function reportOf(options, content, stats, ran) {
       overChosen: playable.filter(card => (stats.chosen.get(card.id) ?? 0) > 3 * average).map(card => card.id),
     },
     choosing: { calls: timings.length, meanMicros: timings.reduce((sum, value) => sum + value, 0) / (timings.length || 1), medianMicros: at(0.5), p99Micros: at(0.99), quietMedianMicros: quietMedian(stats.timings) },
-    exchanges: { ...exchanges, cutOffShare: exchanges.cutOff / (exchanges.started || 1) },
+    exchanges: { ...exchanges, cutOffShare: exchanges.cutOff / (exchanges.started || 1), tried: ran.director.exchangeWhy.tried, why: ran.director.exchangeWhy, outsiders: stats.outsiders },
     // The cards that were asked about: exchanges too, counted in `exchanges` and here by themselves.
     asked: {
       ...asked, cutOffShare: asked.cutOff / (asked.started || 1), tried: ran.director.askedTried, cast: ran.director.askedCast,
@@ -535,6 +628,7 @@ function reportOf(options, content, stats, ran) {
     longest: stats.longest,
     fieldWithPlayer: ran.fieldWithPlayer, his: { said: stats.hisSaid, errandsSaid: stats.errandsSaid, ...ran.swap, fixKept: ran.swap.kept, fixDropped: ran.swap.outOfPlace, placeBound: undefined },
     director: directed,
+    census,
     staging: { faced: stats.faced, emoted: stats.emoted, listenerSpoke: stats.listenerSpoke },
   }
 }
@@ -558,6 +652,8 @@ export function formatReport(report) {
     listed(report.cards.neverChosen.map(id => `never: ${id}`)), listed(report.cards.overChosen.map(id => `often: ${id}`)),
     `Choosing a card: ${report.choosing.calls} timed, mean ${report.choosing.meanMicros.toFixed(1)} us, median ${report.choosing.medianMicros.toFixed(1)} us, p99 ${report.choosing.p99Micros.toFixed(1)} us; the quietest tenth's median ${report.choosing.quietMedianMicros.toFixed(1)} us, ${report.choosing.quietMedianMicros < 50 ? "within" : "OVER"} the 50 us budget (spec 01; judge it on the host's PC)`,
     `Exchanges: ${exchanges.started} started, ${exchanges.finished} finished, ${exchanges.cutOff} cut off (${(exchanges.cutOffShare * 100).toFixed(1)}%, at most 15% wanted)${exchanges.cutOff ? `: ${JSON.stringify(exchanges.reasons)}` : ""}`,
+    `Moments that were to be a written exchange: ${exchanges.tried}; why one wasn't cast: ${JSON.stringify(exchanges.why.out)}; the bots near that weren't ready, by cause: ${JSON.stringify(exchanges.why.unready)}`,
+    `Exchanges, written or asked, with a visitor in them: ${exchanges.outsiders.visitor}; with a bot resting away from home: ${exchanges.outsiders.resting}; opened by one of those: ${exchanges.outsiders.first} (the host's castVisitors is ${o.castVisitors ? "on" : "off"}; the crowd ${o.outsiders ? "has" : "lacks"} parties and passers)`,
     `Lines asked about: ${report.asked.tried} tried, ${report.asked.started} started, ${report.asked.finished} finished, ${report.asked.cutOff} cut off (${(report.asked.cutOffShare * 100).toFixed(1)}%); heard an hour present, by spot: ${report.asked.bySpot.map(spot => `${spot.name} ${spot.perHour.toFixed(1)}`).join(", ")}`,
     `Why a try fell back to the line said alone: ${JSON.stringify(report.asked.why.out)}; bots within 7 cells that weren't ready, by cause: ${JSON.stringify(report.asked.why.unready)}; ready bots that fit no lead-in, by what stopped them: ${JSON.stringify(report.asked.why.misfit)}; askers ruled out by their own listeners: ${JSON.stringify(report.asked.why.listeners)}; tries a small change might turn, at most: ${JSON.stringify(report.asked.why.could)}`,
     `Finding the asker: ${report.asked.finding.calls} timed, the quietest tenth's median ${report.asked.finding.quietMedianMicros.toFixed(1)} us, p99 ${report.asked.finding.p99Micros.toFixed(1)} us; with every bot near looked at, ${report.asked.findingWorst.quietMedianMicros.toFixed(1)} us and p99 ${report.asked.findingWorst.p99Micros.toFixed(1)} us (the budget is 200 us; judge it on the host's PC)`,
@@ -572,13 +668,13 @@ export function formatReport(report) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const { values } = parseArgs({ options: {
     bots: { type: "string", default: "2000" }, hours: { type: "string", default: "8" }, seed: { type: "string", default: "1" },
-    "area-size": { type: "string", default: "14" }, "fixed-gap": { type: "string" }, window: { type: "string" }, exchanges: { type: "string" }, asked: { type: "string" },
+    "area-size": { type: "string", default: "14" }, "fixed-gap": { type: "string" }, window: { type: "string" }, exchanges: { type: "string" }, asked: { type: "string" }, "no-outsiders": { type: "boolean", default: false }, "no-cast-visitors": { type: "boolean", default: false },
     "no-hold": { type: "boolean", default: false }, json: { type: "boolean", default: false },
   } })
   const report = await runHarness({
     bots: Number(values.bots), hours: Number(values.hours), seed: Number(values.seed), areaSize: Number(values["area-size"]),
     fixedGap: values["fixed-gap"] ? Number(values["fixed-gap"]) * 1000 : undefined, hold: !values["no-hold"],
-    window: values.window ? Number(values.window) * 60000 : undefined, exchangeShare: values.exchanges ? Number(values.exchanges) : undefined, askedShare: values.asked ? Number(values.asked) : undefined,
+    window: values.window ? Number(values.window) * 60000 : undefined, exchangeShare: values.exchanges ? Number(values.exchanges) : undefined, askedShare: values.asked ? Number(values.asked) : undefined, outsiders: !values["no-outsiders"], castVisitors: !values["no-cast-visitors"],
   })
   console.log(values.json ? JSON.stringify(report, null, 2) : formatReport(report))
   if (report.outOfPlace.length || report.repeats.length || report.struckPlayed.length) process.exitCode = 1
