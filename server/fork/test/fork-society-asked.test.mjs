@@ -436,20 +436,20 @@ test("the director's reasons name the kind of bot that stood near, and count the
   const away = (/** @type {string} */ kind, /** @type {Record<string, unknown>} */ more = {}) => stand("Mage", 103, "Wizard", { settled: false, kind, ...more })
   for (const kind of ["visitor", "resting", "idleHunter"]) {
     const run = directing([knight(), away(kind)])
-    assert.deepEqual([run.tally.askedWhy.out, run.tally.askedWhy.unready, run.tally.askedWhy.could, run.started[0].kind], [{ noneReady: 1 }, { [`would:${kind}`]: 1 }, { [`only:would:${kind}`]: 1, castVisitors: 1 }, "solo"], `${kind}: counted, and still not cast`)
+    assert.deepEqual([run.tally.askedWhy.out, run.tally.askedWhy.unready, run.tally.askedWhy.could, run.started[0].kind], [{ noneReady: 1 }, { [`would:${kind}`]: 1 }, { [`only:would:${kind}`]: 1, [`cast:${kind}`]: 1 }, "solo"], `${kind}: counted, and still not cast`)
   }
   // A visitor on a tour is not free today (it is on a trip); that alone keeps it out, and it is counted the same.
   assert.deepEqual(directing([knight(), stand("Mage", 103, "Wizard", { free: false, settled: false, kind: "visitor" })]).tally.askedWhy.unready, { "would:visitor": 1 })
   // The kinds that stay out are named as themselves, and turn nothing.
   for (const kind of ["errand", "travelling", "vendor", "party", "companion", "busy", "walking"]) {
     const run = directing([knight(), away(kind, { free: false })])
-    assert.deepEqual([run.tally.askedWhy.unready, run.tally.askedWhy.could.castVisitors], [{ [kind]: 1 }, undefined], kind)
+    assert.deepEqual([run.tally.askedWhy.unready, Object.keys(run.tally.askedWhy.could).filter(key => key.startsWith("cast:"))], [{ [kind]: 1 }, []], kind)
   }
   // A visitor that also spoke within its 40 seconds, or stands out of the listener's hearing, would not have been ready either.
   assert.deepEqual(directing([stand("Knight", 108, "Knight"), stand("Mage", 110, "Wizard", { settled: false, kind: "visitor" })]).tally.askedWhy.unready, { outOfHearing: 1 })
   // Written exchanges: the same count. With the share at 1 every moment is to be an exchange; nobody is cast, and why is counted.
   const pairless = directing([knight(), away("resting")], { state: { exchangeShare: 1 }, rolls: [] })
-  assert.deepEqual(pairless.tally.exchangeWhy, { tried: 1, out: { noPartner: 1 }, unready: { "would:resting": 1 }, could: { castVisitors: 1 } })
+  assert.deepEqual(pairless.tally.exchangeWhy, { tried: 1, out: { noPartner: 1 }, unready: { "would:resting": 1 }, could: { "cast:resting": 1 } })
   const busy = directing([knight(), away("errand", { free: false })], { state: { exchangeShare: 1 } })
   assert.deepEqual(busy.tally.exchangeWhy, { tried: 1, out: { noPartner: 1 }, unready: { errand: 1 }, could: {} })
   const paired = directing([knight(), stand("Mage", 103, "Wizard")], { state: { exchangeShare: 1 } })

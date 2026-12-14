@@ -10,7 +10,7 @@ import { knownZone, parseSchedule, rathenaSchedule } from "./siege.mjs"
 import { checkUnderstood, understoodDefaults } from "./understand/settings.mjs"
 
 /**
- * @typedef {{ townTalk: boolean, fixedGapSeconds: number, shortestGapSeconds: number, noRepeatMinutes: number, exchangeShare: number, askedShare: number, playUnreviewed: boolean,
+ * @typedef {{ townTalk: boolean, fixedGapSeconds: number, shortestGapSeconds: number, noRepeatMinutes: number, exchangeShare: number, askedShare: number, castVisitors: boolean, playUnreviewed: boolean,
  *   logDays: number, logMegabytes: number, siegeSchedule: string, siegeTimeZone: string, struck: string[],
  *   understood: import("./understand/settings.mjs").Understood }} Settings  `understood`: Being understood's own (spec 02)
  */
@@ -43,6 +43,12 @@ export const settingsDefaults = Object.freeze({
    * alone (the host, 2026-12-13: half the time). 0 turns asked moments off, and so does an exchange share of 0.
    */
   askedShare: 0.5,
+  /**
+   * Whether the director may cast, in a two-bot conversation, a bot that is in a town without living there and is
+   * passing time: a visitor on a tour, and a bot resting away from home, a hunter between hunts among them (the
+   * host, 2026-12-14). Off, only a town's own bots in their routine are cast, as before.
+   */
+  castVisitors: true,
   /** Whether cards nobody has read yet may play; on only in the test world. */
   playUnreviewed: false,
   /** How long the record of what players heard is kept, and how large it may grow. */
@@ -86,7 +92,7 @@ export function checkSettings(raw) {
   if (raw === null || typeof raw !== "object" || Array.isArray(raw)) return { settings, problems: ["the settings file holds a map of settings"] }
   for (const [key, value] of Object.entries(raw)) {
     if (key === "version") continue
-    if (key === "townTalk" || key === "playUnreviewed") {
+    if (key === "townTalk" || key === "playUnreviewed" || key === "castVisitors") {
       if (typeof value === "boolean") settings[key] = value
       else problems.push(`${key} is true or false; using ${settingsDefaults[key]}`)
     } else if (key === "struck") {

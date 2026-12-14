@@ -3,10 +3,16 @@
 // (server/fork/society/census.mjs), and the kind the observer gives each bot (observe.mjs `kindOf`). It counts and
 // names; it changes nothing a bot does or the director casts.
 import assert from "node:assert/strict"
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs"
+import os from "node:os"
+import path from "node:path"
 import test from "node:test"
+import { stringify } from "yaml"
+import { contentDir } from "../society/cards.mjs"
+import { start } from "../society/index.mjs"
 import { createCensus } from "../society/census.mjs"
 import { createObserver } from "../society/observe.mjs"
-import { FakeBot } from "./fork-society-fakes.mjs"
+import { FakeBot, handClock, tempRoot, writeLocale, writeSettings } from "./fork-society-fakes.mjs"
 
 test("the observer names what each bot is doing in the town it stands in, in the order the upstream's loop decides it", () => {
   const now = Date.now()
@@ -20,7 +26,7 @@ test("the observer names what each bot is doing in the town it stands in, in the
     make("Stroller", {}, { walkEnd: now + 5000, walkStart: now - 100, walkFrom: { x: 100, y: 100 }, walkTo: { x: 105, y: 100 } }),
     make("Tourist", elsewhere, { worldExplore: { zone: { map: "prontera", x: 100, y: 100 }, until: now + 60000 } }),
     make("Leaving", {}, { worldExplore: { zone: { map: "geffen", x: 100, y: 100 }, until: now + 60000 } }),
-    make("Resting", field, { sitting: true, life: { goal: "rest" } }),
+    make("Resting", field, { sitting: true, life: { goal: "rest", goalUntil: now + 120000 } }),
     make("Stranded", field, { homeUnreachableUntil: now + 60000 }),
     make("Passing", field),
     make("Homeward", elsewhere, { walkEnd: now + 5000, walkStart: now - 100, walkFrom: { x: 100, y: 100 }, walkTo: { x: 105, y: 100 } }),
@@ -41,6 +47,84 @@ test("the observer names what each bot is doing in the town it stands in, in the
   })
   // Naming changes nothing about who may be cast: only the bots at home in their routine are settled, as before.
   assert.deepEqual(scene.speakers.filter(one => one.settled && one.free).map(one => one.name), ["Local", "Sitting"])
+  assert.deepEqual(scene.speakers.filter(one => one.spell).map(one => [one.name, one.spell?.what]), [["Tourist", "tour"], ["Resting", "rest"]], "the tour and the rest a bot is on, whatever it is doing this second")
+  assert.deepEqual([observer.stand("bot_tourist", now)?.free, observer.stand("bot_resting", now)?.free], [false, true], "a bot on a trip isn't free, as before")
+
+  // The host's setting on: a visitor in the town its tour is to, and a bot resting away from home, may be cast.
+  // Castable is by kind and nothing wider: a traveller standing still (Passing) stays out, as do the rest.
+  let setting = true
+  const casting = createObserver({ bots, humanMaps: new Set(["prontera"]), names: new Set(bots.map(bot => bot.plan.name)), castVisitors: () => setting })
+  casting.wrapNew(text => text, () => {})
+  const castable = () => /** @type {import("../society/observe.mjs").Scene} */ (casting.scenes(now).get("prontera")).speakers.filter(one => one.settled && one.free).map(one => one.name)
+  assert.deepEqual(castable(), ["Local", "Sitting", "Tourist", "Resting"])
+  assert.deepEqual([casting.stand("bot_tourist", now)?.free, casting.stand("bot_passing", now)?.free, casting.stand("bot_leaving", now)?.free], [true, true, false], "the stage finds the visitor free at each step; a bot leaving on a trip is not")
+  const passing = /** @type {import("../society/observe.mjs").Scene} */ (casting.scenes(now).get("prontera")).speakers.find(one => one.name === "Passing")
+  assert.deepEqual([passing?.kind, passing?.free, passing?.settled], ["travelling", true, false], "a traveller between two walks is still and not busy, and is not cast")
+  // A visitor that strolls is walking for a moment, and not cast for that moment; a resting bot that stands up is a traveller again.
+  Object.assign(bots[3], { walkEnd: now + 3000 })
+  Object.assign(bots[5], { sitting: false })
+  assert.deepEqual(castable(), ["Local", "Sitting"])
+  Object.assign(bots[3], { walkEnd: 0 })
+  Object.assign(bots[5], { sitting: true })
+  // The setting is read at every look: off, it is exactly as before.
+  setting = false
+  assert.deepEqual(castable(), ["Local", "Sitting"])
+  assert.equal(casting.stand("bot_tourist", now)?.free, false)
+})
+
+test("a visitor and a resting bot are cast in an exchange with the setting on, through the real stage, and not with it off", async () => {
+  const pairCard = { id: "test.pair", tier: "ambient", moment: "exchange", reviewed: true, cast: { a: {}, b: { near: "a", within: 7 } }, needs: { "place.inTown": true },
+    beats: [{ who: "a", say: ["Busy day, {b}?"] }, { who: "b", say: ["Not really."], wait: 2 }] }
+  const soloCard = { id: "test.solo", tier: "ambient", moment: "idle", reviewed: true, cast: { a: {} }, needs: { "place.inTown": true }, beats: [{ who: "a", say: ["Quiet today."] }] }
+  /** A layer over a local sitter and one other bot three cells off in Payon, with a player in sight of both. */
+  const town = async (/** @type {FakeBot} */ other, /** @type {boolean | undefined} */ castVisitors) => {
+    const clock = handClock()
+    const root = tempRoot()
+    writeSettings(root, { townTalk: true, fixedGapSeconds: 15, exchangeShare: 1, ...(castVisitors === undefined ? {} : { castVisitors }) })
+    writeLocale(root)
+    const local = new FakeBot({ name: "Local", role: "sitter", home: { map: "payon" } }, "payon", 150, 100)
+    local.sitting = true
+    const bots = [local, other]
+    for (const bot of bots) bot.units.set(900001, { id: 900001, kind: 0, name: "Player", position: { x: 152, y: 104 } })
+    const folder = mkdtempSync(path.join(os.tmpdir(), "bifrost-content-"))
+    for (const name of ["towns.yaml", "upstream.yaml"]) writeFileSync(path.join(folder, name), readFileSync(path.join(contentDir, name)))
+    writeFileSync(path.join(folder, "test.yaml"), stringify({ schema: 1, cards: [pairCard, soloCard] }))
+    const layer = await start({ bots, humanMaps: new Set(["payon"]), names: new Set(bots.map(bot => bot.plan.name)), root, log: () => {}, contentDir: folder, timers: false, wall: clock.now, schedule: clock.schedule, random: () => 0 })
+    await layer.run("director")
+    clock.pass(2000)
+    const said = [local.spoken, other.spoken]
+    const live = layer.live()
+    await layer.stop()
+    return { said, exchanges: live.director.exchanges, held: [local.townTalkHold ?? 0, other.townTalkHold ?? 0].map(until => until > 0) }
+  }
+  const tourist = () => Object.assign(new FakeBot({ name: "Tourist", role: "wanderer", home: { map: "geffen" } }, "payon", 153, 100), { worldExplore: { zone: { map: "payon", x: 150, y: 100 }, until: Date.now() + 600000 } })
+  const resting = () => Object.assign(new FakeBot({ name: "Resting", role: "hunter", home: { map: "pay_fild01" } }, "payon", 153, 100), { sitting: true, life: { goal: "rest", goalUntil: Date.now() + 120000 } })
+  const passing = () => new FakeBot({ name: "Passing", role: "hunter", home: { map: "pay_fild01" } }, "payon", 153, 100)
+  for (const [who, make] of /** @type {const} */ ([["Tourist", tourist], ["Resting", resting]])) {
+    const on = await town(make(), undefined)
+    // The sitter is cast first; a resting bot sits too, so either of the two may be the first speaker.
+    assert.deepEqual([on.said.flat().length, on.said.flat().some(line => line === `Busy day, ${who}?` || line === "Busy day, Local?"), on.said.flat().includes("Not really.")], [2, true, true], `${who}: both spoke`)
+    assert.deepEqual([on.exchanges, on.held], [{ started: 1, finished: 1, cutOff: 0, reasons: {} }, [true, true]], `${who}: on by default, cast, held, and the exchange plays to its end`)
+    const off = await town(make(), false)
+    assert.deepEqual([off.exchanges.started, off.said.flat()], [0, ["Quiet today."]], `${who}: with the setting off only the local speaks, alone`)
+  }
+  const traveller = await town(passing(), true)
+  assert.deepEqual([traveller.exchanges.started, traveller.said.flat()], [0, ["Quiet today."]], "a traveller standing between two walks is never cast")
+})
+
+test("the census times a tour and a rest from the trip and the goal themselves, which a stroll doesn't break", () => {
+  const census = createCensus()
+  const tour = { what: "tour", until: 999 }
+  const at = { x: 100, y: 100 }
+  // A visitor strolls (its kind is walking for a look), then its tour ends; a second tour by the same bot is a new span.
+  census.sample("prontera", [{ username: "v", at, kind: "visitor", spell: tour }], [], 9, 0)
+  census.sample("prontera", [{ username: "v", at, kind: "walking", spell: tour }], [], 9, 2000)
+  census.sample("prontera", [{ username: "v", at, kind: "visitor", spell: tour }, { username: "r", at, kind: "resting", spell: { what: "rest", until: 5 } }], [], 9, 60000)
+  census.sample("prontera", [{ username: "v", at, kind: "travelling" }, { username: "r", at, kind: "resting", spell: { what: "rest", until: 5 } }], [], 9, 62000)
+  census.sample("prontera", [{ username: "v", at, kind: "visitor", spell: { what: "tour", until: 5000 } }], [], 9, 200000)
+  const { spans, stays } = census.tally()
+  assert.deepEqual(spans, { tour: { count: 1, ms: 60000, longest: 60000 }, rest: { count: 1, ms: 2000, longest: 2000 } })
+  assert.equal(stays.visitor.count, 2, "where the stays, by kind, were broken by the stroll")
 })
 
 test("the census sums the bots of each kind on a map and within hearing of a player, and times each stay that has ended", () => {

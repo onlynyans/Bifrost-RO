@@ -55,6 +55,8 @@ import { listenerKey } from "./pace.mjs"
  * @property {boolean} sitting
  * @property {boolean} [walking]  on its way somewhere: why a bot that isn't busy isn't free, for the director's counts
  * @property {string} [kind]  what it is doing in this town (`kindOf`), for the director's counts and the census
+ * @property {{ what: "tour" | "rest", until: number }} [spell]  the tour or the rest it is on, and when that ends (wall
+ *   clock), for the census: a stroll changes a bot's kind for a moment, and never its tour
  * @property {boolean} settled  in its town routine on its home map, the one place the short hold reaches
  * @typedef {{ speakers: Stand[], players: Map<string, Player> }} Scene  one map: its bots and the players they see
  *
@@ -75,8 +77,10 @@ import { listenerKey } from "./pace.mjs"
  * @param {Set<string>} world.names  every roster bot's character name, which tells bots from players
  * @param {(bot: import("./voices.mjs").Castable) => import("./voices.mjs").Cast | undefined} [world.castOf]  the layer's
  *   book of voices: a bot's voice as first given, kept for good
+ * @param {() => boolean} [world.castVisitors]  the host's setting, read at every look: whether a visitor on a tour and a
+ *   bot resting away from home may be cast (the cast-anyone-in-town spec, phase 2a). Left out, they may not, as before
  */
-export function createObserver({ bots, humanMaps, names, castOf }) {
+export function createObserver({ bots, humanMaps, names, castOf, castVisitors = () => false }) {
   /** What the layer keeps about each wrapped bot. @type {Map<any, Notes>} */
   const wrapped = new Map()
   /** Being understood's ear (spec 02): set by the layer at start, so a bot wrapped before it answers false. @type {((heard: Heard) => boolean) | undefined} */
@@ -192,7 +196,7 @@ export function createObserver({ bots, humanMaps, names, castOf }) {
    * @param {any} bot
    * @param {number} now
    */
-  const free = (bot, now) => !busy(bot) && !bot.companion && !bot.worldExplore && now >= (bot.walkEnd ?? 0) && bot.plan?.role !== "battleground"
+  const free = (bot, now, visitors = false) => !busy(bot) && !bot.companion && (!bot.worldExplore || (visitors && bot.worldExplore.zone?.map === bot.map)) && now >= (bot.walkEnd ?? 0) && bot.plan?.role !== "battleground"
 
   /**
    * Whether a bot is in the town routine of its home map, the one place the short hold reaches (the marked line in
@@ -227,6 +231,25 @@ export function createObserver({ bots, humanMaps, names, castOf }) {
     if (visiting) return "visitor"
     if (away) return bot.life?.goal === "rest" && bot.sitting === true ? "resting" : (bot.homeUnreachableUntil ?? 0) > now ? "idleHunter" : "travelling"
     return routineRole(bot.plan.role, bot.map) === "hunter" ? "idleHunter" : "routine"
+  }
+
+  /**
+   * Whether the director may cast a bot in a held exchange, with its kind and the tour or rest it is on. A town's
+   * own bot in its routine may be, as always. With the host's `castVisitors` setting on, so may a visitor on a tour,
+   * which runs the town routine in the town it visits (so the hold in `#soloTick` reaches it), and a bot resting
+   * away from home, which sits in the rest branch for 90 to 270 seconds. Castable is by kind and nothing wider: a
+   * traveller stands still too (just arrived, on a portal, waiting for a Kafra), and must not be stopped on its way.
+   * @param {any} bot
+   * @param {number} now
+   * @param {boolean} visitors  the host's setting
+   */
+  const standing = (bot, now, visitors) => {
+    const kind = kindOf(bot, now)
+    const visiting = bot.worldExplore?.zone?.map === bot.map
+    const away = Boolean(bot.plan.home?.map && bot.plan.home.map !== bot.map)
+    const spell = visiting && Number.isFinite(bot.worldExplore.until) ? { what: /** @type {const} */ ("tour"), until: bot.worldExplore.until }
+      : away && !bot.worldExplore && bot.life?.goal === "rest" && Number.isFinite(bot.life.goalUntil) ? { what: /** @type {const} */ ("rest"), until: bot.life.goalUntil } : undefined
+    return { settled: settled(bot) || (visitors && (kind === "visitor" || kind === "resting")), kind, spell }
   }
 
   /**
@@ -583,13 +606,14 @@ export function createObserver({ bots, humanMaps, names, castOf }) {
     scenes(now) {
       /** @type {Map<string, Scene>} */
       const found = new Map()
+      const visitors = castVisitors()
       for (const bot of bots) {
         if (!bot.map || !humanMaps.has(bot.map) || bot.session?.idle) continue
         let scene = found.get(bot.map)
         if (!scene) found.set(bot.map, (scene = { speakers: [], players: new Map() }))
         for (const player of playersSeen(bot)) scene.players.set(player.key, player)
         const at = wrapped.has(bot) ? cellOf(bot, now) : undefined
-        if (at) scene.speakers.push({ username: bot.plan.username, name: bot.plan.name, at, free: free(bot, now), sitting: bot.sitting === true, walking: now < (bot.walkEnd ?? 0), settled: settled(bot), kind: kindOf(bot, now) })
+        if (at) scene.speakers.push({ username: bot.plan.username, name: bot.plan.name, at, free: free(bot, now, visitors), sitting: bot.sitting === true, walking: now < (bot.walkEnd ?? 0), ...standing(bot, now, visitors) })
       }
       for (const [map, scene] of found) if (!scene.players.size) found.delete(map)
       return found
@@ -605,7 +629,7 @@ export function createObserver({ bots, humanMaps, names, castOf }) {
       const bot = byUsername.get(username)
       if (!bot) return undefined
       const at = cellOf(bot, now)
-      return { map: bot.map, at, busy: busy(bot), free: free(bot, now), listeners: reach > 0 && at ? playersSeen(bot, at, reach) : [] }
+      return { map: bot.map, at, busy: busy(bot), free: free(bot, now, castVisitors()), listeners: reach > 0 && at ? playersSeen(bot, at, reach) : [] }
     },
     /** One wrapped bot's plain view for its speaker facts, or undefined when it is gone. @param {string} username */
     view(username) {

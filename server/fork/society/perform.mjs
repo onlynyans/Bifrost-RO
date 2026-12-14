@@ -24,11 +24,12 @@ export { holdLimit }
 /** A player speaking publicly this close to a cast bot ends its exchange: his `#onPublicChat` answers within 7 cells. */
 export const replyReach = 7
 /** Why a listener ended an exchange. */
-export const interruptions = Object.freeze(["partyInvite", "whisper", "attack", "mapChange", "death", "playerSpoke"])
+export const interruptions = Object.freeze(["partyInvite", "trade", "whisper", "attack", "mapChange", "death", "playerSpoke"])
 
 /**
  * What an event means for a cast bot's exchange, or undefined when it means nothing. Each is told the way his
- * `#event` tells it (server/bots.mjs): a party invite; a whisper that isn't a roster bot's; an attack whose target
+ * `#event` tells it (server/bots.mjs): a party invite; a trade request (he declines one unless it is the bot's
+ * hirer's, and a bot someone wants to trade with is not left held); a whisper that isn't a roster bot's; an attack whose target
  * is the bot and whose source isn't; `map` and `changeMap`; a `vanish` of the bot itself with reason 1, which is a
  * death; and public chat from a player within his reply reach.
  * @param {any} bot
@@ -39,6 +40,7 @@ export const interruptions = Object.freeze(["partyInvite", "whisper", "attack", 
 function meaningOf(bot, event, names) {
   switch (event?.type) {
     case "partyInvite": return "partyInvite"
+    case "tradeRequest": return "trade"
     case "whisper": return names.has(event.from) ? undefined : "whisper"
     case "attack": return event.target === bot.accountId && event.source !== bot.accountId ? "attack" : undefined
     case "map":

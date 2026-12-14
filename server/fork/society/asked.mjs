@@ -147,7 +147,8 @@ export function findAsker(card, { speaker, fill: solo, speakers, unready, factsO
     // Every bot within reach was held back by the same one cause: without it, one of them was ready.
     if (out === "noneReady" && causes.size === 1) note("could", `only:${[...causes][0]}`)
     // One of them was kept out only by its kind, which the cast-anyone-in-town spec would let the director cast.
-    for (const cause of causes) if (cause.startsWith("would:")) return void note("could", "castVisitors")
+    for (const cause of causes) if (cause.startsWith("would:")) note("could", `cast:${cause.slice(6)}`)
+    return undefined
     return undefined
   }
   if (!near.length) return none(within ? "noneReady" : "nobodyNear")

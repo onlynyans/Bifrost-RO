@@ -72,7 +72,7 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
   const store = createStore(root, lockAs)
   // Each bot's voice, kept for good once given; loaded from voices.json at start, before any bot is looked at.
   let voiceBook = createVoiceBook()
-  const observer = createObserver({ bots, humanMaps, names, castOf: bot => voiceBook.castOf(bot) })
+  const observer = createObserver({ bots, humanMaps, names, castOf: bot => voiceBook.castOf(bot), castVisitors: () => settings.get().castVisitors })
   const settings = createSettings()
   const memory = createHeard()
   /** Whether heard memory changed since it was saved. */

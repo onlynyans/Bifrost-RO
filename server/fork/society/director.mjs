@@ -208,9 +208,12 @@ export function createDirector({ observer, stage, state, heard, log, fits, playN
         for (const cause of causes) if (cause) exWhy("unready", cause)
         exWhy("out", settled.length ? "noPartner" : "noSettledSpeaker")
         const pool = near.filter((_, index) => causes[index] === undefined || causes[index]?.startsWith("would:")).slice(0, 40)
-        const would = new Set(near.filter((_, index) => causes[index]?.startsWith("would:")))
-        if (pool.some((one, index) => pool.some((other, later) => later > index && (would.has(one) || would.has(other)) && cells(one.at, other.at) <= partnerReach
-          && (cells(one.at, player.at) <= hearing - 1 || cells(other.at, player.at) <= hearing - 1)))) exWhy("could", "castVisitors")
+        // By kind: a pair with a bot of that kind in it, one of the two near enough to be its speaker.
+        for (const kind of wouldCast) {
+          const would = new Set(near.filter((_, index) => causes[index] === `would:${kind}`))
+          if (would.size && pool.some((one, index) => pool.some((other, later) => later > index && (would.has(one) || would.has(other)) && cells(one.at, other.at) <= partnerReach
+            && (cells(one.at, player.at) <= hearing - 1 || cells(other.at, player.at) <= hearing - 1)))) exWhy("could", `cast:${kind}`)
+        }
       }
     }
     // 2. The speaker of a solo line: at random among the nearest few.

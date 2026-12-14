@@ -152,6 +152,8 @@ test("every interruption ends an exchange at once: its holds are lifted, its lis
   /** @type {Record<string, (bots: { a: FakeBot, b: FakeBot }) => Record<string, unknown>>} */
   const events = {
     partyInvite: () => ({ type: "partyInvite", partyId: 7, name: "Party" }),
+    // A trade request: his code declines it unless it is the bot's hirer's, and a bot someone wants to trade with is not left held.
+    trade: () => ({ type: "tradeRequest", name: "Player", accountId: 900001 }),
     whisper: () => ({ type: "whisper", from: "Player", text: "hello" }),
     attack: ({ a }) => ({ type: "attack", source: 5555, target: a.accountId, damage: 10 }),
     mapChange: () => ({ type: "changeMap", map: "prt_fild08", x: 10, y: 10 }),

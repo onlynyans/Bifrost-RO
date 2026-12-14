@@ -62,7 +62,7 @@ test("#event still calls the waiters", () => {
 })
 
 test("the public fields the observer reads are still there", () => {
-  for (const field of ["plan", "session", "accountId", "map", "position", "walkFrom", "walkTo", "walkStart", "walkEnd", "sitting", "dead", "units", "questLog", "busyDialog", "party", "marketOpen", "errand", "guildOrder", "companion", "worldExplore", "life"]) {
+  for (const field of ["plan", "session", "accountId", "map", "position", "walkFrom", "walkTo", "walkStart", "walkEnd", "sitting", "dead", "units", "questLog", "busyDialog", "party", "marketOpen", "errand", "guildOrder", "companion", "worldExplore", "life", "homeUnreachableUntil"]) {
     assert.match(botClass, new RegExp(`\\n    (?:${field}( = [^\\n]+)?|get ${field}\\(\\) \\{[^\\n]*)\\n`), `his Bot has a public field ${field}`)
   }
   assert.match(session, /\n {2}get idle\(\) \{/, "a session says whether it is signed out")
@@ -166,12 +166,17 @@ test("what ends an exchange is still told the way the performer's listener reads
   assert.match(botClass, /if \(event\.target === this\.accountId && event\.source !== this\.accountId\) \{\n {12}this\.lastHitAt = now/, "an attack on the bot")
   assert.match(botClass, /case "vanish":\n {10}if \(event\.id === this\.accountId\) \{\n {12}if \(event\.reason === 1\) \{\n {14}this\.dead = true/, "a death is a vanish of the bot itself with reason 1")
   assert.match(botClass, /case "map":\n {10}this\.accountId = event\.accountId\n {10}this\.#onMapEntered\(event\.map, event\.position\)\n {10}break\n {8}case "changeMap":/, "a map change")
-  assert.deepEqual([...interruptions].sort(), ["attack", "death", "mapChange", "partyInvite", "playerSpoke", "whisper"])
+  assert.match(events, /type: "tradeRequest"/, "a trade request")
+  assert.match(botClass, /case "tradeRequest": \{\n {10}const owner=this\.companion\?\.owner/, "which his own code answers at once, and takes only from the bot's hirer")
+  assert.deepEqual([...interruptions].sort(), ["attack", "death", "mapChange", "partyInvite", "playerSpoke", "trade", "whisper"])
 })
 
 test("his routineRole still sends hunters, and anyone outside a town, to the hunting loop the hold doesn't reach", () => {
   assert.deepEqual([routineRole("wanderer", "prontera"), routineRole("sitter", "prontera"), routineRole("buffer", "prontera")], ["wanderer", "sitter", "buffer"])
-  assert.equal(routineRole("hunter", "prontera"), "hunter", "a hunter passing through a town keeps hunting's loop, so it is never cast in an exchange")
+  assert.equal(routineRole("hunter", "prontera"), "hunter", "a hunter passing through a town keeps hunting's loop, where the hold doesn't reach; only one resting there, which sits by itself, may be cast")
+  // A visitor on a tour runs the town routine in the town it visits, which is why the hold reaches it without a second hook.
+  assert.match(botClass, /zone: \{ map: visitMap, x: targetDistrict\.x, y: targetDistrict\.y, radius: targetDistrict\.radius \?\? 14 \},/, "a city tour's zone is the town visited")
+  assert.match(botClass, /if \(this\.life\?\.goal === "rest" && !this\.errand && !this\.dead && !visibleMonsters\(this\.#combatContext\(now,this\.position\),10\)\.length\) \{\n {8}if\(!this\.sitting\)this\.session\.sit\(true\)\n {8}return this\.#pause\(3000\)/, "and a resting bot sits where it is until its rest is over")
   assert.equal(routineRole("wanderer", "prt_fild08"), "hunter")
   assert.match(botClass, /routineRole\(this\.plan\.role, this\.map\)/, "his #soloTick picks the routine with it")
   assert.match(botClass, /const homeZone = this\.worldExplore\?\.zone \?\? this\.plan\.home \?\? /, "and a bot's home is its plan's")
