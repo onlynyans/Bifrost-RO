@@ -281,6 +281,7 @@ export async function startHost(options, emitEvent = () => {}) {
     if (images === "build") {
       const built = (await run("docker", ["image", "inspect", projectImages(project).game], { cwd: root, quiet: true }).catch(() => 1)) === 0
       if (!built) say("  First start: building the game server from source. This takes about 5 to 10 minutes and only happens once.")
+      else say("  Rebuilding the game server, because its source or a build switch such as BIFROST_POPULATION changed. This can take 5 to 10 minutes and prints nothing until it is done; leave it running.") // Bifrost fork: a rebuild runs quietly, so without this line a long one looks frozen (the host stopped one, thinking it was).
       progress("build", undefined, "Building the game server")
       process.env.BIFROST_SOURCE = source
       const status = await run("docker", ["compose", ...(built ? ["--progress", "quiet"] : []), "build"], { cwd: root, signal })
