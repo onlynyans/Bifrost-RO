@@ -27,7 +27,7 @@ The same page also runs without a host, at the repository's GitHub Pages site (`
 
 Everything else (sprites, palettes, icons, hairstyles, the look tables, sprite names and the layering tables) comes from the visitor's GRF. The page lists the items rAthena defines, so a GRF from another server shows only those, plus any looks no item uses.
 
-The `pages` workflow (`.github/workflows/pages.yml`) builds and publishes the site when the previewer, the client, or the item tables change on `main`. To build it yourself:
+The `pages` workflow (`.github/workflows/pages.yml`) builds and publishes the site when the previewer, the client, or the item tables change on `mine`, the fork's working branch (the fork's `main` follows upstream). It can also be started by hand from the Actions tab. Pages must be set to deploy from GitHub Actions, and the `github-pages` environment must allow deployments from `mine`. To build it yourself:
 
 ```
 node addons/item-previewer/standalone/build-tables.mjs --rathena <folder with db/pre-re/item_db_equip.yml> --out <tables>

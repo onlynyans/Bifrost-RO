@@ -3,10 +3,12 @@ name: pages
 # Publishes the standalone item previewer (addons/item-previewer/standalone/) to GitHub Pages. The site holds the page,
 # the modules it imports and an item table made from rAthena's database at the commit rathena/Dockerfile pins, plus
 # Bifrost's own items; it holds no game files, which each visitor's own data.grf supplies in their browser.
-# Pages must be set to deploy from GitHub Actions in the repository's settings.
+# Pages must be set to deploy from GitHub Actions in the repository's settings, and the github-pages environment must
+# allow deployments from mine (by default only the repository's default branch may deploy).
+# It runs on mine, the fork's working branch, where the previewer lives; the fork's main follows upstream.
 on:
   push:
-    branches: [main]
+    branches: [mine]
     paths:
       - addons/item-previewer/**
       - client/**
