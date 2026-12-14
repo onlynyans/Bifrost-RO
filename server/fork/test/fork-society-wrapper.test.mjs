@@ -310,13 +310,17 @@ test("a map counts as having a player only where a bot sees one: not a party bot
   sitter.say("Buying Jellopy, three Zeny each.")
   arriving.say("Looking for a party, I can help clear.")
   assert.deepEqual([sitter.spoken, arriving.spoken, layer.live().tally.noPlayer], [[], [], 2], "nobody is on either map")
+  // The first layer is stopped before the second starts, so the sitter is wrapped by one layer at a time, as a bot
+  // is in the game. Left running, it stayed wrapped round the sitter's `say` underneath the second: whenever the second
+  // swapped the line for one of the upstream's own tagged sitter lines (about one choice in twenty-five), the first
+  // took that text for his idle line on a map it saw no player on, and dropped it, so nothing was said.
+  await layer.stop()
   // A player another bot on the map sees, out of the speaker's own sight, makes the map peopled once the pass is taken again.
   const watcher = new FakeBot({ name: "Watcher", role: "sitter" }, "prontera", fountain.x + 60, fountain.y)
   watcher.sees("FarPlayer", fountain.x + 62, fountain.y)
   const { layer: seen } = await layerOver([sitter, watcher], { settings: playing, humanMaps: ["prontera"] })
   sitter.say("Buying Jellopy, three Zeny each.")
   assert.equal(sitter.spoken.length, 1, "a player seen anywhere on the map counts")
-  await layer.stop()
   await seen.stop()
 })
 
