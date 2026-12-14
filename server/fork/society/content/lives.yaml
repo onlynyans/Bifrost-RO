@@ -19,6 +19,44 @@ cards:
     reviewed: true
     cast:
       a: { speaker.job: { any: [Knight, Lord Knight] } }
+    # Lady Amy tests a candidate's etiquette with questions about what a Knight should do (a stranger collapsed in a
+    # dungeon asks for help), and a wrong answer sends the candidate away to think and come back (rA jobs/2-1/knight.txt
+    # 1560-1744).
+    asked:
+      - id: made-up
+        reviewed: false
+        by: { speaker.family: { none: [swordman] } }
+        say:
+          - neutral: true
+            say: "Is there really a manners exam in the Knight test? It sounds like something people made up."
+          - voices: [teasing]
+            say: "Come on, a manners exam for Knights? Someone's having me on, surely."
+        reply:
+          - "It's real. Lady Amy asks you what you'd do, like finding a stranger collapsed in a dungeon, and if she doesn't like the answer you go away and think about it."
+          - neutral: true
+            say: "It is real. Lady Amy asks what a Knight should do, and grades the answers."
+          - voices: [courteous]
+            say: "Not made up at all, I'm afraid. Lady Amy asks how you would treat the people you meet, and I think of her questions more often than any fight."
+          - voices: [blunt]
+            say: "Nobody made it up. Lady Amy grades how polite you are, and I've been rude ever since out of spite."
+          - voices: [teasing]
+            say: "Nobody's having you on. Lady Amy really grades manners, and 'I'll help for zeny' is a wrong answer. You'd have tried that one, wouldn't you?"
+          - voices: [proud]
+            say: "I assure you it is not. A Knight is judged on conduct as well as the sword, and I have never thought that unreasonable."
+          - voices: [direct]
+            say: "It's real. She asks what you'd do in a few situations."
+          - voices: [gloomy]
+            say: "It's real. Of all the rooms, that's the one I'd least like to sit again."
+          - voices: [mean]
+            say: "It's real. You'd fail it on the way in, the way you said that."
+          - voices: [cutting]
+            say: "It is real, and one minute with you tells me why they need it."
+          - voices: [arrogant]
+            say: "Entirely real, and the easiest room in the Chivalry for anyone raised properly. I can see why it would worry you."
+          - voices: [hearty]
+            say: "Real as anything! Lady Amy's room is the one place in the Chivalry where shouting and swinging get you nowhere!"
+          - voices: [polite-contempt]
+            say: "Quite real. One might wish it were a little stricter, judging by the company I keep in the Chivalry."
     beats:
       - who: a
         say:
@@ -51,6 +89,44 @@ cards:
     reviewed: true
     cast:
       a: { speaker.family: { any: [swordman] } }
+    # The Swordman test: narrow paths over three small maps, and a fall sends you back (rA pre-re/jobs/1-1/swordman.txt;
+    # classes.md, Swordman).
+    asked:
+      - id: only-a-walk
+        reviewed: false
+        by:
+          speaker.family: { none: [swordman] }
+          speaker.voice: { any: [plain, blunt, vain, teasing, easy, hearty, mean, sarcastic, arrogant] }
+        say:
+          - "I've heard the Swordman test is only walking. How does anybody fail a walk?"
+          - voices: [mean]
+            say: "The Swordman test is a walk. How do any of you manage to fall off?"
+          - voices: [arrogant]
+            say: "A test of walking along a path, Swordsman? I struggle to see how anyone fails it."
+        reply:
+          - "Easily, on a path about as wide as your boot. One wrong step and you're back at the start, and by the third time you'll be very sure of your feet."
+          - neutral: true
+            say: "The path is narrow, and one slip sends you back to the start."
+          - voices: [blunt]
+            say: "The path's a boot wide, and one slip sends you back. It's harder than it sounds, so stop laughing."
+          - voices: [hearty]
+            say: "Easily! The path's barely wider than my foot, and one look down is all it takes!"
+          - voices: [easy]
+            say: "By hurrying, mostly. Go slowly and it's only a walk, which is about the only time being slow pays off."
+          - voices: [direct]
+            say: "The path is very narrow. Fall once and you start over."
+          - voices: [cold-certain]
+            say: "One wrong step on a narrow path, and you walk that stretch again."
+          - voices: [gloomy]
+            say: "Easily. I'm still not sure how anyone gets across it."
+          - voices: [sarcastic]
+            say: "Nothing to it. Just a path the width of your boot. You'd be fine."
+          - voices: [cutting]
+            say: "The same way you'd fail it. You'd look down."
+          - voices: [proud]
+            say: "The path is narrow enough to test nerve more than strength, and I would like to see yours on it."
+          - voices: [arrogant]
+            say: "It is narrow and unforgiving. I would not assume your nerve would hold."
     beats:
       - who: a
         say:
@@ -80,6 +156,41 @@ cards:
     reviewed: true
     cast:
       a: { speaker.family: { any: [merchant] } }
+    # The Merchant test: a fee of 1,000 zeny, or 500 now and 500 later, then a parcel delivered to the Kafra in
+    # Prontera, the guild staff in Geffen or a dyer's student in Morroc (rA pre-re/jobs/1-1/merchant.txt; classes.md).
+    asked:
+      - id: pay-to-take
+        reviewed: false
+        by: { speaker.family: { none: [merchant] } }
+        say:
+          - neutral: true
+            say: "Is it true the Merchant guild makes you pay to take its test?"
+          - voices: [sarcastic]
+            say: "I hear the Merchant guild charges you for the privilege of being tested. Very fitting."
+        reply:
+          - "A thousand zeny, or half now and half later if you're short. Then they hand you a parcel and send you off to deliver it, which is the whole test."
+          - neutral: true
+            say: "Yes. A thousand zeny, then one parcel to deliver."
+          - voices: [precise]
+            say: "A thousand zeny, or five hundred now and five hundred later. Then a parcel to the Kafra in Prontera, the guild in Geffen or a dyer's student in Morroc."
+          - voices: [teasing]
+            say: "It's true, and the guild was right to. A guild that charges you for its own test knows exactly what it's doing."
+          - voices: [easy]
+            say: "It's true, and honestly it was worth it. A thousand zeny and one walk with a parcel, and no fighting at all."
+          - voices: [mercenary]
+            say: "It does, a thousand. Best price I ever paid, since I've been charging people ever since."
+          - voices: [direct]
+            say: "Yes. A thousand, or two halves of five hundred."
+          - voices: [gloomy]
+            say: "It does. A thousand zeny to carry a parcel, and I still think about that money."
+          - voices: [sarcastic]
+            say: "Of course they charge. It's the Merchant guild. They'd charge you for the door if they could."
+          - voices: [arrogant]
+            say: "Yes, which sorts the serious candidates from the rest. A thousand zeny, and the parcel afterwards is a formality."
+          - voices: [cutting]
+            say: "They do, a thousand zeny. I'd guess you'd be one of the ones paying in halves."
+          - voices: [polite-contempt]
+            say: "Indeed, a thousand zeny, payable in halves for those who cannot manage it at once. The guild is very understanding."
     beats:
       - who: a
         say:
@@ -112,6 +223,41 @@ cards:
     reviewed: true
     cast:
       a: { speaker.job: { any: [Alchemist, Creator] } }
+    # The Alchemist test: 50,000 zeny and goods, a maths exam, a brewing lesson, word puzzles and an errand to Juno; an
+    # Illusion Flower brought to Darwin skips the puzzles and Juno (rA jobs/2-2/alchemist.txt:995-1011; classes.md).
+    asked:
+      - id: all-studying
+        reviewed: false
+        by: { speaker.family: { none: [merchant] } }
+        say:
+          - neutral: true
+            say: "Is the Alchemist test as much studying as everyone says?"
+          - voices: [blunt]
+            say: "Everyone says the Alchemist test is one long exam. Is it?"
+        reply:
+          - "Pretty much. A maths exam, a brewing lesson, then word puzzles. Bring an Illusion Flower and you skip the puzzles, which nobody tells you in time."
+          - neutral: true
+            say: "Yes. A maths exam, a brewing lesson and word puzzles, unless you bring an Illusion Flower."
+          - voices: [precise]
+            say: "A maths exam, a brewing lesson, word puzzles and an errand to Juno. An Illusion Flower lets you skip the last two, which I'd recommend."
+          - voices: [eager]
+            say: "So much studying! Maths, and brewing, and the word puzzles! But you can skip the puzzles with an Illusion Flower, did you know?"
+          - voices: [shy]
+            say: "Um, yes, quite a lot. The maths exam isn't so bad, but the word puzzles go on and on. An Illusion Flower lets you skip them, if you can find one."
+          - voices: [gloomy]
+            say: "It is. And nobody mentions the Illusion Flower until the puzzles are done."
+          - voices: [indifferent]
+            say: "There's a maths exam and some puzzles. It's fine."
+          - voices: [mercenary]
+            say: "A lot of studying, and fifty thousand zeny on top. I'll tell you how to skip half, for a fee."
+          - voices: [sarcastic]
+            say: "It's all fun. Maths, brewing and word puzzles, the three things everyone loves."
+          - voices: [arrogant]
+            say: "A maths exam and some puzzles. I would call that reading, not studying."
+          - voices: [direct]
+            say: "Mostly. Maths and puzzles, plus a brewing lesson."
+          - voices: [cutting]
+            say: "It is, and you'd be hunting for an Illusion Flower by the second puzzle."
     beats:
       - who: a
         say:
@@ -174,6 +320,43 @@ cards:
     reviewed: true
     cast:
       a: { speaker.job: { any: [Monk, Champion] } }
+    # The Monk test: items for Sensei Moohae, a passage recited for Elder Touha, a choice of a marathon or gathering
+    # mushrooms, an invisible maze of undead, and an oath (rA jobs/2-2/monk.txt:326,768,1778; classes.md, Monk).
+    asked:
+      - id: besides-fighting
+        reviewed: false
+        by: { speaker.family: { none: [acolyte] } }
+        say:
+          - neutral: true
+            say: "Does the abbey make Monks do anything besides fight before it takes them?"
+          - voices: [eager]
+            say: "What did the abbey make you do to become a Monk? Was it all fighting?"
+        reply:
+          - "Barely any fighting. I had to recite a passage word for word for Elder Touha, then pick between a marathon and gathering mushrooms, then swear an oath."
+          - neutral: true
+            say: "Very little fighting. You recite a passage, run a marathon or gather mushrooms, cross a maze and take an oath."
+          - voices: [hearty]
+            say: "Hardly any fighting! You run laps or pick mushrooms, and the recitation nearly finished me before any of it!"
+          - voices: [blunt]
+            say: "Barely any fighting. You learn a passage, run laps or pick mushrooms, and swear an oath. I hated it."
+          - voices: [gentle]
+            say: "Not very much fighting, no. Elder Touha asked me to recite a passage, and then we took an oath. I still say it to myself sometimes."
+          - voices: [verdict]
+            say: "...Very little. You recite for Elder Touha and swear an oath, and the fighting comes after."
+          - voices: [cold-certain]
+            say: "The abbey tests memory and endurance first. The fighting comes afterwards."
+          - voices: [direct]
+            say: "Not much. Most of it is memory and running."
+          - voices: [indifferent]
+            say: "I recited something and swore an oath, mostly. Then I went hunting."
+          - voices: [gloomy]
+            say: "A recitation, then running or mushrooms, then a maze full of undead. None of it was fun."
+          - voices: [sarcastic]
+            say: "It was all brawling. I recited scripture and ran laps, very violent."
+          - voices: [mean]
+            say: "There's a recitation you'd never get through, so don't bother wondering."
+          - voices: [arrogant]
+            say: "Very little that you would call fighting. The abbey tests memory and patience, and I doubt you would enjoy either."
     beats:
       - who: a
         say:
@@ -237,6 +420,41 @@ cards:
     reviewed: true
     cast:
       a: { speaker.job: { any: [Wizard, High Wizard, Sage, Professor, Priest, High Priest] } }
+    # The Mistress card (headgear): skills need no gemstones except Hocus-pocus and Ganbantein, which still take one
+    # each (rA skill.cpp:9941-9946), and every skill costs a quarter more SP (rA pre-re item_db_etc 4132, bNoGemStone,
+    # bUseSPrate 25). The card's speaker is a Wizard, Sage, Priest or one of their transcendent forms, so the asker
+    # comes from neither family.
+    asked:
+      - id: whats-it-for
+        reviewed: false
+        by: { speaker.family: { none: [mage, acolyte] } }
+        say:
+          - neutral: true
+            say: "Why do casters always want a Mistress card so badly? What does it actually do?"
+        reply:
+          - "Almost no skill needs a gemstone with it on. Every spell takes more SP, but I'd hardly ever buy a gemstone again."
+          - neutral: true
+            say: "Almost no skill needs a gemstone with it, though every skill uses more SP."
+          - voices: [precise]
+            say: "Only Hocus-pocus and Ganbantein still take a gemstone with it, and every skill costs a quarter more SP. Everything else I cast stops needing them."
+          - voices: [eager]
+            say: "It means almost no more gemstones! Each spell takes a bit more SP, but imagine hardly ever running out halfway through a hunt!"
+          - voices: [easy]
+            say: "It means hardly ever shopping for gemstones again, which is the best thing I can think of. I'd sit down more for the SP, but I sit down a lot anyway."
+          - voices: [gloomy]
+            say: "Most of my gemstone bills, gone. It'll never drop for me, so I try not to think about it."
+          - voices: [mercenary]
+            say: "It ends most gemstone bills. I'd still sell one if it dropped, since it's worth more than the gemstones."
+          - voices: [indifferent]
+            say: "Fewer gemstones, more SP. I've never chased one."
+          - voices: [cold-certain]
+            say: "Most skills stop needing gemstones, and every skill uses more SP. Until one drops, I buy gemstones."
+          - voices: [arrogant]
+            say: "It spares a caster most gemstones at the price of more SP, which suits me very well."
+          - voices: [direct]
+            say: "You hardly need gemstones with it. Skills take more SP."
+          - voices: [vain]
+            say: "Hardly any gemstones, ever again! And everyone would want to know how I got it, which is the best part!"
     beats:
       - who: a
         say:
@@ -295,6 +513,47 @@ cards:
     reviewed: true
     cast:
       a: { speaker.job: { any: [Sage, Professor] } }
+    # A Berserk Potion may be drunk by Mages and Wizards and their transcendent forms but not by Sages
+    # (rA pre-re item_db_usable 657, Jobs list without Sage; combat.md, Potions). Sage bots fight with a book
+    # (builds.mjs:743, :829), so no line gives them a staff.
+    asked:
+      - id: guild-trusts-wizards
+        reviewed: false
+        by:
+          speaker.job: { any: [Wizard, High Wizard] }
+          speaker.voice: { any: [plain, blunt, proud, vain, teasing, mean, sarcastic, arrogant, cutting] }
+        say:
+          - "Shame about Berserk Potions, Sage. The guild lets Wizards drink them, and not your lot."
+          - voices: [arrogant]
+            say: "Berserk Potions are allowed to Wizards and denied to Sages. I imagine the guild had its reasons, Sage."
+          - voices: [mean]
+            say: "No Berserk Potions for Sages. What's the matter, they don't trust you with one?"
+        reply:
+          - "Keep them. A potion that makes me hit faster is no use to someone who wins fights without swinging anything."
+          - neutral: true
+            say: "I have never needed one. A Sage does not win fights by hitting things."
+          - voices: [arrogant]
+            say: "I am sure it comforts you, Wizard. I have never needed to hit anything faster, since I seldom hit anything at all."
+          - voices: [polite-contempt]
+            say: "How lucky for you. Do tell me when you find something worth drinking it for."
+          - voices: [proud]
+            say: "I gave them up when I chose Juno, and I would choose the same again. Free Cast does more for a Sage than any bottle does for you."
+          - voices: [teasing]
+            say: "You've really been waiting to say that, haven't you? It's sweet that you keep score."
+          - voices: [sarcastic]
+            say: "Devastating. I'll just have to make do with Free Cast."
+          - voices: [mean]
+            say: "Drink all you like. You'll still be standing in one spot while I walk away."
+          - voices: [cutting]
+            say: "You have to hit something for it to help. When did you last hit something?"
+          - voices: [direct]
+            say: "I don't need one. I cast while I walk instead."
+          - voices: [indifferent]
+            say: "I wasn't going to buy them anyway. Is that all?"
+          - voices: [gloomy]
+            say: "I know. I'd only have spilled it on myself."
+          - voices: [precise]
+            say: "They speed up attacks, and I almost never hit anything. For a Sage it would be three thousand zeny a bottle spent on nothing."
     beats:
       - who: a
         say:
@@ -322,6 +581,40 @@ cards:
     reviewed: true
     cast:
       a: { speaker.job: { any: [Priest, High Priest] } }
+    # Heal damages Undead-element monsters (combat.md, Elements; battle.cpp:7778-7783).
+    asked:
+      - id: really-hurts
+        reviewed: false
+        by: { speaker.family: { none: [acolyte] } }
+        say:
+          - neutral: true
+            say: "Does Heal really hurt the undead, or is that only something people say?"
+          - voices: [sarcastic]
+            say: "I keep hearing Priests heal Zombies to death. Surely somebody made that up."
+        reply:
+          - "It really does. Against Zombies my Heal is one of the best attacks in the party, and it still feels strange every time."
+          - neutral: true
+            say: "It really does. Heal damages undead monsters."
+          - voices: [ominous]
+            say: "Oh, it really does! I heal them very gently, the same as I'd heal you, and they fall apart. It's my favourite part of a crypt."
+          - voices: [gentle]
+            say: "It does, I'm afraid. The same spell that mends you breaks them, and I can't help saying sorry when I cast it."
+          - voices: [vain]
+            say: "Every word of it! In a crypt my Heal hits harder than half the fighters there, and does anyone ever mention it? Of course not."
+          - voices: [direct]
+            say: "It does. Against undead, Heal is an attack."
+          - voices: [cold-certain]
+            say: "In a crypt I heal the party first and turn it on the Zombies when there is SP to spare."
+          - voices: [indifferent]
+            say: "Yes. I use it as an attack on them, that's all."
+          - voices: [cutting]
+            say: "It does, and it does more to a Zombie than some sword arms I could name."
+          - voices: [polite-contempt]
+            say: "Quite true, dear. I try not to mention it in front of the fighters, since they seem to take it personally."
+          - voices: [blunt]
+            say: "It's true. Stand next to me in a crypt and watch for yourself."
+          - voices: [gloomy]
+            say: "It does. I still run out of SP before they run out of Zombies."
     beats:
       - who: a
         say:
@@ -410,6 +703,44 @@ cards:
     reviewed: true
     cast:
       a: {}
+    # At half weight natural HP and SP recovery stop; at ninety percent no attack or skill works (rA player.conf;
+    # combat.md, HP, SP and weight). Any bot may ask and answer.
+    asked:
+      - id: as-long-as-i-walk
+        reviewed: false
+        say:
+          - neutral: true
+            say: "Does it really matter how much you carry, as long as you can still walk?"
+          - voices: [easy]
+            say: "Is there any harm in carrying everything back in one trip? It saves walking twice."
+        reply:
+          - "Yes. Past half, nothing comes back while you rest, and past ninety percent you can't swing at all."
+          - neutral: true
+            say: "Yes. Past ninety percent you cannot attack or use skills."
+          - voices: [precise]
+            say: "Two numbers matter. At half, HP and SP stop coming back on their own, and at ninety percent, attacks and skills stop entirely."
+          - voices: [blunt]
+            say: "Past ninety percent you can't even swing, and then you're just a bag with legs standing in a fight."
+          - voices: [caretaker]
+            say: "Check before you go out. Over half and resting does nothing, and over ninety you can't fight at all."
+          - voices: [hearty]
+            say: "Plenty, friend! Past ninety percent you can't lift your arm to swing, no matter how strong you are!"
+          - voices: [easy]
+            say: "I'd love to say no, but past ninety percent you can't attack at all. Two trips is less walking than one trip back from the save point."
+          - voices: [direct]
+            say: "Yes. Keep it under half if you can."
+          - voices: [cold-certain]
+            say: "At ninety percent no attack or skill will work, so I sell before I get there."
+          - voices: [gloomy]
+            say: "Plenty. Over half, resting stops working, and I'm always over half."
+          - voices: [mean]
+            say: "It matters when you're stuck in a fight unable to swing. Then it matters a lot."
+          - voices: [cutting]
+            say: "It matters the moment you try to swing at ninety percent and nothing happens."
+          - voices: [mercenary]
+            say: "Enough that I sell my loot before ninety percent, since I can't earn anything I can't fight for."
+          - voices: [sarcastic]
+            say: "None at all, as long as you don't plan to fight anything."
     beats:
       - who: a
         say:
@@ -445,6 +776,42 @@ cards:
     reviewed: true
     cast:
       a: {}
+    # MVPs are free for all and joining one is no kill steal; a mini-boss someone is already fighting is left to them by
+    # good manners (combat.md, MVPs; IWC MVP and Boss_Protocol), likely.
+    asked:
+      - id: rude-to-join
+        reviewed: false
+        say:
+          - neutral: true
+            say: "If someone's already fighting an MVP, is it rude to join in?"
+          - voices: [gentle]
+            say: "I've always wondered, is it unkind to join an MVP fight when another party got there first?"
+        reply:
+          - "Not for an MVP. Nobody owns one until it's dead. A smaller boss somebody's already fighting is different, though, and I'd leave that alone."
+          - neutral: true
+            say: "No. An MVP is free for all. A smaller boss is another matter."
+          - voices: [courteous]
+            say: "Not by custom, no. An MVP belongs to nobody until it falls. I would leave a smaller boss to whoever found it, though."
+          - voices: [blunt]
+            say: "No. Nobody owns an MVP, and whoever complains should hit it harder. Leave their Angeling alone, though."
+          - voices: [teasing]
+            say: "Not rude at all. Rude is the party that shouts at you for it, and they always do."
+          - voices: [gentle]
+            say: "I don't think so, not for an MVP. If they were fighting something smaller, I'd leave them to it, just to be kind."
+          - voices: [direct]
+            say: "Not for an MVP. For a smaller boss, yes."
+          - voices: [cold-certain]
+            say: "No. The prize goes to whoever does the most damage, so I join without asking."
+          - voices: [gloomy]
+            say: "It's allowed. Someone stronger always shows up and takes it anyway."
+          - voices: [mercenary]
+            say: "Not rude. Only the top damage gets the prize, so join if you can win it."
+          - voices: [mean]
+            say: "No. Anyone who cries about it should've done more damage."
+          - voices: [arrogant]
+            say: "Not in the least. An MVP is free for all. If the first party tells you otherwise, they have misread the custom, and you may say so."
+          - voices: [polite-contempt]
+            say: "Not at all, dear. Though the first party will tell you otherwise, at length and rather loudly."
     beats:
       - who: a
         say:
@@ -540,6 +907,39 @@ cards:
     reviewed: true
     cast:
       a: { speaker.job: { any: [Priest, High Priest] } }
+    # Kyrie Eleison and Assumptio cannot be on one person, and whichever is cast last stays (lives.yaml S-01; rA
+    # status.yml EndOnStart); Assumptio is a High Priest's skill.
+    asked:
+      - id: both-at-once
+        reviewed: false
+        by: { speaker.family: { none: [acolyte] } }
+        say:
+          - neutral: true
+            say: "Can someone have Kyrie Eleison and Assumptio on them at the same time?"
+        reply:
+          - "No, only one of them sticks. Whichever goes on last pushes the other off, so tell me what you've got before I cast anything on you."
+          - neutral: true
+            say: "No. Whichever is cast last replaces the other."
+          - voices: [precise]
+            say: "No. They never share a person, and the one cast last wins."
+          - voices: [caretaker]
+            say: "No, so if a High Priest has put Assumptio on you, say so first. I'd rather not knock off the better one by accident."
+          - voices: [gentle]
+            say: "No, I'm afraid not. One replaces the other, and it would feel awful to undo another Priest's work."
+          - voices: [shy]
+            say: "Um, no. The second one pushes the first off, which is very confusing for everyone."
+          - voices: [direct]
+            say: "No. Pick one."
+          - voices: [cold-certain]
+            say: "No. One ends the other, every time."
+          - voices: [gloomy]
+            say: "No. One knocks the other off, and sooner or later I'll knock someone's off."
+          - voices: [mercenary]
+            say: "No. So tell me what you're wearing before you pay for a cast."
+          - voices: [arrogant]
+            say: "No. I always ask before I cast, which you will find is not true of every Priest."
+          - voices: [polite-contempt]
+            say: "No, dear. One removes the other, which is why I do so prefer people to tell me what they are wearing."
     beats:
       - who: a
         say:
@@ -629,6 +1029,41 @@ cards:
     reviewed: true
     cast:
       a: { speaker.job: { any: [Wizard, High Wizard] } }
+    # Storm Gust freezes on about every third hit and a frozen monster takes no more of it; the undead never freeze, so
+    # they take every hit (lives.yaml S-16; combat.md, Elements). It also pushes monsters back (rA skill_db Knockback 2).
+    asked:
+      - id: no-freeze
+        reviewed: false
+        by: { speaker.family: { none: [mage] } }
+        say:
+          - neutral: true
+            say: "Is Storm Gust any good on the undead? I thought freezing was the whole point of it."
+          - voices: [eager]
+            say: "Wait, the undead can't be frozen, right? So what does Storm Gust even do to them?"
+        reply:
+          - "It's better on them. Anything that freezes stops taking hits, so a Zombie that can't freeze just stands in it and takes every single one."
+          - neutral: true
+            say: "It is better on them. They never freeze, so they take every hit."
+          - voices: [proud]
+            say: "Freezing is the part everyone notices, not the point. The undead take the whole storm, and I choose them for it."
+          - voices: [arrogant]
+            say: "Freezing only cuts the damage short, which is exactly why I save it for the undead."
+          - voices: [precise]
+            say: "Better, in fact. A frozen target takes no more hits, and freezing comes about every third hit, so an undead monster takes all of them."
+          - voices: [ominous]
+            say: "Oh, it's wonderful on them! They can't freeze, so they get to enjoy every last hit. I save my best ones for Zombies."
+          - voices: [direct]
+            say: "Yes. It's the best thing to use it on."
+          - voices: [cold-certain]
+            say: "I save it for the undead. They stand in it until it ends."
+          - voices: [gloomy]
+            say: "It's good on them. They keep walking at me through it, though."
+          - voices: [mean]
+            say: "Freezing isn't the point, the damage is. Did you think I was making ice?"
+          - voices: [teasing]
+            say: "Freezing's the pretty part. The undead can't freeze, so they get the whole thing, right to the end. They hate me for it."
+          - voices: [polite-contempt]
+            say: "Rather a lot of good, dear. Freezing only stops the damage early, and the undead are kind enough never to freeze."
     beats:
       - who: a
         say:
@@ -734,6 +1169,37 @@ cards:
     reviewed: true
     cast:
       a: {}
+    # Porings pick up items left on the ground (rA mob_db Poring, a looter; lives.yaml S-95).
+    asked:
+      - id: bounce-over
+        reviewed: false
+        say:
+          - neutral: true
+            say: "Why do Porings always bounce over when someone drops something?"
+          - voices: [eager]
+            say: "Do Porings really eat whatever people drop? Do they do that every time?"
+        reply:
+          - "They pick up anything left on the ground. Drop something to make room in your bag and a Poring will have it before you turn round."
+          - neutral: true
+            say: "They pick up whatever is left on the ground."
+          - voices: [teasing]
+            say: "They're collectors. Every Poring outside town is carrying somebody's potions, so when you hit one, you're only getting them back."
+          - voices: [hearty]
+            say: "Ha ha, they eat anything you drop! Little gluttons. Hit it and you get it back."
+          - voices: [easy]
+            say: "They like anything lying on the ground. So I never bend down for anything, I just hit the Poring later."
+          - voices: [direct]
+            say: "They're looters. Kill it to get your things back."
+          - voices: [gloomy]
+            say: "They're after whatever you dropped, and they always seem to be right there when I drop something."
+          - voices: [sarcastic]
+            say: "They're just being helpful, tidying up after everyone. Kill one and you get it all back."
+          - voices: [mean]
+            say: "They pick up whatever's lying around. So don't drop anything you want back."
+          - voices: [precise]
+            say: "Porings pick up items lying on the ground. Whatever one swallows, it drops again when it dies."
+          - voices: [indifferent]
+            say: "They collect items. I don't drop things near them."
     beats:
       - who: a
         say:
@@ -761,6 +1227,41 @@ cards:
     reviewed: true
     cast:
       a: {}
+    # Cards drop at about 0.01% at the usual rates, and LUK does not raise drop rates (combat.md, Cards and Stats; the
+    # fact audit, drops_by_luk 0). The rate is the host's setting (server/admin.mjs presets), so a line that gives a
+    # number says "at the usual rates".
+    asked:
+      - id: luck-help
+        reviewed: false
+        say:
+          - neutral: true
+            say: "Does luck actually make cards drop more often?"
+          - voices: [eager]
+            say: "Does luck help with cards? Should I be wearing something lucky, or does that not work at all?"
+        reply:
+          - "No. At the usual rates it's about one card in ten thousand kills whatever your luck is, so put your zeny into potions instead."
+          - neutral: true
+            say: "No. Only kills matter, not luck."
+          - voices: [precise]
+            say: "No. At the usual rates it's about one card per ten thousand kills, and luck has no effect on drops at all."
+          - voices: [teasing]
+            say: "Not even a little. Wear something lucky anyway, though, since it gives you something to blame."
+          - voices: [direct]
+            say: "No. Luck doesn't change drops."
+          - voices: [gloomy]
+            say: "No. Nothing helps. They just drop for someone else."
+          - voices: [cutting]
+            say: "No. It's kills, and nothing you wear will save you a single one."
+          - voices: [mercenary]
+            say: "No. At those odds a card sells for whatever I ask, so I sell every one."
+          - voices: [indifferent]
+            say: "No. You keep killing until it drops."
+          - voices: [sarcastic]
+            say: "Of course it does. Wear enough luck and cards fall out of the sky."
+          - voices: [arrogant]
+            say: "It does not. Luck has nothing to do with drops, so I would not spend a single zeny on anything lucky, if I were you."
+          - voices: [hearty]
+            say: "No such luck! It's just a lot of kills, friend."
     beats:
       - who: a
         say:

@@ -118,7 +118,10 @@ test("a player who heard a card walks up between its lead-in and its answer: the
   // The same run with the stage unable to ask what a listener heard, which is its check taken out: the answer is said
   // to the player who walked in, and the harness counts it. An asked answer is never excused as overheard.
   const blind = await runHarness({ ...walking, blindStage: true })
-  assert.ok(blind.repeats.length >= 5 && blind.repeats.every(line => /^Walk-in: sample\.asked\./.test(line)), `${blind.repeats.length} repeats seen: ${blind.repeats.slice(0, 2).join("; ")}`)
+  // Every repeat is the walk-in player hearing a card that can be asked about, whichever cards carry lead-ins.
+  const askable = new Set([...(await loadContent()).cards.values()].filter(card => card.asked).map(card => card.id))
+  const askedRepeat = (/** @type {string} */ line) => askable.has(/^Walk-in: (\S+) again/.exec(line)?.[1] ?? "")
+  assert.ok(blind.repeats.length >= 5 && blind.repeats.every(askedRepeat), `${blind.repeats.length} repeats seen: ${blind.repeats.filter(line => !askedRepeat(line)).slice(0, 2).join("; ")}`)
   assert.equal(blind.exchanges.reasons.repeat, undefined)
 })
 
