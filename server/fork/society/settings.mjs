@@ -46,7 +46,8 @@ export const settingsDefaults = Object.freeze({
   /**
    * Whether the director may cast, in a two-bot conversation, a bot that is in a town without living there and is
    * passing time: a visitor on a tour, and a bot resting away from home, a hunter between hunts among them (the
-   * host, 2026-12-14). Off, only a town's own bots in their routine are cast, as before.
+   * host, 2026-12-14). On, a visitor also says solo lines and counts in the pace, like anyone standing in the town.
+   * Off, only a town's own bots in their routine are cast, and a bot on a trip is given no line, as before.
    */
   castVisitors: true,
   /** Whether cards nobody has read yet may play; on only in the test world. */

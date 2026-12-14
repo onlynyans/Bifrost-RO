@@ -68,6 +68,7 @@ test("exchanges with the short hold: at most 15% cut off, no hold over 12 second
   // walks off. That is the one new way an exchange is cut, and it stays rare.
   const wider = await runHarness({ ...busy, castVisitors: true })
   assert.ok(wider.exchanges.outsiders.visitor > 0 && wider.exchanges.outsiders.resting > 0, JSON.stringify(wider.exchanges.outsiders))
+  assert.deepEqual(wider.director.castWith, wider.exchanges.outsiders, "the director's own count, which the live state shows, agrees with the harness's")
   assert.ok(wider.exchanges.started > held.exchanges.started, `${wider.exchanges.started} exchanges against ${held.exchanges.started}`)
   assert.ok(wider.exchanges.cutOffShare <= 0.15 && (wider.exchanges.reasons.walkedOff ?? 0) <= 0.1 * wider.exchanges.outsiders.resting + 1, `${JSON.stringify(wider.exchanges.reasons)} of ${wider.exchanges.started}, ${wider.exchanges.outsiders.resting} with a resting bot`)
   assert.deepEqual([wider.outOfPlace, wider.repeats], [[], []])

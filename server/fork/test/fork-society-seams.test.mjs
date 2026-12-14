@@ -177,6 +177,15 @@ test("his routineRole still sends hunters, and anyone outside a town, to the hun
   // A visitor on a tour runs the town routine in the town it visits, which is why the hold reaches it without a second hook.
   assert.match(botClass, /zone: \{ map: visitMap, x: targetDistrict\.x, y: targetDistrict\.y, radius: targetDistrict\.radius \?\? 14 \},/, "a city tour's zone is the town visited")
   assert.match(botClass, /if \(this\.life\?\.goal === "rest" && !this\.errand && !this\.dead && !visibleMonsters\(this\.#combatContext\(now,this\.position\),10\)\.length\) \{\n {8}if\(!this\.sitting\)this\.session\.sit\(true\)\n {8}return this\.#pause\(3000\)/, "and a resting bot sits where it is until its rest is over")
+  // What the observer's `visiting` and the census's spans read, and the order they rest on.
+  assert.match(botClass, /until: now \+ between\(6 \* 60000, 12 \* 60000, this\.random\),/, "a tour says when it ends, in worldExplore.until")
+  assert.match(botClass, /if\(zone\)this\.worldExplore=\{zone,until:this\.life\.goalUntil\}/, "and so does an explore trip, from the life goal's end")
+  assert.match(botClass, /const zone=huntZones\.filter\(zone=>zone\.map!==this\.map/, "an explore trip goes to a hunting zone, never a town: a hunter-role bot is no visitor")
+  const lifeSource = readFileSync(path.join(root, "server", "world", "life.mjs"), "utf8").replace(/\r\n/g, "\n")
+  assert.match(lifeSource, /life\.goalUntil = now \+ 90000 \+ hash\(context\.name \+ String\(Math\.floor\(now\/120000\)\)\) % 180000/, "a life goal, a rest among them, lasts 90 to 270 seconds and says when it ends")
+  const cleared = botClass.indexOf("if(this.worldExplore && now>=this.worldExplore.until)this.worldExplore=undefined")
+  const travel = botClass.indexOf("if (this.position && !this.dead && this.map !== normalizeMapName(homeZone.map) && now >= this.homeUnreachableUntil) {")
+  assert.ok(cleared > 0 && travel > cleared, "a tour that has run out is cleared before the travel block walks the bot home, at its next tick")
   assert.equal(routineRole("wanderer", "prt_fild08"), "hunter")
   assert.match(botClass, /routineRole\(this\.plan\.role, this\.map\)/, "his #soloTick picks the routine with it")
   assert.match(botClass, /const homeZone = this\.worldExplore\?\.zone \?\? this\.plan\.home \?\? /, "and a bot's home is its plan's")

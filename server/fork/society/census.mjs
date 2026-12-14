@@ -15,7 +15,12 @@
  * @typedef {{ count: number, ms: number, longest: number }} Stay  the stays of one kind that have ended
  */
 
+/** A map not looked at for this long has a gap in its count: what its bots were doing before is forgotten, not carried over. */
+export const gapMost = 10000
+
 export function createCensus() {
+  /** When each map was last looked at. @type {Map<string, number>} */
+  const lastLook = new Map()
   /** @type {Map<string, MapCount>} */
   const maps = new Map()
   /** What each bot on a sampled map is doing now, and since when. @type {Map<string, Map<string, { kind: string, since: number }>>} */
@@ -52,6 +57,12 @@ export function createCensus() {
       let count = maps.get(map)
       if (!count) maps.set(map, (count = { samples: 0, onMap: {}, inHearing: {} }))
       count.samples++
+      // After a gap (the player left the map, or Town talk was off) a stay or a span is not counted across it.
+      if (now - (lastLook.get(map) ?? -Infinity) > gapMost) {
+        doing.delete(map)
+        spells.delete(map)
+      }
+      lastLook.set(map, now)
       const before = doing.get(map) ?? new Map()
       /** @type {Map<string, { kind: string, since: number }>} */
       const after = new Map()

@@ -253,4 +253,10 @@ test("the form sends the shortest gap only when matching the writing is chosen, 
   assert.ok(!("shortestGapSeconds" in fixed), "a fixed gap leaves the shortest gap as it was saved")
   const matching = read_({ ...base, "set-pace-match": { checked: true }, "set-shortest": { value: "45" } })
   assert.deepEqual([matching.fixedGapSeconds, matching.shortestGapSeconds], [0, 45])
+  // The two shares are percentages on the page and fractions in the file; the visitors box is a plain yes or no.
+  const shares = read_({ ...base, "set-asked": { value: "50" }, "set-visitors": { checked: true } })
+  assert.deepEqual([shares.exchangeShare, shares.askedShare, shares.castVisitors, matching.castVisitors], [0.25, 0.5, true, false])
+  const page = read("server", "fork", "admin", "talk.html")
+  assert.match(page, /<input id="set-visitors" type="checkbox"> Visitors, and bots resting in a town that isn't theirs, may speak and join conversations there/)
+  assert.match(source, /\$\("set-visitors"\)\.checked = settings\.castVisitors === true/, "and the box is filled from what was saved")
 })

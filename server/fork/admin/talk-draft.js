@@ -53,7 +53,7 @@ const tallyWords = {
   noPlayer: "Not said: Town talk is on and no player was on the map",
 }
 const settingWords = {
-  townTalk: "The Town talk switch", fixedGapSeconds: "The fixed gap", shortestGapSeconds: "The shortest gap when matching the writing", noRepeatMinutes: "The time before a line repeats", exchangeShare: "The share of conversations", askedShare: "The share of lines that are asked about", castVisitors: "Visitors joining conversations",
+  townTalk: "The Town talk switch", fixedGapSeconds: "The fixed gap", shortestGapSeconds: "The shortest gap when matching the writing", noRepeatMinutes: "The time before a line repeats", exchangeShare: "The share of conversations", askedShare: "The share of lines that are asked about", castVisitors: "Visitors speaking and joining conversations",
   playUnreviewed: "Playing unchecked lines", logDays: "The days the record is kept", logMegabytes: "The record's size",
   siegeSchedule: "The War of Emperium's weekly hours", siegeTimeZone: "The game server's time zone",
 }

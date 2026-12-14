@@ -91,7 +91,13 @@ export function createDirector({ observer, stage, state, heard, log, fits, playN
   const ears = new Map()
   /** When each bot last said a fork line outside an exchange, or ended one, in play time. @type {Map<string, number>} */
   const lastFork = new Map()
-  const tally = { ticks: 0, maps: 0, listeners: 0, still: 0, solo: 0, exchangesCast: 0, nothingFit: 0, nothingToAdd: 0, notDue: 0, noSpeaker: 0, tooLong: 0, counts: 0, askedTried: 0, askedCast: 0,
+  const tally = { ticks: 0, maps: 0, listeners: 0, still: 0, solo: 0, exchangesCast: 0, nothingFit: 0, nothingToAdd: 0, notDue: 0, noSpeaker: 0, tooLong: 0, counts: 0, askedTried: 0, askedCast: 0, censusFaults: 0,
+    /**
+     * The exchanges, written or asked, that were cast with a visitor or a bot resting away from home in them, and
+     * those one of the two opened: the director picks sitters first, and a resting bot sits, so it is picked more
+     * often than its numbers. Beside exchangesCast and askedCast, for the host to judge in their own world.
+     */
+    castWith: { visitor: 0, resting: 0, first: 0 },
     /**
      * Why a try to have a line asked about fell back to the line said alone. `out`: one way out a try. `unready`: each
      * bot within 7 cells that couldn't be cast, by cause. `misfit`: each ready bot that fit no lead-in, by what stopped
@@ -106,8 +112,19 @@ export function createDirector({ observer, stage, state, heard, log, fits, playN
   const exchangeWhy = { tried: 0, out: {}, unready: {}, could: {} }
   const exWhy = (/** @type {"out" | "unready" | "could"} */ kind, /** @type {string} */ what) => void (exchangeWhy[kind][what] = (exchangeWhy[kind][what] ?? 0) + 1)
   const census = createCensus()
-  /** The kinds of bot the director may not cast today that the cast-anyone-in-town spec would let it cast. */
+  /**
+   * The kinds of bot that pass time in a town without living there. A visitor and a resting bot are cast when the
+   * host's castVisitors is on (the observer marks them settled then); a hunter idling in town is only counted, since
+   * the hold doesn't reach the hunting loop. One that is kept out only by its kind is counted as `would:<kind>`.
+   */
   const wouldCast = new Set(["visitor", "resting", "idleHunter"])
+  /** Counts the exchanges, written or asked, cast with a visitor or a resting bot in them, and those one opened. @param {Stand} first @param {Stand} second */
+  const castWith = (first, second) => {
+    const kinds = [first.kind, second.kind]
+    if (kinds.includes("visitor")) tally.castWith.visitor++
+    if (kinds.includes("resting")) tally.castWith.resting++
+    if (kinds[0] === "visitor" || kinds[0] === "resting") tally.castWith.first++
+  }
   /** The kinds that stay out: each is doing something a hold would break. */
   const keptOut = new Set(["party", "companion", "vendor", "errand", "busy", "travelling", "walking"])
   /**
@@ -245,6 +262,7 @@ export function createDirector({ observer, stage, state, heard, log, fits, playN
       if (script && "problem" in script) tally.tooLong++
       else if (choice && script && stage.start({ kind: "exchange", card: choice.card, moment: "exchange", map, cast: { ...cast, b: { username: b.username, name: b.name } }, script, why: choice.why, added: true })) {
         listener.told = false
+        castWith(a, b)
         return void tally.exchangesCast++
       }
       exWhy("out", choice ? "notStarted" : "noCard")
@@ -328,6 +346,7 @@ export function createDirector({ observer, stage, state, heard, log, fits, playN
     const started = stage.start({ kind: "exchange", card: form, moment: "exchange", map, lead: found.lead.id, script, why: choice.why, added: true,
       cast: { a: { username: a.username, name: a.name }, b: { username: found.asker.username, name: found.asker.name } } })
     if (!started) why("out", "stage")
+    else castWith(a, found.asker)
     return started
   }
 
@@ -344,7 +363,12 @@ export function createDirector({ observer, stage, state, heard, log, fits, playN
       for (const [map, scene] of observer.scenes(wall)) {
         if (!current.content.places.towns.has(map) || !scene.players.size) continue
         tally.maps++
-        census.sample(map, scene.speakers, scene.players.values(), current.hearing, now)
+        // Counting only: it must never cost the town a tick.
+        try {
+          census.sample(map, scene.speakers, scene.players.values(), current.hearing, now)
+        } catch {
+          tally.censusFaults++
+        }
         // First what every player on the map is doing, so each has a gap before any moment asks whether they are due.
         for (const player of scene.players.values()) {
           let known = ears.get(player.key)

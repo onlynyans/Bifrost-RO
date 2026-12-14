@@ -46,12 +46,6 @@ import { crowdOf, madeUpNames, outOfPlace, outsideBifrost, pointIn, rawSheets, s
 /** Spec 01 after phase 1a: at least this many cards fit each named spot once phase 1e's lines exist. */
 export const poolLeast = 90
 /**
- * The floors (phase 1e, after the lead's review): every bot in hearing of a named spot can say at least this many
- * cards there, by its voice. The first seventeen voices may say the ordinary lines and need 40; the ten newer voices
- * say only their own and the neutral ones, and speak less often, which suits them: 12 still lets one such bot near a
- * listener say something new every quarter hour within the hour's no-repeat window.
- */
-/**
  * What stands in a town beside the bots in its routine, as the test world's census counted it on 2026-12-14 (500
  * bots, five towns with a listener, 46 minutes after 20 to settle; `cast-anyone-counting-run.md` in the lead's
  * notes). Shares are of all the bots on a town map at a time: in its routine 47.5%, in a party 27.5%, on an errand
@@ -68,6 +62,12 @@ export const poolLeast = 90
  */
 export const townMix = Object.freeze({ party: 0.33, partySeconds: [180, 420], passers: 0.099, travelSeconds: [300, 940], restSeconds: [90, 270] })
 
+/**
+ * The floors (phase 1e, after the lead's review): every bot in hearing of a named spot can say at least this many
+ * cards there, by its voice. The first seventeen voices may say the ordinary lines and need 40; the ten newer voices
+ * say only their own and the neutral ones, and speak less often, which suits them: 12 still lets one such bot near a
+ * listener say something new every quarter hour within the hour's no-repeat window.
+ */
 export const sayableLeast = 40
 export const sayableLeastNewer = 12
 /** His chat pacer: a line per map every 11 s, and per bot every 70 s (server/bots.mjs `pacerFor`). */
@@ -196,9 +196,9 @@ export async function runHarness({ bots = 600, hours = 2, seed = 1, areaSize = 1
   const stats = {
     lines: 0, outOfPlace: /** @type {string[]} */ ([]), repeats: /** @type {string[]} */ ([]), overheard: /** @type {string[]} */ ([]),
     chosen: /** @type {Map<string, number>} */ (new Map()), timings: /** @type {number[]} */ ([]),
-    /** Finding the asker, timed apart from what is played: as the director asks, and with every bot near looked at. */
     /** The exchanges, written or asked, that had a visitor or a resting bot in them, and those it opened. */
     outsiders: { visitor: 0, resting: 0, first: 0 },
+    /** Finding the asker, timed apart from what is played: as the director asks, and with every bot near looked at. */
     asking: /** @type {number[]} */ ([]), askingWorst: /** @type {number[]} */ ([]), askedBySpot: /** @type {Map<string, number>} */ (new Map()), hisSaid: 0, errandsSaid: 0, faced: 0, emoted: 0, listenerSpoke: 0,
     longest: { messages: 0, characters: 0 }, struckPlayed: /** @type {string[]} */ ([]),
     /** By the speaker's voice: written card lines heard by a listener (not his own lines), and how many were its own. */

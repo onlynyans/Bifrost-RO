@@ -611,6 +611,15 @@ test("the asked share is a setting: half by default, from 0 to 1, and anything e
   }
 })
 
+test("castVisitors is a setting: on by default, true or false only, and anything else gives the default with a reason", () => {
+  assert.equal(settingsDefaults.castVisitors, true)
+  assert.deepEqual([checkSettings({ castVisitors: false }).settings.castVisitors, checkSettings({ castVisitors: true }).problems, checkSettings({}).settings.castVisitors], [false, [], true])
+  for (const bad of ["yes", 1, 0, null, "false"]) {
+    const checked = checkSettings({ castVisitors: bad })
+    assert.deepEqual([checked.settings.castVisitors, checked.problems], [true, ["castVisitors is true or false; using true"]])
+  }
+})
+
 test("the written content: a reviewed lead-in sits on a reviewed card, and no lead-in or reply is written on two cards", async () => {
   const content = await loadContent()
   assert.deepEqual(content.errors, [])

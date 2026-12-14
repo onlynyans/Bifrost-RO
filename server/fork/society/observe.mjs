@@ -196,7 +196,19 @@ export function createObserver({ bots, humanMaps, names, castOf, castVisitors = 
    * @param {any} bot
    * @param {number} now
    */
-  const free = (bot, now, visitors = false) => !busy(bot) && !bot.companion && (!bot.worldExplore || (visitors && bot.worldExplore.zone?.map === bot.map)) && now >= (bot.walkEnd ?? 0) && bot.plan?.role !== "battleground"
+  const free = (bot, now, visitors = false) => !busy(bot) && !bot.companion && (!bot.worldExplore || (visitors && visiting(bot, now))) && now >= (bot.walkEnd ?? 0) && bot.plan?.role !== "battleground"
+
+  /**
+   * Whether a bot is a visitor here: on a trip whose place is this town, with time left on it, and in a town role.
+   * That is a wanderer's city tour (server/bots.mjs, the wanderer branch of `#soloTick`): its home for the tour is
+   * the town visited, so it runs the town routine there and the hold reaches it. A tour that has run out is not
+   * cleared until the bot's next tick, up to 25 seconds on, and then it walks home at once: such a bot is
+   * travelling. A hunter-role bot never tours a town today (his "explore" goal picks hunting zones); if a rebase
+   * gave one a town, it would run the hunting loop there, so the role is asked too.
+   * @param {any} bot
+   * @param {number} now
+   */
+  const visiting = (bot, now) => bot.worldExplore?.zone?.map === bot.map && bot.worldExplore.until > now && routineRole(bot.plan.role, bot.map) !== "hunter"
 
   /**
    * Whether a bot is in the town routine of its home map, the one place the short hold reaches (the marked line in
@@ -207,8 +219,8 @@ export function createObserver({ bots, humanMaps, names, castOf, castVisitors = 
   const settled = bot => routineRole(bot.plan.role, bot.map) !== "hunter" && (!bot.plan.home?.map || bot.plan.home.map === bot.map)
 
   /**
-   * What a bot is doing in the town it stands in, for counting (census.mjs) and for the director's reasons a bot
-   * wasn't cast; it decides nothing. In the order his main loop and `#soloTick` decide (server/bots.mjs): a party,
+   * What a bot is doing in the town it stands in: for counting (census.mjs), for the director's reasons a bot wasn't
+   * cast, and, with the host's `castVisitors` on, for who may be cast (`standing`). In the order his main loop and `#soloTick` decide (server/bots.mjs): a party,
    * a hired companion, a stall, an errand, something that stops it (dead, an NPC dialog, a guild's order), then where
    * it is going. `travelling`: away from home and walking back, or setting off on a trip. `visitor`: on a trip whose
    * place is this town (a wanderer's city tour), so it runs the town routine here. `resting`: away from home and
@@ -223,12 +235,12 @@ export function createObserver({ bots, humanMaps, names, castOf, castVisitors = 
     if (bot.marketOpen) return "vendor"
     if (bot.errand) return "errand"
     if (bot.dead || bot.busyDialog || bot.guildOrder) return "busy"
-    const visiting = bot.worldExplore?.zone?.map === bot.map
+    const visitor = visiting(bot, now)
     const away = Boolean(bot.plan.home?.map && bot.plan.home.map !== bot.map)
     const walking = now < (bot.walkEnd ?? 0)
-    if ((bot.worldExplore && !visiting) || (away && !visiting && walking)) return "travelling"
+    if ((bot.worldExplore && !visitor) || (away && !visitor && walking)) return "travelling"
     if (walking) return "walking"
-    if (visiting) return "visitor"
+    if (visitor) return "visitor"
     if (away) return bot.life?.goal === "rest" && bot.sitting === true ? "resting" : (bot.homeUnreachableUntil ?? 0) > now ? "idleHunter" : "travelling"
     return routineRole(bot.plan.role, bot.map) === "hunter" ? "idleHunter" : "routine"
   }
@@ -236,7 +248,8 @@ export function createObserver({ bots, humanMaps, names, castOf, castVisitors = 
   /**
    * Whether the director may cast a bot in a held exchange, with its kind and the tour or rest it is on. A town's
    * own bot in its routine may be, as always. With the host's `castVisitors` setting on, so may a visitor on a tour,
-   * which runs the town routine in the town it visits (so the hold in `#soloTick` reaches it), and a bot resting
+   * which runs the town routine in the town it visits (so the hold in `#soloTick` reaches it; being free, it may also
+   * say a solo line and counts in the pace, like anyone standing there), and a bot resting
    * away from home, which sits in the rest branch for 90 to 270 seconds. Castable is by kind and nothing wider: a
    * traveller stands still too (just arrived, on a portal, waiting for a Kafra), and must not be stopped on its way.
    * @param {any} bot
@@ -245,9 +258,8 @@ export function createObserver({ bots, humanMaps, names, castOf, castVisitors = 
    */
   const standing = (bot, now, visitors) => {
     const kind = kindOf(bot, now)
-    const visiting = bot.worldExplore?.zone?.map === bot.map
     const away = Boolean(bot.plan.home?.map && bot.plan.home.map !== bot.map)
-    const spell = visiting && Number.isFinite(bot.worldExplore.until) ? { what: /** @type {const} */ ("tour"), until: bot.worldExplore.until }
+    const spell = visiting(bot, now) ? { what: /** @type {const} */ ("tour"), until: bot.worldExplore.until }
       : away && !bot.worldExplore && bot.life?.goal === "rest" && Number.isFinite(bot.life.goalUntil) ? { what: /** @type {const} */ ("rest"), until: bot.life.goalUntil } : undefined
     return { settled: settled(bot) || (visitors && (kind === "visitor" || kind === "resting")), kind, spell }
   }
