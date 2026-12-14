@@ -325,3 +325,27 @@ export const voiceWords = Object.freeze({
   arrogant: [10, 15], gloomy: [8, 13], mean: [8, 14], direct: [7, 12], mercenary: [8, 14],
 })
 export const voiceWordsSlack = 2
+
+/**
+ * How long a voice runs in a two-bot exchange, in words a message: a beat of an exchange card, a lead-in, or a reply
+ * to one. A line said to someone carries more than a conversation turn does, and how much depends on the voice (the
+ * host, 2026-12-13: long for the formal voices, short for mean, blunt and direct; the host's own example replies run
+ * to 25 or 30 words in one message, which the turn ranges above twice forced into two).
+ *
+ * The lowest of each range is the voice's conversation turn, as in `voiceWords`, and 1 where the skill gives the
+ * voice no range. The longest starts from the fe-dialogue skill's town-line ranges (references/voices.md, each
+ * voice's "Length": cold-certain 20 to 30, polite-contempt to 25, arrogant 14 to 20, gloomy 13 to 20, mean 15 to 20,
+ * direct 12 to 18, mercenary 14 to 20; indifferent, sarcastic and cutting are given none, so keep their turn), and
+ * the host's two groups are then set over them: the formal voices (arrogant, proud, polite-contempt, precise, grand,
+ * courteous, cold-certain, vain) run to 30, and mean, blunt and direct stay at 20, 20 and 18. The content check
+ * (cards.mjs `styleOf`) warns past these with the same two words of slack; it never refuses.
+ * @type {Readonly<Record<string, readonly [number, number]>>}
+ */
+export const exchangeWords = Object.freeze({
+  // The formal voices: up to about 30 words in one message.
+  arrogant: [10, 30], "polite-contempt": [12, 30], "cold-certain": [9, 30], proud: [1, 30], precise: [1, 30], grand: [1, 30], courteous: [1, 30], vain: [1, 30],
+  // The short ones.
+  mean: [8, 20], blunt: [1, 20], direct: [7, 18],
+  // The rest of the ten newer voices: the skill's town-line length where it gives one, else their turn.
+  gloomy: [8, 20], mercenary: [8, 20], indifferent: [8, 14], sarcastic: [8, 15], cutting: [10, 16],
+})

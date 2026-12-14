@@ -195,7 +195,7 @@ function lineEntry(line) {
   const why = [line.kind === "card" ? `Card ${line.card ?? ""}` : `${kindWords[line.kind] ?? line.kind}${line.pool ? `, from the pool ${line.pool}` : ""}`]
   if (line.kind !== "card" && line.card) why.push(`tagged as ${line.card}`)
   if (line.moment && line.kind !== "idle") why.push(`said for: ${momentWords[line.moment] ?? line.moment}`)
-  if (line.lead) why.push(line.beat === 0 ? `another bot asking about the card's line (lead-in ${line.lead})` : `the card's line, said as the answer (lead-in ${line.lead})`)
+  if (line.lead) why.push(line.beat === 0 ? `another bot speaking to this card's speaker (lead-in ${line.lead})` : `the reply written for lead-in ${line.lead}; the card's own line is not said`)
   if (line.why?.tier) why.push(`tier: ${line.why.tier}`)
   if (line.why?.matched?.length) why.push(`it fit because: ${line.why.matched.join("; ")}`)
   if (Number.isInteger(line.why?.candidates)) why.push(line.why.candidates === 0 ? "no card could have played" : `${count(line.why.candidates, "card")} could have played`)

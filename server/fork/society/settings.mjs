@@ -38,9 +38,9 @@ export const settingsDefaults = Object.freeze({
   /** The share of the director's moments that are two-bot exchanges (phase 1d). */
   exchangeShare: 0.25,
   /**
-   * How often a line is asked about when a bot that can ask stands near its speaker: the share of those times
-   * another bot says a lead-in first and the line comes as the answer (the host, 2026-12-13: half the time). 0 turns
-   * asked moments off, and so does an exchange share of 0.
+   * How often a card is asked about when a bot that can ask stands near its speaker: the share of those times
+   * another bot says a lead-in first and the speaker gives the reply written for it, in place of the line it says
+   * alone (the host, 2026-12-13: half the time). 0 turns asked moments off, and so does an exchange share of 0.
    */
   askedShare: 0.5,
   /** Whether cards nobody has read yet may play; on only in the test world. */

@@ -91,7 +91,7 @@ test("choosing a card is timed the same with lead-ins on hundreds of cards: the 
     for (const card of data.cards ?? []) {
       const pinned = Object.keys(card.cast?.a ?? {}).some(fact => fact === "speaker.family" || fact === "speaker.job")
       if (card.moment !== "idle" || card.retired || card.asked || pinned) continue
-      card.asked = { read: "r00000000", leads: [{ id: "probe", reviewed: false, say: [{ neutral: true, say: "What do you make of that, then?" }] }] }
+      card.asked = [{ id: "probe", reviewed: false, say: [{ neutral: true, say: "What do you make of that, then?" }], reply: [{ neutral: true, say: "Not much, to be honest." }] }]
       added++
     }
     writeFileSync(path.join(folder, name), stringify(data))

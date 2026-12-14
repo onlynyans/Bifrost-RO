@@ -18,8 +18,9 @@
 //
 // A solo card may be asked about (asked.mjs): once the card is chosen, and only then, the director looks for a bot
 // near the speaker that can say one of the card's lead-ins. When there is one, for the host's share of those times,
-// the card plays as a two-bot exchange under its own id, the lead-in and then the line. In every other case it plays
-// alone, as it would have. Choosing the card does no work for this.
+// the card plays as a two-bot exchange under its own id: the lead-in, and then the reply written for it, which the
+// card's speaker gives in place of its own line. In every other case the card's line is said alone, as it would have
+// been. Choosing the card does no work for this.
 import { askedForm, findAsker } from "./asked.mjs"
 import { chooseCard, countSayable } from "./choose.mjs"
 import { districtAt, placeFacts, speakerFacts } from "./facts.mjs"
@@ -217,7 +218,7 @@ export function createDirector({ observer, stage, state, heard, log, fits, playN
       return
     }
     // The card is chosen. If it can be asked about and a bot near the speaker can ask, it plays as their exchange.
-    if (choice.card.asked && a.settled && current.exchangeShare > 0) {
+    if (choice.card.asked?.length && a.settled && current.exchangeShare > 0) {
       if (current.askedShare > 0 && random() < current.askedShare && asked(choice, a, first.facts, aloneWith, player, scene, map, current, now, wall, fill)) {
         listener.told = false
         return void tally.askedCast++
@@ -252,7 +253,7 @@ export function createDirector({ observer, stage, state, heard, log, fits, playN
     const window = Math.max(current.window, card.repeat)
     const own = voicesOf(facts)
     const found = findAsker(card, {
-      speaker: a, own, speakers: scene.speakers, playUnreviewed: current.playUnreviewed, random,
+      speaker: a, fill: { ...solo, voices: { a: own } }, speakers: scene.speakers, playUnreviewed: current.playUnreviewed, random,
       note: why,
       unready: other => (!other.settled ? "notSettled" : !other.free ? (other.walking ? "walking" : "busy") : stage.speaking(other.username) ? "speaking" : answering(other.username) ? "answering"
         : now - (lastFork.get(other.username) ?? -Infinity) < forkGap ? "gap40" : cells(other.at, player.at) > current.hearing ? "outOfHearing" : undefined),

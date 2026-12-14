@@ -13,9 +13,9 @@
 // counts as having heard the card.
 //
 // A card that was asked about (asked.mjs) is an exchange of two beats under the card's own id: another bot's lead-in,
-// then the card's line. Its answer gets the check a solo line gets: it isn't said to a player who heard the card
+// then the reply its speaker gives. The reply gets the check a solo line gets: it isn't said to a player who heard the card
 // within the no-repeat window before this playing began, such as one who walked up after the lead-in. The exchange
-// ends there instead, so the line asked and the line said alone never both reach one listener within the window.
+// ends there instead, so the card asked about and the card said alone never both reach one listener within the window.
 //
 // A solo thought of several messages has no hold and no listener; it stops when its speaker gets busy or leaves, and
 // before a message that would reach a player who heard the card within the no-repeat window: a speaker may walk

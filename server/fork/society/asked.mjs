@@ -1,22 +1,17 @@
 // @ts-check
-// Bifrost fork, living world (spec 01, "Town talk"; the asker lead-in spec of 2026-12-13): a solo card may carry
-// lead-ins (`asked` in schema.mjs), a question, a remark or a jab that another bot says first, so the card's own
-// speaker says its line as an answer instead of announcing it to nobody. This module answers three things from plain
-// data: whether a lead-in fits a pair of speakers, which bot near the speaker can ask (a bounded search), and what
-// the two-beat exchange looks like. The form is played under the card's own id, so heard memory, strikes and the talk
-// log treat the line asked and the line said alone as one line. It also takes the fingerprint of a card's line, which
-// the content test compares so a reworded line gets its lead-ins read again. It must not reach into bots, read a
-// clock or files, or decide when a card is asked: the director does that, after it has chosen the card.
+// Bifrost fork, living world (spec 01, "Town talk"; the asker lead-in spec of 2026-12-13, draft 4): a solo card may
+// carry lead-ins (`asked` in schema.mjs): a question, a remark or a jab that another bot says first, each with the
+// replies the card's own speaker gives to it. The card's own line, written to be said unprompted, still plays when
+// the bot speaks alone. This module answers three things from plain data: whether a lead-in fits a pair of speakers,
+// which bot near the speaker can ask (a bounded search), and what the two-beat exchange looks like. The exchange is
+// played under the card's own id, so heard memory, strikes and the talk log treat the card asked about and the card
+// said alone as one line. It must not reach into bots, read a clock or files, or decide when a card is asked: the
+// director does that, after it has chosen the card.
 import { holdsAll } from "./facts.mjs"
-import { canFill, variantsFor } from "./lines.mjs"
+import { canFill } from "./lines.mjs"
 import { partnerReach } from "./schema.mjs"
 
-/**
- * The answer comes this many seconds after the lead-in. A fixed, short wait on the form's own beat, so the longest
- * form the schema allows (a two-message lead-in, then a three-message line) runs 8 seconds, well inside the 12-second
- * hold; the content test checks every lead-in against it.
- */
-export const answerWait = 2
+export { answerWait } from "./schema.mjs"
 /** At most this many bots near the speaker are tested as the asker: a crowded plaza can hold twenty within reach. */
 export const askersMost = 8
 
@@ -29,26 +24,24 @@ export const askersMost = 8
  */
 
 /**
- * The half of a lead-in's fit that is about the card's own speaker alone: the lead-in may play at all, and the
- * speaker would say only variants that were read as answers to it (the ones that name no voice, and those of a voice
- * in `answers`). Asked once for a moment, before any asker is looked at.
- * @param {Card} card
+ * The half of a lead-in's fit that is about the card's own speaker alone: the lead-in may play at all, and it has a
+ * reply the speaker may say in its voice (its own variant, else a plain one, and for the ten newer voices only their
+ * own or a neutral one) that fills where the speaker stands. Asked once for a moment, before any asker is looked at,
+ * so a reply that can't be given is never counted against the askers.
  * @param {Lead} lead
- * @param {Fill} fill  with the speaker's voice set as part a
+ * @param {Fill} fill  the fill the card was chosen with: the speaker's place, name and voice set as part a
  * @param {boolean} [playUnreviewed]
  */
-export function answerable(card, lead, fill, playUnreviewed = false) {
+export function answerable(lead, fill, playUnreviewed = false) {
   if (lead.retired || (!lead.reviewed && !playUnreviewed)) return false
-  for (const variant of variantsFor(card.beats[0], fill)) {
-    if (variant.voices && !variant.voices.some(id => lead.answers.has(id))) return false
-  }
-  return true
+  // The asker isn't known yet, and a reply may name it ({b}): any name fills that slot.
+  return canFill([lead.reply], { ...fill, cast: { ...fill.cast, b: fill.cast?.b ?? "" } })
 }
 
 /**
  * The other half, as what stands in the way, or undefined when nothing does: the asker isn't who `by` asks for
- * ("by"), doesn't stand where `needs` asks ("needs"), or has no variant of the lead-in in its own voice that fills
- * here ("variant").
+ * ("by"), doesn't stand where `needs` asks ("needs"), or has no variant of the lead-in in its own voice
+ * that fills here ("variant").
  * @param {Lead} lead
  * @param {object} pair
  * @param {Fill} pair.fill  with both names and both voice sets: a the card's speaker, b the asker
@@ -65,7 +58,6 @@ const misfitOrder = ["by", "needs", "variant"]
 
 /**
  * Whether a lead-in can play between these two: both halves above.
- * @param {Card} card
  * @param {Lead} lead
  * @param {object} pair
  * @param {Fill} pair.fill  with both names and both voice sets: a the card's speaker, b the asker
@@ -73,21 +65,19 @@ const misfitOrder = ["by", "needs", "variant"]
  * @param {() => Facts} pair.place  the place facts where the asker stands, asked for only when the lead-in has needs
  * @param {boolean} [pair.playUnreviewed]
  */
-export function leadFits(card, lead, { fill, asker, place, playUnreviewed = false }) {
-  return answerable(card, lead, fill, playUnreviewed) && misfit(lead, { fill, asker, place }) === undefined
+export function leadFits(lead, { fill, asker, place, playUnreviewed = false }) {
+  return answerable(lead, fill, playUnreviewed) && misfit(lead, { fill, asker, place }) === undefined
 }
 
 /**
- * The card as a two-bot exchange: the asker (part b) says the lead-in, and the card's own speaker (part a) says the
- * card's line two seconds later. It keeps the card's id. The answer is a beat of the form's own that shares the
- * card's variants, so the speaker picks its words by its voice exactly as it does alone, and the wait is never
- * written onto the card.
+ * The card as a two-bot exchange: the asker (part b) says the lead-in, and the card's own speaker (part a) says one
+ * of the lead-in's replies two seconds later. It keeps the card's id; the card's own line is not part of it.
  * @param {Card} card
  * @param {Lead} lead
  * @returns {Card}
  */
 export function askedForm(card, lead) {
-  return { ...card, moment: "exchange", asked: undefined, beats: [lead.beat, { ...card.beats[0], wait: answerWait }] }
+  return { ...card, moment: "exchange", asked: undefined, beats: [lead.beat, lead.reply] }
 }
 
 /**
@@ -100,14 +90,14 @@ export function askedForm(card, lead) {
  * @param {Card} card  a card with lead-ins
  * @param {object} around
  * @param {Stand} around.speaker  the card's own speaker
- * @param {ReadonlySet<string>} around.own  the speaker's voice and leaning
+ * @param {Fill} around.fill  the fill the card was chosen with, the speaker's voice set in it as part a
  * @param {readonly Stand[]} around.speakers  the bots on the map
  * @param {(other: Stand) => string | undefined} around.unready  why a bot may not be cast now, or undefined when it may
  *   and stands where the listener hears it
  * @param {(kind: "out" | "unready" | "misfit" | "could", what: string) => void} [around.note]  told why nobody asks,
  *   for the director's counts: the way out of this search ("out"), each bot within reach that wasn't ready and each
  *   ready one that didn't fit, by cause, and what might have found someone ("could", upper bounds: a ready bot a few cells further
- *   off, a bot stopped only by its voice having no variant, or every bot within reach held back by the same one cause, such as
+ *   off, an asker stopped only by its own voice having no variant of the lead-in, or every bot within reach held back by the same one cause, such as
  *   "only:walking")
  * @param {(other: Stand) => Facts | undefined} around.factsOf  a bot's speaker facts
  * @param {(other: Stand) => Facts} around.placeOf  the place facts where a bot stands
@@ -117,9 +107,9 @@ export function askedForm(card, lead) {
  * @param {() => number} around.random
  * @returns {{ asker: Stand, lead: Lead, fill: Fill } | undefined}
  */
-export function findAsker(card, { speaker, own, speakers, unready, factsOf, placeOf, fillFor, accept, playUnreviewed, random, note }) {
+export function findAsker(card, { speaker, fill: solo, speakers, unready, factsOf, placeOf, fillFor, accept, playUnreviewed, random, note }) {
   // What depends on the card's speaker alone is settled first, once: with no lead-in left, nobody near is looked at.
-  const leads = (card.asked?.leads ?? []).filter(lead => answerable(card, lead, { voices: { a: own } }, playUnreviewed))
+  const leads = (card.asked ?? []).filter(lead => answerable(lead, solo, playUnreviewed))
   if (!leads.length) return void note?.("out", "noAnswer")
   const away = (/** @type {Stand} */ other) => Math.max(Math.abs(other.at.x - speaker.at.x), Math.abs(other.at.y - speaker.at.y))
   /** @type {Stand[]} */
@@ -190,18 +180,4 @@ export function findAsker(card, { speaker, own, speakers, unready, factsOf, plac
   }
   if (note && voiceOnly && !refused) note("could", "variant")
   return none(refused ? "listeners" : "noFit")
-}
-
-/**
- * The fingerprint of a card's line: r and 8 hex digits over every variant's voices and words, in order (FNV-1a, 32
- * bits). A card's `asked.read` holds the value from when its lead-ins were last read against the line; the content
- * test fails when the two differ, so a reworded line sends someone back to its lead-ins. The bot process never
- * compares them: a stale value must not switch Town talk off on a host.
- * @param {Card} card
- */
-export function fingerprintOf(card) {
-  const text = (card.beats[0]?.say ?? []).map(variant => `${variant.voices?.join(",") ?? (variant.neutral ? "neutral" : "")}:${variant.map(message => message.text).join(" | ")}`).join("\n")
-  let hash = 0x811c9dc5
-  for (let index = 0; index < text.length; index++) hash = Math.imul(hash ^ text.charCodeAt(index), 0x01000193)
-  return `r${(hash >>> 0).toString(16).padStart(8, "0")}`
 }

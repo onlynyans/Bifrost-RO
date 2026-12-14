@@ -5,7 +5,7 @@
 // exchange's b standing near it; needs and preferences in the closed list of facts (facts.mjs); the reserved keys
 // later schemas define, refused; and the rule that a line naming a feature needs it. Split from cards.mjs, which
 // loads the files, checks the fact sheets and his lines, and indexes what passes. A solo card may also carry asker
-// lead-ins (`asked`): what another bot says first, so the card's line comes as an answer (asked.mjs plays them).
+// lead-ins (`asked`): what another bot says first, each with the replies the card's speaker gives (asked.mjs plays them).
 // It must not read files or reach into bots.
 import { emotes } from "../../bots/builds.mjs"
 import { factList, familyOfJobName, featuresNamed } from "./facts.mjs"
@@ -24,17 +24,19 @@ export const reservedKeys = Object.freeze(["requires", "effects", "llm", "branch
 export const partnerReach = 7
 
 const cardKeys = new Set(["id", "tier", "moment", "reviewed", "cast", "needs", "prefer", "beats", "elsewhere", "repeat", "retired", "asked"])
-/** A card carries at most this many lead-ins: a question, a remark and a jab are already three ways in. */
-export const leadsMost = 3
-/** A lead-in is one or two messages: it opens a moment whose weight is the answer. */
+/**
+ * A card carries at most this many lead-ins. A lead-in is one thing said, with the replies to it, so one remark in
+ * three tempers that each want their own reply is three lead-ins.
+ */
+export const leadsMost = 6
+/** A lead-in and a reply are one message or two each: the whole moment is a few seconds long. */
 export const leadMessagesMost = 2
 /**
- * How `asked.read` is written: r and 8 hex digits, so YAML always reads it as text. Bare digits would be read as a
- * number ("1234e567" as Infinity, "00123456" as 123456) and never match what the content test prints.
+ * The reply comes this many seconds after the lead-in. A fixed, short wait, so the longest moment the schema allows
+ * (two messages, the wait, two more) runs 6 seconds, well inside the 12-second hold.
  */
-export const readPattern = /^r[0-9a-f]{8}$/
-const askedKeys = new Set(["read", "leads"])
-const leadKeys = new Set(["id", "reviewed", "by", "needs", "answers", "say", "retired"])
+export const answerWait = 2
+const leadKeys = new Set(["id", "reviewed", "by", "needs", "say", "reply", "retired"])
 const leadIdPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 const beatKeys = new Set(["who", "say", "emote", "wait"])
 const idPattern = /^[a-z0-9-]+(?:\.[a-z0-9-]+)*$/
@@ -67,19 +69,19 @@ const idPattern = /^[a-z0-9-]+(?:\.[a-z0-9-]+)*$/
  * @property {boolean} voiced  whether a variant is written for some voices only, or marked neutral
  * @property {Record<string, ReadonlySet<string>>} named  by part, the voices and leanings the card has a variant for:
  *   choosing prefers a card in the speaker's own voice
- * @property {{ read: string, leads: Lead[] }} [asked]  its asker lead-ins; `read`: the fingerprint of the card's line
- *   when the lead-ins were last read against it (asked.mjs `fingerprintOf`), which only the content test compares
+ * @property {Lead[]} [asked]  its asker lead-ins: what another bot may say to its speaker, and what the speaker answers
  *
- * One asker lead-in: what another bot says first, so the card's line comes as an answer.
+ * One asker lead-in: one thing another bot says first, in as many voices as it has variants, and the replies the
+ * card's speaker gives to it. Every reply answers every variant of the lead-in; a wording that needs a reply of its
+ * own is a lead-in of its own.
  * @typedef {object} Lead
  * @property {string} id  unique within its card
  * @property {boolean} reviewed  its own mark: the card was read long before its lead-ins
  * @property {string} [retired]  why it is never played
  * @property {Condition[]} by  what the asker must be
  * @property {Condition[]} place  place and world needs, checked where the asker stands
- * @property {ReadonlySet<string>} answers  the voices and leanings whose variant of the card's line was read as an
- *   answer to this lead-in; the variants that name no voice always answer
  * @property {Beat} beat  the lead-in itself, said by part b
+ * @property {Beat} reply  what the card's speaker, part a, answers a moment later, by its own voice
  */
 
 const isMap = (/** @type {unknown} */ value) => value !== null && typeof value === "object" && !Array.isArray(value)
@@ -368,7 +370,7 @@ export function checkCards(list, file, context, error, warn = error) {
     checkAbsence(needs.place, context.places, `${where}.needs`, cardError)
     checkSiegeWords(beats, where, cardError)
     const positive = [...needs.place, ...Object.values(cast).flat()].filter(condition => condition.op !== "none").length
-    const asked = raw.asked === undefined ? undefined : checkAsked(raw, cast.a ?? [], needs.place, beats, where, context, cardError, warn)
+    const asked = raw.asked === undefined ? undefined : checkAsked(raw, cast.a ?? [], needs.place, where, context, cardError, warn)
     found.push({
       id: raw.id, file, tier: raw.tier, rank: tiers.indexOf(raw.tier), moment: raw.moment, reviewed: raw.reviewed === true,
       retired: raw.retired, elsewhere: raw.elsewhere, repeat: (raw.repeat ?? 0) * 60000, place, cast, within,
@@ -417,54 +419,49 @@ function asksFromOutside(by, pinned) {
 }
 
 /**
- * A card's asker lead-ins (`asked`): a fingerprint and one to three lead-ins, on a solo idle card. Only what is
+ * A card's asker lead-ins (`asked`): one to six, on a solo idle card, each with its written replies. Only what is
  * mechanical and rests on the fork's own lists is checked here, since a refused file leaves Town talk off on a first
- * start: the shape, the conditions, the voices named in `answers`, the lead-in's own lines, and that nobody asks about
- * their own class. Whether a class word or a "you" is fair is read by the checker (scripts/fork/asked-pairs.mjs lists
- * them), and the fingerprint's value is compared by the content test alone.
+ * start: the shape, the conditions, the lines of both speakers, and that nobody asks about their own class. Whether
+ * each reply answers each variant of its lead-in, and whether a class word is fair, is read by the checker
+ * (scripts/fork/asked-pairs.mjs lists them).
  * @param {any} raw  the card as written
  * @param {readonly Condition[]} answerer  what the card's own speaker must be
- * @param {readonly Condition[]} cardPlace  the card's own place needs: its town also bounds where a lead-in is said
- * @param {Beat[]} beats  the card's beats
+ * @param {readonly Condition[]} cardPlace  the card's own place needs: where its speaker stands, so where a reply is said
  * @param {string} where
  * @param {{ places: import("./facts.mjs").Places, vocab: Map<string, Set<string> | RegExp | undefined> }} context
  * @param {(where: string, message: string) => void} error
  * @param {(where: string, message: string) => void} warn  where a retired lead-in's problems go
- * @returns {{ read: string, leads: Lead[] } | undefined}
+ * @returns {Lead[] | undefined}
  */
-function checkAsked(raw, answerer, cardPlace, beats, where, context, error, warn) {
+function checkAsked(raw, answerer, cardPlace, where, context, error, warn) {
   const at = `${where}.asked`
   const given = raw.asked
   if (raw.moment !== "idle") error(at, "only a solo idle card can be asked about: an exchange has its own beats, and a bot on an errand is busy")
-  if (!isMap(given)) {
-    error(at, "asked: read (the line's fingerprint) and leads (one to three lead-ins)")
-    return undefined
+  if (!Array.isArray(given) || !given.length || given.length > leadsMost) {
+    error(at, `asked: a list of one to ${leadsMost} lead-ins, each with id, reviewed, say and reply${isMap(given) ? " (read and leads are gone: list the lead-ins straight under asked)" : ""}`)
+    if (!Array.isArray(given)) return undefined
   }
-  for (const key of Object.keys(given)) if (!askedKeys.has(key)) error(at, `unknown key ${key}`)
-  if (typeof given.read !== "string") error(`${at}.read`, `read: the fingerprint the content test prints, in quotes, such as "r9c41e07a"${given.read === undefined ? "" : "; without quotes YAML reads it as a number"}`)
-  else if (!readPattern.test(given.read)) error(`${at}.read`, "read: r and 8 hex digits, as the content test prints it")
-  if (!Array.isArray(given.leads) || !given.leads.length || given.leads.length > leadsMost) {
-    error(`${at}.leads`, `leads: a list of one to ${leadsMost} lead-ins`)
-    if (!Array.isArray(given.leads)) return undefined
-  }
-  const named = beats[0]?.gate?.named ?? new Set()
   const pinned = pinnedClass(answerer)
   const seen = new Set()
   /** @type {Lead[]} */
   const leads = []
-  for (const [index, lead] of given.leads.entries()) {
-    const spot = `${at}.${isMap(lead) && typeof lead.id === "string" ? lead.id : `leads[${index}]`}`
+  for (const [index, lead] of given.entries()) {
+    const spot = isMap(lead) && typeof lead.id === "string" ? `${at}.${lead.id}` : `${at}[${index}]`
     if (!isMap(lead)) {
-      error(spot, "a lead-in is a map: id, reviewed, by, needs, answers, say")
+      error(spot, "a lead-in is a map: id, reviewed, by, needs, say, reply")
       continue
     }
     const retired = typeof lead.retired === "string" && lead.retired.trim() !== ""
     const leadError = retired ? (/** @type {string} */ place, /** @type {string} */ message) => warn(place, `in a retired lead-in: ${message}`) : error
-    for (const key of Object.keys(lead)) if (!leadKeys.has(key)) leadError(spot, `unknown key ${key}`)
+    for (const key of Object.keys(lead)) {
+      if (key === "answers") leadError(spot, "answers is gone: a lead-in carries its own replies now. Write reply, with a variant for each voice that answers in its own way")
+      else if (key === "read") leadError(spot, "read is gone: a reply no longer follows the card's own line, so there is no fingerprint to keep. Leave it out")
+      else if (!leadKeys.has(key)) leadError(spot, `unknown key ${key}`)
+    }
     if (typeof lead.id !== "string" || !leadIdPattern.test(lead.id)) error(spot, "id: lowercase words joined by hyphens, such as what-like")
     else if (seen.has(lead.id)) error(spot, "id used twice on this card")
     seen.add(lead.id)
-    if (typeof lead.reviewed !== "boolean") leadError(`${spot}.reviewed`, "reviewed: true once the checker has read the lead-in against every answer it allows and the host has approved its sample, false until then")
+    if (typeof lead.reviewed !== "boolean") leadError(`${spot}.reviewed`, "reviewed: true once the checker has read every reply against every variant of the lead-in and the host has approved its sample, false until then")
     if (lead.retired !== undefined && !retired) error(`${spot}.retired`, "retired: why it is never played")
     /** @type {Condition[]} */
     const by = []
@@ -483,9 +480,6 @@ function checkAsked(raw, answerer, cardPlace, beats, where, context, error, warn
     if (pinned && !asksFromOutside(by, pinned)) {
       leadError(`${spot}.by`, `nobody asks about their own class: this card's speaker is ${[...(pinned.jobs ?? pinned.families)].join(" or ")}, so by leaves that out (speaker.family: { none: [${[...pinned.families].join(", ")}] }) or names another class`)
     }
-    const answers = lead.answers ?? []
-    if (!Array.isArray(answers) || answers.some(id => typeof id !== "string")) leadError(`${spot}.answers`, "answers: a list of the voices whose variant of the card's line was read as an answer")
-    else for (const id of answers) if (!named.has(id)) leadError(`${spot}.answers`, `${id} names no variant of this card's line`)
     if (!Array.isArray(lead.say) || !lead.say.length) leadError(`${spot}.say`, "say: a list of variants, one picked each time")
     const say = Array.isArray(lead.say) ? lead.say.map((/** @type {unknown} */ variant, /** @type {number} */ order) => checkVariant(variant, ["a", "b"], `${spot}.say[${order}]`, leadError, context)) : []
     for (const variant of say) {
@@ -493,13 +487,22 @@ function checkAsked(raw, answerer, cardPlace, beats, where, context, error, warn
       // {district} fills from where the card's own speaker stands, and the lead-in is said from the asker's cell.
       for (const message of variant) if (message.parts.some(part => "slot" in part && part.slot === "district")) leadError(`${spot}.say`, `"${message.text}" names {district}, which is the answerer's and not the asker's; need a district in the lead-in's needs and write its name`)
     }
+    // The reply is required: there is no falling back to the card's own line, which was written to be said unprompted.
+    if (!Array.isArray(lead.reply) || !lead.reply.length) leadError(`${spot}.reply`, "reply: what the card's speaker answers, as a list of variants like say. A lead-in without a reply is not played")
+    const answer = Array.isArray(lead.reply) ? lead.reply.map((/** @type {unknown} */ variant, /** @type {number} */ order) => checkVariant(variant, ["a", "b"], `${spot}.reply[${order}]`, leadError, context)) : []
+    for (const variant of answer) if (variant.length > leadMessagesMost) leadError(`${spot}.reply`, `a reply is one message or two: "${variant[0].text}" opens a thought of ${variant.length}`)
     /** @type {Beat} */
     const beat = { who: "b", say, emote: undefined, wait: undefined, gate: gateOf(say) }
+    /** @type {Beat} */
+    const reply = { who: "a", say: answer, emote: undefined, wait: answerWait, gate: gateOf(answer) }
+    // The lead-in is said where the asker stands, so its feature words rest on its own needs; the reply where the
+    // card's speaker stands, so on the card's.
     if (!retired) checkFeatureWords([beat], place, raw.elsewhere, context.places, spot, leadError)
-    checkSiegeWords([beat], spot, leadError)
-    leads.push({ id: String(lead.id), reviewed: lead.reviewed === true, retired: retired ? lead.retired : undefined, by, place, answers: new Set(Array.isArray(answers) ? answers.filter(id => typeof id === "string") : []), beat })
+    if (!retired) checkFeatureWords([reply], [...cardPlace], raw.elsewhere, context.places, `${spot}.reply`, leadError)
+    checkSiegeWords([beat, reply], spot, leadError)
+    leads.push({ id: String(lead.id), reviewed: lead.reviewed === true, retired: retired ? lead.retired : undefined, by, place, beat, reply })
   }
-  return { read: typeof given.read === "string" ? given.read : "", leads }
+  return leads
 }
 
 /**

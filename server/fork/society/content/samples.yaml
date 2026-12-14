@@ -158,10 +158,11 @@ cards:
       - { who: a, say: ["You can sit down here if you like. There's plenty of room and nobody minds."] }
       - { who: b, say: ["Thanks, but if I sit down now I don't think I'll get up again today."], wait: 3 }
 
-  # Three cards that can be asked about (the asker lead-in spec, 2026-12-13), so the tests, the harness and the test
-  # world play the two-bot form: another bot says a lead-in, and the card's speaker says its line as the answer. Like
-  # the rest of this file they are unread and play only where playUnreviewed is on. `asked.read` is the line's
-  # fingerprint; the content test prints the value to write when a line changes.
+  # Three cards that can be asked about (the asker lead-in spec, 2026-12-13, draft 4), so the tests, the harness and
+  # the test world play the two-bot form: another bot says a lead-in, and the card's speaker gives one of the replies
+  # written for that lead-in. The card's own line is what the bot says alone. Like the rest of this file they are
+  # unread and play only where playUnreviewed is on. Every reply answers every variant of its lead-in; a wording that
+  # needs a reply of its own is a lead-in of its own (sample.asked.front has two).
   - id: sample.asked.storage
     tier: ambient
     moment: idle
@@ -171,20 +172,31 @@ cards:
     needs:
       place.inTown: true
     asked:
-      read: "r1de65ed6"
-      leads:
-        - id: tidy
-          reviewed: false
-          answers: [blunt]
-          say:
-            - neutral: true
-              say: "Does anyone here actually keep their storage tidy?"
-            - voices: [teasing]
-              say: "Be honest, now. Does anyone here keep their storage tidy, or do we all just say so?"
-        - id: chore
-          reviewed: false
-          say:
-            - "Sorting storage must be the one chore nobody ever admits to skipping."
+      - id: tidy
+        reviewed: false
+        say:
+          - neutral: true
+            say: "Does anyone here actually keep their storage tidy?"
+          - voices: [teasing]
+            say: "Be honest, now. Does anyone here keep their storage tidy, or do we all just say so?"
+        reply:
+          - "Not me. I know roughly which corner the potions are in, and I call that a system."
+          - neutral: true
+            say: "No. Mine is a mess, and I have stopped pretending otherwise."
+          - voices: [blunt]
+            say: "No. Nobody does, and the ones who say they do are lying to you."
+          - voices: [gloomy]
+            say: "I sorted mine once. It was a mess again within the week."
+      - id: chore
+        reviewed: false
+        say:
+          - "Sorting storage must be the one chore nobody ever admits to skipping."
+        reply:
+          - "I'll admit it, then. I skip it every single time, and I sleep fine."
+          - neutral: true
+            say: "I skip it, and I admit it."
+          - voices: [sarcastic]
+            say: "Oh, I never skip it. I just haven't started yet."
     beats:
       - who: a
         say:
@@ -205,17 +217,33 @@ cards:
     needs:
       place.inTown: true
     asked:
-      read: "rf656ed9f"
-      leads:
-        - id: who-first
-          reviewed: false
-          by: { speaker.family: { none: [swordman] } }
-          answers: [blunt, mean]
-          say:
-            - neutral: true
-              say: "Who goes in first when a party hunts, the tank or just whoever's fastest?"
-            - voices: [cutting]
-              say: "Most tanks want the front for the look of it, and give it up at the first boss."
+      - id: who-first
+        reviewed: false
+        by: { speaker.family: { none: [swordman] } }
+        say:
+          - neutral: true
+            say: "Who goes in first when a party hunts, the tank or just whoever's fastest?"
+        reply:
+          - "The tank does, if the party wants to come home again. That would be me."
+          - neutral: true
+            say: "The tank goes in first."
+          - voices: [blunt]
+            say: "I do. Whoever's fastest can be fastest behind me."
+          - voices: [mean]
+            say: "I do, since people like you tend to run in early and then shout for a heal."
+      # The same subject as a jab, which wants a reply with some bite: a lead-in of its own.
+      - id: for-show
+        reviewed: false
+        by: { speaker.family: { none: [swordman] } }
+        say:
+          - voices: [cutting, mean]
+            say: "Most tanks want the front for the look of it, and give it up at the first boss."
+        reply:
+          - "Then you have hunted with the wrong tanks. Stand behind me at the next boss and see how far back I step."
+          - neutral: true
+            say: "I have not given it up yet."
+          - voices: [blunt, mean]
+            say: "Most people who say so have never stood there. You're welcome to try it."
     beats:
       - who: a
         say:
@@ -236,16 +264,18 @@ cards:
     needs:
       place.inTown: true
     asked:
-      read: "r19ae93b5"
-      leads:
-        - id: dull
-          reviewed: false
-          by: { speaker.family: { none: [acolyte] } }
-          needs:
-            place.inTown: true
-          say:
-            - neutral: true
-              say: ["Is healing as dull as it looks from the front?", "All I ever see of it is the green numbers."]
+      - id: dull
+        reviewed: false
+        by: { speaker.family: { none: [acolyte] } }
+        needs:
+          place.inTown: true
+        say:
+          - neutral: true
+            say: ["Is healing as dull as it looks from the front?", "All I ever see of it is the green numbers."]
+        reply:
+          - "It's dull right up until two of you drop at once and I have to pick. Then nobody in the party is less bored than me."
+          - neutral: true
+            say: "No. Most of it is choosing who gets the Heal first."
     beats:
       - who: a
         say:

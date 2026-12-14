@@ -14,7 +14,7 @@ import { features, featuresNamed, placesFrom, placeTags, vocabulary, weatherKind
 import { checkLine, pluralOf } from "./lines.mjs"
 import { checkCards, checkNeeds, moments, tiers } from "./schema.mjs"
 import { holdLimit, longestRun } from "./script.mjs"
-import { voiceWords, voiceWordsSlack } from "./voices.mjs"
+import { exchangeWords, voiceWords, voiceWordsSlack } from "./voices.mjs"
 
 /** At most this share of written variants may open with I, I'm, I'll, I'd or I've: a third did in the first batch. */
 export const iOpeningsMost = 0.2
@@ -161,21 +161,31 @@ export function checkContent(files) {
 const wordsOf = text => text.replace(/\{[^}]*\}/g, "X").split(/\s+/).filter(word => /[A-Za-z0-9]/.test(word)).length
 
 /**
- * Every beat of a card that has words: its own, then the lead-ins another bot may say before its line (asked.mjs),
- * each with where it is, for the warnings below. Retired lead-ins are left out, as retired cards are.
+ * Every beat of a card that has words: its own, then each lead-in another bot may say to its speaker and the replies
+ * to it (asked.mjs), each with where it is, for the warnings below. Retired lead-ins are left out, as retired cards are.
+ * `lead` is set for a lead-in's own words, which are said where the asker stands, and `reply` for a reply to one.
  * @param {Card} card
- * @returns {{ beat: import("./schema.mjs").Beat, where: string, lead?: import("./schema.mjs").Lead }[]}
+ * @returns {{ beat: import("./schema.mjs").Beat, where: string, lead?: import("./schema.mjs").Lead, reply?: boolean }[]}
  */
 function spokenBeats(card) {
   return [
     ...card.beats.map(beat => ({ beat, where: `card ${card.id}` })),
-    ...(card.asked?.leads ?? []).filter(lead => !lead.retired).map(lead => ({ beat: lead.beat, where: `card ${card.id}.asked.${lead.id}`, lead })),
+    ...(card.asked ?? []).filter(lead => !lead.retired).flatMap(lead => [
+      { beat: lead.beat, where: `card ${card.id}.asked.${lead.id}`, lead },
+      { beat: lead.reply, where: `card ${card.id}.asked.${lead.id}.reply`, reply: true },
+    ]),
   ]
 }
 
 /**
  * Counts over the written cards that play, and warnings for what the review of phase 1e asked the check to flag: a
- * variant written for one of the ten newer voices that runs outside its length, and too many variants opening on "I".
+ * variant written for a voice that runs outside its length, and too many variants opening on "I".
+ *
+ * A voice's length depends on where the line is said (voices.mjs). A solo line keeps the ten newer voices'
+ * conversation-turn ranges. A beat of a two-bot exchange gets the wider exchange ranges, for the same ten voices.
+ * A lead-in and a reply get the exchange ranges for every voice that has one, the formal and the short voices of the
+ * first seventeen included; a reply is held only to the longest, since "Good." is a whole answer. Replies are left
+ * out of the share that opens on "I": an answer to "who goes in first?" opens that way by nature.
  * @param {Map<string, Card>} cards
  * @param {Problem[]} warnings
  */
@@ -186,18 +196,25 @@ function styleOf(cards, warnings) {
   const phrases = Object.fromEntries(countedPhrases.map(phrase => [phrase, 0]))
   for (const card of cards.values()) {
     if (card.pool || card.retired || card.file === "samples.yaml") continue
-    for (const { beat, where } of spokenBeats(card)) for (const variant of beat.say) {
+    for (const { beat, where, lead, reply } of spokenBeats(card)) for (const variant of beat.say) {
       const text = variant.map(message => message.text).join(" ")
-      variants++
-      if (/^(I|I'm|I'll|I'd|I've)(?![A-Za-z])/.test(text)) iOpenings++
+      if (!reply) {
+        variants++
+        if (/^(I|I'm|I'll|I'd|I've)(?![A-Za-z])/.test(text)) iOpenings++
+      }
       for (const phrase of countedPhrases) phrases[phrase] += text.split(phrase).length - 1
-      const ranges = (variant.voices ?? []).map(id => voiceWords[id.split(".")[0]])
+      const asked = Boolean(lead || reply)
+      const exchanged = asked || card.moment === "exchange"
+      // An exchange card's beats were only ever held to the ten newer voices' ranges, and stay so: the reviewed
+      // exchanges of the first seventeen voices were written before those had any.
+      const ranges = (variant.voices ?? []).map(id => id.split(".")[0]).map(voice => (!exchanged ? voiceWords[voice] : asked || voiceWords[voice] ? exchangeWords[voice] : undefined))
       if (!ranges.length || ranges.some(range => !range)) continue
-      const least = Math.min(...ranges.map(range => range[0])) - voiceWordsSlack
-      const most = Math.max(...ranges.map(range => range[1])) + voiceWordsSlack
+      const least = reply ? 0 : Math.min(...ranges.map(range => /** @type {readonly [number, number]} */ (range)[0])) - voiceWordsSlack
+      const most = Math.max(...ranges.map(range => /** @type {readonly [number, number]} */ (range)[1])) + voiceWordsSlack
+      const range = reply ? `at most ${most - voiceWordsSlack} in a reply` : `${least + voiceWordsSlack} to ${most - voiceWordsSlack}${exchanged ? " in an exchange" : ""}`
       for (const message of variant) {
         const words = wordsOf(message.text)
-        if (words < least || words > most) warnings.push({ file: card.file, where, message: `"${message.text}" runs ${words} words; ${variant.voices?.join(", ")} talks in ${least + voiceWordsSlack} to ${most - voiceWordsSlack}` })
+        if (words < least || words > most) warnings.push({ file: card.file, where, message: `"${message.text}" runs ${words} words; ${variant.voices?.join(", ")} talks in ${range}` })
       }
     }
   }
@@ -362,7 +379,7 @@ export function nameProblems(content, names) {
     // Each problem is said once for the card's own beats together, and once for each lead-in it is in.
     /** @type {Set<string>} */
     const said = new Set()
-    for (const { beat, where, lead } of spokenBeats(card)) {
+    for (const { beat, where, lead, reply } of spokenBeats(card)) {
       // A lead-in is said where its asker stands: in the towns its own needs name, when it names any.
       const towns = lead?.place.some(condition => condition.fact === "place.town" && condition.op === "any") ? townsOf({ ...card, place: lead.place }, content) : townsOf(card, content)
       for (const variant of beat.say) for (const message of variant) for (const part of message.parts) {
@@ -377,7 +394,7 @@ export function nameProblems(content, names) {
           : undefined
         if (why && !said.has(`${where}: ${why}`)) {
           said.add(`${where}: ${why}`)
-          problems.push({ file: card.file, where, message: `${why}, so the ${lead ? "lead-in is never said" : "line is skipped"}` })
+          problems.push({ file: card.file, where, message: `${why}, so ${reply ? "this reply is never given" : lead ? "the lead-in is never said" : "the line is skipped"}` })
         }
       }
     }

@@ -41,7 +41,7 @@ const textKinds = new Set(["idle", "card", "errand", "answer"])
  * @property {string} [card]  the card's id
  * @property {number} [beat]  which beat of the card, from 0
  * @property {string} [lead]  for a card that was asked about: the id of the lead-in another bot said first. The asker's
- *   line is then beat 0 and the card's own line beat 1, under the card's id
+ *   line is then beat 0 and the speaker's reply beat 1, under the card's id
  * @property {number} [part]  which message of the beat, from 0, when the beat is a thought of several messages
  * @property {string} [voice]  for a card's line: the speaker's voice
  * @property {boolean} [own]  for a card's line: whether it was written for the speaker's voice, not the ordinary one

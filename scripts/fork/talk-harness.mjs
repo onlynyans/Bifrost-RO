@@ -188,7 +188,7 @@ export async function runHarness({ bots = 600, hours = 2, seed = 1, areaSize = 1
     note(/** @type {import("../../server/fork/society/log.mjs").Line} */ line) {
       for (const { listener, id, after } of again) {
         // The answer of a card that was asked about is never excused: the stage checks who is in hearing before it
-        // says the card's line, so whoever heard the card within the window and hears it again here is a repeat.
+        // says the reply, so whoever heard the card within the window and hears it again here is a repeat.
         const answer = line.lead !== undefined && (line.beat ?? 0) >= 1
         const audience = line.moment === "exchange" ? audiences.get(line.username) : undefined
         const late = !answer && (now - listener.since < justArrived || (audience !== undefined && !audience.has(listener.key)))
@@ -200,8 +200,8 @@ export async function runHarness({ bots = 600, hours = 2, seed = 1, areaSize = 1
       if (!card || line.x === undefined || line.y === undefined) return
       // An exchange is cast for the place its first speaker stands in, so its partner's lines are checked there too.
       // A card that was asked about: its lead-in (beat 0) is checked where the asker said it, against the lead-in's
-      // own needs, and its line (beat 1) where the card's speaker stands, against the card's.
-      const lead = line.lead ? card.asked?.leads.find(one => one.id === line.lead) : undefined
+      // own needs, and the reply (beat 1) where the card's speaker stands, against the card's.
+      const lead = line.lead ? card.asked?.find(one => one.id === line.lead) : undefined
       const first = card.moment === "exchange" ? byUsername.get(firstOf.get(line.username) ?? "") : undefined
       const at = first?.at ?? { x: line.x, y: line.y }
       if (line.kind !== "card") {
@@ -222,7 +222,7 @@ export async function runHarness({ bots = 600, hours = 2, seed = 1, areaSize = 1
       stats.longest.messages = Math.max(stats.longest.messages, (line.part ?? 0) + 1)
       const leading = lead !== undefined && line.beat === 0
       const checked = leading ? { ...card, place: lead.place } : card
-      for (const message of (leading ? lead.beat : card.beats[lead ? 0 : line.beat ?? 0])?.say.flat() ?? []) {
+      for (const message of (leading ? lead.beat : lead ? lead.reply : card.beats[line.beat ?? 0])?.say.flat() ?? []) {
         const why = outOfPlace(sheets, checked, literalText(message), line.map, at, siegeAt(siegeWindows, "UTC", line.at).facts)
         if (why) stats.outOfPlace.push(`${card.id} on ${line.map} at ${at.x},${at.y}: ${why}`)
       }
@@ -413,7 +413,7 @@ export async function runHarness({ bots = 600, hours = 2, seed = 1, areaSize = 1
     const moment = { fill: { town: member.map, cast: { a: member.name }, names: madeUpNames, siege: state.siege, features: content.places.towns.get(member.map)?.featureIds, voices: { a: voicesOf(facts) } } }
     const around = byMap.get(listener.map) ?? []
     const search = (/** @type {boolean} */ worst) => ({
-      speaker: member, own: moment.fill.voices.a, speakers: around, playUnreviewed: true, random: askRandom,
+      speaker: member, fill: moment.fill, speakers: around, playUnreviewed: true, random: askRandom,
       unready: (/** @type {Member} */ other) => (free(other) && other.role !== "hunter" && cells(other.at, listener) <= hearing ? undefined : "notReady"),
       factsOf: (/** @type {Member} */ other) => speakerFacts(viewOf(other), wallStart + now),
       placeOf: (/** @type {Member} */ other) => placeFacts(content.places, other.map, other.at, 0, state.world),
@@ -430,7 +430,7 @@ export async function runHarness({ bots = 600, hours = 2, seed = 1, areaSize = 1
     }
   }
   /** The cards that can be asked about, and how many of them one probe of the search takes. */
-  const askable = [...content.cards.values()].filter(card => card.asked && !card.retired)
+  const askable = [...content.cards.values()].filter(card => card.asked?.length && !card.retired)
   const askedProbed = 3
 
   /** @type {Map<string, number>} */
