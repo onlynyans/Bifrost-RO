@@ -21,7 +21,7 @@ Off by default. With it off, the game server is built exactly as before. This wa
   - Prontera 300;
   - Izlude, Alberta, Payon and Louyang 100 each;
   - Amatsu 80 (half Ninjas) and Lighthalzen 80;
-  - Geffen, Lutie, Al De Baran, Gonryun (half Taekwon and Star Gladiators) and Juno (mostly transcendent) 50 each;
+  - Geffen, Lutie, Al De Baran, Gonryun (half the Taekwon family: Taekwon, Star Gladiator and Soul Linker) and Juno (mostly transcendent) 50 each;
   - Comodo and Hugel 30 each;
   - Morroc, Umbala and Niflheim 11 each, and the novice training grounds 48.
   
@@ -62,8 +62,9 @@ Off by default. With it off, the game server is built exactly as before. This wa
 - `rathena/addons/population-engine/pre-re/population_pvp.yml`: the same for the arena profile that has Clowns and Gypsies.
 - `rathena/addons/population-engine/pre-re/population_skill_db.yml`: skill rules fixed for Pre-Renewal skill trees, levels and statuses.
 - `rathena/addons/population-engine/town-layout.json`: Bifrost's town layout: each town's shell count and class mix.
-- `rathena/addons/population-engine/towns.mjs`: makes the town profiles and the spawn file from `town-layout.json`.
-- `rathena/addons/population-engine/pre-re/population_spawn.yml`: the town layout's spawn entries, made by `towns.mjs`. Town counts are fixed, and the preset's own profiles stand in no town.
+- `rathena/addons/population-engine/towns.mjs`: makes the spawn file from `town-layout.json`, giving each preset profile its share of every town.
+- `rathena/addons/population-engine/bifrost-population.patch`: Bifrost's own change to the mod, applied after it. It adds `TownShells`, which gives each of a spawn profile's towns its own shell count.
+- `rathena/addons/population-engine/pre-re/population_spawn.yml`: the town layout's spawn entries, made by `towns.mjs`. Each preset profile gets `TownShells` with its count for every town, and town counts are fixed.
 - `server/fork/test/fork-population-towns.test.mjs`: tests for the town layout and its generated files.
 - `rathena/addons/population-engine/pre-re/population_vendors.yml`: vendor shells moved to Prontera's south avenue (the mod put them on `prt_mk`, which no player can reach), at most 44 of them, and two items under their Pre-Renewal names.
 - `server/fork/test/fork-population.test.mjs`: the add-on's tests.

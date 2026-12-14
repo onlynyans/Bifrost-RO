@@ -87,7 +87,14 @@ population_override=conf/population_engine/spawn_override.yml
 population_fixed=0
 population_scaled='Towns|Fields|Dungeons'
 if [ -f "$population_override" ]; then
-    population_fixed="$(awk '$1 ~ /^(Towns|Fields|Dungeons)Population:$/ { sum += $2 } END { print sum + 0 }' "$population_override")"
+    # Its counts are TownsPopulation lines and the town: count lines under each TownShells.
+    population_fixed="$(awk '
+        /^  - / || /^    [A-Za-z]/ { shells = 0 }
+        /^    TownShells:/ { shells = 1; next }
+        shells && /^      [^ ]+: *[0-9]+/ { sum += $2; next }
+        $1 ~ /^(Towns|Fields|Dungeons)Population:$/ { sum += $2 }
+        END { print sum + 0 }
+    ' "$population_override")"
     population_scaled='Fields|Dungeons'
 fi
 population_budget=$((population_max - population_vendors - population_fixed))

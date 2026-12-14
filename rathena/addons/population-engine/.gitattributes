@@ -1,2 +1,3 @@
 population-engine.patch -text
+bifrost-population.patch -text
 *.sh text eol=lf

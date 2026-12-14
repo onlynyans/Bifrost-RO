@@ -1,24 +1,209 @@
 {
-  "about": "Bifrost fork: how many Population Engine shells stand in each town, and which classes (the host's request, 2026-12-14). towns.mjs turns this into pre-re/population_spawn.yml and the town profiles at the end of pre-re/population_engine.yml; run it after changing this file. Each town's mix names preset profiles and shares; 'general' is the preset's own mix for towns. Towns not listed get no shells; fields and dungeons are unchanged and scale with the shell count.",
+  "about": "Bifrost fork: how many Population Engine shells stand in each town, and which classes (the host's request, 2026-12-14). towns.mjs turns this into pre-re/population_spawn.yml; run it after changing this file. Each town's mix names preset profiles and shares; 'general' is the preset's own mix for towns. A profile's classes come together: the mod keeps one profile per class, so pve_taekwon is Taekwon, Star Gladiator and Soul Linker alike. Towns not listed get no shells; fields and dungeons are unchanged and scale with the shell count.",
   "general": "the preset's town shares: every profile that has towns, in the proportions its TownsPopulation gives them, without the novice profiles",
   "towns": [
-    { "map": "prontera", "name": "Prontera", "shells": 300, "mix": [{ "profile": "general", "share": 1 }] },
-    { "map": "izlude", "name": "Izlude", "shells": 100, "mix": [{ "profile": "general", "share": 1 }] },
-    { "map": "alberta", "name": "Alberta", "shells": 100, "mix": [{ "profile": "general", "share": 1 }] },
-    { "map": "payon", "name": "Payon", "shells": 100, "mix": [{ "profile": "general", "share": 1 }] },
-    { "map": "louyang", "name": "Louyang", "shells": 100, "mix": [{ "profile": "general", "share": 1 }] },
-    { "map": "amatsu", "name": "Amatsu", "shells": 80, "mix": [{ "profile": "pve_ninja", "share": 0.5 }, { "profile": "general", "share": 0.5 }] },
-    { "map": "lighthalzen", "name": "Lighthalzen", "shells": 80, "mix": [{ "profile": "general", "share": 1 }] },
-    { "map": "geffen", "name": "Geffen", "shells": 50, "mix": [{ "profile": "general", "share": 1 }] },
-    { "map": "xmas", "name": "Lutie", "shells": 50, "mix": [{ "profile": "general", "share": 1 }] },
-    { "map": "aldebaran", "name": "Al De Baran", "shells": 50, "mix": [{ "profile": "general", "share": 1 }] },
-    { "map": "gonryun", "name": "Gonryun", "shells": 50, "mix": [{ "profile": "pve_taekwon", "jobs": ["Taekwon", "StarGladiator"], "share": 0.5 }, { "profile": "general", "share": 0.5 }] },
-    { "map": "yuno", "name": "Juno", "shells": 50, "mix": [{ "profile": "pve_transcended", "share": 0.7 }, { "profile": "general", "share": 0.3 }] },
-    { "map": "comodo", "name": "Comodo", "shells": 30, "mix": [{ "profile": "general", "share": 1 }] },
-    { "map": "hugel", "name": "Hugel", "shells": 30, "mix": [{ "profile": "general", "share": 1 }] },
-    { "map": "morocc", "name": "Morroc", "shells": 11, "mix": [{ "profile": "general", "share": 1 }] },
-    { "map": "umbala", "name": "Umbala", "shells": 11, "mix": [{ "profile": "general", "share": 1 }] },
-    { "map": "niflheim", "name": "Niflheim", "shells": 11, "mix": [{ "profile": "general", "share": 1 }] }
+    {
+      "map": "prontera",
+      "name": "Prontera",
+      "shells": 300,
+      "mix": [
+        {
+          "profile": "general",
+          "share": 1
+        }
+      ]
+    },
+    {
+      "map": "izlude",
+      "name": "Izlude",
+      "shells": 100,
+      "mix": [
+        {
+          "profile": "general",
+          "share": 1
+        }
+      ]
+    },
+    {
+      "map": "alberta",
+      "name": "Alberta",
+      "shells": 100,
+      "mix": [
+        {
+          "profile": "general",
+          "share": 1
+        }
+      ]
+    },
+    {
+      "map": "payon",
+      "name": "Payon",
+      "shells": 100,
+      "mix": [
+        {
+          "profile": "general",
+          "share": 1
+        }
+      ]
+    },
+    {
+      "map": "louyang",
+      "name": "Louyang",
+      "shells": 100,
+      "mix": [
+        {
+          "profile": "general",
+          "share": 1
+        }
+      ]
+    },
+    {
+      "map": "amatsu",
+      "name": "Amatsu",
+      "shells": 80,
+      "mix": [
+        {
+          "profile": "pve_ninja",
+          "share": 0.5
+        },
+        {
+          "profile": "general",
+          "share": 0.5
+        }
+      ]
+    },
+    {
+      "map": "lighthalzen",
+      "name": "Lighthalzen",
+      "shells": 80,
+      "mix": [
+        {
+          "profile": "general",
+          "share": 1
+        }
+      ]
+    },
+    {
+      "map": "geffen",
+      "name": "Geffen",
+      "shells": 50,
+      "mix": [
+        {
+          "profile": "general",
+          "share": 1
+        }
+      ]
+    },
+    {
+      "map": "xmas",
+      "name": "Lutie",
+      "shells": 50,
+      "mix": [
+        {
+          "profile": "general",
+          "share": 1
+        }
+      ]
+    },
+    {
+      "map": "aldebaran",
+      "name": "Al De Baran",
+      "shells": 50,
+      "mix": [
+        {
+          "profile": "general",
+          "share": 1
+        }
+      ]
+    },
+    {
+      "map": "gonryun",
+      "name": "Gonryun",
+      "shells": 50,
+      "mix": [
+        {
+          "profile": "pve_taekwon",
+          "share": 0.5
+        },
+        {
+          "profile": "general",
+          "share": 0.5
+        }
+      ]
+    },
+    {
+      "map": "yuno",
+      "name": "Juno",
+      "shells": 50,
+      "mix": [
+        {
+          "profile": "pve_transcended",
+          "share": 0.7
+        },
+        {
+          "profile": "general",
+          "share": 0.3
+        }
+      ]
+    },
+    {
+      "map": "comodo",
+      "name": "Comodo",
+      "shells": 30,
+      "mix": [
+        {
+          "profile": "general",
+          "share": 1
+        }
+      ]
+    },
+    {
+      "map": "hugel",
+      "name": "Hugel",
+      "shells": 30,
+      "mix": [
+        {
+          "profile": "general",
+          "share": 1
+        }
+      ]
+    },
+    {
+      "map": "morocc",
+      "name": "Morroc",
+      "shells": 11,
+      "mix": [
+        {
+          "profile": "general",
+          "share": 1
+        }
+      ]
+    },
+    {
+      "map": "umbala",
+      "name": "Umbala",
+      "shells": 11,
+      "mix": [
+        {
+          "profile": "general",
+          "share": 1
+        }
+      ]
+    },
+    {
+      "map": "niflheim",
+      "name": "Niflheim",
+      "shells": 11,
+      "mix": [
+        {
+          "profile": "general",
+          "share": 1
+        }
+      ]
+    }
   ],
-  "noviceGrounds": { "profile": "novice_default", "shells": 48 }
+  "noviceGrounds": {
+    "profile": "novice_default",
+    "shells": 48
+  }
 }

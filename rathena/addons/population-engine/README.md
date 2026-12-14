@@ -49,13 +49,16 @@ Bifrost's bots tell each other from humans by name. Shells have account ids from
 
 ## The town layout
 
-`town-layout.json` says how many shells stand in each town and which classes they are. The mod spreads one spawn profile's town shells evenly over all its towns, so one profile can't give two towns different numbers. `towns.mjs` therefore gives every town profiles of its own: copies of the preset's profiles, named `bifrost_<map>_<profile>`, with their classes, gear, stats, levels and scripts unchanged. A town's "general" mix follows the preset's own proportions for towns.
+`town-layout.json` says how many shells stand in each town and which classes they are.
 
-`towns.mjs` writes two files:
-- `pre-re/population_spawn.yml`, whole;
-- the town profiles, between two marker lines at the end of `pre-re/population_engine.yml`.
+The mod keeps one profile per class: its profile database is keyed by job, and the last profile to name a job owns it. So a town can't get its own copies of the preset's profiles. Copies take the classes away from each other, and most spawn entries then find no classes and stay empty; Bifrost tried it. Instead, Bifrost's patch to the mod, `bifrost-population.patch`, adds `TownShells` to a spawn entry. It's a map of town to shell count, so one profile can put 66 first-job shells in Prontera and 6 in Comodo.
 
-At start, `start.sh` takes the layout's shells from the shell count first, so town counts are fixed. Only fields and dungeons scale into what is left.
+`towns.mjs` gives every preset profile its share of each town:
+- A town's "general" mix follows the preset's own proportions for towns.
+- A town's named profiles add their share on top, for example Amatsu's Ninjas.
+- A profile's classes come together. For example, the Taekwon profile is Taekwon, Star Gladiator and Soul Linker alike.
+
+`towns.mjs` writes `pre-re/population_spawn.yml`. At start, `start.sh` takes those shells from the shell count first, so town counts are fixed. Only fields and dungeons scale into what is left.
 
 To change the layout, edit `town-layout.json`, then run on an rAthena tree at `RATHENA_REF` with the patch applied:
 
@@ -64,7 +67,7 @@ node rathena/addons/population-engine/towns.mjs <rathena-tree>
 node rathena/addons/population-engine/check.mjs <rathena-tree>
 ```
 
-The change reaches the game server on the next rebuild. `server/fork/test/fork-population-towns.test.mjs` fails if the generated files no longer match `town-layout.json`.
+The change reaches the game server on the next rebuild. `server/fork/test/fork-population-towns.test.mjs` fails if the generated file no longer matches `town-layout.json`. If `population-engine.patch` is ever re-cut, check that `bifrost-population.patch` still applies after it.
 
 ## Checking the data
 

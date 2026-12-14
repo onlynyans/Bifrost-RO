@@ -1,0 +1,94 @@
+Bifrost fork: Bifrost's own change to the Population Engine mod, applied after population-engine.patch (install.sh).
+TownShells: a spawn entry may give each town its own shell count ({ map: count }), replacing Towns and TownsPopulation.
+The mod keeps one profile per class, so a profile cannot be copied per town; this is how towns get different numbers
+of its classes (towns.mjs, town-layout.json). Re-make it against the mod's files if population-engine.patch is re-cut.
+
+diff --git a/src/map/population_engine.cpp b/src/map/population_engine.cpp
+index bb43188..4c3224a 100644
+--- a/src/map/population_engine.cpp
++++ b/src/map/population_engine.cpp
+@@ -1199,7 +1199,7 @@ TIMER_FUNC(population_engine_autosummon_timer)
+ 		// is passed to autosummon_fill_map so the per-job dedupe gate (which would
+ 		// allow only one shell of a given job per map) does not throttle the
+ 		// per-shell loop here.
+-		auto fill_category = [&](const std::vector<std::string>& maps, int32_t population, int32_t max_per_map, uint8_t category) -> bool {
++		auto fill_category = [&](const std::vector<std::string>& maps, int32_t population, int32_t max_per_map, uint8_t category, const std::vector<int32_t>* counts = nullptr) -> bool {
+ 			if (population <= 0 || maps.empty())
+ 				return false;
+ 			const size_t pop   = static_cast<size_t>(population);
+@@ -1209,6 +1209,9 @@ TIMER_FUNC(population_engine_autosummon_timer)
+ 			for (size_t i = 0; i < count; ++i) {
+ 				if (pbudget != nullptr && *pbudget == 0) return true;
+ 				size_t target = base + (i < extra ? 1u : 0u);
++				// Bifrost: a town's own count from TownShells, when the profile gives one for every town.
++				if (counts != nullptr && counts->size() == count)
++					target = static_cast<size_t>(std::max(0, (*counts)[i]));
+ 				if (max_per_map > 0 && target > static_cast<size_t>(max_per_map))
+ 					target = static_cast<size_t>(max_per_map);
+ 				if (target == 0) continue;
+@@ -1231,7 +1234,7 @@ TIMER_FUNC(population_engine_autosummon_timer)
+ 			return false;
+ 		};
+ 
+-		if (fill_category(se.towns,    se.towns_population,    se.towns_max_per_map,    1)) return 0;
++		if (fill_category(se.towns,    se.towns_population,    se.towns_max_per_map,    1, &se.towns_counts)) return 0;
+ 		if (fill_category(se.fields,   se.fields_population,   se.fields_max_per_map,   2)) return 0;
+ 		if (fill_category(se.dungeons, se.dungeons_population, se.dungeons_max_per_map, 3)) return 0;
+ 	}
+diff --git a/src/map/population_engine/population_config.cpp b/src/map/population_engine/population_config.cpp
+index bf2fc1e..73d33e7 100644
+--- a/src/map/population_engine/population_config.cpp
++++ b/src/map/population_engine/population_config.cpp
+@@ -2172,11 +2172,37 @@ uint64 PopulationSpawnDatabase::parseBodyNode(const ryml::NodeRef& node)
+ 		}
+ 	};
+ 
+-	if (this->nodeExists(node, "Towns"))
++	if (this->nodeExists(node, "Towns")) {
+ 		parse_map_list("Towns", entry->towns);
+-	else if (!exists)
++		entry->towns_counts.clear();
++	} else if (!exists)
+ 		entry->towns.clear();
+ 
++	// Bifrost: TownShells { map: count, ... } names the towns and gives each its own count, so one profile can put
++	// 300 shells in one town and 30 in another. It replaces Towns and TownsPopulation (their sum). The mod keeps one
++	// profile per job, so a profile cannot be copied per town; this is how towns get different numbers of its jobs.
++	if (this->nodeExists(node, "TownShells")) {
++		const ryml::NodeRef& shells = node[c4::to_csubstr("TownShells")];
++		if (!shells.is_map()) {
++			this->invalidWarning(shells, "TownShells must be a map of town name to shell count.\n");
++		} else {
++			entry->towns.clear();
++			entry->towns_counts.clear();
++			int32_t sum = 0;
++			for (const ryml::NodeRef& town : shells.children()) {
++				int32_t count = 0;
++				if (!town.has_key() || !town.has_val() || !c4::atoi(town.val(), &count) || count < 0) {
++					this->invalidWarning(town, "TownShells: each town needs a whole number of shells, 0 or more.\n");
++					continue;
++				}
++				entry->towns.emplace_back(town.key().data(), town.key().size());
++				entry->towns_counts.push_back(count);
++				sum += count;
++			}
++			entry->towns_population = sum;
++		}
++	}
++
+ 	if (this->nodeExists(node, "TownsPopulation")) {
+ 		int32_t v = 0;
+ 		if (this->asInt32(node, "TownsPopulation", v))
+diff --git a/src/map/population_engine/population_config.hpp b/src/map/population_engine/population_config.hpp
+index 46b6760..83eeda8 100644
+--- a/src/map/population_engine/population_config.hpp
++++ b/src/map/population_engine/population_config.hpp
+@@ -291,6 +291,8 @@ struct PopulationSpawnEntry {
+ 	std::vector<Post> posts; ///< Permanent hangout locations, independent of the daily cycle
+ 	std::string profile_name;
+ 	std::vector<std::string> towns;
++	/// Bifrost: exact shells per town, parallel to `towns`, from TownShells (empty = TownsPopulation spread evenly).
++	std::vector<int32_t> towns_counts;
+ 	int32_t towns_population = 0;
+ 	int32_t towns_max_per_map = 0; ///< Hard cap per individual town map (0 = no cap).
+ 	std::vector<std::string> fields;

@@ -204,6 +204,11 @@ export function check(tree, { overrides = path.join(here, "pre-re") } = {}) {
   for (const file of files.spawn) {
     for (const entry of readYaml(file)) {
       for (const key of ["Towns", "Fields", "Dungeons"]) for (const map of entry[key] ?? []) if (!mapIndex.has(map)) say("error", `spawn ${entry.Profile}`, `${key} ${map}: not in map_index`)
+      // Bifrost's TownShells (bifrost-population.patch): its keys are towns.
+      for (const [map, count] of Object.entries(entry.TownShells ?? {})) {
+        if (!mapIndex.has(map)) say("error", `spawn ${entry.Profile}`, `TownShells ${map}: not in map_index`)
+        if (!Number.isInteger(count) || count < 0) say("error", `spawn ${entry.Profile}`, `TownShells ${map}: ${count} is not a whole number of shells`)
+      }
     }
   }
   return problems

@@ -24,6 +24,9 @@ esac
 
 # Windows checkouts can give these files CRLF line endings; the Dockerfile strips them from its own patches too.
 sed 's/\r$//' "$here/population-engine.patch" | git apply -
+# Bifrost's own changes to the mod, on top of it: TownShells, which gives each of a spawn profile's towns its own count
+# (bifrost-population.patch says why).
+sed 's/\r$//' "$here/bifrost-population.patch" | git apply -
 
 if [ "$ruleset" = pre-re ]; then
     for file in population_engine.yml population_spawn.yml population_pvp.yml; do
