@@ -28,7 +28,7 @@ cards:
     # Knockback 1, SplashArea 1). The card already keeps the cold and unkind voices out of its own cast.
     asked:
       - id: into-the-party
-        reviewed: false
+        reviewed: true
         by: { speaker.family: { none: [swordman] } }
         say:
           - neutral: true
@@ -58,7 +58,7 @@ cards:
           - voices: [teasing]
             say: "Only at people who annoy me. Be nice, and you'll never have to duck."
       - id: just-swinging
-        reviewed: false
+        reviewed: true
         by:
           speaker.family: { none: [swordman] }
           speaker.voice: { any: [plain, teasing, vain, mean, sarcastic, cutting, arrogant] }
@@ -125,7 +125,7 @@ cards:
     # Square, North Castle Avenue or the castle courtyard wonders aloud, and a Knight picks it up.
     asked:
       - id: wonder
-        reviewed: false
+        reviewed: true
         by: { speaker.family: { none: [swordman] } }
         needs:
           place.town: { any: [prontera] }
@@ -165,7 +165,7 @@ cards:
           - voices: [grand]
             say: "Hard, and worth every hour! Every examiner in the Chivalry stood between me and that title, and I would face them all again tomorrow!"
       - id: whats-in-it
-        reviewed: false
+        reviewed: true
         by: { speaker.family: { none: [swordman] } }
         say:
           - neutral: true
@@ -238,7 +238,7 @@ cards:
     # CR_DEVOTION Range; builds.mjs:491; battle.cpp:7442-7470).
     asked:
       - id: just-standing
-        reviewed: false
+        reviewed: true
         by:
           speaker.family: { none: [swordman] }
           speaker.voice: { any: [plain, blunt, vain, teasing, easy, mean, sarcastic, cutting, arrogant] }
@@ -283,7 +283,7 @@ cards:
           - voices: [teasing]
             say: "Shh, you've found out my secret. Don't tell the party."
       - id: how-far
-        reviewed: false
+        reviewed: true
         by: { speaker.family: { none: [swordman] } }
         say:
           - neutral: true
@@ -347,7 +347,7 @@ cards:
       a: { speaker.family: { any: [swordman] } }
     asked:
       - id: who-goes-first
-        reviewed: false
+        reviewed: true
         by: { speaker.family: { none: [swordman] } }
         say:
           - neutral: true
@@ -389,7 +389,7 @@ cards:
           - voices: [grand]
             say: "Me, and proudly! I take the first blow in any room, so that it never has to be yours!"
       - id: until-a-boss
-        reviewed: false
+        reviewed: true
         by:
           speaker.family: { none: [swordman] }
           speaker.voice: { any: [plain, blunt, vain, teasing, mean, cutting] }
@@ -466,7 +466,7 @@ cards:
     # two-handed sword. The shield jab is kept from Hunters, Snipers and Assassins, who carry two-handed weapons too.
     asked:
       - id: whole-fight
-        reviewed: false
+        reviewed: true
         by: { speaker.family: { none: [swordman] } }
         say:
           - neutral: true
@@ -496,7 +496,7 @@ cards:
           - voices: [verdict]
             say: "...Five minutes. Few of my fights last that long."
       - id: no-shield
-        reviewed: false
+        reviewed: true
         by:
           speaker.family: { none: [swordman] }
           speaker.job: { none: [Hunter, Sniper, Assassin, Assassin Cross] }
@@ -564,7 +564,7 @@ cards:
     # skill.cpp:9764), and it is Holy, so the undead take the worst of it (combat.md, Elements).
     asked:
       - id: does-it-hurt
-        reviewed: false
+        reviewed: true
         by: { speaker.family: { none: [swordman] } }
         say:
           - neutral: true
@@ -606,7 +606,7 @@ cards:
           - voices: [sarcastic]
             say: "Tickles, mostly. A fifth of my HP every cast, if you want the real number."
       - id: on-purpose
-        reviewed: false
+        reviewed: true
         by:
           speaker.family: { none: [swordman] }
           speaker.voice: { any: [plain, blunt, proud, vain, teasing, precise, mean, cutting, arrogant] }
@@ -700,7 +700,7 @@ cards:
     # frozen monster takes no more of it; bosses never freeze (rA pre-re skill_db WZ_STORMGUST; lives.yaml S-16).
     asked:
       - id: any-trick
-        reviewed: false
+        reviewed: true
         by: { speaker.family: { none: [mage] } }
         say:
           - neutral: true
@@ -772,7 +772,7 @@ cards:
     # wrong mix means doing it again (rA pre-re/jobs/1-1/mage.txt:109-180; classes.md, Mage).
     asked:
       - id: whats-in-it
-        reviewed: false
+        reviewed: true
         by: { speaker.family: { none: [mage] } }
         say:
           - neutral: true
@@ -806,7 +806,7 @@ cards:
           - voices: [precise]
             say: "It's one solution, mixed to a recipe. There are four, the examiner names one, and the book on the shelf gives the measures for each."
       - id: only-a-book
-        reviewed: false
+        reviewed: true
         by:
           speaker.family: { none: [mage] }
           speaker.voice: { any: [plain, blunt, vain, teasing, hearty, mean, sarcastic] }
@@ -879,7 +879,7 @@ cards:
     # hit does not break the cast (builds.mjs:746, :832).
     asked:
       - id: wizard-sneer
-        reviewed: false
+        reviewed: true
         by:
           speaker.job: { any: [Wizard, High Wizard] }
           speaker.voice: { any: [plain, blunt, proud, vain, teasing, arrogant, mean] }
@@ -914,7 +914,7 @@ cards:
           - voices: [indifferent]
             say: "Then do without it. I use it either way."
       - id: really-walk
-        reviewed: false
+        reviewed: true
         by: { speaker.family: { none: [mage] } }
         say:
           - neutral: true
@@ -991,7 +991,7 @@ cards:
       a: { speaker.job: { any: [Wizard, High Wizard] } }
     asked:
       - id: so-far-back
-        reviewed: false
+        reviewed: true
         by:
           speaker.family: { none: [mage] }
           speaker.voice: { any: [plain, blunt, vain, teasing, hearty, mean, sarcastic, cutting] }
@@ -1325,7 +1325,7 @@ cards:
     # (Duration1 600000); a Champion's Zen calls all five at once (builds.mjs:527). Asura Strike spends all five.
     asked:
       - id: how-many
-        reviewed: false
+        reviewed: true
         by: { speaker.family: { none: [acolyte] } }
         say:
           - neutral: true
@@ -1383,7 +1383,7 @@ cards:
     # SpiritSphereCost 5; the card's own lines).
     asked:
       - id: if-it-lives
-        reviewed: false
+        reviewed: true
         by: { speaker.family: { none: [acolyte] } }
         say:
           - neutral: true
@@ -1419,7 +1419,7 @@ cards:
           - voices: [polite-contempt]
             say: "Then I am rather short of SP, and the party discovers how much it was relying on me."
       - id: all-or-nothing
-        reviewed: false
+        reviewed: true
         by:
           speaker.family: { none: [acolyte] }
           speaker.voice: { any: [plain, blunt, teasing, mean, sarcastic, cutting, arrogant] }
@@ -1476,7 +1476,7 @@ cards:
     # Priest's build heals a whole party (Heal, Sanctuary).
     asked:
       - id: easy-job
-        reviewed: false
+        reviewed: true
         by:
           speaker.family: { none: [acolyte] }
           speaker.voice: { any: [plain, blunt, vain, teasing, hearty, mean, sarcastic, arrogant, cutting] }
@@ -1567,7 +1567,7 @@ cards:
     # BS_ADRENALINE, Weapon 1hAxe, 2hAxe, Mace).
     asked:
       - id: no-axes
-        reviewed: false
+        reviewed: true
         by: { speaker.family: { none: [merchant] } }
         say:
           - neutral: true
@@ -1634,7 +1634,7 @@ cards:
     # beats the loot, so no reply claims it always pays.
     asked:
       - id: throwing-zeny
-        reviewed: false
+        reviewed: true
         by:
           speaker.family: { none: [merchant] }
           speaker.voice: { any: [plain, blunt, teasing, easy, mean, sarcastic, cutting, arrogant] }
@@ -1746,7 +1746,7 @@ cards:
     # bosses resist stun completely (status.yml Stun BossResist; combat.md, boss protocol). The card's own lines say so.
     asked:
       - id: on-bosses
-        reviewed: false
+        reviewed: true
         by: { speaker.family: { none: [merchant] } }
         say:
           - neutral: true
@@ -1812,7 +1812,7 @@ cards:
     # Vanilmirth Scell), and a hungry one grows less loyal. The card's own direct line says it eats one food only.
     asked:
       - id: what-eat
-        reviewed: false
+        reviewed: true
         by: { speaker.family: { none: [merchant] } }
         say:
           - neutral: true
@@ -1884,7 +1884,7 @@ cards:
     # ItemCost Medicine_Bowl; the card's own gloomy line).
     asked:
       - id: go-wrong
-        reviewed: false
+        reviewed: true
         by: { speaker.family: { none: [merchant] } }
         say:
           - neutral: true
@@ -1952,7 +1952,7 @@ cards:
     # chance (rA status.cpp:6146-6148). The bots' Assassins carry one (Jur, Chakram: katars in rA item_db_equip).
     asked:
       - id: own-hands
-        reviewed: false
+        reviewed: true
         by: { speaker.family: { none: [thief] } }
         say:
           - neutral: true
@@ -1986,7 +1986,7 @@ cards:
           - voices: [sarcastic]
             say: "Every single time. Can't you tell from how cheerful I am?"
       - id: clumsy
-        reviewed: false
+        reviewed: true
         by:
           speaker.family: { none: [thief] }
           speaker.voice: { any: [plain, blunt, proud, vain, mean, cutting, arrogant] }
@@ -2082,7 +2082,7 @@ cards:
     # an Assassin Cross's skill; a Poison Bottle kills anyone but an Assassin Cross who drinks it (the card's own lines).
     asked:
       - id: what-it-needs
-        reviewed: false
+        reviewed: true
         by: { speaker.family: { none: [thief] } }
         say:
           - neutral: true
@@ -2215,7 +2215,7 @@ cards:
     # classes.md, Thief). Nothing in it is stolen from a person.
     asked:
       - id: mind-my-bag
-        reviewed: false
+        reviewed: true
         by:
           speaker.family: { none: [thief] }
           speaker.voice: { any: [plain, blunt, vain, teasing, hearty, mean, sarcastic] }
@@ -2254,7 +2254,7 @@ cards:
           - voices: [mercenary]
             say: "The test was mushrooms. If you want your bag watched, though, I'll do that for a price."
       - id: what-test
-        reviewed: false
+        reviewed: true
         by: { speaker.family: { none: [thief] } }
         say:
           - neutral: true

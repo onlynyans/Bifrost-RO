@@ -24,7 +24,7 @@ cards:
     # 1560-1744).
     asked:
       - id: made-up
-        reviewed: false
+        reviewed: true
         by: { speaker.family: { none: [swordman] } }
         say:
           - neutral: true
@@ -93,7 +93,7 @@ cards:
     # classes.md, Swordman).
     asked:
       - id: only-a-walk
-        reviewed: false
+        reviewed: true
         by:
           speaker.family: { none: [swordman] }
           speaker.voice: { any: [plain, blunt, vain, teasing, easy, hearty, mean, sarcastic, arrogant] }
@@ -160,7 +160,7 @@ cards:
     # Prontera, the guild staff in Geffen or a dyer's student in Morroc (rA pre-re/jobs/1-1/merchant.txt; classes.md).
     asked:
       - id: pay-to-take
-        reviewed: false
+        reviewed: true
         by: { speaker.family: { none: [merchant] } }
         say:
           - neutral: true
@@ -227,7 +227,7 @@ cards:
     # Illusion Flower brought to Darwin skips the puzzles and Juno (rA jobs/2-2/alchemist.txt:995-1011; classes.md).
     asked:
       - id: all-studying
-        reviewed: false
+        reviewed: true
         by: { speaker.family: { none: [merchant] } }
         say:
           - neutral: true
@@ -324,7 +324,7 @@ cards:
     # mushrooms, an invisible maze of undead, and an oath (rA jobs/2-2/monk.txt:326,768,1778; classes.md, Monk).
     asked:
       - id: besides-fighting
-        reviewed: false
+        reviewed: true
         by: { speaker.family: { none: [acolyte] } }
         say:
           - neutral: true
@@ -426,7 +426,7 @@ cards:
     # comes from neither family.
     asked:
       - id: whats-it-for
-        reviewed: false
+        reviewed: true
         by: { speaker.family: { none: [mage, acolyte] } }
         say:
           - neutral: true
@@ -518,7 +518,7 @@ cards:
     # (builds.mjs:743, :829), so no line gives them a staff.
     asked:
       - id: guild-trusts-wizards
-        reviewed: false
+        reviewed: true
         by:
           speaker.job: { any: [Wizard, High Wizard] }
           speaker.voice: { any: [plain, blunt, proud, vain, teasing, mean, sarcastic, arrogant, cutting] }
@@ -584,7 +584,7 @@ cards:
     # Heal damages Undead-element monsters (combat.md, Elements; battle.cpp:7778-7783).
     asked:
       - id: really-hurts
-        reviewed: false
+        reviewed: true
         by: { speaker.family: { none: [acolyte] } }
         say:
           - neutral: true
@@ -707,7 +707,7 @@ cards:
     # combat.md, HP, SP and weight). Any bot may ask and answer.
     asked:
       - id: as-long-as-i-walk
-        reviewed: false
+        reviewed: true
         say:
           - neutral: true
             say: "Does it really matter how much you carry, as long as you can still walk?"
@@ -780,7 +780,7 @@ cards:
     # good manners (combat.md, MVPs; IWC MVP and Boss_Protocol), likely.
     asked:
       - id: rude-to-join
-        reviewed: false
+        reviewed: true
         say:
           - neutral: true
             say: "If someone's already fighting an MVP, is it rude to join in?"
@@ -911,7 +911,7 @@ cards:
     # status.yml EndOnStart); Assumptio is a High Priest's skill.
     asked:
       - id: both-at-once
-        reviewed: false
+        reviewed: true
         by: { speaker.family: { none: [acolyte] } }
         say:
           - neutral: true
@@ -1033,7 +1033,7 @@ cards:
     # they take every hit (lives.yaml S-16; combat.md, Elements). It also pushes monsters back (rA skill_db Knockback 2).
     asked:
       - id: no-freeze
-        reviewed: false
+        reviewed: true
         by: { speaker.family: { none: [mage] } }
         say:
           - neutral: true
@@ -1172,7 +1172,7 @@ cards:
     # Porings pick up items left on the ground (rA mob_db Poring, a looter; lives.yaml S-95).
     asked:
       - id: bounce-over
-        reviewed: false
+        reviewed: true
         say:
           - neutral: true
             say: "Why do Porings always bounce over when someone drops something?"
@@ -1232,7 +1232,7 @@ cards:
     # number says "at the usual rates".
     asked:
       - id: luck-help
-        reviewed: false
+        reviewed: true
         say:
           - neutral: true
             say: "Does luck actually make cards drop more often?"
