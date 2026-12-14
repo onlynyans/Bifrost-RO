@@ -54,6 +54,7 @@ import { listenerKey } from "./pace.mjs"
  * @property {boolean} free  may be cast: not busy, and sitting or standing still (spec 01, "The director")
  * @property {boolean} sitting
  * @property {boolean} [walking]  on its way somewhere: why a bot that isn't busy isn't free, for the director's counts
+ * @property {string} [kind]  what it is doing in this town (`kindOf`), for the director's counts and the census
  * @property {boolean} settled  in its town routine on its home map, the one place the short hold reaches
  * @typedef {{ speakers: Stand[], players: Map<string, Player> }} Scene  one map: its bots and the players they see
  *
@@ -200,6 +201,33 @@ export function createObserver({ bots, humanMaps, names, castOf }) {
    * @param {any} bot
    */
   const settled = bot => routineRole(bot.plan.role, bot.map) !== "hunter" && (!bot.plan.home?.map || bot.plan.home.map === bot.map)
+
+  /**
+   * What a bot is doing in the town it stands in, for counting (census.mjs) and for the director's reasons a bot
+   * wasn't cast; it decides nothing. In the order his main loop and `#soloTick` decide (server/bots.mjs): a party,
+   * a hired companion, a stall, an errand, something that stops it (dead, an NPC dialog, a guild's order), then where
+   * it is going. `travelling`: away from home and walking back, or setting off on a trip. `visitor`: on a trip whose
+   * place is this town (a wanderer's city tour), so it runs the town routine here. `resting`: away from home and
+   * sitting out a rest (its life goal), a hunter between hunts among them. `idleHunter`: away from home with no way
+   * back for now, or a hunter with no field, so the hunting loop runs with nothing to hunt. `routine`: at home.
+   * @param {any} bot
+   * @param {number} now
+   */
+  const kindOf = (bot, now) => {
+    if (bot.party) return "party"
+    if (bot.companion) return "companion"
+    if (bot.marketOpen) return "vendor"
+    if (bot.errand) return "errand"
+    if (bot.dead || bot.busyDialog || bot.guildOrder) return "busy"
+    const visiting = bot.worldExplore?.zone?.map === bot.map
+    const away = Boolean(bot.plan.home?.map && bot.plan.home.map !== bot.map)
+    const walking = now < (bot.walkEnd ?? 0)
+    if ((bot.worldExplore && !visiting) || (away && !visiting && walking)) return "travelling"
+    if (walking) return "walking"
+    if (visiting) return "visitor"
+    if (away) return bot.life?.goal === "rest" && bot.sitting === true ? "resting" : (bot.homeUnreachableUntil ?? 0) > now ? "idleHunter" : "travelling"
+    return routineRole(bot.plan.role, bot.map) === "hunter" ? "idleHunter" : "routine"
+  }
 
   /**
    * What a bot carries, for `speaker.carries`: the ids in its bag that it isn't wearing (his `inventory`, filled
@@ -561,7 +589,7 @@ export function createObserver({ bots, humanMaps, names, castOf }) {
         if (!scene) found.set(bot.map, (scene = { speakers: [], players: new Map() }))
         for (const player of playersSeen(bot)) scene.players.set(player.key, player)
         const at = wrapped.has(bot) ? cellOf(bot, now) : undefined
-        if (at) scene.speakers.push({ username: bot.plan.username, name: bot.plan.name, at, free: free(bot, now), sitting: bot.sitting === true, walking: now < (bot.walkEnd ?? 0), settled: settled(bot) })
+        if (at) scene.speakers.push({ username: bot.plan.username, name: bot.plan.name, at, free: free(bot, now), sitting: bot.sitting === true, walking: now < (bot.walkEnd ?? 0), settled: settled(bot), kind: kindOf(bot, now) })
       }
       for (const [map, scene] of found) if (!scene.players.size) found.delete(map)
       return found

@@ -22,6 +22,7 @@
 // card's speaker gives in place of its own line. In every other case the card's line is said alone, as it would have
 // been. Choosing the card does no work for this.
 import { askedForm, findAsker } from "./asked.mjs"
+import { createCensus } from "./census.mjs"
 import { chooseCard, countSayable } from "./choose.mjs"
 import { districtAt, placeFacts, speakerFacts } from "./facts.mjs"
 import { voicesOf } from "./lines.mjs"
@@ -98,6 +99,37 @@ export function createDirector({ observer, stage, state, heard, log, fits, playN
      */
     askedWhy: { out: /** @type {Record<string, number>} */ ({}), unready: /** @type {Record<string, number>} */ ({}), misfit: /** @type {Record<string, number>} */ ({}),
       listeners: /** @type {Record<string, number>} */ ({}), could: /** @type {Record<string, number>} */ ({}) } }
+  /**
+   * The same for written two-bot exchanges: the moments that were to be an exchange, and why one wasn't cast.
+   * @type {{ tried: number, out: Record<string, number>, unready: Record<string, number>, could: Record<string, number> }}
+   */
+  const exchangeWhy = { tried: 0, out: {}, unready: {}, could: {} }
+  const exWhy = (/** @type {"out" | "unready" | "could"} */ kind, /** @type {string} */ what) => void (exchangeWhy[kind][what] = (exchangeWhy[kind][what] ?? 0) + 1)
+  const census = createCensus()
+  /** The kinds of bot the director may not cast today that the cast-anyone-in-town spec would let it cast. */
+  const wouldCast = new Set(["visitor", "resting", "idleHunter"])
+  /** The kinds that stay out: each is doing something a hold would break. */
+  const keptOut = new Set(["party", "companion", "vendor", "errand", "busy", "travelling", "walking"])
+  /**
+   * Why a bot may not be cast as a partner or an asker now, or undefined when it may: the same answer as
+   * `settled && ready && within hearing`, with the reason named for the counts. A bot kept out only by its kind, where
+   * that kind is one the spec would cast, is `would:<kind>`: everything else about it was ready.
+   * @param {Stand} other
+   * @param {number} now
+   * @param {Player} player
+   * @param {number} hearing
+   */
+  function causeOf(other, now, player, hearing) {
+    const kind = other.kind ?? "routine"
+    if (keptOut.has(kind)) return kind
+    if (other.settled && !other.free) return other.walking ? "walking" : "busy"
+    if (stage.speaking(other.username)) return "speaking"
+    if (answering(other.username)) return "answering"
+    if (now - (lastFork.get(other.username) ?? -Infinity) < forkGap) return "gap40"
+    if (cells(other.at, player.at) > hearing) return "outOfHearing"
+    if (!other.settled || !other.free) return wouldCast.has(kind) ? `would:${kind}` : !other.settled ? "notSettled" : other.walking ? "walking" : "busy"
+    return undefined
+  }
   const why = (/** @type {keyof typeof tally.askedWhy} */ kind, /** @type {string} */ what) => void (tally.askedWhy[kind][what] = (tally.askedWhy[kind][what] ?? 0) + 1)
 
   /**
@@ -156,6 +188,7 @@ export function createDirector({ observer, stage, state, heard, log, fits, playN
     /** @type {Stand | undefined} */
     let b
     if (random() < current.exchangeShare) {
+      exchangeWhy.tried++
       // 2. The speaker of an exchange: one the hold reaches, sitters first, among the nearest few.
       const settled = candidates.filter(who => who.settled).sort((one, other) => Number(other.sitting) - Number(one.sitting) || byDistance(one, other)).slice(0, nearestFew * 2)
       const first = Math.floor(random() * Math.min(nearestFew, settled.length))
@@ -167,6 +200,17 @@ export function createDirector({ observer, stage, state, heard, log, fits, playN
           if (!b || Number(other.sitting) - Number(b.sitting) > 0 || (other.sitting === b.sitting && cells(other.at, speaker.at) < cells(b.at, speaker.at))) b = other
         }
         if (b) a = speaker
+      }
+      if (!b) {
+        // Counted only: why no pair stood ready, and whether one would have with the kinds the spec would cast.
+        const near = scene.speakers.filter(other => cells(other.at, player.at) <= hearing)
+        const causes = near.map(other => causeOf(other, now, player, hearing))
+        for (const cause of causes) if (cause) exWhy("unready", cause)
+        exWhy("out", settled.length ? "noPartner" : "noSettledSpeaker")
+        const pool = near.filter((_, index) => causes[index] === undefined || causes[index]?.startsWith("would:")).slice(0, 40)
+        const would = new Set(near.filter((_, index) => causes[index]?.startsWith("would:")))
+        if (pool.some((one, index) => pool.some((other, later) => later > index && (would.has(one) || would.has(other)) && cells(one.at, other.at) <= partnerReach
+          && (cells(one.at, player.at) <= hearing - 1 || cells(other.at, player.at) <= hearing - 1)))) exWhy("could", "castVisitors")
       }
     }
     // 2. The speaker of a solo line: at random among the nearest few.
@@ -200,6 +244,7 @@ export function createDirector({ observer, stage, state, heard, log, fits, playN
         listener.told = false
         return void tally.exchangesCast++
       }
+      exWhy("out", choice ? "notStarted" : "noCard")
     }
     const fill = { town: map, district, cast: { a: a.name }, names: current.names, siege: current.siege, features: current.content.places.towns.get(map)?.featureIds, voices: { a: voicesOf(first.facts) } }
     const choice = chooseCard(content, "idle", { ...basis, cast: { a: first }, listeners: aloneWith.map(one => one.key), fill })
@@ -255,8 +300,7 @@ export function createDirector({ observer, stage, state, heard, log, fits, playN
     const found = findAsker(card, {
       speaker: a, fill: { ...solo, voices: { a: own } }, speakers: scene.speakers, playUnreviewed: current.playUnreviewed, random,
       note: why,
-      unready: other => (!other.settled ? "notSettled" : !other.free ? (other.walking ? "walking" : "busy") : stage.speaking(other.username) ? "speaking" : answering(other.username) ? "answering"
-        : now - (lastFork.get(other.username) ?? -Infinity) < forkGap ? "gap40" : cells(other.at, player.at) > current.hearing ? "outOfHearing" : undefined),
+      unready: other => causeOf(other, now, player, current.hearing),
       factsOf(other) {
         const view = observer.view(other.username)
         return view && speakerFacts(view, wall)
@@ -297,6 +341,7 @@ export function createDirector({ observer, stage, state, heard, log, fits, playN
       for (const [map, scene] of observer.scenes(wall)) {
         if (!current.content.places.towns.has(map) || !scene.players.size) continue
         tally.maps++
+        census.sample(map, scene.speakers, scene.players.values(), current.hearing, now)
         // First what every player on the map is doing, so each has a gap before any moment asks whether they are due.
         for (const player of scene.players.values()) {
           let known = ears.get(player.key)
@@ -342,7 +387,7 @@ export function createDirector({ observer, stage, state, heard, log, fits, playN
      * under a fixed gap). No listener is named.
      */
     tally: () => ({
-      ...structuredClone(tally),
+      ...structuredClone(tally), exchangeWhy: structuredClone(exchangeWhy), census: census.tally(),
       pace: [...ears.values()].map(known => ({ gapSeconds: known.pace && Number.isFinite(known.pace.gap) ? Math.round(known.pace.gap / 1000) : null,
         sayable: known.pace?.sayable ?? null, addable: known.pace?.addable ?? null })),
     }),
