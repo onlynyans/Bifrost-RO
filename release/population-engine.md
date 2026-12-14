@@ -13,10 +13,19 @@ Off by default. With it off, the game server is built exactly as before. This wa
 | Setting (environment or `.env`) | Values | Takes effect after |
 | --- | --- | --- |
 | `BIFROST_POPULATION` | `off` (default) or `on` | The next `npm start`, which rebuilds the game server (5 to 10 minutes) |
-| `BIFROST_POPULATION_COUNT` | 1 to 30000; unset means 1000 | A game server restart |
+| `BIFROST_POPULATION_COUNT` | 1 to 30000; unset means 2000 | A game server restart |
 | `BIFROST_RULESET` | `pre-re` (the only value Bifrost supports today) | A rebuild |
 
 - **Tune it:** the admin page's **Population Engine** link opens a page with seven settings: shells at most, shells chat, shells open shops, number of shops, shop prices (percent of the NPC sell price), most of one item in a shop, and whether dungeon shops sell equipment. Saving restarts the game server, which signs out everyone online. The page's shell count wins over `BIFROST_POPULATION_COUNT`. Bifrost's defaults: 18 shops at 200% (the NPC shops' own price), at most 50 of each item, no equipment, chat on. The mod's own 130–160% prices undercut the NPC shops, and its stock of up to 30,000 never ran out.
+- **Town layout:** Bifrost decides how many shells stand in each town, and which classes, in `rathena/addons/population-engine/town-layout.json`:
+  - Prontera 300;
+  - Izlude, Alberta, Payon and Louyang 100 each;
+  - Amatsu 80 (half Ninjas) and Lighthalzen 80;
+  - Geffen, Lutie, Al De Baran, Gonryun (half Taekwon and Star Gladiators) and Juno (mostly transcendent) 50 each;
+  - Comodo and Hugel 30 each;
+  - Morroc, Umbala and Niflheim 11 each, and the novice training grounds 48.
+  
+  That is 1,251 shells in towns. Fields and dungeons share what the shell count leaves after the towns and the 18 shops: about 730 at the default 2,000. Below about 1,270, fields and dungeons get none, and the game server's log says so. To change the layout, edit `town-layout.json`, run `towns.mjs` (its README section says how), and rebuild.
 - **Not loaded:** the mod's Arena (shells fighting players on a PvP map) and Companion Recruiter (shells joining a player's party). They are its riskiest parts. A shell still answers a whisper about parties by pointing to the recruiter, which is the mod's own C++ text.
 - **Turn it on:** add `BIFROST_POPULATION=on` to `.env`, then `npm start`. Shells fill in at 100 every 10 seconds. The mod's Pre-Renewal preset aims at 4,000. At each start, Bifrost scales every spawn profile to the count you chose, keeping each profile's share and leaving room for the vendors. Without that, the first profiles in the file would take every shell, Prontera would stay empty and no shop would open.
 - **Turn it off:** set `BIFROST_POPULATION=off` (or delete the line), then `npm start`.
@@ -52,6 +61,10 @@ Off by default. With it off, the game server is built exactly as before. This wa
 - `rathena/addons/population-engine/pre-re/population_engine.yml`: the preset's profiles that need new gear sets, copied whole with only their job-to-set mapping changed.
 - `rathena/addons/population-engine/pre-re/population_pvp.yml`: the same for the arena profile that has Clowns and Gypsies.
 - `rathena/addons/population-engine/pre-re/population_skill_db.yml`: skill rules fixed for Pre-Renewal skill trees, levels and statuses.
+- `rathena/addons/population-engine/town-layout.json`: Bifrost's town layout: each town's shell count and class mix.
+- `rathena/addons/population-engine/towns.mjs`: makes the town profiles and the spawn file from `town-layout.json`.
+- `rathena/addons/population-engine/pre-re/population_spawn.yml`: the town layout's spawn entries, made by `towns.mjs`. Town counts are fixed, and the preset's own profiles stand in no town.
+- `server/fork/test/fork-population-towns.test.mjs`: tests for the town layout and its generated files.
 - `rathena/addons/population-engine/pre-re/population_vendors.yml`: vendor shells moved to Prontera's south avenue (the mod put them on `prt_mk`, which no player can reach), at most 44 of them, and two items under their Pre-Renewal names.
 - `server/fork/test/fork-population.test.mjs`: the add-on's tests.
 - `server/fork/test/fork-population-check.test.mjs`: tests for `check.mjs` on a small made-up rAthena tree.

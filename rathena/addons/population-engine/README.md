@@ -13,7 +13,7 @@ All are read by Compose from the environment or the checkout's `.env`:
 | Setting | Values | What it does | Applies after |
 | --- | --- | --- | --- |
 | `BIFROST_POPULATION` | `off` (default), `on` | Builds the mod into the game server. When off, nothing of the mod is in the build. | A rebuild. `npm start` rebuilds by itself, because the image label changes (`server/fork/population.mjs`). |
-| `BIFROST_POPULATION_COUNT` | 1 to 30000 | The most shells at once (`population_engine_max_count`). Unset, `bifrost.conf` gives 1000. | A game server restart. |
+| `BIFROST_POPULATION_COUNT` | 1 to 30000 | The most shells at once (`population_engine_max_count`). Unset, `bifrost.conf` gives 2000. | A game server restart. |
 | `BIFROST_RULESET` | `pre-re` (default) | Which data layer the mod gets. `re` is refused until Bifrost supports Renewal. | A rebuild. |
 
 Shells fill in at 100 every 10 seconds after each start. At each start, `start.sh` scales the spawn profiles' targets to the chosen count, leaving room for the vendors. The mod fills its profiles in file order and opens shops only when all of them are full, so a count below the preset's 4,000 would otherwise leave later towns empty and open no shops. The vendors are the two vendor profiles in the mod's `population_vendor_pop.yml`: 18 shops on Prontera's south avenue. In game, an administrator can use `@populate` (see `doc/population_engine.txt` in the patch).
@@ -46,6 +46,25 @@ Bifrost's bots tell each other from humans by name. Shells have account ids from
   - skill rules: Pre-Renewal skill trees, levels and statuses;
   - vendors: on Prontera's south avenue in place of the unreachable `prt_mk`.
 - Shells skip skills' weapon and item requirements (the mod's change to `skill.cpp`), so Gemstones are never used up. Knights carry both swords and spears, and their rules use the skills of both.
+
+## The town layout
+
+`town-layout.json` says how many shells stand in each town and which classes they are. The mod spreads one spawn profile's town shells evenly over all its towns, so one profile can't give two towns different numbers. `towns.mjs` therefore gives every town profiles of its own: copies of the preset's profiles, named `bifrost_<map>_<profile>`, with their classes, gear, stats, levels and scripts unchanged. A town's "general" mix follows the preset's own proportions for towns.
+
+`towns.mjs` writes two files:
+- `pre-re/population_spawn.yml`, whole;
+- the town profiles, between two marker lines at the end of `pre-re/population_engine.yml`.
+
+At start, `start.sh` takes the layout's shells from the shell count first, so town counts are fixed. Only fields and dungeons scale into what is left.
+
+To change the layout, edit `town-layout.json`, then run on an rAthena tree at `RATHENA_REF` with the patch applied:
+
+```
+node rathena/addons/population-engine/towns.mjs <rathena-tree>
+node rathena/addons/population-engine/check.mjs <rathena-tree>
+```
+
+The change reaches the game server on the next rebuild. `server/fork/test/fork-population-towns.test.mjs` fails if the generated files no longer match `town-layout.json`.
 
 ## Checking the data
 

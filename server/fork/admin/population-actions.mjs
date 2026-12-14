@@ -22,7 +22,7 @@ export const prefix = "population."
 
 /** The settings, their limits and Bifrost's defaults (start.sh holds the same defaults). */
 export const fields = Object.freeze({
-  count: { kind: "number", min: 1, max: 30000, fallback: 1000, label: "Shells at most" },
+  count: { kind: "number", min: 1, max: 30000, fallback: 2000, label: "Shells at most" },
   shops: { kind: "switch", fallback: true, label: "Shells open shops" },
   shopCount: { kind: "number", min: 1, max: 60, fallback: 18, label: "Number of shops" },
   pricePercent: { kind: "number", min: 50, max: 1000, fallback: 200, label: "Shop prices, % of the item's NPC sell price" },

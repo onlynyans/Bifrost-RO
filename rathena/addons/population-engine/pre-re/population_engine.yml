@@ -151,3 +151,10000 @@ Body:
       if (Class == JOB_LORD_KNIGHT || Class == JOB_PALADIN) setriding;
       if (Class == JOB_WHITESMITH || Class == JOB_CREATOR) setcart;
       if (Class == JOB_SNIPER || Class == JOB_CLOWN || Class == JOB_GYPSY) setarrow;
+  # ---- Bifrost town layout: made by towns.mjs from town-layout.json; edit those, not these lines ----
+  - Profile: bifrost_prontera_combat_pve
+    Jobs:
+      Swordsman: para_swordsman
+      Mage: bifrost_mage
+      Archer: bifrost_archer
+      Acolyte: bifrost_acolyte
+      Merchant: bifrost_merchant
+      Thief: bifrost_thief
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 10
+      - 55
+    JobLevel:
+      - 1
+      - 50
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_MERCHANT) setcart;
+  - Profile: bifrost_prontera_pve_knight
+    Jobs:
+      Knight: para_knight_base
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 50
+      - 80
+    Agi:
+      - 40
+      - 70
+    Vit:
+      - 50
+      - 80
+    Int:
+      - 1
+      - 20
+    Dex:
+      - 40
+      - 70
+    Luk:
+      - 10
+      - 40
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setriding;
+  - Profile: bifrost_prontera_pve_paladin
+    Jobs:
+      Crusader: para_crusader
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 40
+      - 70
+    Agi:
+      - 10
+      - 40
+    Vit:
+      - 40
+      - 70
+    Int:
+      - 40
+      - 70
+    Dex:
+      - 40
+      - 70
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setriding;
+  - Profile: bifrost_prontera_pve_caster
+    Jobs:
+      Wizard: para_mage
+      Sage: para_mage
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 1
+      - 10
+    Agi:
+      - 10
+      - 30
+    Vit:
+      - 20
+      - 40
+    Int:
+      - 60
+      - 90
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 1
+      - 10
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_prontera_pve_archer
+    Jobs:
+      Hunter: para_bow
+      Bard: bifrost_bard
+      Dancer: bifrost_dancer
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 1
+      - 10
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 10
+      - 30
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setarrow;
+  - Profile: bifrost_prontera_pve_monk
+    Jobs:
+      Monk: para_monk
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 60
+      - 90
+    Agi:
+      - 10
+      - 30
+    Vit:
+      - 60
+      - 90
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_prontera_pve_assassin
+    Jobs:
+      Assassin: para_assassin_katar
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 50
+      - 80
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 30
+      - 60
+    Int:
+      - 1
+      - 20
+    Dex:
+      - 50
+      - 80
+    Luk:
+      - 30
+      - 60
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_prontera_pve_rogue
+    Jobs:
+      Rogue: para_thief
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 40
+      - 70
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 20
+      - 50
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_prontera_pve_merchant_cart
+    Jobs:
+      Blacksmith: para_merchant
+      Alchemist: para_merchant
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 30
+      - 60
+    JobLevel:
+      - 20
+      - 40
+    Str:
+      - 50
+      - 80
+    Agi:
+      - 20
+      - 50
+    Vit:
+      - 40
+      - 70
+    Int:
+      - 20
+      - 50
+    Dex:
+      - 30
+      - 60
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setcart;
+  - Profile: bifrost_prontera_pve_taekwon
+    Jobs:
+      Taekwon: para_taekwon
+      StarGladiator: para_taekwon
+      SoulLinker: para_mage
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 60
+      - 90
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 40
+      - 70
+    Int:
+      - 20
+      - 50
+    Dex:
+      - 50
+      - 80
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_prontera_pve_gunslinger
+    Jobs:
+      Gunslinger: para_gun
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 20
+      - 50
+    Agi:
+      - 50
+      - 80
+    Vit:
+      - 20
+      - 50
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 70
+      - 99
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_prontera_pve_ninja
+    Jobs:
+      Ninja: para_ninja
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 30
+      - 60
+    Agi:
+      - 50
+      - 80
+    Vit:
+      - 30
+      - 60
+    Int:
+      - 50
+      - 80
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 30
+      - 60
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_prontera_pve_priest
+    Jobs:
+      Priest: para_mage
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 1
+      - 10
+    Agi:
+      - 10
+      - 30
+    Vit:
+      - 30
+      - 60
+    Int:
+      - 60
+      - 90
+    Dex:
+      - 40
+      - 70
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_prontera_pve_high_first
+    Jobs:
+      HighSwordsman: para_swordsman
+      HighMage: bifrost_mage
+      HighArcher: bifrost_archer
+      HighAcolyte: bifrost_acolyte
+      HighMerchant: bifrost_merchant
+      HighThief: bifrost_thief
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 10
+      - 55
+    JobLevel:
+      - 1
+      - 50
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_MERCHANT_HIGH) setcart;
+  - Profile: bifrost_prontera_pve_transcended
+    Jobs:
+      LordKnight: para_knight_base
+      HighPriest: para_mage
+      HighWizard: para_mage
+      Whitesmith: para_merchant
+      Sniper: para_bow
+      AssassinCross: para_assassin_katar
+      Paladin: para_crusader
+      Champion: para_monk
+      Professor: para_mage
+      Stalker: para_thief
+      Creator: para_merchant
+      Clown: bifrost_bard
+      Gypsy: bifrost_dancer
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 70
+      - 99
+    JobLevel:
+      - 30
+      - 70
+    Str:
+      - 35
+      - 80
+    Agi:
+      - 35
+      - 80
+    Vit:
+      - 35
+      - 70
+    Int:
+      - 35
+      - 80
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 20
+      - 50
+    Flags:
+      - mortal
+      - boss_avoid
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_LORD_KNIGHT || Class == JOB_PALADIN) setriding;
+      if (Class == JOB_WHITESMITH || Class == JOB_CREATOR) setcart;
+      if (Class == JOB_SNIPER || Class == JOB_CLOWN || Class == JOB_GYPSY) setarrow;
+  - Profile: bifrost_izlude_combat_pve
+    Jobs:
+      Swordsman: para_swordsman
+      Mage: bifrost_mage
+      Archer: bifrost_archer
+      Acolyte: bifrost_acolyte
+      Merchant: bifrost_merchant
+      Thief: bifrost_thief
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 10
+      - 55
+    JobLevel:
+      - 1
+      - 50
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_MERCHANT) setcart;
+  - Profile: bifrost_izlude_pve_knight
+    Jobs:
+      Knight: para_knight_base
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 50
+      - 80
+    Agi:
+      - 40
+      - 70
+    Vit:
+      - 50
+      - 80
+    Int:
+      - 1
+      - 20
+    Dex:
+      - 40
+      - 70
+    Luk:
+      - 10
+      - 40
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setriding;
+  - Profile: bifrost_izlude_pve_paladin
+    Jobs:
+      Crusader: para_crusader
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 40
+      - 70
+    Agi:
+      - 10
+      - 40
+    Vit:
+      - 40
+      - 70
+    Int:
+      - 40
+      - 70
+    Dex:
+      - 40
+      - 70
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setriding;
+  - Profile: bifrost_izlude_pve_caster
+    Jobs:
+      Wizard: para_mage
+      Sage: para_mage
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 1
+      - 10
+    Agi:
+      - 10
+      - 30
+    Vit:
+      - 20
+      - 40
+    Int:
+      - 60
+      - 90
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 1
+      - 10
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_izlude_pve_archer
+    Jobs:
+      Hunter: para_bow
+      Bard: bifrost_bard
+      Dancer: bifrost_dancer
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 1
+      - 10
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 10
+      - 30
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setarrow;
+  - Profile: bifrost_izlude_pve_monk
+    Jobs:
+      Monk: para_monk
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 60
+      - 90
+    Agi:
+      - 10
+      - 30
+    Vit:
+      - 60
+      - 90
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_izlude_pve_assassin
+    Jobs:
+      Assassin: para_assassin_katar
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 50
+      - 80
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 30
+      - 60
+    Int:
+      - 1
+      - 20
+    Dex:
+      - 50
+      - 80
+    Luk:
+      - 30
+      - 60
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_izlude_pve_rogue
+    Jobs:
+      Rogue: para_thief
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 40
+      - 70
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 20
+      - 50
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_izlude_pve_merchant_cart
+    Jobs:
+      Blacksmith: para_merchant
+      Alchemist: para_merchant
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 30
+      - 60
+    JobLevel:
+      - 20
+      - 40
+    Str:
+      - 50
+      - 80
+    Agi:
+      - 20
+      - 50
+    Vit:
+      - 40
+      - 70
+    Int:
+      - 20
+      - 50
+    Dex:
+      - 30
+      - 60
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setcart;
+  - Profile: bifrost_izlude_pve_taekwon
+    Jobs:
+      Taekwon: para_taekwon
+      StarGladiator: para_taekwon
+      SoulLinker: para_mage
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 60
+      - 90
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 40
+      - 70
+    Int:
+      - 20
+      - 50
+    Dex:
+      - 50
+      - 80
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_izlude_pve_gunslinger
+    Jobs:
+      Gunslinger: para_gun
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 20
+      - 50
+    Agi:
+      - 50
+      - 80
+    Vit:
+      - 20
+      - 50
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 70
+      - 99
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_izlude_pve_ninja
+    Jobs:
+      Ninja: para_ninja
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 30
+      - 60
+    Agi:
+      - 50
+      - 80
+    Vit:
+      - 30
+      - 60
+    Int:
+      - 50
+      - 80
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 30
+      - 60
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_izlude_pve_priest
+    Jobs:
+      Priest: para_mage
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 1
+      - 10
+    Agi:
+      - 10
+      - 30
+    Vit:
+      - 30
+      - 60
+    Int:
+      - 60
+      - 90
+    Dex:
+      - 40
+      - 70
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_izlude_pve_high_first
+    Jobs:
+      HighSwordsman: para_swordsman
+      HighMage: bifrost_mage
+      HighArcher: bifrost_archer
+      HighAcolyte: bifrost_acolyte
+      HighMerchant: bifrost_merchant
+      HighThief: bifrost_thief
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 10
+      - 55
+    JobLevel:
+      - 1
+      - 50
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_MERCHANT_HIGH) setcart;
+  - Profile: bifrost_izlude_pve_transcended
+    Jobs:
+      LordKnight: para_knight_base
+      HighPriest: para_mage
+      HighWizard: para_mage
+      Whitesmith: para_merchant
+      Sniper: para_bow
+      AssassinCross: para_assassin_katar
+      Paladin: para_crusader
+      Champion: para_monk
+      Professor: para_mage
+      Stalker: para_thief
+      Creator: para_merchant
+      Clown: bifrost_bard
+      Gypsy: bifrost_dancer
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 70
+      - 99
+    JobLevel:
+      - 30
+      - 70
+    Str:
+      - 35
+      - 80
+    Agi:
+      - 35
+      - 80
+    Vit:
+      - 35
+      - 70
+    Int:
+      - 35
+      - 80
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 20
+      - 50
+    Flags:
+      - mortal
+      - boss_avoid
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_LORD_KNIGHT || Class == JOB_PALADIN) setriding;
+      if (Class == JOB_WHITESMITH || Class == JOB_CREATOR) setcart;
+      if (Class == JOB_SNIPER || Class == JOB_CLOWN || Class == JOB_GYPSY) setarrow;
+  - Profile: bifrost_alberta_combat_pve
+    Jobs:
+      Swordsman: para_swordsman
+      Mage: bifrost_mage
+      Archer: bifrost_archer
+      Acolyte: bifrost_acolyte
+      Merchant: bifrost_merchant
+      Thief: bifrost_thief
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 10
+      - 55
+    JobLevel:
+      - 1
+      - 50
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_MERCHANT) setcart;
+  - Profile: bifrost_alberta_pve_knight
+    Jobs:
+      Knight: para_knight_base
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 50
+      - 80
+    Agi:
+      - 40
+      - 70
+    Vit:
+      - 50
+      - 80
+    Int:
+      - 1
+      - 20
+    Dex:
+      - 40
+      - 70
+    Luk:
+      - 10
+      - 40
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setriding;
+  - Profile: bifrost_alberta_pve_paladin
+    Jobs:
+      Crusader: para_crusader
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 40
+      - 70
+    Agi:
+      - 10
+      - 40
+    Vit:
+      - 40
+      - 70
+    Int:
+      - 40
+      - 70
+    Dex:
+      - 40
+      - 70
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setriding;
+  - Profile: bifrost_alberta_pve_caster
+    Jobs:
+      Wizard: para_mage
+      Sage: para_mage
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 1
+      - 10
+    Agi:
+      - 10
+      - 30
+    Vit:
+      - 20
+      - 40
+    Int:
+      - 60
+      - 90
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 1
+      - 10
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_alberta_pve_archer
+    Jobs:
+      Hunter: para_bow
+      Bard: bifrost_bard
+      Dancer: bifrost_dancer
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 1
+      - 10
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 10
+      - 30
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setarrow;
+  - Profile: bifrost_alberta_pve_monk
+    Jobs:
+      Monk: para_monk
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 60
+      - 90
+    Agi:
+      - 10
+      - 30
+    Vit:
+      - 60
+      - 90
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_alberta_pve_assassin
+    Jobs:
+      Assassin: para_assassin_katar
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 50
+      - 80
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 30
+      - 60
+    Int:
+      - 1
+      - 20
+    Dex:
+      - 50
+      - 80
+    Luk:
+      - 30
+      - 60
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_alberta_pve_rogue
+    Jobs:
+      Rogue: para_thief
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 40
+      - 70
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 20
+      - 50
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_alberta_pve_merchant_cart
+    Jobs:
+      Blacksmith: para_merchant
+      Alchemist: para_merchant
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 30
+      - 60
+    JobLevel:
+      - 20
+      - 40
+    Str:
+      - 50
+      - 80
+    Agi:
+      - 20
+      - 50
+    Vit:
+      - 40
+      - 70
+    Int:
+      - 20
+      - 50
+    Dex:
+      - 30
+      - 60
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setcart;
+  - Profile: bifrost_alberta_pve_taekwon
+    Jobs:
+      Taekwon: para_taekwon
+      StarGladiator: para_taekwon
+      SoulLinker: para_mage
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 60
+      - 90
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 40
+      - 70
+    Int:
+      - 20
+      - 50
+    Dex:
+      - 50
+      - 80
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_alberta_pve_gunslinger
+    Jobs:
+      Gunslinger: para_gun
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 20
+      - 50
+    Agi:
+      - 50
+      - 80
+    Vit:
+      - 20
+      - 50
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 70
+      - 99
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_alberta_pve_ninja
+    Jobs:
+      Ninja: para_ninja
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 30
+      - 60
+    Agi:
+      - 50
+      - 80
+    Vit:
+      - 30
+      - 60
+    Int:
+      - 50
+      - 80
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 30
+      - 60
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_alberta_pve_priest
+    Jobs:
+      Priest: para_mage
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 1
+      - 10
+    Agi:
+      - 10
+      - 30
+    Vit:
+      - 30
+      - 60
+    Int:
+      - 60
+      - 90
+    Dex:
+      - 40
+      - 70
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_alberta_pve_high_first
+    Jobs:
+      HighSwordsman: para_swordsman
+      HighMage: bifrost_mage
+      HighArcher: bifrost_archer
+      HighAcolyte: bifrost_acolyte
+      HighMerchant: bifrost_merchant
+      HighThief: bifrost_thief
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 10
+      - 55
+    JobLevel:
+      - 1
+      - 50
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_MERCHANT_HIGH) setcart;
+  - Profile: bifrost_alberta_pve_transcended
+    Jobs:
+      LordKnight: para_knight_base
+      HighPriest: para_mage
+      HighWizard: para_mage
+      Whitesmith: para_merchant
+      Sniper: para_bow
+      AssassinCross: para_assassin_katar
+      Paladin: para_crusader
+      Champion: para_monk
+      Professor: para_mage
+      Stalker: para_thief
+      Creator: para_merchant
+      Clown: bifrost_bard
+      Gypsy: bifrost_dancer
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 70
+      - 99
+    JobLevel:
+      - 30
+      - 70
+    Str:
+      - 35
+      - 80
+    Agi:
+      - 35
+      - 80
+    Vit:
+      - 35
+      - 70
+    Int:
+      - 35
+      - 80
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 20
+      - 50
+    Flags:
+      - mortal
+      - boss_avoid
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_LORD_KNIGHT || Class == JOB_PALADIN) setriding;
+      if (Class == JOB_WHITESMITH || Class == JOB_CREATOR) setcart;
+      if (Class == JOB_SNIPER || Class == JOB_CLOWN || Class == JOB_GYPSY) setarrow;
+  - Profile: bifrost_payon_combat_pve
+    Jobs:
+      Swordsman: para_swordsman
+      Mage: bifrost_mage
+      Archer: bifrost_archer
+      Acolyte: bifrost_acolyte
+      Merchant: bifrost_merchant
+      Thief: bifrost_thief
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 10
+      - 55
+    JobLevel:
+      - 1
+      - 50
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_MERCHANT) setcart;
+  - Profile: bifrost_payon_pve_knight
+    Jobs:
+      Knight: para_knight_base
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 50
+      - 80
+    Agi:
+      - 40
+      - 70
+    Vit:
+      - 50
+      - 80
+    Int:
+      - 1
+      - 20
+    Dex:
+      - 40
+      - 70
+    Luk:
+      - 10
+      - 40
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setriding;
+  - Profile: bifrost_payon_pve_paladin
+    Jobs:
+      Crusader: para_crusader
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 40
+      - 70
+    Agi:
+      - 10
+      - 40
+    Vit:
+      - 40
+      - 70
+    Int:
+      - 40
+      - 70
+    Dex:
+      - 40
+      - 70
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setriding;
+  - Profile: bifrost_payon_pve_caster
+    Jobs:
+      Wizard: para_mage
+      Sage: para_mage
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 1
+      - 10
+    Agi:
+      - 10
+      - 30
+    Vit:
+      - 20
+      - 40
+    Int:
+      - 60
+      - 90
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 1
+      - 10
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_payon_pve_archer
+    Jobs:
+      Hunter: para_bow
+      Bard: bifrost_bard
+      Dancer: bifrost_dancer
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 1
+      - 10
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 10
+      - 30
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setarrow;
+  - Profile: bifrost_payon_pve_monk
+    Jobs:
+      Monk: para_monk
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 60
+      - 90
+    Agi:
+      - 10
+      - 30
+    Vit:
+      - 60
+      - 90
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_payon_pve_assassin
+    Jobs:
+      Assassin: para_assassin_katar
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 50
+      - 80
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 30
+      - 60
+    Int:
+      - 1
+      - 20
+    Dex:
+      - 50
+      - 80
+    Luk:
+      - 30
+      - 60
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_payon_pve_rogue
+    Jobs:
+      Rogue: para_thief
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 40
+      - 70
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 20
+      - 50
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_payon_pve_merchant_cart
+    Jobs:
+      Blacksmith: para_merchant
+      Alchemist: para_merchant
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 30
+      - 60
+    JobLevel:
+      - 20
+      - 40
+    Str:
+      - 50
+      - 80
+    Agi:
+      - 20
+      - 50
+    Vit:
+      - 40
+      - 70
+    Int:
+      - 20
+      - 50
+    Dex:
+      - 30
+      - 60
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setcart;
+  - Profile: bifrost_payon_pve_taekwon
+    Jobs:
+      Taekwon: para_taekwon
+      StarGladiator: para_taekwon
+      SoulLinker: para_mage
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 60
+      - 90
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 40
+      - 70
+    Int:
+      - 20
+      - 50
+    Dex:
+      - 50
+      - 80
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_payon_pve_gunslinger
+    Jobs:
+      Gunslinger: para_gun
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 20
+      - 50
+    Agi:
+      - 50
+      - 80
+    Vit:
+      - 20
+      - 50
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 70
+      - 99
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_payon_pve_ninja
+    Jobs:
+      Ninja: para_ninja
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 30
+      - 60
+    Agi:
+      - 50
+      - 80
+    Vit:
+      - 30
+      - 60
+    Int:
+      - 50
+      - 80
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 30
+      - 60
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_payon_pve_priest
+    Jobs:
+      Priest: para_mage
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 1
+      - 10
+    Agi:
+      - 10
+      - 30
+    Vit:
+      - 30
+      - 60
+    Int:
+      - 60
+      - 90
+    Dex:
+      - 40
+      - 70
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_payon_pve_high_first
+    Jobs:
+      HighSwordsman: para_swordsman
+      HighMage: bifrost_mage
+      HighArcher: bifrost_archer
+      HighAcolyte: bifrost_acolyte
+      HighMerchant: bifrost_merchant
+      HighThief: bifrost_thief
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 10
+      - 55
+    JobLevel:
+      - 1
+      - 50
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_MERCHANT_HIGH) setcart;
+  - Profile: bifrost_payon_pve_transcended
+    Jobs:
+      LordKnight: para_knight_base
+      HighPriest: para_mage
+      HighWizard: para_mage
+      Whitesmith: para_merchant
+      Sniper: para_bow
+      AssassinCross: para_assassin_katar
+      Paladin: para_crusader
+      Champion: para_monk
+      Professor: para_mage
+      Stalker: para_thief
+      Creator: para_merchant
+      Clown: bifrost_bard
+      Gypsy: bifrost_dancer
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 70
+      - 99
+    JobLevel:
+      - 30
+      - 70
+    Str:
+      - 35
+      - 80
+    Agi:
+      - 35
+      - 80
+    Vit:
+      - 35
+      - 70
+    Int:
+      - 35
+      - 80
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 20
+      - 50
+    Flags:
+      - mortal
+      - boss_avoid
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_LORD_KNIGHT || Class == JOB_PALADIN) setriding;
+      if (Class == JOB_WHITESMITH || Class == JOB_CREATOR) setcart;
+      if (Class == JOB_SNIPER || Class == JOB_CLOWN || Class == JOB_GYPSY) setarrow;
+  - Profile: bifrost_louyang_combat_pve
+    Jobs:
+      Swordsman: para_swordsman
+      Mage: bifrost_mage
+      Archer: bifrost_archer
+      Acolyte: bifrost_acolyte
+      Merchant: bifrost_merchant
+      Thief: bifrost_thief
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 10
+      - 55
+    JobLevel:
+      - 1
+      - 50
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_MERCHANT) setcart;
+  - Profile: bifrost_louyang_pve_knight
+    Jobs:
+      Knight: para_knight_base
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 50
+      - 80
+    Agi:
+      - 40
+      - 70
+    Vit:
+      - 50
+      - 80
+    Int:
+      - 1
+      - 20
+    Dex:
+      - 40
+      - 70
+    Luk:
+      - 10
+      - 40
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setriding;
+  - Profile: bifrost_louyang_pve_paladin
+    Jobs:
+      Crusader: para_crusader
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 40
+      - 70
+    Agi:
+      - 10
+      - 40
+    Vit:
+      - 40
+      - 70
+    Int:
+      - 40
+      - 70
+    Dex:
+      - 40
+      - 70
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setriding;
+  - Profile: bifrost_louyang_pve_caster
+    Jobs:
+      Wizard: para_mage
+      Sage: para_mage
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 1
+      - 10
+    Agi:
+      - 10
+      - 30
+    Vit:
+      - 20
+      - 40
+    Int:
+      - 60
+      - 90
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 1
+      - 10
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_louyang_pve_archer
+    Jobs:
+      Hunter: para_bow
+      Bard: bifrost_bard
+      Dancer: bifrost_dancer
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 1
+      - 10
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 10
+      - 30
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setarrow;
+  - Profile: bifrost_louyang_pve_monk
+    Jobs:
+      Monk: para_monk
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 60
+      - 90
+    Agi:
+      - 10
+      - 30
+    Vit:
+      - 60
+      - 90
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_louyang_pve_assassin
+    Jobs:
+      Assassin: para_assassin_katar
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 50
+      - 80
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 30
+      - 60
+    Int:
+      - 1
+      - 20
+    Dex:
+      - 50
+      - 80
+    Luk:
+      - 30
+      - 60
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_louyang_pve_rogue
+    Jobs:
+      Rogue: para_thief
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 40
+      - 70
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 20
+      - 50
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_louyang_pve_merchant_cart
+    Jobs:
+      Blacksmith: para_merchant
+      Alchemist: para_merchant
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 30
+      - 60
+    JobLevel:
+      - 20
+      - 40
+    Str:
+      - 50
+      - 80
+    Agi:
+      - 20
+      - 50
+    Vit:
+      - 40
+      - 70
+    Int:
+      - 20
+      - 50
+    Dex:
+      - 30
+      - 60
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setcart;
+  - Profile: bifrost_louyang_pve_taekwon
+    Jobs:
+      Taekwon: para_taekwon
+      StarGladiator: para_taekwon
+      SoulLinker: para_mage
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 60
+      - 90
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 40
+      - 70
+    Int:
+      - 20
+      - 50
+    Dex:
+      - 50
+      - 80
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_louyang_pve_gunslinger
+    Jobs:
+      Gunslinger: para_gun
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 20
+      - 50
+    Agi:
+      - 50
+      - 80
+    Vit:
+      - 20
+      - 50
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 70
+      - 99
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_louyang_pve_ninja
+    Jobs:
+      Ninja: para_ninja
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 30
+      - 60
+    Agi:
+      - 50
+      - 80
+    Vit:
+      - 30
+      - 60
+    Int:
+      - 50
+      - 80
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 30
+      - 60
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_louyang_pve_priest
+    Jobs:
+      Priest: para_mage
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 1
+      - 10
+    Agi:
+      - 10
+      - 30
+    Vit:
+      - 30
+      - 60
+    Int:
+      - 60
+      - 90
+    Dex:
+      - 40
+      - 70
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_louyang_pve_high_first
+    Jobs:
+      HighSwordsman: para_swordsman
+      HighMage: bifrost_mage
+      HighArcher: bifrost_archer
+      HighAcolyte: bifrost_acolyte
+      HighMerchant: bifrost_merchant
+      HighThief: bifrost_thief
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 10
+      - 55
+    JobLevel:
+      - 1
+      - 50
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_MERCHANT_HIGH) setcart;
+  - Profile: bifrost_louyang_pve_transcended
+    Jobs:
+      LordKnight: para_knight_base
+      HighPriest: para_mage
+      HighWizard: para_mage
+      Whitesmith: para_merchant
+      Sniper: para_bow
+      AssassinCross: para_assassin_katar
+      Paladin: para_crusader
+      Champion: para_monk
+      Professor: para_mage
+      Stalker: para_thief
+      Creator: para_merchant
+      Clown: bifrost_bard
+      Gypsy: bifrost_dancer
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 70
+      - 99
+    JobLevel:
+      - 30
+      - 70
+    Str:
+      - 35
+      - 80
+    Agi:
+      - 35
+      - 80
+    Vit:
+      - 35
+      - 70
+    Int:
+      - 35
+      - 80
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 20
+      - 50
+    Flags:
+      - mortal
+      - boss_avoid
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_LORD_KNIGHT || Class == JOB_PALADIN) setriding;
+      if (Class == JOB_WHITESMITH || Class == JOB_CREATOR) setcart;
+      if (Class == JOB_SNIPER || Class == JOB_CLOWN || Class == JOB_GYPSY) setarrow;
+  - Profile: bifrost_amatsu_pve_ninja
+    Jobs:
+      Ninja: para_ninja
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 30
+      - 60
+    Agi:
+      - 50
+      - 80
+    Vit:
+      - 30
+      - 60
+    Int:
+      - 50
+      - 80
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 30
+      - 60
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_amatsu_combat_pve
+    Jobs:
+      Swordsman: para_swordsman
+      Mage: bifrost_mage
+      Archer: bifrost_archer
+      Acolyte: bifrost_acolyte
+      Merchant: bifrost_merchant
+      Thief: bifrost_thief
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 10
+      - 55
+    JobLevel:
+      - 1
+      - 50
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_MERCHANT) setcart;
+  - Profile: bifrost_amatsu_pve_knight
+    Jobs:
+      Knight: para_knight_base
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 50
+      - 80
+    Agi:
+      - 40
+      - 70
+    Vit:
+      - 50
+      - 80
+    Int:
+      - 1
+      - 20
+    Dex:
+      - 40
+      - 70
+    Luk:
+      - 10
+      - 40
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setriding;
+  - Profile: bifrost_amatsu_pve_paladin
+    Jobs:
+      Crusader: para_crusader
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 40
+      - 70
+    Agi:
+      - 10
+      - 40
+    Vit:
+      - 40
+      - 70
+    Int:
+      - 40
+      - 70
+    Dex:
+      - 40
+      - 70
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setriding;
+  - Profile: bifrost_amatsu_pve_caster
+    Jobs:
+      Wizard: para_mage
+      Sage: para_mage
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 1
+      - 10
+    Agi:
+      - 10
+      - 30
+    Vit:
+      - 20
+      - 40
+    Int:
+      - 60
+      - 90
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 1
+      - 10
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_amatsu_pve_archer
+    Jobs:
+      Hunter: para_bow
+      Bard: bifrost_bard
+      Dancer: bifrost_dancer
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 1
+      - 10
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 10
+      - 30
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setarrow;
+  - Profile: bifrost_amatsu_pve_monk
+    Jobs:
+      Monk: para_monk
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 60
+      - 90
+    Agi:
+      - 10
+      - 30
+    Vit:
+      - 60
+      - 90
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_amatsu_pve_assassin
+    Jobs:
+      Assassin: para_assassin_katar
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 50
+      - 80
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 30
+      - 60
+    Int:
+      - 1
+      - 20
+    Dex:
+      - 50
+      - 80
+    Luk:
+      - 30
+      - 60
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_amatsu_pve_rogue
+    Jobs:
+      Rogue: para_thief
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 40
+      - 70
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 20
+      - 50
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_amatsu_pve_merchant_cart
+    Jobs:
+      Blacksmith: para_merchant
+      Alchemist: para_merchant
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 30
+      - 60
+    JobLevel:
+      - 20
+      - 40
+    Str:
+      - 50
+      - 80
+    Agi:
+      - 20
+      - 50
+    Vit:
+      - 40
+      - 70
+    Int:
+      - 20
+      - 50
+    Dex:
+      - 30
+      - 60
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setcart;
+  - Profile: bifrost_amatsu_pve_taekwon
+    Jobs:
+      Taekwon: para_taekwon
+      StarGladiator: para_taekwon
+      SoulLinker: para_mage
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 60
+      - 90
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 40
+      - 70
+    Int:
+      - 20
+      - 50
+    Dex:
+      - 50
+      - 80
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_amatsu_pve_gunslinger
+    Jobs:
+      Gunslinger: para_gun
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 20
+      - 50
+    Agi:
+      - 50
+      - 80
+    Vit:
+      - 20
+      - 50
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 70
+      - 99
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_amatsu_pve_priest
+    Jobs:
+      Priest: para_mage
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 1
+      - 10
+    Agi:
+      - 10
+      - 30
+    Vit:
+      - 30
+      - 60
+    Int:
+      - 60
+      - 90
+    Dex:
+      - 40
+      - 70
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_amatsu_pve_high_first
+    Jobs:
+      HighSwordsman: para_swordsman
+      HighMage: bifrost_mage
+      HighArcher: bifrost_archer
+      HighAcolyte: bifrost_acolyte
+      HighMerchant: bifrost_merchant
+      HighThief: bifrost_thief
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 10
+      - 55
+    JobLevel:
+      - 1
+      - 50
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_MERCHANT_HIGH) setcart;
+  - Profile: bifrost_amatsu_pve_transcended
+    Jobs:
+      LordKnight: para_knight_base
+      HighPriest: para_mage
+      HighWizard: para_mage
+      Whitesmith: para_merchant
+      Sniper: para_bow
+      AssassinCross: para_assassin_katar
+      Paladin: para_crusader
+      Champion: para_monk
+      Professor: para_mage
+      Stalker: para_thief
+      Creator: para_merchant
+      Clown: bifrost_bard
+      Gypsy: bifrost_dancer
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 70
+      - 99
+    JobLevel:
+      - 30
+      - 70
+    Str:
+      - 35
+      - 80
+    Agi:
+      - 35
+      - 80
+    Vit:
+      - 35
+      - 70
+    Int:
+      - 35
+      - 80
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 20
+      - 50
+    Flags:
+      - mortal
+      - boss_avoid
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_LORD_KNIGHT || Class == JOB_PALADIN) setriding;
+      if (Class == JOB_WHITESMITH || Class == JOB_CREATOR) setcart;
+      if (Class == JOB_SNIPER || Class == JOB_CLOWN || Class == JOB_GYPSY) setarrow;
+  - Profile: bifrost_lighthalzen_combat_pve
+    Jobs:
+      Swordsman: para_swordsman
+      Mage: bifrost_mage
+      Archer: bifrost_archer
+      Acolyte: bifrost_acolyte
+      Merchant: bifrost_merchant
+      Thief: bifrost_thief
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 10
+      - 55
+    JobLevel:
+      - 1
+      - 50
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_MERCHANT) setcart;
+  - Profile: bifrost_lighthalzen_pve_knight
+    Jobs:
+      Knight: para_knight_base
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 50
+      - 80
+    Agi:
+      - 40
+      - 70
+    Vit:
+      - 50
+      - 80
+    Int:
+      - 1
+      - 20
+    Dex:
+      - 40
+      - 70
+    Luk:
+      - 10
+      - 40
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setriding;
+  - Profile: bifrost_lighthalzen_pve_paladin
+    Jobs:
+      Crusader: para_crusader
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 40
+      - 70
+    Agi:
+      - 10
+      - 40
+    Vit:
+      - 40
+      - 70
+    Int:
+      - 40
+      - 70
+    Dex:
+      - 40
+      - 70
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setriding;
+  - Profile: bifrost_lighthalzen_pve_caster
+    Jobs:
+      Wizard: para_mage
+      Sage: para_mage
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 1
+      - 10
+    Agi:
+      - 10
+      - 30
+    Vit:
+      - 20
+      - 40
+    Int:
+      - 60
+      - 90
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 1
+      - 10
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_lighthalzen_pve_archer
+    Jobs:
+      Hunter: para_bow
+      Bard: bifrost_bard
+      Dancer: bifrost_dancer
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 1
+      - 10
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 10
+      - 30
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setarrow;
+  - Profile: bifrost_lighthalzen_pve_monk
+    Jobs:
+      Monk: para_monk
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 60
+      - 90
+    Agi:
+      - 10
+      - 30
+    Vit:
+      - 60
+      - 90
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_lighthalzen_pve_assassin
+    Jobs:
+      Assassin: para_assassin_katar
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 50
+      - 80
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 30
+      - 60
+    Int:
+      - 1
+      - 20
+    Dex:
+      - 50
+      - 80
+    Luk:
+      - 30
+      - 60
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_lighthalzen_pve_rogue
+    Jobs:
+      Rogue: para_thief
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 40
+      - 70
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 20
+      - 50
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_lighthalzen_pve_merchant_cart
+    Jobs:
+      Blacksmith: para_merchant
+      Alchemist: para_merchant
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 30
+      - 60
+    JobLevel:
+      - 20
+      - 40
+    Str:
+      - 50
+      - 80
+    Agi:
+      - 20
+      - 50
+    Vit:
+      - 40
+      - 70
+    Int:
+      - 20
+      - 50
+    Dex:
+      - 30
+      - 60
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setcart;
+  - Profile: bifrost_lighthalzen_pve_taekwon
+    Jobs:
+      Taekwon: para_taekwon
+      StarGladiator: para_taekwon
+      SoulLinker: para_mage
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 60
+      - 90
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 40
+      - 70
+    Int:
+      - 20
+      - 50
+    Dex:
+      - 50
+      - 80
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_lighthalzen_pve_gunslinger
+    Jobs:
+      Gunslinger: para_gun
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 20
+      - 50
+    Agi:
+      - 50
+      - 80
+    Vit:
+      - 20
+      - 50
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 70
+      - 99
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_lighthalzen_pve_ninja
+    Jobs:
+      Ninja: para_ninja
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 30
+      - 60
+    Agi:
+      - 50
+      - 80
+    Vit:
+      - 30
+      - 60
+    Int:
+      - 50
+      - 80
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 30
+      - 60
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_lighthalzen_pve_priest
+    Jobs:
+      Priest: para_mage
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 1
+      - 10
+    Agi:
+      - 10
+      - 30
+    Vit:
+      - 30
+      - 60
+    Int:
+      - 60
+      - 90
+    Dex:
+      - 40
+      - 70
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_lighthalzen_pve_high_first
+    Jobs:
+      HighSwordsman: para_swordsman
+      HighMage: bifrost_mage
+      HighArcher: bifrost_archer
+      HighAcolyte: bifrost_acolyte
+      HighMerchant: bifrost_merchant
+      HighThief: bifrost_thief
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 10
+      - 55
+    JobLevel:
+      - 1
+      - 50
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_MERCHANT_HIGH) setcart;
+  - Profile: bifrost_lighthalzen_pve_transcended
+    Jobs:
+      LordKnight: para_knight_base
+      HighPriest: para_mage
+      HighWizard: para_mage
+      Whitesmith: para_merchant
+      Sniper: para_bow
+      AssassinCross: para_assassin_katar
+      Paladin: para_crusader
+      Champion: para_monk
+      Professor: para_mage
+      Stalker: para_thief
+      Creator: para_merchant
+      Clown: bifrost_bard
+      Gypsy: bifrost_dancer
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 70
+      - 99
+    JobLevel:
+      - 30
+      - 70
+    Str:
+      - 35
+      - 80
+    Agi:
+      - 35
+      - 80
+    Vit:
+      - 35
+      - 70
+    Int:
+      - 35
+      - 80
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 20
+      - 50
+    Flags:
+      - mortal
+      - boss_avoid
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_LORD_KNIGHT || Class == JOB_PALADIN) setriding;
+      if (Class == JOB_WHITESMITH || Class == JOB_CREATOR) setcart;
+      if (Class == JOB_SNIPER || Class == JOB_CLOWN || Class == JOB_GYPSY) setarrow;
+  - Profile: bifrost_geffen_combat_pve
+    Jobs:
+      Swordsman: para_swordsman
+      Mage: bifrost_mage
+      Archer: bifrost_archer
+      Acolyte: bifrost_acolyte
+      Merchant: bifrost_merchant
+      Thief: bifrost_thief
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 10
+      - 55
+    JobLevel:
+      - 1
+      - 50
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_MERCHANT) setcart;
+  - Profile: bifrost_geffen_pve_knight
+    Jobs:
+      Knight: para_knight_base
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 50
+      - 80
+    Agi:
+      - 40
+      - 70
+    Vit:
+      - 50
+      - 80
+    Int:
+      - 1
+      - 20
+    Dex:
+      - 40
+      - 70
+    Luk:
+      - 10
+      - 40
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setriding;
+  - Profile: bifrost_geffen_pve_paladin
+    Jobs:
+      Crusader: para_crusader
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 40
+      - 70
+    Agi:
+      - 10
+      - 40
+    Vit:
+      - 40
+      - 70
+    Int:
+      - 40
+      - 70
+    Dex:
+      - 40
+      - 70
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setriding;
+  - Profile: bifrost_geffen_pve_caster
+    Jobs:
+      Wizard: para_mage
+      Sage: para_mage
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 1
+      - 10
+    Agi:
+      - 10
+      - 30
+    Vit:
+      - 20
+      - 40
+    Int:
+      - 60
+      - 90
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 1
+      - 10
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_geffen_pve_archer
+    Jobs:
+      Hunter: para_bow
+      Bard: bifrost_bard
+      Dancer: bifrost_dancer
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 1
+      - 10
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 10
+      - 30
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setarrow;
+  - Profile: bifrost_geffen_pve_monk
+    Jobs:
+      Monk: para_monk
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 60
+      - 90
+    Agi:
+      - 10
+      - 30
+    Vit:
+      - 60
+      - 90
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_geffen_pve_assassin
+    Jobs:
+      Assassin: para_assassin_katar
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 50
+      - 80
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 30
+      - 60
+    Int:
+      - 1
+      - 20
+    Dex:
+      - 50
+      - 80
+    Luk:
+      - 30
+      - 60
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_geffen_pve_rogue
+    Jobs:
+      Rogue: para_thief
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 40
+      - 70
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 20
+      - 50
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_geffen_pve_merchant_cart
+    Jobs:
+      Blacksmith: para_merchant
+      Alchemist: para_merchant
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 30
+      - 60
+    JobLevel:
+      - 20
+      - 40
+    Str:
+      - 50
+      - 80
+    Agi:
+      - 20
+      - 50
+    Vit:
+      - 40
+      - 70
+    Int:
+      - 20
+      - 50
+    Dex:
+      - 30
+      - 60
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setcart;
+  - Profile: bifrost_geffen_pve_taekwon
+    Jobs:
+      Taekwon: para_taekwon
+      StarGladiator: para_taekwon
+      SoulLinker: para_mage
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 60
+      - 90
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 40
+      - 70
+    Int:
+      - 20
+      - 50
+    Dex:
+      - 50
+      - 80
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_geffen_pve_gunslinger
+    Jobs:
+      Gunslinger: para_gun
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 20
+      - 50
+    Agi:
+      - 50
+      - 80
+    Vit:
+      - 20
+      - 50
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 70
+      - 99
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_geffen_pve_ninja
+    Jobs:
+      Ninja: para_ninja
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 30
+      - 60
+    Agi:
+      - 50
+      - 80
+    Vit:
+      - 30
+      - 60
+    Int:
+      - 50
+      - 80
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 30
+      - 60
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_geffen_pve_priest
+    Jobs:
+      Priest: para_mage
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 1
+      - 10
+    Agi:
+      - 10
+      - 30
+    Vit:
+      - 30
+      - 60
+    Int:
+      - 60
+      - 90
+    Dex:
+      - 40
+      - 70
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_geffen_pve_high_first
+    Jobs:
+      HighSwordsman: para_swordsman
+      HighMage: bifrost_mage
+      HighArcher: bifrost_archer
+      HighAcolyte: bifrost_acolyte
+      HighMerchant: bifrost_merchant
+      HighThief: bifrost_thief
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 10
+      - 55
+    JobLevel:
+      - 1
+      - 50
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_MERCHANT_HIGH) setcart;
+  - Profile: bifrost_geffen_pve_transcended
+    Jobs:
+      LordKnight: para_knight_base
+      HighPriest: para_mage
+      HighWizard: para_mage
+      Whitesmith: para_merchant
+      Sniper: para_bow
+      AssassinCross: para_assassin_katar
+      Paladin: para_crusader
+      Champion: para_monk
+      Professor: para_mage
+      Stalker: para_thief
+      Creator: para_merchant
+      Clown: bifrost_bard
+      Gypsy: bifrost_dancer
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 70
+      - 99
+    JobLevel:
+      - 30
+      - 70
+    Str:
+      - 35
+      - 80
+    Agi:
+      - 35
+      - 80
+    Vit:
+      - 35
+      - 70
+    Int:
+      - 35
+      - 80
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 20
+      - 50
+    Flags:
+      - mortal
+      - boss_avoid
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_LORD_KNIGHT || Class == JOB_PALADIN) setriding;
+      if (Class == JOB_WHITESMITH || Class == JOB_CREATOR) setcart;
+      if (Class == JOB_SNIPER || Class == JOB_CLOWN || Class == JOB_GYPSY) setarrow;
+  - Profile: bifrost_xmas_combat_pve
+    Jobs:
+      Swordsman: para_swordsman
+      Mage: bifrost_mage
+      Archer: bifrost_archer
+      Acolyte: bifrost_acolyte
+      Merchant: bifrost_merchant
+      Thief: bifrost_thief
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 10
+      - 55
+    JobLevel:
+      - 1
+      - 50
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_MERCHANT) setcart;
+  - Profile: bifrost_xmas_pve_knight
+    Jobs:
+      Knight: para_knight_base
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 50
+      - 80
+    Agi:
+      - 40
+      - 70
+    Vit:
+      - 50
+      - 80
+    Int:
+      - 1
+      - 20
+    Dex:
+      - 40
+      - 70
+    Luk:
+      - 10
+      - 40
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setriding;
+  - Profile: bifrost_xmas_pve_paladin
+    Jobs:
+      Crusader: para_crusader
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 40
+      - 70
+    Agi:
+      - 10
+      - 40
+    Vit:
+      - 40
+      - 70
+    Int:
+      - 40
+      - 70
+    Dex:
+      - 40
+      - 70
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setriding;
+  - Profile: bifrost_xmas_pve_caster
+    Jobs:
+      Wizard: para_mage
+      Sage: para_mage
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 1
+      - 10
+    Agi:
+      - 10
+      - 30
+    Vit:
+      - 20
+      - 40
+    Int:
+      - 60
+      - 90
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 1
+      - 10
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_xmas_pve_archer
+    Jobs:
+      Hunter: para_bow
+      Bard: bifrost_bard
+      Dancer: bifrost_dancer
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 1
+      - 10
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 10
+      - 30
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setarrow;
+  - Profile: bifrost_xmas_pve_monk
+    Jobs:
+      Monk: para_monk
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 60
+      - 90
+    Agi:
+      - 10
+      - 30
+    Vit:
+      - 60
+      - 90
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_xmas_pve_assassin
+    Jobs:
+      Assassin: para_assassin_katar
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 50
+      - 80
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 30
+      - 60
+    Int:
+      - 1
+      - 20
+    Dex:
+      - 50
+      - 80
+    Luk:
+      - 30
+      - 60
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_xmas_pve_rogue
+    Jobs:
+      Rogue: para_thief
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 40
+      - 70
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 20
+      - 50
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_xmas_pve_merchant_cart
+    Jobs:
+      Blacksmith: para_merchant
+      Alchemist: para_merchant
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 30
+      - 60
+    JobLevel:
+      - 20
+      - 40
+    Str:
+      - 50
+      - 80
+    Agi:
+      - 20
+      - 50
+    Vit:
+      - 40
+      - 70
+    Int:
+      - 20
+      - 50
+    Dex:
+      - 30
+      - 60
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setcart;
+  - Profile: bifrost_xmas_pve_taekwon
+    Jobs:
+      Taekwon: para_taekwon
+      StarGladiator: para_taekwon
+      SoulLinker: para_mage
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 60
+      - 90
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 40
+      - 70
+    Int:
+      - 20
+      - 50
+    Dex:
+      - 50
+      - 80
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_xmas_pve_gunslinger
+    Jobs:
+      Gunslinger: para_gun
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 20
+      - 50
+    Agi:
+      - 50
+      - 80
+    Vit:
+      - 20
+      - 50
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 70
+      - 99
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_xmas_pve_ninja
+    Jobs:
+      Ninja: para_ninja
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 30
+      - 60
+    Agi:
+      - 50
+      - 80
+    Vit:
+      - 30
+      - 60
+    Int:
+      - 50
+      - 80
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 30
+      - 60
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_xmas_pve_priest
+    Jobs:
+      Priest: para_mage
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 1
+      - 10
+    Agi:
+      - 10
+      - 30
+    Vit:
+      - 30
+      - 60
+    Int:
+      - 60
+      - 90
+    Dex:
+      - 40
+      - 70
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_xmas_pve_high_first
+    Jobs:
+      HighSwordsman: para_swordsman
+      HighMage: bifrost_mage
+      HighArcher: bifrost_archer
+      HighAcolyte: bifrost_acolyte
+      HighMerchant: bifrost_merchant
+      HighThief: bifrost_thief
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 10
+      - 55
+    JobLevel:
+      - 1
+      - 50
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_MERCHANT_HIGH) setcart;
+  - Profile: bifrost_xmas_pve_transcended
+    Jobs:
+      LordKnight: para_knight_base
+      HighPriest: para_mage
+      HighWizard: para_mage
+      Whitesmith: para_merchant
+      Sniper: para_bow
+      AssassinCross: para_assassin_katar
+      Paladin: para_crusader
+      Champion: para_monk
+      Professor: para_mage
+      Stalker: para_thief
+      Creator: para_merchant
+      Clown: bifrost_bard
+      Gypsy: bifrost_dancer
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 70
+      - 99
+    JobLevel:
+      - 30
+      - 70
+    Str:
+      - 35
+      - 80
+    Agi:
+      - 35
+      - 80
+    Vit:
+      - 35
+      - 70
+    Int:
+      - 35
+      - 80
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 20
+      - 50
+    Flags:
+      - mortal
+      - boss_avoid
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_LORD_KNIGHT || Class == JOB_PALADIN) setriding;
+      if (Class == JOB_WHITESMITH || Class == JOB_CREATOR) setcart;
+      if (Class == JOB_SNIPER || Class == JOB_CLOWN || Class == JOB_GYPSY) setarrow;
+  - Profile: bifrost_aldebaran_combat_pve
+    Jobs:
+      Swordsman: para_swordsman
+      Mage: bifrost_mage
+      Archer: bifrost_archer
+      Acolyte: bifrost_acolyte
+      Merchant: bifrost_merchant
+      Thief: bifrost_thief
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 10
+      - 55
+    JobLevel:
+      - 1
+      - 50
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_MERCHANT) setcart;
+  - Profile: bifrost_aldebaran_pve_knight
+    Jobs:
+      Knight: para_knight_base
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 50
+      - 80
+    Agi:
+      - 40
+      - 70
+    Vit:
+      - 50
+      - 80
+    Int:
+      - 1
+      - 20
+    Dex:
+      - 40
+      - 70
+    Luk:
+      - 10
+      - 40
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setriding;
+  - Profile: bifrost_aldebaran_pve_paladin
+    Jobs:
+      Crusader: para_crusader
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 40
+      - 70
+    Agi:
+      - 10
+      - 40
+    Vit:
+      - 40
+      - 70
+    Int:
+      - 40
+      - 70
+    Dex:
+      - 40
+      - 70
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setriding;
+  - Profile: bifrost_aldebaran_pve_caster
+    Jobs:
+      Wizard: para_mage
+      Sage: para_mage
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 1
+      - 10
+    Agi:
+      - 10
+      - 30
+    Vit:
+      - 20
+      - 40
+    Int:
+      - 60
+      - 90
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 1
+      - 10
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_aldebaran_pve_archer
+    Jobs:
+      Hunter: para_bow
+      Bard: bifrost_bard
+      Dancer: bifrost_dancer
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 1
+      - 10
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 10
+      - 30
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setarrow;
+  - Profile: bifrost_aldebaran_pve_monk
+    Jobs:
+      Monk: para_monk
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 60
+      - 90
+    Agi:
+      - 10
+      - 30
+    Vit:
+      - 60
+      - 90
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_aldebaran_pve_assassin
+    Jobs:
+      Assassin: para_assassin_katar
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 50
+      - 80
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 30
+      - 60
+    Int:
+      - 1
+      - 20
+    Dex:
+      - 50
+      - 80
+    Luk:
+      - 30
+      - 60
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_aldebaran_pve_rogue
+    Jobs:
+      Rogue: para_thief
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 40
+      - 70
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 20
+      - 50
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_aldebaran_pve_merchant_cart
+    Jobs:
+      Blacksmith: para_merchant
+      Alchemist: para_merchant
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 30
+      - 60
+    JobLevel:
+      - 20
+      - 40
+    Str:
+      - 50
+      - 80
+    Agi:
+      - 20
+      - 50
+    Vit:
+      - 40
+      - 70
+    Int:
+      - 20
+      - 50
+    Dex:
+      - 30
+      - 60
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setcart;
+  - Profile: bifrost_aldebaran_pve_taekwon
+    Jobs:
+      Taekwon: para_taekwon
+      StarGladiator: para_taekwon
+      SoulLinker: para_mage
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 60
+      - 90
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 40
+      - 70
+    Int:
+      - 20
+      - 50
+    Dex:
+      - 50
+      - 80
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_aldebaran_pve_gunslinger
+    Jobs:
+      Gunslinger: para_gun
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 20
+      - 50
+    Agi:
+      - 50
+      - 80
+    Vit:
+      - 20
+      - 50
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 70
+      - 99
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_aldebaran_pve_ninja
+    Jobs:
+      Ninja: para_ninja
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 30
+      - 60
+    Agi:
+      - 50
+      - 80
+    Vit:
+      - 30
+      - 60
+    Int:
+      - 50
+      - 80
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 30
+      - 60
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_aldebaran_pve_priest
+    Jobs:
+      Priest: para_mage
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 1
+      - 10
+    Agi:
+      - 10
+      - 30
+    Vit:
+      - 30
+      - 60
+    Int:
+      - 60
+      - 90
+    Dex:
+      - 40
+      - 70
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_aldebaran_pve_high_first
+    Jobs:
+      HighSwordsman: para_swordsman
+      HighMage: bifrost_mage
+      HighArcher: bifrost_archer
+      HighAcolyte: bifrost_acolyte
+      HighMerchant: bifrost_merchant
+      HighThief: bifrost_thief
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 10
+      - 55
+    JobLevel:
+      - 1
+      - 50
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_MERCHANT_HIGH) setcart;
+  - Profile: bifrost_aldebaran_pve_transcended
+    Jobs:
+      LordKnight: para_knight_base
+      HighPriest: para_mage
+      HighWizard: para_mage
+      Whitesmith: para_merchant
+      Sniper: para_bow
+      AssassinCross: para_assassin_katar
+      Paladin: para_crusader
+      Champion: para_monk
+      Professor: para_mage
+      Stalker: para_thief
+      Creator: para_merchant
+      Clown: bifrost_bard
+      Gypsy: bifrost_dancer
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 70
+      - 99
+    JobLevel:
+      - 30
+      - 70
+    Str:
+      - 35
+      - 80
+    Agi:
+      - 35
+      - 80
+    Vit:
+      - 35
+      - 70
+    Int:
+      - 35
+      - 80
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 20
+      - 50
+    Flags:
+      - mortal
+      - boss_avoid
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_LORD_KNIGHT || Class == JOB_PALADIN) setriding;
+      if (Class == JOB_WHITESMITH || Class == JOB_CREATOR) setcart;
+      if (Class == JOB_SNIPER || Class == JOB_CLOWN || Class == JOB_GYPSY) setarrow;
+  - Profile: bifrost_gonryun_pve_taekwon_taekwon_stargladiator
+    Jobs:
+      Taekwon: para_taekwon
+      StarGladiator: para_taekwon
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 60
+      - 90
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 40
+      - 70
+    Int:
+      - 20
+      - 50
+    Dex:
+      - 50
+      - 80
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_gonryun_combat_pve
+    Jobs:
+      Swordsman: para_swordsman
+      Mage: bifrost_mage
+      Archer: bifrost_archer
+      Acolyte: bifrost_acolyte
+      Merchant: bifrost_merchant
+      Thief: bifrost_thief
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 10
+      - 55
+    JobLevel:
+      - 1
+      - 50
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_MERCHANT) setcart;
+  - Profile: bifrost_gonryun_pve_knight
+    Jobs:
+      Knight: para_knight_base
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 50
+      - 80
+    Agi:
+      - 40
+      - 70
+    Vit:
+      - 50
+      - 80
+    Int:
+      - 1
+      - 20
+    Dex:
+      - 40
+      - 70
+    Luk:
+      - 10
+      - 40
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setriding;
+  - Profile: bifrost_gonryun_pve_paladin
+    Jobs:
+      Crusader: para_crusader
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 40
+      - 70
+    Agi:
+      - 10
+      - 40
+    Vit:
+      - 40
+      - 70
+    Int:
+      - 40
+      - 70
+    Dex:
+      - 40
+      - 70
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setriding;
+  - Profile: bifrost_gonryun_pve_caster
+    Jobs:
+      Wizard: para_mage
+      Sage: para_mage
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 1
+      - 10
+    Agi:
+      - 10
+      - 30
+    Vit:
+      - 20
+      - 40
+    Int:
+      - 60
+      - 90
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 1
+      - 10
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_gonryun_pve_archer
+    Jobs:
+      Hunter: para_bow
+      Bard: bifrost_bard
+      Dancer: bifrost_dancer
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 1
+      - 10
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 10
+      - 30
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setarrow;
+  - Profile: bifrost_gonryun_pve_monk
+    Jobs:
+      Monk: para_monk
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 60
+      - 90
+    Agi:
+      - 10
+      - 30
+    Vit:
+      - 60
+      - 90
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_gonryun_pve_assassin
+    Jobs:
+      Assassin: para_assassin_katar
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 50
+      - 80
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 30
+      - 60
+    Int:
+      - 1
+      - 20
+    Dex:
+      - 50
+      - 80
+    Luk:
+      - 30
+      - 60
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_gonryun_pve_rogue
+    Jobs:
+      Rogue: para_thief
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 40
+      - 70
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 20
+      - 50
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_gonryun_pve_merchant_cart
+    Jobs:
+      Blacksmith: para_merchant
+      Alchemist: para_merchant
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 30
+      - 60
+    JobLevel:
+      - 20
+      - 40
+    Str:
+      - 50
+      - 80
+    Agi:
+      - 20
+      - 50
+    Vit:
+      - 40
+      - 70
+    Int:
+      - 20
+      - 50
+    Dex:
+      - 30
+      - 60
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setcart;
+  - Profile: bifrost_gonryun_pve_taekwon
+    Jobs:
+      Taekwon: para_taekwon
+      StarGladiator: para_taekwon
+      SoulLinker: para_mage
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 60
+      - 90
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 40
+      - 70
+    Int:
+      - 20
+      - 50
+    Dex:
+      - 50
+      - 80
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_gonryun_pve_gunslinger
+    Jobs:
+      Gunslinger: para_gun
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 20
+      - 50
+    Agi:
+      - 50
+      - 80
+    Vit:
+      - 20
+      - 50
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 70
+      - 99
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_gonryun_pve_priest
+    Jobs:
+      Priest: para_mage
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 1
+      - 10
+    Agi:
+      - 10
+      - 30
+    Vit:
+      - 30
+      - 60
+    Int:
+      - 60
+      - 90
+    Dex:
+      - 40
+      - 70
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_gonryun_pve_high_first
+    Jobs:
+      HighSwordsman: para_swordsman
+      HighMage: bifrost_mage
+      HighArcher: bifrost_archer
+      HighAcolyte: bifrost_acolyte
+      HighMerchant: bifrost_merchant
+      HighThief: bifrost_thief
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 10
+      - 55
+    JobLevel:
+      - 1
+      - 50
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_MERCHANT_HIGH) setcart;
+  - Profile: bifrost_gonryun_pve_transcended
+    Jobs:
+      LordKnight: para_knight_base
+      HighPriest: para_mage
+      HighWizard: para_mage
+      Whitesmith: para_merchant
+      Sniper: para_bow
+      AssassinCross: para_assassin_katar
+      Paladin: para_crusader
+      Champion: para_monk
+      Professor: para_mage
+      Stalker: para_thief
+      Creator: para_merchant
+      Clown: bifrost_bard
+      Gypsy: bifrost_dancer
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 70
+      - 99
+    JobLevel:
+      - 30
+      - 70
+    Str:
+      - 35
+      - 80
+    Agi:
+      - 35
+      - 80
+    Vit:
+      - 35
+      - 70
+    Int:
+      - 35
+      - 80
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 20
+      - 50
+    Flags:
+      - mortal
+      - boss_avoid
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_LORD_KNIGHT || Class == JOB_PALADIN) setriding;
+      if (Class == JOB_WHITESMITH || Class == JOB_CREATOR) setcart;
+      if (Class == JOB_SNIPER || Class == JOB_CLOWN || Class == JOB_GYPSY) setarrow;
+  - Profile: bifrost_yuno_pve_transcended
+    Jobs:
+      LordKnight: para_knight_base
+      HighPriest: para_mage
+      HighWizard: para_mage
+      Whitesmith: para_merchant
+      Sniper: para_bow
+      AssassinCross: para_assassin_katar
+      Paladin: para_crusader
+      Champion: para_monk
+      Professor: para_mage
+      Stalker: para_thief
+      Creator: para_merchant
+      Clown: bifrost_bard
+      Gypsy: bifrost_dancer
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 70
+      - 99
+    JobLevel:
+      - 30
+      - 70
+    Str:
+      - 35
+      - 80
+    Agi:
+      - 35
+      - 80
+    Vit:
+      - 35
+      - 70
+    Int:
+      - 35
+      - 80
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 20
+      - 50
+    Flags:
+      - mortal
+      - boss_avoid
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_LORD_KNIGHT || Class == JOB_PALADIN) setriding;
+      if (Class == JOB_WHITESMITH || Class == JOB_CREATOR) setcart;
+      if (Class == JOB_SNIPER || Class == JOB_CLOWN || Class == JOB_GYPSY) setarrow;
+  - Profile: bifrost_yuno_combat_pve
+    Jobs:
+      Swordsman: para_swordsman
+      Mage: bifrost_mage
+      Archer: bifrost_archer
+      Acolyte: bifrost_acolyte
+      Merchant: bifrost_merchant
+      Thief: bifrost_thief
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 10
+      - 55
+    JobLevel:
+      - 1
+      - 50
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_MERCHANT) setcart;
+  - Profile: bifrost_yuno_pve_knight
+    Jobs:
+      Knight: para_knight_base
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 50
+      - 80
+    Agi:
+      - 40
+      - 70
+    Vit:
+      - 50
+      - 80
+    Int:
+      - 1
+      - 20
+    Dex:
+      - 40
+      - 70
+    Luk:
+      - 10
+      - 40
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setriding;
+  - Profile: bifrost_yuno_pve_paladin
+    Jobs:
+      Crusader: para_crusader
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 40
+      - 70
+    Agi:
+      - 10
+      - 40
+    Vit:
+      - 40
+      - 70
+    Int:
+      - 40
+      - 70
+    Dex:
+      - 40
+      - 70
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setriding;
+  - Profile: bifrost_yuno_pve_caster
+    Jobs:
+      Wizard: para_mage
+      Sage: para_mage
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 1
+      - 10
+    Agi:
+      - 10
+      - 30
+    Vit:
+      - 20
+      - 40
+    Int:
+      - 60
+      - 90
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 1
+      - 10
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_yuno_pve_archer
+    Jobs:
+      Hunter: para_bow
+      Bard: bifrost_bard
+      Dancer: bifrost_dancer
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 1
+      - 10
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 10
+      - 30
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setarrow;
+  - Profile: bifrost_yuno_pve_monk
+    Jobs:
+      Monk: para_monk
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 60
+      - 90
+    Agi:
+      - 10
+      - 30
+    Vit:
+      - 60
+      - 90
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_yuno_pve_merchant_cart
+    Jobs:
+      Blacksmith: para_merchant
+      Alchemist: para_merchant
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 30
+      - 60
+    JobLevel:
+      - 20
+      - 40
+    Str:
+      - 50
+      - 80
+    Agi:
+      - 20
+      - 50
+    Vit:
+      - 40
+      - 70
+    Int:
+      - 20
+      - 50
+    Dex:
+      - 30
+      - 60
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setcart;
+  - Profile: bifrost_yuno_pve_taekwon
+    Jobs:
+      Taekwon: para_taekwon
+      StarGladiator: para_taekwon
+      SoulLinker: para_mage
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 60
+      - 90
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 40
+      - 70
+    Int:
+      - 20
+      - 50
+    Dex:
+      - 50
+      - 80
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_yuno_pve_high_first
+    Jobs:
+      HighSwordsman: para_swordsman
+      HighMage: bifrost_mage
+      HighArcher: bifrost_archer
+      HighAcolyte: bifrost_acolyte
+      HighMerchant: bifrost_merchant
+      HighThief: bifrost_thief
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 10
+      - 55
+    JobLevel:
+      - 1
+      - 50
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_MERCHANT_HIGH) setcart;
+  - Profile: bifrost_comodo_combat_pve
+    Jobs:
+      Swordsman: para_swordsman
+      Mage: bifrost_mage
+      Archer: bifrost_archer
+      Acolyte: bifrost_acolyte
+      Merchant: bifrost_merchant
+      Thief: bifrost_thief
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 10
+      - 55
+    JobLevel:
+      - 1
+      - 50
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_MERCHANT) setcart;
+  - Profile: bifrost_comodo_pve_knight
+    Jobs:
+      Knight: para_knight_base
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 50
+      - 80
+    Agi:
+      - 40
+      - 70
+    Vit:
+      - 50
+      - 80
+    Int:
+      - 1
+      - 20
+    Dex:
+      - 40
+      - 70
+    Luk:
+      - 10
+      - 40
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setriding;
+  - Profile: bifrost_comodo_pve_paladin
+    Jobs:
+      Crusader: para_crusader
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 40
+      - 70
+    Agi:
+      - 10
+      - 40
+    Vit:
+      - 40
+      - 70
+    Int:
+      - 40
+      - 70
+    Dex:
+      - 40
+      - 70
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setriding;
+  - Profile: bifrost_comodo_pve_caster
+    Jobs:
+      Wizard: para_mage
+      Sage: para_mage
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 1
+      - 10
+    Agi:
+      - 10
+      - 30
+    Vit:
+      - 20
+      - 40
+    Int:
+      - 60
+      - 90
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 1
+      - 10
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_comodo_pve_archer
+    Jobs:
+      Hunter: para_bow
+      Bard: bifrost_bard
+      Dancer: bifrost_dancer
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 1
+      - 10
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 10
+      - 30
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setarrow;
+  - Profile: bifrost_comodo_pve_monk
+    Jobs:
+      Monk: para_monk
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 60
+      - 90
+    Agi:
+      - 10
+      - 30
+    Vit:
+      - 60
+      - 90
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_comodo_pve_assassin
+    Jobs:
+      Assassin: para_assassin_katar
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 50
+      - 80
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 30
+      - 60
+    Int:
+      - 1
+      - 20
+    Dex:
+      - 50
+      - 80
+    Luk:
+      - 30
+      - 60
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_comodo_pve_rogue
+    Jobs:
+      Rogue: para_thief
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 40
+      - 70
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 20
+      - 50
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_comodo_pve_merchant_cart
+    Jobs:
+      Blacksmith: para_merchant
+      Alchemist: para_merchant
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 30
+      - 60
+    JobLevel:
+      - 20
+      - 40
+    Str:
+      - 50
+      - 80
+    Agi:
+      - 20
+      - 50
+    Vit:
+      - 40
+      - 70
+    Int:
+      - 20
+      - 50
+    Dex:
+      - 30
+      - 60
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setcart;
+  - Profile: bifrost_comodo_pve_taekwon
+    Jobs:
+      Taekwon: para_taekwon
+      StarGladiator: para_taekwon
+      SoulLinker: para_mage
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 60
+      - 90
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 40
+      - 70
+    Int:
+      - 20
+      - 50
+    Dex:
+      - 50
+      - 80
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_comodo_pve_gunslinger
+    Jobs:
+      Gunslinger: para_gun
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 20
+      - 50
+    Agi:
+      - 50
+      - 80
+    Vit:
+      - 20
+      - 50
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 70
+      - 99
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_comodo_pve_ninja
+    Jobs:
+      Ninja: para_ninja
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 30
+      - 60
+    Agi:
+      - 50
+      - 80
+    Vit:
+      - 30
+      - 60
+    Int:
+      - 50
+      - 80
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 30
+      - 60
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_comodo_pve_priest
+    Jobs:
+      Priest: para_mage
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 1
+      - 10
+    Agi:
+      - 10
+      - 30
+    Vit:
+      - 30
+      - 60
+    Int:
+      - 60
+      - 90
+    Dex:
+      - 40
+      - 70
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_comodo_pve_high_first
+    Jobs:
+      HighSwordsman: para_swordsman
+      HighMage: bifrost_mage
+      HighArcher: bifrost_archer
+      HighAcolyte: bifrost_acolyte
+      HighMerchant: bifrost_merchant
+      HighThief: bifrost_thief
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 10
+      - 55
+    JobLevel:
+      - 1
+      - 50
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_MERCHANT_HIGH) setcart;
+  - Profile: bifrost_comodo_pve_transcended
+    Jobs:
+      LordKnight: para_knight_base
+      HighPriest: para_mage
+      HighWizard: para_mage
+      Whitesmith: para_merchant
+      Sniper: para_bow
+      AssassinCross: para_assassin_katar
+      Paladin: para_crusader
+      Champion: para_monk
+      Professor: para_mage
+      Stalker: para_thief
+      Creator: para_merchant
+      Clown: bifrost_bard
+      Gypsy: bifrost_dancer
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 70
+      - 99
+    JobLevel:
+      - 30
+      - 70
+    Str:
+      - 35
+      - 80
+    Agi:
+      - 35
+      - 80
+    Vit:
+      - 35
+      - 70
+    Int:
+      - 35
+      - 80
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 20
+      - 50
+    Flags:
+      - mortal
+      - boss_avoid
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_LORD_KNIGHT || Class == JOB_PALADIN) setriding;
+      if (Class == JOB_WHITESMITH || Class == JOB_CREATOR) setcart;
+      if (Class == JOB_SNIPER || Class == JOB_CLOWN || Class == JOB_GYPSY) setarrow;
+  - Profile: bifrost_hugel_combat_pve
+    Jobs:
+      Swordsman: para_swordsman
+      Mage: bifrost_mage
+      Archer: bifrost_archer
+      Acolyte: bifrost_acolyte
+      Merchant: bifrost_merchant
+      Thief: bifrost_thief
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 10
+      - 55
+    JobLevel:
+      - 1
+      - 50
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_MERCHANT) setcart;
+  - Profile: bifrost_hugel_pve_knight
+    Jobs:
+      Knight: para_knight_base
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 50
+      - 80
+    Agi:
+      - 40
+      - 70
+    Vit:
+      - 50
+      - 80
+    Int:
+      - 1
+      - 20
+    Dex:
+      - 40
+      - 70
+    Luk:
+      - 10
+      - 40
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setriding;
+  - Profile: bifrost_hugel_pve_paladin
+    Jobs:
+      Crusader: para_crusader
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 40
+      - 70
+    Agi:
+      - 10
+      - 40
+    Vit:
+      - 40
+      - 70
+    Int:
+      - 40
+      - 70
+    Dex:
+      - 40
+      - 70
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setriding;
+  - Profile: bifrost_hugel_pve_caster
+    Jobs:
+      Wizard: para_mage
+      Sage: para_mage
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 1
+      - 10
+    Agi:
+      - 10
+      - 30
+    Vit:
+      - 20
+      - 40
+    Int:
+      - 60
+      - 90
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 1
+      - 10
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_hugel_pve_archer
+    Jobs:
+      Hunter: para_bow
+      Bard: bifrost_bard
+      Dancer: bifrost_dancer
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 1
+      - 10
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 10
+      - 30
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setarrow;
+  - Profile: bifrost_hugel_pve_monk
+    Jobs:
+      Monk: para_monk
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 60
+      - 90
+    Agi:
+      - 10
+      - 30
+    Vit:
+      - 60
+      - 90
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_hugel_pve_assassin
+    Jobs:
+      Assassin: para_assassin_katar
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 50
+      - 80
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 30
+      - 60
+    Int:
+      - 1
+      - 20
+    Dex:
+      - 50
+      - 80
+    Luk:
+      - 30
+      - 60
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_hugel_pve_rogue
+    Jobs:
+      Rogue: para_thief
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 40
+      - 70
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 20
+      - 50
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_hugel_pve_merchant_cart
+    Jobs:
+      Blacksmith: para_merchant
+      Alchemist: para_merchant
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 30
+      - 60
+    JobLevel:
+      - 20
+      - 40
+    Str:
+      - 50
+      - 80
+    Agi:
+      - 20
+      - 50
+    Vit:
+      - 40
+      - 70
+    Int:
+      - 20
+      - 50
+    Dex:
+      - 30
+      - 60
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setcart;
+  - Profile: bifrost_hugel_pve_taekwon
+    Jobs:
+      Taekwon: para_taekwon
+      StarGladiator: para_taekwon
+      SoulLinker: para_mage
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 60
+      - 90
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 40
+      - 70
+    Int:
+      - 20
+      - 50
+    Dex:
+      - 50
+      - 80
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_hugel_pve_gunslinger
+    Jobs:
+      Gunslinger: para_gun
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 20
+      - 50
+    Agi:
+      - 50
+      - 80
+    Vit:
+      - 20
+      - 50
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 70
+      - 99
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_hugel_pve_ninja
+    Jobs:
+      Ninja: para_ninja
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 30
+      - 60
+    Agi:
+      - 50
+      - 80
+    Vit:
+      - 30
+      - 60
+    Int:
+      - 50
+      - 80
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 30
+      - 60
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_hugel_pve_priest
+    Jobs:
+      Priest: para_mage
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 1
+      - 10
+    Agi:
+      - 10
+      - 30
+    Vit:
+      - 30
+      - 60
+    Int:
+      - 60
+      - 90
+    Dex:
+      - 40
+      - 70
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_hugel_pve_high_first
+    Jobs:
+      HighSwordsman: para_swordsman
+      HighMage: bifrost_mage
+      HighArcher: bifrost_archer
+      HighAcolyte: bifrost_acolyte
+      HighMerchant: bifrost_merchant
+      HighThief: bifrost_thief
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 10
+      - 55
+    JobLevel:
+      - 1
+      - 50
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_MERCHANT_HIGH) setcart;
+  - Profile: bifrost_hugel_pve_transcended
+    Jobs:
+      LordKnight: para_knight_base
+      HighPriest: para_mage
+      HighWizard: para_mage
+      Whitesmith: para_merchant
+      Sniper: para_bow
+      AssassinCross: para_assassin_katar
+      Paladin: para_crusader
+      Champion: para_monk
+      Professor: para_mage
+      Stalker: para_thief
+      Creator: para_merchant
+      Clown: bifrost_bard
+      Gypsy: bifrost_dancer
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 70
+      - 99
+    JobLevel:
+      - 30
+      - 70
+    Str:
+      - 35
+      - 80
+    Agi:
+      - 35
+      - 80
+    Vit:
+      - 35
+      - 70
+    Int:
+      - 35
+      - 80
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 20
+      - 50
+    Flags:
+      - mortal
+      - boss_avoid
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_LORD_KNIGHT || Class == JOB_PALADIN) setriding;
+      if (Class == JOB_WHITESMITH || Class == JOB_CREATOR) setcart;
+      if (Class == JOB_SNIPER || Class == JOB_CLOWN || Class == JOB_GYPSY) setarrow;
+  - Profile: bifrost_morocc_combat_pve
+    Jobs:
+      Swordsman: para_swordsman
+      Mage: bifrost_mage
+      Archer: bifrost_archer
+      Acolyte: bifrost_acolyte
+      Merchant: bifrost_merchant
+      Thief: bifrost_thief
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 10
+      - 55
+    JobLevel:
+      - 1
+      - 50
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_MERCHANT) setcart;
+  - Profile: bifrost_morocc_pve_knight
+    Jobs:
+      Knight: para_knight_base
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 50
+      - 80
+    Agi:
+      - 40
+      - 70
+    Vit:
+      - 50
+      - 80
+    Int:
+      - 1
+      - 20
+    Dex:
+      - 40
+      - 70
+    Luk:
+      - 10
+      - 40
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setriding;
+  - Profile: bifrost_morocc_pve_caster
+    Jobs:
+      Wizard: para_mage
+      Sage: para_mage
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 1
+      - 10
+    Agi:
+      - 10
+      - 30
+    Vit:
+      - 20
+      - 40
+    Int:
+      - 60
+      - 90
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 1
+      - 10
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_morocc_pve_archer
+    Jobs:
+      Hunter: para_bow
+      Bard: bifrost_bard
+      Dancer: bifrost_dancer
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 1
+      - 10
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 10
+      - 30
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setarrow;
+  - Profile: bifrost_morocc_pve_merchant_cart
+    Jobs:
+      Blacksmith: para_merchant
+      Alchemist: para_merchant
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 30
+      - 60
+    JobLevel:
+      - 20
+      - 40
+    Str:
+      - 50
+      - 80
+    Agi:
+      - 20
+      - 50
+    Vit:
+      - 40
+      - 70
+    Int:
+      - 20
+      - 50
+    Dex:
+      - 30
+      - 60
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setcart;
+  - Profile: bifrost_morocc_pve_taekwon
+    Jobs:
+      Taekwon: para_taekwon
+      StarGladiator: para_taekwon
+      SoulLinker: para_mage
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 60
+      - 90
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 40
+      - 70
+    Int:
+      - 20
+      - 50
+    Dex:
+      - 50
+      - 80
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_morocc_pve_high_first
+    Jobs:
+      HighSwordsman: para_swordsman
+      HighMage: bifrost_mage
+      HighArcher: bifrost_archer
+      HighAcolyte: bifrost_acolyte
+      HighMerchant: bifrost_merchant
+      HighThief: bifrost_thief
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 10
+      - 55
+    JobLevel:
+      - 1
+      - 50
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_MERCHANT_HIGH) setcart;
+  - Profile: bifrost_morocc_pve_transcended
+    Jobs:
+      LordKnight: para_knight_base
+      HighPriest: para_mage
+      HighWizard: para_mage
+      Whitesmith: para_merchant
+      Sniper: para_bow
+      AssassinCross: para_assassin_katar
+      Paladin: para_crusader
+      Champion: para_monk
+      Professor: para_mage
+      Stalker: para_thief
+      Creator: para_merchant
+      Clown: bifrost_bard
+      Gypsy: bifrost_dancer
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 70
+      - 99
+    JobLevel:
+      - 30
+      - 70
+    Str:
+      - 35
+      - 80
+    Agi:
+      - 35
+      - 80
+    Vit:
+      - 35
+      - 70
+    Int:
+      - 35
+      - 80
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 20
+      - 50
+    Flags:
+      - mortal
+      - boss_avoid
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_LORD_KNIGHT || Class == JOB_PALADIN) setriding;
+      if (Class == JOB_WHITESMITH || Class == JOB_CREATOR) setcart;
+      if (Class == JOB_SNIPER || Class == JOB_CLOWN || Class == JOB_GYPSY) setarrow;
+  - Profile: bifrost_umbala_combat_pve
+    Jobs:
+      Swordsman: para_swordsman
+      Mage: bifrost_mage
+      Archer: bifrost_archer
+      Acolyte: bifrost_acolyte
+      Merchant: bifrost_merchant
+      Thief: bifrost_thief
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 10
+      - 55
+    JobLevel:
+      - 1
+      - 50
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_MERCHANT) setcart;
+  - Profile: bifrost_umbala_pve_knight
+    Jobs:
+      Knight: para_knight_base
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 50
+      - 80
+    Agi:
+      - 40
+      - 70
+    Vit:
+      - 50
+      - 80
+    Int:
+      - 1
+      - 20
+    Dex:
+      - 40
+      - 70
+    Luk:
+      - 10
+      - 40
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setriding;
+  - Profile: bifrost_umbala_pve_caster
+    Jobs:
+      Wizard: para_mage
+      Sage: para_mage
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 1
+      - 10
+    Agi:
+      - 10
+      - 30
+    Vit:
+      - 20
+      - 40
+    Int:
+      - 60
+      - 90
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 1
+      - 10
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_umbala_pve_archer
+    Jobs:
+      Hunter: para_bow
+      Bard: bifrost_bard
+      Dancer: bifrost_dancer
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 1
+      - 10
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 10
+      - 30
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setarrow;
+  - Profile: bifrost_umbala_pve_merchant_cart
+    Jobs:
+      Blacksmith: para_merchant
+      Alchemist: para_merchant
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 30
+      - 60
+    JobLevel:
+      - 20
+      - 40
+    Str:
+      - 50
+      - 80
+    Agi:
+      - 20
+      - 50
+    Vit:
+      - 40
+      - 70
+    Int:
+      - 20
+      - 50
+    Dex:
+      - 30
+      - 60
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setcart;
+  - Profile: bifrost_umbala_pve_taekwon
+    Jobs:
+      Taekwon: para_taekwon
+      StarGladiator: para_taekwon
+      SoulLinker: para_mage
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 60
+      - 90
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 40
+      - 70
+    Int:
+      - 20
+      - 50
+    Dex:
+      - 50
+      - 80
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_umbala_pve_high_first
+    Jobs:
+      HighSwordsman: para_swordsman
+      HighMage: bifrost_mage
+      HighArcher: bifrost_archer
+      HighAcolyte: bifrost_acolyte
+      HighMerchant: bifrost_merchant
+      HighThief: bifrost_thief
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 10
+      - 55
+    JobLevel:
+      - 1
+      - 50
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_MERCHANT_HIGH) setcart;
+  - Profile: bifrost_umbala_pve_transcended
+    Jobs:
+      LordKnight: para_knight_base
+      HighPriest: para_mage
+      HighWizard: para_mage
+      Whitesmith: para_merchant
+      Sniper: para_bow
+      AssassinCross: para_assassin_katar
+      Paladin: para_crusader
+      Champion: para_monk
+      Professor: para_mage
+      Stalker: para_thief
+      Creator: para_merchant
+      Clown: bifrost_bard
+      Gypsy: bifrost_dancer
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 70
+      - 99
+    JobLevel:
+      - 30
+      - 70
+    Str:
+      - 35
+      - 80
+    Agi:
+      - 35
+      - 80
+    Vit:
+      - 35
+      - 70
+    Int:
+      - 35
+      - 80
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 20
+      - 50
+    Flags:
+      - mortal
+      - boss_avoid
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_LORD_KNIGHT || Class == JOB_PALADIN) setriding;
+      if (Class == JOB_WHITESMITH || Class == JOB_CREATOR) setcart;
+      if (Class == JOB_SNIPER || Class == JOB_CLOWN || Class == JOB_GYPSY) setarrow;
+  - Profile: bifrost_niflheim_combat_pve
+    Jobs:
+      Swordsman: para_swordsman
+      Mage: bifrost_mage
+      Archer: bifrost_archer
+      Acolyte: bifrost_acolyte
+      Merchant: bifrost_merchant
+      Thief: bifrost_thief
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 10
+      - 55
+    JobLevel:
+      - 1
+      - 50
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_MERCHANT) setcart;
+  - Profile: bifrost_niflheim_pve_knight
+    Jobs:
+      Knight: para_knight_base
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 50
+      - 80
+    Agi:
+      - 40
+      - 70
+    Vit:
+      - 50
+      - 80
+    Int:
+      - 1
+      - 20
+    Dex:
+      - 40
+      - 70
+    Luk:
+      - 10
+      - 40
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setriding;
+  - Profile: bifrost_niflheim_pve_caster
+    Jobs:
+      Wizard: para_mage
+      Sage: para_mage
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 1
+      - 10
+    Agi:
+      - 10
+      - 30
+    Vit:
+      - 20
+      - 40
+    Int:
+      - 60
+      - 90
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 1
+      - 10
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_niflheim_pve_archer
+    Jobs:
+      Hunter: para_bow
+      Bard: bifrost_bard
+      Dancer: bifrost_dancer
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 1
+      - 10
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 10
+      - 30
+    Int:
+      - 10
+      - 30
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setarrow;
+  - Profile: bifrost_niflheim_pve_merchant_cart
+    Jobs:
+      Blacksmith: para_merchant
+      Alchemist: para_merchant
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 30
+      - 60
+    JobLevel:
+      - 20
+      - 40
+    Str:
+      - 50
+      - 80
+    Agi:
+      - 20
+      - 50
+    Vit:
+      - 40
+      - 70
+    Int:
+      - 20
+      - 50
+    Dex:
+      - 30
+      - 60
+    Luk:
+      - 10
+      - 30
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      setcart;
+  - Profile: bifrost_niflheim_pve_taekwon
+    Jobs:
+      Taekwon: para_taekwon
+      StarGladiator: para_taekwon
+      SoulLinker: para_mage
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 40
+      - 70
+    JobLevel:
+      - 20
+      - 50
+    Str:
+      - 60
+      - 90
+    Agi:
+      - 60
+      - 90
+    Vit:
+      - 40
+      - 70
+    Int:
+      - 20
+      - 50
+    Dex:
+      - 50
+      - 80
+    Luk:
+      - 40
+      - 70
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+  - Profile: bifrost_niflheim_pve_high_first
+    Jobs:
+      HighSwordsman: para_swordsman
+      HighMage: bifrost_mage
+      HighArcher: bifrost_archer
+      HighAcolyte: bifrost_acolyte
+      HighMerchant: bifrost_merchant
+      HighThief: bifrost_thief
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 10
+      - 55
+    JobLevel:
+      - 1
+      - 50
+    Flags:
+      - mortal
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_MERCHANT_HIGH) setcart;
+  - Profile: bifrost_niflheim_pve_transcended
+    Jobs:
+      LordKnight: para_knight_base
+      HighPriest: para_mage
+      HighWizard: para_mage
+      Whitesmith: para_merchant
+      Sniper: para_bow
+      AssassinCross: para_assassin_katar
+      Paladin: para_crusader
+      Champion: para_monk
+      Professor: para_mage
+      Stalker: para_thief
+      Creator: para_merchant
+      Clown: bifrost_bard
+      Gypsy: bifrost_dancer
+    NameProfile: default
+    ChatProfile: default
+    Hair:
+      - 0
+      - 42
+    HairColor:
+      - 0
+      - 131
+    ClothesColor:
+      - 0
+      - 699
+    BaseLevel:
+      - 70
+      - 99
+    JobLevel:
+      - 30
+      - 70
+    Str:
+      - 35
+      - 80
+    Agi:
+      - 35
+      - 80
+    Vit:
+      - 35
+      - 70
+    Int:
+      - 35
+      - 80
+    Dex:
+      - 60
+      - 90
+    Luk:
+      - 20
+      - 50
+    Flags:
+      - mortal
+      - boss_avoid
+    TownBehavior: wander
+    FieldBehavior: combat
+    DungeonBehavior: combat
+    Script: |
+      if (Class == JOB_LORD_KNIGHT || Class == JOB_PALADIN) setriding;
+      if (Class == JOB_WHITESMITH || Class == JOB_CREATOR) setcart;
+      if (Class == JOB_SNIPER || Class == JOB_CLOWN || Class == JOB_GYPSY) setarrow;
+  # ---- end of Bifrost town layout ----

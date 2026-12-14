@@ -1,0 +1,963 @@
+# Bifrost fork: the Population Engine's town layout for Pre-Renewal, made by towns.mjs from town-layout.json; edit
+# those and run towns.mjs again rather than editing this file. install.sh keeps it aside, and start.sh adds it after the
+# spawn targets it scales: every town count here is fixed (1251 shells in all), and fields and dungeons share what
+# the shell count leaves. The preset's own profiles stand in no town (TownsPopulation 0); each town has profiles of
+# its own (bifrost_<map>_<profile>, defined at the end of pre-re/population_engine.yml), because the mod spreads one
+# profile's town shells evenly over all its towns.
+
+Header:
+  Type: POPULATION_SPAWN_DB
+  Version: 1
+Body:
+  - Profile: novice_default
+    TownsPopulation: 48
+  - Profile: combat_pve
+    TownsPopulation: 0
+  - Profile: pve_knight
+    TownsPopulation: 0
+  - Profile: pve_paladin
+    TownsPopulation: 0
+  - Profile: pve_caster
+    TownsPopulation: 0
+  - Profile: pve_archer
+    TownsPopulation: 0
+  - Profile: pve_monk
+    TownsPopulation: 0
+  - Profile: pve_assassin
+    TownsPopulation: 0
+  - Profile: pve_rogue
+    TownsPopulation: 0
+  - Profile: pve_merchant_cart
+    TownsPopulation: 0
+  - Profile: pve_taekwon
+    TownsPopulation: 0
+  - Profile: pve_gunslinger
+    TownsPopulation: 0
+  - Profile: pve_ninja
+    TownsPopulation: 0
+  - Profile: pve_priest
+    TownsPopulation: 0
+  - Profile: pve_high_novice
+    TownsPopulation: 0
+  - Profile: pve_high_first
+    TownsPopulation: 0
+  - Profile: pve_transcended
+    TownsPopulation: 0
+  - Profile: pve_super_novice
+    TownsPopulation: 0
+  - Profile: bifrost_prontera_combat_pve
+    Towns:
+      - prontera
+    TownsPopulation: 66
+  - Profile: bifrost_prontera_pve_knight
+    Towns:
+      - prontera
+    TownsPopulation: 12
+  - Profile: bifrost_prontera_pve_paladin
+    Towns:
+      - prontera
+    TownsPopulation: 8
+  - Profile: bifrost_prontera_pve_caster
+    Towns:
+      - prontera
+    TownsPopulation: 17
+  - Profile: bifrost_prontera_pve_archer
+    Towns:
+      - prontera
+    TownsPopulation: 25
+  - Profile: bifrost_prontera_pve_monk
+    Towns:
+      - prontera
+    TownsPopulation: 8
+  - Profile: bifrost_prontera_pve_assassin
+    Towns:
+      - prontera
+    TownsPopulation: 8
+  - Profile: bifrost_prontera_pve_rogue
+    Towns:
+      - prontera
+    TownsPopulation: 8
+  - Profile: bifrost_prontera_pve_merchant_cart
+    Towns:
+      - prontera
+    TownsPopulation: 21
+  - Profile: bifrost_prontera_pve_taekwon
+    Towns:
+      - prontera
+    TownsPopulation: 13
+  - Profile: bifrost_prontera_pve_gunslinger
+    Towns:
+      - prontera
+    TownsPopulation: 7
+  - Profile: bifrost_prontera_pve_ninja
+    Towns:
+      - prontera
+    TownsPopulation: 7
+  - Profile: bifrost_prontera_pve_priest
+    Towns:
+      - prontera
+    TownsPopulation: 8
+  - Profile: bifrost_prontera_pve_high_first
+    Towns:
+      - prontera
+    TownsPopulation: 17
+  - Profile: bifrost_prontera_pve_transcended
+    Towns:
+      - prontera
+    TownsPopulation: 75
+  - Profile: bifrost_izlude_combat_pve
+    Towns:
+      - izlude
+    TownsPopulation: 22
+  - Profile: bifrost_izlude_pve_knight
+    Towns:
+      - izlude
+    TownsPopulation: 4
+  - Profile: bifrost_izlude_pve_paladin
+    Towns:
+      - izlude
+    TownsPopulation: 3
+  - Profile: bifrost_izlude_pve_caster
+    Towns:
+      - izlude
+    TownsPopulation: 6
+  - Profile: bifrost_izlude_pve_archer
+    Towns:
+      - izlude
+    TownsPopulation: 8
+  - Profile: bifrost_izlude_pve_monk
+    Towns:
+      - izlude
+    TownsPopulation: 3
+  - Profile: bifrost_izlude_pve_assassin
+    Towns:
+      - izlude
+    TownsPopulation: 3
+  - Profile: bifrost_izlude_pve_rogue
+    Towns:
+      - izlude
+    TownsPopulation: 3
+  - Profile: bifrost_izlude_pve_merchant_cart
+    Towns:
+      - izlude
+    TownsPopulation: 7
+  - Profile: bifrost_izlude_pve_taekwon
+    Towns:
+      - izlude
+    TownsPopulation: 4
+  - Profile: bifrost_izlude_pve_gunslinger
+    Towns:
+      - izlude
+    TownsPopulation: 2
+  - Profile: bifrost_izlude_pve_ninja
+    Towns:
+      - izlude
+    TownsPopulation: 2
+  - Profile: bifrost_izlude_pve_priest
+    Towns:
+      - izlude
+    TownsPopulation: 3
+  - Profile: bifrost_izlude_pve_high_first
+    Towns:
+      - izlude
+    TownsPopulation: 5
+  - Profile: bifrost_izlude_pve_transcended
+    Towns:
+      - izlude
+    TownsPopulation: 25
+  - Profile: bifrost_alberta_combat_pve
+    Towns:
+      - alberta
+    TownsPopulation: 22
+  - Profile: bifrost_alberta_pve_knight
+    Towns:
+      - alberta
+    TownsPopulation: 4
+  - Profile: bifrost_alberta_pve_paladin
+    Towns:
+      - alberta
+    TownsPopulation: 3
+  - Profile: bifrost_alberta_pve_caster
+    Towns:
+      - alberta
+    TownsPopulation: 6
+  - Profile: bifrost_alberta_pve_archer
+    Towns:
+      - alberta
+    TownsPopulation: 8
+  - Profile: bifrost_alberta_pve_monk
+    Towns:
+      - alberta
+    TownsPopulation: 3
+  - Profile: bifrost_alberta_pve_assassin
+    Towns:
+      - alberta
+    TownsPopulation: 3
+  - Profile: bifrost_alberta_pve_rogue
+    Towns:
+      - alberta
+    TownsPopulation: 3
+  - Profile: bifrost_alberta_pve_merchant_cart
+    Towns:
+      - alberta
+    TownsPopulation: 7
+  - Profile: bifrost_alberta_pve_taekwon
+    Towns:
+      - alberta
+    TownsPopulation: 4
+  - Profile: bifrost_alberta_pve_gunslinger
+    Towns:
+      - alberta
+    TownsPopulation: 2
+  - Profile: bifrost_alberta_pve_ninja
+    Towns:
+      - alberta
+    TownsPopulation: 2
+  - Profile: bifrost_alberta_pve_priest
+    Towns:
+      - alberta
+    TownsPopulation: 3
+  - Profile: bifrost_alberta_pve_high_first
+    Towns:
+      - alberta
+    TownsPopulation: 5
+  - Profile: bifrost_alberta_pve_transcended
+    Towns:
+      - alberta
+    TownsPopulation: 25
+  - Profile: bifrost_payon_combat_pve
+    Towns:
+      - payon
+    TownsPopulation: 22
+  - Profile: bifrost_payon_pve_knight
+    Towns:
+      - payon
+    TownsPopulation: 4
+  - Profile: bifrost_payon_pve_paladin
+    Towns:
+      - payon
+    TownsPopulation: 3
+  - Profile: bifrost_payon_pve_caster
+    Towns:
+      - payon
+    TownsPopulation: 6
+  - Profile: bifrost_payon_pve_archer
+    Towns:
+      - payon
+    TownsPopulation: 8
+  - Profile: bifrost_payon_pve_monk
+    Towns:
+      - payon
+    TownsPopulation: 3
+  - Profile: bifrost_payon_pve_assassin
+    Towns:
+      - payon
+    TownsPopulation: 3
+  - Profile: bifrost_payon_pve_rogue
+    Towns:
+      - payon
+    TownsPopulation: 3
+  - Profile: bifrost_payon_pve_merchant_cart
+    Towns:
+      - payon
+    TownsPopulation: 7
+  - Profile: bifrost_payon_pve_taekwon
+    Towns:
+      - payon
+    TownsPopulation: 4
+  - Profile: bifrost_payon_pve_gunslinger
+    Towns:
+      - payon
+    TownsPopulation: 2
+  - Profile: bifrost_payon_pve_ninja
+    Towns:
+      - payon
+    TownsPopulation: 2
+  - Profile: bifrost_payon_pve_priest
+    Towns:
+      - payon
+    TownsPopulation: 3
+  - Profile: bifrost_payon_pve_high_first
+    Towns:
+      - payon
+    TownsPopulation: 5
+  - Profile: bifrost_payon_pve_transcended
+    Towns:
+      - payon
+    TownsPopulation: 25
+  - Profile: bifrost_louyang_combat_pve
+    Towns:
+      - louyang
+    TownsPopulation: 22
+  - Profile: bifrost_louyang_pve_knight
+    Towns:
+      - louyang
+    TownsPopulation: 4
+  - Profile: bifrost_louyang_pve_paladin
+    Towns:
+      - louyang
+    TownsPopulation: 3
+  - Profile: bifrost_louyang_pve_caster
+    Towns:
+      - louyang
+    TownsPopulation: 6
+  - Profile: bifrost_louyang_pve_archer
+    Towns:
+      - louyang
+    TownsPopulation: 8
+  - Profile: bifrost_louyang_pve_monk
+    Towns:
+      - louyang
+    TownsPopulation: 3
+  - Profile: bifrost_louyang_pve_assassin
+    Towns:
+      - louyang
+    TownsPopulation: 3
+  - Profile: bifrost_louyang_pve_rogue
+    Towns:
+      - louyang
+    TownsPopulation: 3
+  - Profile: bifrost_louyang_pve_merchant_cart
+    Towns:
+      - louyang
+    TownsPopulation: 7
+  - Profile: bifrost_louyang_pve_taekwon
+    Towns:
+      - louyang
+    TownsPopulation: 4
+  - Profile: bifrost_louyang_pve_gunslinger
+    Towns:
+      - louyang
+    TownsPopulation: 2
+  - Profile: bifrost_louyang_pve_ninja
+    Towns:
+      - louyang
+    TownsPopulation: 2
+  - Profile: bifrost_louyang_pve_priest
+    Towns:
+      - louyang
+    TownsPopulation: 3
+  - Profile: bifrost_louyang_pve_high_first
+    Towns:
+      - louyang
+    TownsPopulation: 5
+  - Profile: bifrost_louyang_pve_transcended
+    Towns:
+      - louyang
+    TownsPopulation: 25
+  - Profile: bifrost_amatsu_pve_ninja
+    Towns:
+      - amatsu
+    TownsPopulation: 41
+  - Profile: bifrost_amatsu_combat_pve
+    Towns:
+      - amatsu
+    TownsPopulation: 9
+  - Profile: bifrost_amatsu_pve_knight
+    Towns:
+      - amatsu
+    TownsPopulation: 2
+  - Profile: bifrost_amatsu_pve_paladin
+    Towns:
+      - amatsu
+    TownsPopulation: 1
+  - Profile: bifrost_amatsu_pve_caster
+    Towns:
+      - amatsu
+    TownsPopulation: 2
+  - Profile: bifrost_amatsu_pve_archer
+    Towns:
+      - amatsu
+    TownsPopulation: 3
+  - Profile: bifrost_amatsu_pve_monk
+    Towns:
+      - amatsu
+    TownsPopulation: 1
+  - Profile: bifrost_amatsu_pve_assassin
+    Towns:
+      - amatsu
+    TownsPopulation: 1
+  - Profile: bifrost_amatsu_pve_rogue
+    Towns:
+      - amatsu
+    TownsPopulation: 1
+  - Profile: bifrost_amatsu_pve_merchant_cart
+    Towns:
+      - amatsu
+    TownsPopulation: 3
+  - Profile: bifrost_amatsu_pve_taekwon
+    Towns:
+      - amatsu
+    TownsPopulation: 2
+  - Profile: bifrost_amatsu_pve_gunslinger
+    Towns:
+      - amatsu
+    TownsPopulation: 1
+  - Profile: bifrost_amatsu_pve_priest
+    Towns:
+      - amatsu
+    TownsPopulation: 1
+  - Profile: bifrost_amatsu_pve_high_first
+    Towns:
+      - amatsu
+    TownsPopulation: 2
+  - Profile: bifrost_amatsu_pve_transcended
+    Towns:
+      - amatsu
+    TownsPopulation: 10
+  - Profile: bifrost_lighthalzen_combat_pve
+    Towns:
+      - lighthalzen
+    TownsPopulation: 18
+  - Profile: bifrost_lighthalzen_pve_knight
+    Towns:
+      - lighthalzen
+    TownsPopulation: 3
+  - Profile: bifrost_lighthalzen_pve_paladin
+    Towns:
+      - lighthalzen
+    TownsPopulation: 2
+  - Profile: bifrost_lighthalzen_pve_caster
+    Towns:
+      - lighthalzen
+    TownsPopulation: 4
+  - Profile: bifrost_lighthalzen_pve_archer
+    Towns:
+      - lighthalzen
+    TownsPopulation: 7
+  - Profile: bifrost_lighthalzen_pve_monk
+    Towns:
+      - lighthalzen
+    TownsPopulation: 2
+  - Profile: bifrost_lighthalzen_pve_assassin
+    Towns:
+      - lighthalzen
+    TownsPopulation: 2
+  - Profile: bifrost_lighthalzen_pve_rogue
+    Towns:
+      - lighthalzen
+    TownsPopulation: 2
+  - Profile: bifrost_lighthalzen_pve_merchant_cart
+    Towns:
+      - lighthalzen
+    TownsPopulation: 6
+  - Profile: bifrost_lighthalzen_pve_taekwon
+    Towns:
+      - lighthalzen
+    TownsPopulation: 4
+  - Profile: bifrost_lighthalzen_pve_gunslinger
+    Towns:
+      - lighthalzen
+    TownsPopulation: 2
+  - Profile: bifrost_lighthalzen_pve_ninja
+    Towns:
+      - lighthalzen
+    TownsPopulation: 2
+  - Profile: bifrost_lighthalzen_pve_priest
+    Towns:
+      - lighthalzen
+    TownsPopulation: 2
+  - Profile: bifrost_lighthalzen_pve_high_first
+    Towns:
+      - lighthalzen
+    TownsPopulation: 4
+  - Profile: bifrost_lighthalzen_pve_transcended
+    Towns:
+      - lighthalzen
+    TownsPopulation: 20
+  - Profile: bifrost_geffen_combat_pve
+    Towns:
+      - geffen
+    TownsPopulation: 11
+  - Profile: bifrost_geffen_pve_knight
+    Towns:
+      - geffen
+    TownsPopulation: 2
+  - Profile: bifrost_geffen_pve_paladin
+    Towns:
+      - geffen
+    TownsPopulation: 2
+  - Profile: bifrost_geffen_pve_caster
+    Towns:
+      - geffen
+    TownsPopulation: 3
+  - Profile: bifrost_geffen_pve_archer
+    Towns:
+      - geffen
+    TownsPopulation: 4
+  - Profile: bifrost_geffen_pve_monk
+    Towns:
+      - geffen
+    TownsPopulation: 1
+  - Profile: bifrost_geffen_pve_assassin
+    Towns:
+      - geffen
+    TownsPopulation: 1
+  - Profile: bifrost_geffen_pve_rogue
+    Towns:
+      - geffen
+    TownsPopulation: 1
+  - Profile: bifrost_geffen_pve_merchant_cart
+    Towns:
+      - geffen
+    TownsPopulation: 4
+  - Profile: bifrost_geffen_pve_taekwon
+    Towns:
+      - geffen
+    TownsPopulation: 2
+  - Profile: bifrost_geffen_pve_gunslinger
+    Towns:
+      - geffen
+    TownsPopulation: 1
+  - Profile: bifrost_geffen_pve_ninja
+    Towns:
+      - geffen
+    TownsPopulation: 1
+  - Profile: bifrost_geffen_pve_priest
+    Towns:
+      - geffen
+    TownsPopulation: 1
+  - Profile: bifrost_geffen_pve_high_first
+    Towns:
+      - geffen
+    TownsPopulation: 3
+  - Profile: bifrost_geffen_pve_transcended
+    Towns:
+      - geffen
+    TownsPopulation: 13
+  - Profile: bifrost_xmas_combat_pve
+    Towns:
+      - xmas
+    TownsPopulation: 11
+  - Profile: bifrost_xmas_pve_knight
+    Towns:
+      - xmas
+    TownsPopulation: 2
+  - Profile: bifrost_xmas_pve_paladin
+    Towns:
+      - xmas
+    TownsPopulation: 2
+  - Profile: bifrost_xmas_pve_caster
+    Towns:
+      - xmas
+    TownsPopulation: 3
+  - Profile: bifrost_xmas_pve_archer
+    Towns:
+      - xmas
+    TownsPopulation: 4
+  - Profile: bifrost_xmas_pve_monk
+    Towns:
+      - xmas
+    TownsPopulation: 1
+  - Profile: bifrost_xmas_pve_assassin
+    Towns:
+      - xmas
+    TownsPopulation: 1
+  - Profile: bifrost_xmas_pve_rogue
+    Towns:
+      - xmas
+    TownsPopulation: 1
+  - Profile: bifrost_xmas_pve_merchant_cart
+    Towns:
+      - xmas
+    TownsPopulation: 4
+  - Profile: bifrost_xmas_pve_taekwon
+    Towns:
+      - xmas
+    TownsPopulation: 2
+  - Profile: bifrost_xmas_pve_gunslinger
+    Towns:
+      - xmas
+    TownsPopulation: 1
+  - Profile: bifrost_xmas_pve_ninja
+    Towns:
+      - xmas
+    TownsPopulation: 1
+  - Profile: bifrost_xmas_pve_priest
+    Towns:
+      - xmas
+    TownsPopulation: 1
+  - Profile: bifrost_xmas_pve_high_first
+    Towns:
+      - xmas
+    TownsPopulation: 3
+  - Profile: bifrost_xmas_pve_transcended
+    Towns:
+      - xmas
+    TownsPopulation: 13
+  - Profile: bifrost_aldebaran_combat_pve
+    Towns:
+      - aldebaran
+    TownsPopulation: 11
+  - Profile: bifrost_aldebaran_pve_knight
+    Towns:
+      - aldebaran
+    TownsPopulation: 2
+  - Profile: bifrost_aldebaran_pve_paladin
+    Towns:
+      - aldebaran
+    TownsPopulation: 2
+  - Profile: bifrost_aldebaran_pve_caster
+    Towns:
+      - aldebaran
+    TownsPopulation: 3
+  - Profile: bifrost_aldebaran_pve_archer
+    Towns:
+      - aldebaran
+    TownsPopulation: 4
+  - Profile: bifrost_aldebaran_pve_monk
+    Towns:
+      - aldebaran
+    TownsPopulation: 1
+  - Profile: bifrost_aldebaran_pve_assassin
+    Towns:
+      - aldebaran
+    TownsPopulation: 1
+  - Profile: bifrost_aldebaran_pve_rogue
+    Towns:
+      - aldebaran
+    TownsPopulation: 1
+  - Profile: bifrost_aldebaran_pve_merchant_cart
+    Towns:
+      - aldebaran
+    TownsPopulation: 4
+  - Profile: bifrost_aldebaran_pve_taekwon
+    Towns:
+      - aldebaran
+    TownsPopulation: 2
+  - Profile: bifrost_aldebaran_pve_gunslinger
+    Towns:
+      - aldebaran
+    TownsPopulation: 1
+  - Profile: bifrost_aldebaran_pve_ninja
+    Towns:
+      - aldebaran
+    TownsPopulation: 1
+  - Profile: bifrost_aldebaran_pve_priest
+    Towns:
+      - aldebaran
+    TownsPopulation: 1
+  - Profile: bifrost_aldebaran_pve_high_first
+    Towns:
+      - aldebaran
+    TownsPopulation: 3
+  - Profile: bifrost_aldebaran_pve_transcended
+    Towns:
+      - aldebaran
+    TownsPopulation: 13
+  - Profile: bifrost_gonryun_pve_taekwon_taekwon_stargladiator
+    Towns:
+      - gonryun
+    TownsPopulation: 25
+  - Profile: bifrost_gonryun_combat_pve
+    Towns:
+      - gonryun
+    TownsPopulation: 5
+  - Profile: bifrost_gonryun_pve_knight
+    Towns:
+      - gonryun
+    TownsPopulation: 1
+  - Profile: bifrost_gonryun_pve_paladin
+    Towns:
+      - gonryun
+    TownsPopulation: 1
+  - Profile: bifrost_gonryun_pve_caster
+    Towns:
+      - gonryun
+    TownsPopulation: 1
+  - Profile: bifrost_gonryun_pve_archer
+    Towns:
+      - gonryun
+    TownsPopulation: 2
+  - Profile: bifrost_gonryun_pve_monk
+    Towns:
+      - gonryun
+    TownsPopulation: 1
+  - Profile: bifrost_gonryun_pve_assassin
+    Towns:
+      - gonryun
+    TownsPopulation: 1
+  - Profile: bifrost_gonryun_pve_rogue
+    Towns:
+      - gonryun
+    TownsPopulation: 1
+  - Profile: bifrost_gonryun_pve_merchant_cart
+    Towns:
+      - gonryun
+    TownsPopulation: 2
+  - Profile: bifrost_gonryun_pve_taekwon
+    Towns:
+      - gonryun
+    TownsPopulation: 1
+  - Profile: bifrost_gonryun_pve_gunslinger
+    Towns:
+      - gonryun
+    TownsPopulation: 1
+  - Profile: bifrost_gonryun_pve_priest
+    Towns:
+      - gonryun
+    TownsPopulation: 1
+  - Profile: bifrost_gonryun_pve_high_first
+    Towns:
+      - gonryun
+    TownsPopulation: 1
+  - Profile: bifrost_gonryun_pve_transcended
+    Towns:
+      - gonryun
+    TownsPopulation: 6
+  - Profile: bifrost_yuno_pve_transcended
+    Towns:
+      - yuno
+    TownsPopulation: 39
+  - Profile: bifrost_yuno_combat_pve
+    Towns:
+      - yuno
+    TownsPopulation: 3
+  - Profile: bifrost_yuno_pve_knight
+    Towns:
+      - yuno
+    TownsPopulation: 1
+  - Profile: bifrost_yuno_pve_paladin
+    Towns:
+      - yuno
+    TownsPopulation: 1
+  - Profile: bifrost_yuno_pve_caster
+    Towns:
+      - yuno
+    TownsPopulation: 1
+  - Profile: bifrost_yuno_pve_archer
+    Towns:
+      - yuno
+    TownsPopulation: 1
+  - Profile: bifrost_yuno_pve_monk
+    Towns:
+      - yuno
+    TownsPopulation: 1
+  - Profile: bifrost_yuno_pve_merchant_cart
+    Towns:
+      - yuno
+    TownsPopulation: 1
+  - Profile: bifrost_yuno_pve_taekwon
+    Towns:
+      - yuno
+    TownsPopulation: 1
+  - Profile: bifrost_yuno_pve_high_first
+    Towns:
+      - yuno
+    TownsPopulation: 1
+  - Profile: bifrost_comodo_combat_pve
+    Towns:
+      - comodo
+    TownsPopulation: 6
+  - Profile: bifrost_comodo_pve_knight
+    Towns:
+      - comodo
+    TownsPopulation: 1
+  - Profile: bifrost_comodo_pve_paladin
+    Towns:
+      - comodo
+    TownsPopulation: 1
+  - Profile: bifrost_comodo_pve_caster
+    Towns:
+      - comodo
+    TownsPopulation: 2
+  - Profile: bifrost_comodo_pve_archer
+    Towns:
+      - comodo
+    TownsPopulation: 2
+  - Profile: bifrost_comodo_pve_monk
+    Towns:
+      - comodo
+    TownsPopulation: 1
+  - Profile: bifrost_comodo_pve_assassin
+    Towns:
+      - comodo
+    TownsPopulation: 1
+  - Profile: bifrost_comodo_pve_rogue
+    Towns:
+      - comodo
+    TownsPopulation: 1
+  - Profile: bifrost_comodo_pve_merchant_cart
+    Towns:
+      - comodo
+    TownsPopulation: 2
+  - Profile: bifrost_comodo_pve_taekwon
+    Towns:
+      - comodo
+    TownsPopulation: 1
+  - Profile: bifrost_comodo_pve_gunslinger
+    Towns:
+      - comodo
+    TownsPopulation: 1
+  - Profile: bifrost_comodo_pve_ninja
+    Towns:
+      - comodo
+    TownsPopulation: 1
+  - Profile: bifrost_comodo_pve_priest
+    Towns:
+      - comodo
+    TownsPopulation: 1
+  - Profile: bifrost_comodo_pve_high_first
+    Towns:
+      - comodo
+    TownsPopulation: 2
+  - Profile: bifrost_comodo_pve_transcended
+    Towns:
+      - comodo
+    TownsPopulation: 7
+  - Profile: bifrost_hugel_combat_pve
+    Towns:
+      - hugel
+    TownsPopulation: 6
+  - Profile: bifrost_hugel_pve_knight
+    Towns:
+      - hugel
+    TownsPopulation: 1
+  - Profile: bifrost_hugel_pve_paladin
+    Towns:
+      - hugel
+    TownsPopulation: 1
+  - Profile: bifrost_hugel_pve_caster
+    Towns:
+      - hugel
+    TownsPopulation: 2
+  - Profile: bifrost_hugel_pve_archer
+    Towns:
+      - hugel
+    TownsPopulation: 2
+  - Profile: bifrost_hugel_pve_monk
+    Towns:
+      - hugel
+    TownsPopulation: 1
+  - Profile: bifrost_hugel_pve_assassin
+    Towns:
+      - hugel
+    TownsPopulation: 1
+  - Profile: bifrost_hugel_pve_rogue
+    Towns:
+      - hugel
+    TownsPopulation: 1
+  - Profile: bifrost_hugel_pve_merchant_cart
+    Towns:
+      - hugel
+    TownsPopulation: 2
+  - Profile: bifrost_hugel_pve_taekwon
+    Towns:
+      - hugel
+    TownsPopulation: 1
+  - Profile: bifrost_hugel_pve_gunslinger
+    Towns:
+      - hugel
+    TownsPopulation: 1
+  - Profile: bifrost_hugel_pve_ninja
+    Towns:
+      - hugel
+    TownsPopulation: 1
+  - Profile: bifrost_hugel_pve_priest
+    Towns:
+      - hugel
+    TownsPopulation: 1
+  - Profile: bifrost_hugel_pve_high_first
+    Towns:
+      - hugel
+    TownsPopulation: 2
+  - Profile: bifrost_hugel_pve_transcended
+    Towns:
+      - hugel
+    TownsPopulation: 7
+  - Profile: bifrost_morocc_combat_pve
+    Towns:
+      - morocc
+    TownsPopulation: 2
+  - Profile: bifrost_morocc_pve_knight
+    Towns:
+      - morocc
+    TownsPopulation: 1
+  - Profile: bifrost_morocc_pve_caster
+    Towns:
+      - morocc
+    TownsPopulation: 1
+  - Profile: bifrost_morocc_pve_archer
+    Towns:
+      - morocc
+    TownsPopulation: 1
+  - Profile: bifrost_morocc_pve_merchant_cart
+    Towns:
+      - morocc
+    TownsPopulation: 1
+  - Profile: bifrost_morocc_pve_taekwon
+    Towns:
+      - morocc
+    TownsPopulation: 1
+  - Profile: bifrost_morocc_pve_high_first
+    Towns:
+      - morocc
+    TownsPopulation: 1
+  - Profile: bifrost_morocc_pve_transcended
+    Towns:
+      - morocc
+    TownsPopulation: 3
+  - Profile: bifrost_umbala_combat_pve
+    Towns:
+      - umbala
+    TownsPopulation: 2
+  - Profile: bifrost_umbala_pve_knight
+    Towns:
+      - umbala
+    TownsPopulation: 1
+  - Profile: bifrost_umbala_pve_caster
+    Towns:
+      - umbala
+    TownsPopulation: 1
+  - Profile: bifrost_umbala_pve_archer
+    Towns:
+      - umbala
+    TownsPopulation: 1
+  - Profile: bifrost_umbala_pve_merchant_cart
+    Towns:
+      - umbala
+    TownsPopulation: 1
+  - Profile: bifrost_umbala_pve_taekwon
+    Towns:
+      - umbala
+    TownsPopulation: 1
+  - Profile: bifrost_umbala_pve_high_first
+    Towns:
+      - umbala
+    TownsPopulation: 1
+  - Profile: bifrost_umbala_pve_transcended
+    Towns:
+      - umbala
+    TownsPopulation: 3
+  - Profile: bifrost_niflheim_combat_pve
+    Towns:
+      - niflheim
+    TownsPopulation: 2
+  - Profile: bifrost_niflheim_pve_knight
+    Towns:
+      - niflheim
+    TownsPopulation: 1
+  - Profile: bifrost_niflheim_pve_caster
+    Towns:
+      - niflheim
+    TownsPopulation: 1
+  - Profile: bifrost_niflheim_pve_archer
+    Towns:
+      - niflheim
+    TownsPopulation: 1
+  - Profile: bifrost_niflheim_pve_merchant_cart
+    Towns:
+      - niflheim
+    TownsPopulation: 1
+  - Profile: bifrost_niflheim_pve_taekwon
+    Towns:
+      - niflheim
+    TownsPopulation: 1
+  - Profile: bifrost_niflheim_pve_high_first
+    Towns:
+      - niflheim
+    TownsPopulation: 1
+  - Profile: bifrost_niflheim_pve_transcended
+    Towns:
+      - niflheim
+    TownsPopulation: 3

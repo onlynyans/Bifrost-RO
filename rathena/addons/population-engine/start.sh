@@ -76,23 +76,38 @@ fi
 # targets add up to (the Pre-Renewal preset's add up to 4,000) the first profiles take everything: later towns, such as
 # Prontera, stay empty and no vendor ever opens a shop. So every profile's TownsPopulation, FieldsPopulation and
 # DungeonsPopulation is multiplied by (count - vendors) / (the targets' total), keeping each profile's share, and
-# written to db/import/population_spawn.yml, whose entries update only the fields they name. Bifrost's own spawn
-# changes, if it ever has any, come after the scaled entries (install.sh keeps them in
-# conf/population_engine/spawn_override.yml).
+# written to db/import/population_spawn.yml, whose entries update only the fields they name.
+#
+# Bifrost's town layout (conf/population_engine/spawn_override.yml, from pre-re/population_spawn.yml, made by
+# towns.mjs) fixes every town's count. When it is installed, its shells are taken from the count first and towns are
+# left out of the scaling: only fields and dungeons share what is left. Its entries come after the scaled ones, so
+# they win. If the count is too small for the towns, fields and dungeons get none, and the log says so.
 population_vendors="$(awk '/^ *MaxVendors:/ { sum += $2 } END { print sum + 0 }' db/import/population_vendors.yml 2>/dev/null || echo 0)"
+population_override=conf/population_engine/spawn_override.yml
+population_fixed=0
+population_scaled='Towns|Fields|Dungeons'
+if [ -f "$population_override" ]; then
+    population_fixed="$(awk '$1 ~ /^(Towns|Fields|Dungeons)Population:$/ { sum += $2 } END { print sum + 0 }' "$population_override")"
+    population_scaled='Fields|Dungeons'
+fi
+population_budget=$((population_max - population_vendors - population_fixed))
+if ((population_budget < 0)); then
+    echo "Population Engine: the town layout wants $population_fixed shells and the shops $population_vendors, more than the $population_max allowed; fields and dungeons get none. Raise the shell count." >&2
+    population_budget=0
+fi
 {
     printf '# Made by conf/population_engine/start.sh at the game server start: spawn targets for %s shells.\n' "$population_max"
     printf 'Header:\n  Type: POPULATION_SPAWN_DB\n  Version: 1\n\nBody:\n'
-    awk -v budget="$((population_max > population_vendors ? population_max - population_vendors : 0))" '
-        FNR == NR { if ($1 ~ /^(Towns|Fields|Dungeons)Population:$/) total += $2; next }
+    awk -v budget="$population_budget" -v scaled="^(${population_scaled})Population:$" '
+        FNR == NR { if ($1 ~ scaled) total += $2; next }
         /^  - Profile:/ { print; next }
-        $1 ~ /^(Towns|Fields|Dungeons)Population:$/ {
-            scaled = total > 0 ? int($2 * budget / total) : 0
-            printf "    %s %d\n", $1, scaled
+        $1 ~ scaled {
+            share = total > 0 ? int($2 * budget / total) : 0
+            printf "    %s %d\n", $1, share
         }
     ' db/population_spawn.yml db/population_spawn.yml
-    if [ -f conf/population_engine/spawn_override.yml ]; then
-        sed -n '/^Body:/,$p' conf/population_engine/spawn_override.yml | sed '1d; /^Footer:/,$d'
+    if [ -f "$population_override" ]; then
+        sed -n '/^Body:/,$p' "$population_override" | sed '1d; /^Footer:/,$d'
     fi
 } > db/import/population_spawn.yml
 
