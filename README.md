@@ -202,7 +202,11 @@ The local admin page's **World studio** creates portable content packs: paint ne
 
 See [Living world](docs/LIVING_WORLD.md) for the controls, architecture, supported editor tools and verification limits. These features require the updated game-server image; refreshing only a browser does not install the native helpers.
 
+The **item previewer**, at `/addons/item-previewer/` on your host (open it with the same invite as the game), tries headgear, garments, weapons and shields on any job, sex, hairstyle and colour, drawn from the host's game files, and exports what it shows as APNG, WebP, GIF, a sprite sheet or the game's own files. It also runs on its own in a browser from a picked `data.grf`; see [its README](addons/item-previewer/README.md).
+
 A host that also has another Ragnarok install, such as the Japanese client (jRO), can add the headgear and garment looks its own install lacks as costumes with `npm run patch`; see [Look patches](docs/LOOK_PATCHES.md).
+
+Headgear and garments are layered as the original client layers them: garments over or under the body frame by frame, and headgear by the client's own priority list. [Sprite layers](docs/SPRITE_LAYERS.md) explains every rule and where it comes from.
 
 ## Bot players
 
@@ -411,7 +415,8 @@ Releases are version tags. Pushing a tag such as `v0.2.0` runs `.github/workflow
 | `server/` | Web server, GRF and Lua readers, text table builder (`locale/`), admin page, bots and tests. |
 | `rathena/` | Game server image: Dockerfile, start script, Bifrost's NPC scripts (`npc/`) and items (`db/`). |
 | `scripts/` | Command-line entry points: launcher, setup, build, accounts, bots, admin, director, text audit. |
-| `docs/` | Design notes, such as the study of a Bifrost game server (`server-plan.md`), and the pictures at the top of this page (`media/`). |
+| `docs/` | Guides and design notes: look patches (`LOOK_PATCHES.md`), how sprites are layered (`SPRITE_LAYERS.md`), the study of a Bifrost game server (`server-plan.md`), and the pictures at the top of this page (`media/`). |
+| `addons/` | Pages that stand beside the game, each at `/addons/<name>/`: the item previewer (`item-previewer/`). |
 
 ## License
 

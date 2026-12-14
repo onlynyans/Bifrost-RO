@@ -72,7 +72,7 @@ npm start
 
 ## Step 5: try it
 
-- **In the item previewer** (`http://127.0.0.1:8099/addons/item-previewer/` on hosts that have it): the new costumes are in the headgear and garment lists, and the new colours in the colour pickers.
+- **In the item previewer** (`http://127.0.0.1:8099/addons/item-previewer/`, opened with the game's invite): the new costumes are in the headgear and garment lists, and the new colours in the colour pickers.
 - **In the game:** from an administrator account, type `@item 100000` (or any id the patch printed) and wear it.
 
 If a colour still looks old, press **Ctrl+F5** to reload the page; browsers keep pictures for up to an hour.
@@ -178,7 +178,7 @@ A patch only takes looks it can draw. An install that never finished updating ca
 A colour shows in the game only if the server's dye settings let a player pick it. The item previewer shows them all.
 
 **Why can't anyone pick the new hairstyles in the game?**
-The server only allows hairstyles up to its own limit, 42 in Pre-Renewal. The new ones show in the item previewer once it knows the host has them, but players can only pick them after that limit is raised.
+The server only allows hairstyles up to its own limit, 42 in Pre-Renewal. The new ones show in the item previewer, which lists every hairstyle the host has, but players can only pick them in the game after that limit is raised.
 
 **Will bot players wear the new costumes?**
 No. Bots stick to their own list.
