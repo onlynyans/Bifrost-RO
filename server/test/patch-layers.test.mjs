@@ -31,6 +31,21 @@ test("patch entries fill only the looks the install's table leaves out, first pa
   assert.equal(backfillLayers(undefined, [kro], installNames), 0, "an install without a table is left alone")
 })
 
+test("an entry reaches both the install's look of that name and the patch's own copy of it", () => {
+  // iRO names ACCESSORY_C_Long_Wave_SV (look 2030) but has no entry for it, while the kRO patch carries its own copy of
+  // the sprite as look 31093, which the patch's costume (Costume Long Wave(Silver)) draws. Both get kRO's 143.
+  const table = { defaults: { headMid: 100, headTop: 200, headBottom: 300, robe: 400 }, items: { 2029: { d: 143 } } }
+  const installNames = { 2029: "ACCESSORY_C_Long_Wave_BD", 2030: "ACCESSORY_C_Long_Wave_SV" }
+  const kro = { accessories: { 31093: "_c_long_wave_sv" }, layers: { entries: {
+    ACCESSORY_C_Long_Wave_BD: { d: 143, sprite: "c_long_wave_bd" },
+    ACCESSORY_C_Long_Wave_SV: { d: 143, sprite: "c_long_wave_sv" },
+  } } }
+  assert.equal(backfillLayers(table, [kro], installNames), 2)
+  assert.deepEqual(table.items, { 2029: { d: 143 }, 2030: { d: 143 }, 31093: { d: 143 } })
+  table.items[2030].d = 1
+  assert.equal(table.items[31093].d, 143, "each look gets its own copy of the entry")
+})
+
 test("the host reads each patch's recorded layer entries with its chosen looks", async t => {
   const directory = await mkdtemp(path.join(tmpdir(), "bifrost-layers-"))
   t.after(() => rm(directory, { recursive: true, force: true }))

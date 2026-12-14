@@ -5,9 +5,17 @@ import { stat } from "node:fs/promises"
 import path from "node:path"
 import { backfillLayers, readAccessoryNames } from "./layers.mjs"
 
+/**
+ * Bumped when the way patches change the tables changes (as when the layer backfill learned to reach a patch's own
+ * copy of a look the install also names), so a host with patches rebuilds its tables once. Kept apart from
+ * localeVersion, which follows upstream Bifrost.
+ */
+export const patchTablesVersion = 2
+
 /** What the tables' fingerprint adds for the patches: each one's looks.json and the host's names.json. */
 export async function patchFingerprint(assets) {
   const parts = []
+  if (assets.patchFolders?.length) parts.push(`patch-tables-${patchTablesVersion}`)
   for (const folder of assets.patchFolders ?? []) {
     for (const file of ["looks.json", "names.json", "choose.json", "layer-priority.json"]) {
       const location = path.join(folder, file)

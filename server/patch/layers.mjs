@@ -61,7 +61,9 @@ export async function readPatchLayers(folder) {
  * recorded entries. `installNames` are the install's accessory names by look id. Patches are taken in the order the
  * host lists them (by id block, so the first patch made comes first): an entry goes in only where neither the
  * install nor an earlier patch has one, and the slot defaults are never changed. Each entry lands on the install's
- * look of the same name, or else on the look id the patch gave the sprite it names. Returns how many were added.
+ * look of the same name and on the look id the patch gave the sprite it names: a patch often carries its own copy of
+ * a look the install also names (the install lists the name but has no item for it), and the costume made from that
+ * copy draws the patch's look id, so both need the entry. Returns how many were added.
  */
 export function backfillLayers(layerPriority, patches, installNames) {
   if (!layerPriority?.items) return 0
@@ -70,14 +72,15 @@ export function backfillLayers(layerPriority, patches, installNames) {
   for (const patch of patches ?? []) {
     const own = Object.fromEntries(Object.entries(patch.accessories ?? {}).map(([view, sprite]) => [String(sprite).replace(/^_/, "").toLowerCase(), view]))
     for (const [name, entry] of Object.entries(patch.layers?.entries ?? {})) {
-      const view = viewOf[name.toLowerCase()] ?? (entry.sprite ? own[entry.sprite] : undefined)
-      if (!view || layerPriority.items[view]) continue
       const record = {}
       if (typeof entry.d === "number") record.d = entry.d
       if (entry.dir && typeof entry.dir === "object") record.dir = entry.dir
       if (record.d === undefined && !record.dir) continue
-      layerPriority.items[view] = record
-      added++
+      for (const view of new Set([viewOf[name.toLowerCase()], entry.sprite ? own[entry.sprite] : undefined])) {
+        if (!view || layerPriority.items[view]) continue
+        layerPriority.items[view] = { ...record }
+        added++
+      }
     }
   }
   return added
