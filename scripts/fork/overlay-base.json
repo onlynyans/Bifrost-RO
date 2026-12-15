@@ -1,0 +1,5 @@
+{
+  "about": "Bifrost fork: the overlay is made for this release of the owner's, the one `mine` sits on (release/overlay.md). Set it to his new tag in the same commit series as each rebase; server/fork/test/fork-overlay.test.mjs fails while it names another.",
+  "release": "v0.10.1",
+  "upstream": "https://github.com/LemonMantis5571/Bifrost-RO.git"
+}
