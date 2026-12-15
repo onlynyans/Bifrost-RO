@@ -34,7 +34,8 @@ jobs:
         id: look
         run: |
           git remote add upstream "$UPSTREAM"
-          git fetch --quiet upstream main
+          # His tags too: the overlay's forecast below reads the release mine sits on.
+          git fetch --quiet --tags upstream main
           new=$(git rev-list --count HEAD..upstream/main)
           sha=$(git rev-parse --short upstream/main)
           title="Upstream watch: $sha"
@@ -45,6 +46,20 @@ jobs:
           echo "title=$title" >> "$GITHUB_OUTPUT"
           echo "report=$([ "$new" != 0 ] && [ "$seen" = 0 ] && echo yes || echo no)" >> "$GITHUB_OUTPUT"
           echo "Upstream main is $sha; mine lacks $new of its commits; reported before: $seen."
+
+      - uses: actions/setup-node@v4
+        if: steps.look.outputs.report == 'yes'
+        with:
+          node-version: 22
+
+      # Bifrost fork: the overlay's forecast (release/overlay.md): how each of mine's changes to his files would find
+      # its place on his new main, by the overlay's own rule, beside what git's merge makes of the same files. It
+      # reads git only and runs before the rebase below moves this checkout. A preview, never a replacement.
+      - name: Forecast the overlay
+        if: steps.look.outputs.report == 'yes'
+        run: |
+          node scripts/fork/overlay-export.mjs --forecast upstream/main --markdown > "$RUNNER_TEMP/forecast.md" 2> "$RUNNER_TEMP/forecast.err" \
+            || { echo "The forecast did not run:"; echo '```'; cat "$RUNNER_TEMP/forecast.err"; echo '```'; } > "$RUNNER_TEMP/forecast.md"
 
       - name: Try the rebase
         id: rebase
@@ -61,11 +76,6 @@ jobs:
             git diff --name-only --diff-filter=U | sed 's/^/- /' > "$RUNNER_TEMP/conflicts.md"
             git rebase --abort
           fi
-
-      - uses: actions/setup-node@v4
-        if: steps.rebase.outputs.clean == 'yes'
-        with:
-          node-version: 22
 
       - uses: actions/setup-go@v5
         if: steps.rebase.outputs.clean == 'yes'
@@ -129,6 +139,9 @@ jobs:
               echo
               echo "Those files need resolving by hand when updating (the guide's update flow, step 4)."
             fi
+            echo
+            echo "### The overlay's forecast"
+            cat "$RUNNER_TEMP/forecast.md"
             echo
             echo "Nothing was pushed. [The run]($RUN) has the full logs."
           } > "$RUNNER_TEMP/issue.md"
