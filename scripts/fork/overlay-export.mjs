@@ -1,5 +1,5 @@
 // @ts-check
-// Bifrost fork: the overlay's export, proof and forecast (release/overlay.md). The overlay is the fork's work
+// Bifrost fork: the overlay's export and proof (release/overlay.md). The overlay is the fork's work
 // without the owner's code: the fork's own files, and for each of his files the fork changes, the list of places
 // and what goes there (scripts/fork/overlay-lib.mjs). `mine` stays the source; this makes the overlay from it.
 //
@@ -7,23 +7,25 @@
 //   node scripts/fork/overlay-export.mjs --forecast <ref> [--markdown]   how today's overlay would fit a newer state of his
 //   ... [--snapshot <ref>]                                           the fork's commit to read, HEAD unless told
 //
-// Which release of his the fork sits on is read from scripts/fork/overlay-base.json. Everything is read from git's
-// objects, never from the working folder, so uncommitted edits play no part. <folder> must be outside the
-// repository: the overlay is made, never committed.
+// Which release of his the fork sits on is read from scripts/fork/overlay-base.json; BIFROST_OVERLAY_BASE names
+// another commit of his in its place, for a trial rebase onto a state of his that has no tag (the nightly report).
+// Everything is read from git's objects, never from the working folder, so uncommitted edits play no part.
+// <folder> must be outside the repository: the overlay is made, never committed. Writing it again into the same
+// folder replaces only what the export wrote, so the folder may be a repository of its own.
 //
 // The proof (prove): his release with the overlay applied is the fork's commit, file for file, and taking the
 // overlay out again gives his release. Text files are compared after CRLF is turned into LF; binary files as they
-// are. The fork's notices (its README notice, its workflows, its line in the message of the day) are kept apart, in
-// notices/, since an overlay on another host's Bifrost has no use for them.
+// are. File modes are checked too: the overlay cannot say them, so a file of the fork's that is not an ordinary file,
+// or a changed mode on a file of his, is a problem named in the proof. The fork's notices (everything it changes in
+// his README.md, AGENTS.md, CHANGELOG.md, issue template and workflows, its own workflows, and its line in the
+// message of the day) are kept apart, in notices/, since an overlay on another host's Bifrost has no use for them.
 //
-// The forecast (forecast) is a preview of the next rebase, never a replacement for it: each change is tried on his
-// newer file by the rule in overlay-lib.mjs (judge), and compared with git's own merge of that file.
+// The forecast (scripts/fork/overlay-forecast.mjs) is a preview of the next rebase, never a replacement for it.
 import { spawnSync } from "node:child_process"
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs"
-import { tmpdir } from "node:os"
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
-import { applyChanges, cut, fingerprint, formatChanges, hunksOf, isBinary, judge, lineEnding, parseChanges, places, removeChanges, toLf } from "./overlay-lib.mjs"
+import { applyChanges, cut, fingerprint, formatChanges, hunksOf, isBinary, lineEnding, parseChanges, removeChanges, toLf } from "./overlay-lib.mjs"
 
 /** @typedef {import("./overlay-lib.mjs").Change} Change */
 /** @typedef {import("./overlay-lib.mjs").Bytes} Bytes */
@@ -35,8 +37,16 @@ import { applyChanges, cut, fingerprint, formatChanges, hunksOf, isBinary, judge
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 
-/** The release of his the fork sits on, and where his repository is (scripts/fork/overlay-base.json). */
-export const base = () => JSON.parse(readFileSync(path.join(root, "scripts", "fork", "overlay-base.json"), "utf8"))
+/**
+ * The release of his the fork sits on, and where his repository is (scripts/fork/overlay-base.json). `trial` is set
+ * when BIFROST_OVERLAY_BASE names another commit of his in the release's place.
+ * @returns {{ release: string, upstream: string, trial: boolean }}
+ */
+export function base() {
+  const file = JSON.parse(readFileSync(path.join(root, "scripts", "fork", "overlay-base.json"), "utf8"))
+  const trial = process.env.BIFROST_OVERLAY_BASE
+  return { release: trial || file.release, upstream: file.upstream, trial: Boolean(trial) }
+}
 
 // The fork's notices: whole files, and single changes told by a text they hold. They exist because a public fork
 // inherits his README, workflows and message of the day; the overlay leaves them out unless asked.
@@ -51,8 +61,11 @@ export const noticeLines = [{ file: "rathena/start.sh", holds: "an unofficial fo
  * @param {string[]} args
  * @param {{ input?: string | Bytes, cwd?: string, bytes?: boolean, allow?: boolean }} [options]
  */
-function git(args, { input, cwd = root, bytes = false, allow = false } = {}) {
-  const run = spawnSync("git", args, { cwd, input, maxBuffer: 1 << 30, windowsHide: true })
+export function git(args, { input, cwd = root, bytes = false, allow = false } = {}) {
+  // The same answers whatever this PC's git is set to: paths taken as written and printed unquoted, one way of
+  // cutting a difference, and conflicts marked the plain way.
+  const pinned = ["--literal-pathspecs", "-c", "core.quotePath=false", "-c", "diff.algorithm=myers", "-c", "diff.indentHeuristic=true", "-c", "diff.interHunkContext=0", "-c", "merge.conflictStyle=merge"]
+  const run = spawnSync("git", [...pinned, ...args], { cwd, input, maxBuffer: 1 << 30, windowsHide: true })
   if (run.error) throw run.error
   if (run.status !== 0 && !allow) throw new Error(`git ${args.slice(0, 3).join(" ")}: ${run.stderr.toString().trim()}`)
   return { status: run.status ?? 1, out: bytes ? run.stdout : run.stdout.toString("utf8"), bytes: run.stdout }
@@ -60,7 +73,7 @@ function git(args, { input, cwd = root, bytes = false, allow = false } = {}) {
 
 /** Whether `ref` names a commit in this repository. */
 export const hasCommit = (/** @type {string} */ ref) => git(["rev-parse", "--verify", "--quiet", `${ref}^{commit}`], { allow: true }).status === 0
-const commitOf = (/** @type {string} */ ref) => String(git(["rev-parse", `${ref}^{commit}`]).out).trim()
+export const commitOf = (/** @type {string} */ ref) => String(git(["rev-parse", `${ref}^{commit}`]).out).trim()
 
 /**
  * Every file of a commit, as git holds it.
@@ -71,7 +84,9 @@ export function readTree(ref) {
   const entries = String(git(["ls-tree", "-r", "-z", ref]).out).split("\0").filter(Boolean).map(entry => {
     const [, mode, type, id, file] = /** @type {RegExpExecArray} */ (/^(\d+) (\w+) ([0-9a-f]+)\t(.*)$/s.exec(entry))
     return { mode, type, id, file }
-  }).filter(entry => entry.type === "blob")
+  })
+  const other = entries.filter(entry => entry.type !== "blob")
+  if (other.length) throw new Error(`${ref} holds ${other[0].file}, which is not a file (${other[0].type}); the overlay cannot say it`)
   const all = git(["cat-file", "--batch"], { input: entries.map(entry => `${entry.id}\n`).join(""), bytes: true }).bytes
   /** @type {Tree} */
   const tree = new Map()
@@ -85,7 +100,19 @@ export function readTree(ref) {
   return tree
 }
 
-const text = (/** @type {Bytes} */ bytes) => bytes.toString("latin1")
+/**
+ * Every file's mode in a commit ("100644" an ordinary file, "100755" one that may be run, "120000" a link).
+ * @param {string} ref
+ * @returns {Map<string, string>}
+ */
+export function readModes(ref) {
+  return new Map(String(git(["ls-tree", "-r", "-z", ref]).out).split("\0").filter(Boolean).map(entry => {
+    const [, mode, file] = /** @type {RegExpExecArray} */ (/^(\d+) \w+ [0-9a-f]+\t(.*)$/s.exec(entry))
+    return [file, mode]
+  }))
+}
+
+export const text = (/** @type {Bytes} */ bytes) => bytes.toString("latin1")
 const sameFile = (/** @type {Bytes | undefined} */ a, /** @type {Bytes | undefined} */ b) => Boolean(a && b) && fingerprint(/** @type {Bytes} */ (a)) === fingerprint(/** @type {Bytes} */ (b))
 
 /**
@@ -112,10 +139,11 @@ export function buildOverlay({ release, snapshot = "HEAD" }) {
     if (!theirs) (noticeFiles.includes(file) ? overlay.notices.files : overlay.files).set(file, bytes)
     if (!theirs || theirs.equals(bytes)) continue
     if (isBinary(theirs) || isBinary(bytes)) throw new Error(`The fork changes ${file}, a binary file of his, which the overlay cannot say`)
-    // The same cut whatever this PC's git is set to: no context, no colours, no rename guesses, one algorithm.
-    const diff = String(git(["-c", "diff.algorithm=myers", "diff", "-U0", "--no-color", "--no-ext-diff", "--no-renames", release, snapshot, "--", file]).out)
+    // No context, no colours, no rename guesses (git() pins the rest). cut() works on Unix line endings, and so
+    // does git's own count of lines, whichever endings the file is stored with.
+    const diff = String(git(["diff", "-U0", "--no-color", "--no-ext-diff", "--no-renames", release, snapshot, "--", file]).out)
     let changes
-    try { changes = cut(text(theirs), text(bytes), hunksOf(diff)) } catch (error) { throw new Error(`${file}: ${/** @type {Error} */ (error).message}`) }
+    try { changes = cut(toLf(text(theirs)), toLf(text(bytes)), hunksOf(diff)) } catch (error) { throw new Error(`${file}: ${/** @type {Error} */ (error).message}`) }
     const notice = (/** @type {Change} */ change) => noticeFiles.includes(file) || noticeLines.some(line => line.file === file && change.put.some(put => put.includes(line.holds)))
     const kept = changes.filter(change => !notice(change))
     const apart = changes.filter(notice)
@@ -127,6 +155,11 @@ export function buildOverlay({ release, snapshot = "HEAD" }) {
   return overlay
 }
 
+// What an export writes into its folder, and all it replaces there.
+const written = ["overlay.json", "files", "changes", "release", "notices", "features"]
+// A release's name as a file name: a tag as it is, a branch of his ("upstream/main") without its slash.
+const releaseFile = (/** @type {string} */ release) => release.replaceAll("/", "-")
+
 /**
  * Writes the overlay into `folder`, which must be outside the repository and empty, absent, or an overlay written
  * before (it is replaced).
@@ -136,20 +169,22 @@ export function buildOverlay({ release, snapshot = "HEAD" }) {
 export function writeOverlay(overlay, folder) {
   const out = path.resolve(folder)
   const inside = path.relative(root, out)
-  if (!inside.startsWith("..") && !path.isAbsolute(inside)) throw new Error(`The overlay is written outside the repository, not into ${out}: it is made from mine, never committed.`)
+  if (inside !== ".." && !inside.startsWith(`..${path.sep}`) && !path.isAbsolute(inside)) throw new Error(`The overlay is written outside the repository, not into ${out}: it is made from mine, never committed.`)
   if (existsSync(out) && readdirSync(out).length) {
     if (!existsSync(path.join(out, "overlay.json"))) throw new Error(`${out} is not empty and is not an overlay written before.`)
-    rmSync(out, { recursive: true, force: true })
+    // Only what an export writes is replaced: the folder may hold a repository, a README and tools of its own.
+    for (const part of written) rmSync(path.join(out, part), { recursive: true, force: true })
   }
-  const write = (/** @type {string} */ file, /** @type {string | Bytes} */ data) => {
+  // A change file holds his lines byte for byte (latin1 keeps every byte); the lists are JSON, in UTF-8.
+  const write = (/** @type {string} */ file, /** @type {string | Bytes} */ data, /** @type {string} */ encoding = "latin1") => {
     const target = path.join(out, file)
     mkdirSync(path.dirname(target), { recursive: true })
-    writeFileSync(target, typeof data === "string" ? Buffer.from(data, "latin1") : data)
+    writeFileSync(target, typeof data === "string" ? Buffer.from(data, encoding) : data)
   }
   const release = overlay.about.madeFor.release
-  write("overlay.json", `${JSON.stringify(overlay.about, null, 2)}\n`)
-  write(`release/${release}.json`, `${JSON.stringify(overlay.release, null, 1)}\n`)
-  write("release/result.json", `${JSON.stringify(overlay.result, null, 1)}\n`)
+  write("overlay.json", `${JSON.stringify(overlay.about, null, 2)}\n`, "utf8")
+  write(`release/${releaseFile(release)}.json`, `${JSON.stringify(overlay.release, null, 1)}\n`, "utf8")
+  write("release/result.json", `${JSON.stringify(overlay.result, null, 1)}\n`, "utf8")
   for (const [file, bytes] of overlay.files) write(`files/${file}`, bytes)
   for (const [file, changes] of overlay.changes) write(`changes/${file}.changes`, formatChanges(file, release, changes))
   for (const [file, bytes] of overlay.notices.files) write(`notices/files/${file}`, bytes)
@@ -173,7 +208,7 @@ export function readOverlay(folder) {
   const about = JSON.parse(readFileSync(path.join(out, "overlay.json"), "utf8"))
   return {
     about,
-    release: JSON.parse(readFileSync(path.join(out, "release", `${about.madeFor.release}.json`), "utf8")),
+    release: JSON.parse(readFileSync(path.join(out, "release", `${releaseFile(about.madeFor.release)}.json`), "utf8")),
     result: JSON.parse(readFileSync(path.join(out, "release", "result.json"), "utf8")),
     files: new Map(under("files")), changes: changes("changes"),
     notices: { files: new Map(under("notices/files")), changes: changes("notices/changes") },
@@ -181,7 +216,7 @@ export function readOverlay(folder) {
 }
 
 /** A file's changes with the notices' added, in the order they were cut. */
-const withNotices = (/** @type {Overlay} */ overlay, /** @type {string} */ file) => [...(overlay.changes.get(file) ?? []), ...(overlay.notices.changes.get(file) ?? [])].sort((a, b) => a.id - b.id)
+export const withNotices = (/** @type {Overlay} */ overlay, /** @type {string} */ file) => [...(overlay.changes.get(file) ?? []), ...(overlay.notices.changes.get(file) ?? [])].sort((a, b) => a.id - b.id)
 
 /**
  * A copy of his release with the overlay applied. It changes a file only when the file is his release's by
@@ -276,6 +311,11 @@ export function prove(overlay, { snapshot = "HEAD" } = {}) {
     const back = removeOverlay(applyOverlay(windows, overlay), overlay)
     return [...windows.keys()].filter(file => !back.get(file)?.equals(/** @type {Bytes} */ (windows.get(file))))
   })
+  // File modes, which the overlay cannot say: the fork's own files are ordinary files, and his keep their modes.
+  const modes = readModes(snapshot)
+  const hisModes = readModes(release)
+  const odd = [...modes].filter(([file, mode]) => hisModes.has(file) ? hisModes.get(file) !== mode : mode !== "100644").map(([file, mode]) => `${file} (${mode})`)
+  if (odd.length) problems.push(`file modes the overlay cannot say: ${odd.slice(0, 5).join(", ")}`)
   const count = (/** @type {Map<string, Change[]>} */ changes) => [...changes.values()].reduce((sum, list) => sum + list.length, 0)
   return {
     problems, release, hisFiles: his.size, ownFiles: overlay.files.size, changedFiles: overlay.changes.size, changes: count(overlay.changes),
@@ -283,100 +323,22 @@ export function prove(overlay, { snapshot = "HEAD" } = {}) {
   }
 }
 
-/**
- * How the overlay made from `snapshot` would fit `target`, a newer state of his. Every change (the notices'
- * too, since a rebase carries them) is tried by the rule, and compared with git's merge of the file: `confirmed`
- * when the lines it would write, with his line on each side, stand in the merge's result; `wrong` when lines of
- * its own are already in his file or a clean merge has them elsewhere.
- * @param {{ release: string, target: string, snapshot?: string }} options
- */
-export function forecast({ release, target, snapshot = "HEAD" }) {
-  const overlay = buildOverlay({ release, snapshot })
-  const his = readTree(release)
-  const ours = readTree(snapshot)
-  const theirs = readTree(target)
-  const scratch = mkdtempSync(path.join(tmpdir(), "bifrost-overlay-"))
-  /** @type {any[]} */
-  const rows = []
-  let conflicts = 0
-  try {
-    for (const file of new Set([...overlay.changes.keys(), ...overlay.notices.changes.keys()])) {
-      const changes = withNotices(overlay, file)
-      const now = theirs.get(file)
-      if (!now) { rows.push(...changes.map(change => ({ file, change, found: false, accepted: false, why: "his file is gone", lost: [] }))); continue }
-      const was = text(/** @type {Bytes} */ (his.get(file)))
-      for (const [name, bytes] of /** @type {[string, Bytes][]} */ ([["ours", ours.get(file)], ["base", his.get(file)], ["theirs", now]])) writeFileSync(path.join(scratch, name), bytes)
-      const merge = git(["merge-file", "-p", "ours", "base", "theirs"], { cwd: scratch, allow: true, bytes: true })
-      if (merge.status < 0 || merge.status > 127) throw new Error(`git merge-file failed on ${file}`)
-      conflicts += merge.status
-      const merged = text(merge.bytes).split("\n")
-      const lines = text(now).split("\n")
-      for (const change of changes) {
-        const verdict = judge(change, was, text(now))
-        /** @type {string | undefined} */
-        let merges
-        if (verdict.found && verdict.at !== undefined) {
-          const window = [lines[verdict.at - 1], ...change.put, lines[verdict.at + change.find.length]].filter(line => line !== undefined)
-          merges = places(merged, window).length ? "confirmed" : merge.status === 0 ? "elsewhere" : "unchecked"
-        }
-        rows.push({ file, change, ...verdict, merges, wrong: verdict.found && (verdict.already > 0 || merges === "elsewhere") })
-      }
-    }
-  } finally { rmSync(scratch, { recursive: true, force: true }) }
-  const found = rows.filter(row => row.found)
-  const accepted = rows.filter(row => row.accepted)
-  return {
-    release, target, targetCommit: commitOf(target), snapshot: commitOf(snapshot),
-    changes: rows.length, found: found.length, confirmed: found.filter(row => row.merges === "confirmed" && !row.wrong).length,
-    wrong: found.filter(row => row.wrong).length, accepted: accepted.length,
-    acceptedConfirmed: accepted.filter(row => row.merges === "confirmed").length, acceptedWrong: accepted.filter(row => row.wrong).length,
-    forPerson: rows.length - accepted.length, conflicts,
-    // The fork's own files that his newer state has under the same name: he may ship them now.
-    taken: [...overlay.files.keys(), ...overlay.notices.files.keys()].filter(file => theirs.has(file)).sort(),
-    person: rows.filter(row => !row.accepted).map(row => ({ file: row.file, line: row.change.line, why: row.why, hook: row.change.put.some((/** @type {string} */ line) => line.includes("Bifrost fork:")) })),
-    lost: rows.filter(row => row.lost.length).map(row => ({ file: row.file, line: row.change.line, names: row.lost })),
-  }
-}
-
-/**
- * The forecast as a few lines for a person: plain text, or Markdown for the nightly report.
- * @param {ReturnType<typeof forecast>} record
- * @param {{ markdown?: boolean }} [options]
- */
-export function formatForecast(record, { markdown = false } = {}) {
-  const tick = (/** @type {string} */ value) => markdown ? `\`${value}\`` : value
-  const out = [
-    `The overlay of ${tick(record.snapshot.slice(0, 7))}, made for ${record.release}, tried on ${tick(record.target)} (${record.targetCommit.slice(0, 7)}):`,
-    "",
-    `- changes to his files: ${record.changes}`,
-    `- found (his lines occur once): ${record.found}`,
-    `- found and confirmed by git's merge: ${record.confirmed}`,
-    `- found but wrong (he has the lines already, or the merge puts them elsewhere): ${record.wrong}`,
-    `- accepted by the rule: ${record.accepted} (confirmed ${record.acceptedConfirmed}, wrong ${record.acceptedWrong}, not checkable ${record.accepted - record.acceptedConfirmed - record.acceptedWrong})`,
-    `- left for a person: ${record.forPerson}; git's merge of the same files leaves ${record.conflicts} conflict(s)`,
-  ]
-  if (record.person.length) out.push("", "Left for a person:", ...record.person.map(row => `- ${tick(`${row.file}:${row.line}`)}${row.hook ? " (hook)" : ""}: ${row.why}`))
-  if (record.lost.length) out.push("", "Changes that use a name of his that his new file no longer has:", ...record.lost.map(row => `- ${tick(`${row.file}:${row.line}`)}: ${row.names.join(", ")}`))
-  if (record.taken.length) out.push("", "Files of the fork that his new state has under the same name (he may ship them now):", ...record.taken.map(file => `- ${tick(file)}`))
-  out.push("", "This is a preview. A change that fits may still be unwanted (a feature he ships now), which only a person can tell.")
-  return out.join("\n")
-}
-
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2)
   const option = (/** @type {string} */ name) => args.includes(name) ? args[args.indexOf(name) + 1] : undefined
-  const { release } = base()
+  const { release, upstream } = base()
   const snapshot = option("--snapshot") ?? "HEAD"
   // A refusal is said in one line, without a stack.
   process.on("uncaughtException", error => { console.error(error.message); process.exit(1) })
   if (!hasCommit(release)) {
-    console.error(`His release ${release} (scripts/fork/overlay-base.json) is not in this repository. Fetch his tags first: git fetch origin --tags`)
+    console.error(`His release ${release} (scripts/fork/overlay-base.json) is not in this repository. Fetch his tags first: git fetch --tags ${upstream}`)
     process.exit(1)
   }
   const target = option("--forecast")
   if (args.includes("--forecast")) {
     if (!target || !hasCommit(target)) { console.error(`Give a tag or branch of his that this repository has: --forecast v0.11.0`); process.exit(1) }
-    console.log(formatForecast(forecast({ release, target, snapshot }), { markdown: args.includes("--markdown") }))
+    // Loaded once this file is done, since the forecast's module imports this one.
+    import("./overlay-forecast.mjs").then(({ forecast, formatForecast }) => console.log(formatForecast(forecast({ release, target, snapshot }), { markdown: args.includes("--markdown") })))
   } else {
     const folder = args.find((arg, index) => !arg.startsWith("--") && args[index - 1] !== "--snapshot")
     if (!folder) { console.error("Give the folder to write the overlay into, outside the repository: node scripts/fork/overlay-export.mjs ../bifrost-overlay"); process.exit(1) }

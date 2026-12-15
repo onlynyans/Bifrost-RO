@@ -12,11 +12,13 @@
 //   put    the lines that stand there afterwards
 // `lead + find + trail` is the shortest run that occurs only once in his file as it was when the change was cut.
 // A change at the end of his file has no run; `tail` counts the empty last lines it stays in front of.
+// `near` is what stood right beside the place: his lines before it, back to the first that says something, and
+// his lines after it, on to the first that says something; null stands for the file's start or end.
 import { createHash } from "node:crypto"
 
 /**
  * @typedef {{ id: number, line: number, lead: string[], find: string[], trail: string[], put: string[],
- *   tail?: number, near: [string | null, string | null], uses: string[] }} Change
+ *   tail?: number, near: [(string | null)[], (string | null)[]], uses: string[] }} Change
  * @typedef {any} Bytes a Node Buffer, which the fork's type check knows only as a value (server/fork/node.d.ts)
  * @typedef {{ oldStart: number, oldLength: number, newStart: number, newLength: number }} Hunk
  */
@@ -84,6 +86,32 @@ export function hunksOf(diff) {
 }
 
 /**
+ * His lines right beside a place: `count` of them, or else back and on to the first line that says something, with
+ * null for the file's start or end. `at` is the first line of the place and `length` how many of his lines it holds.
+ * @param {string[]} lines
+ * @param {number} at
+ * @param {number} length
+ * @param {[number, number]} [count]
+ * @returns {[(string | null)[], (string | null)[]]}
+ */
+export function beside(lines, at, length, count) {
+  const line = (/** @type {number} */ index) => index < 0 || index >= lines.length ? null : lines[index]
+  /** @type {(string | null)[]} */
+  const before = []
+  /** @type {(string | null)[]} */
+  const after = []
+  for (let index = at - 1; count ? before.length < count[0] : true; index--) {
+    before.unshift(line(index))
+    if (!count && (line(index) === null || plain(line(index)))) break
+  }
+  for (let index = at + length; count ? after.length < count[1] : true; index++) {
+    after.push(line(index))
+    if (!count && (line(index) === null || plain(line(index)))) break
+  }
+  return [before, after]
+}
+
+/**
  * Cuts the difference between his file and the fork's version of it into changes, and picks for each the lines of
  * his that find its place. Throws when no run of up to six lines each side is unique: such a change needs a look.
  * @param {string} his his file's text, LF
@@ -92,6 +120,9 @@ export function hunksOf(diff) {
  * @returns {Change[]}
  */
 export function cut(his, ours, hunks) {
+  // A file that gains or loses its final line end cannot be said as lines: git shows the last line as changed to
+  // itself, and placing that would give his file back.
+  if (his.endsWith("\n") !== ours.endsWith("\n")) throw new Error("the fork changes the final line end of the file, which the overlay cannot say")
   const base = his.split("\n")
   const mine = ours.split("\n")
   return hunks.map((hunk, index) => {
@@ -102,7 +133,7 @@ export function cut(his, ours, hunks) {
     /** @type {Change} */
     const change = {
       id: index + 1, line: hunk.oldStart, lead: [], find, trail: [], put,
-      near: [base[at - 1] ?? null, base[at + hunk.oldLength] ?? null],
+      near: beside(base, at, hunk.oldLength),
       // The names of his a change uses, for hooks and small edits; a long run of new lines (a table, a test) names none.
       uses: put.length > 60 ? [] : [...new Set(put.map(withoutComment).join("\n").match(word) ?? [])].filter(name => !keywords.has(name) && hasWord(his, name)).sort(),
     }
@@ -115,12 +146,20 @@ export function cut(his, ours, hunks) {
       change.trail = base.slice(at + find.length, at + find.length + after)
       return true
     }
-    // A replacement: his lines alone, then with more of his lines on both sides. An insertion: the lines before it,
-    // then the lines after it, then both.
-    const tries = find.length ? [[0, 0]] : []
-    if (!find.length) for (let k = 1; k <= 6; k++) tries.push([k, 0])
-    if (!find.length) for (let k = 1; k <= 6; k++) tries.push([0, k])
-    for (let k = 1; k <= 6; k++) tries.push([k, k])
+    // A replacement: his lines alone, then with more of his lines on both sides, then on one side (the first or
+    // last lines of a file have only one). An insertion: the lines before it, then the lines after it, then both.
+    const oneSided = []
+    for (let k = 1; k <= 6; k++) oneSided.push([k, 0])
+    for (let k = 1; k <= 6; k++) oneSided.push([0, k])
+    const bothSides = []
+    for (let k = 1; k <= 6; k++) bothSides.push([k, k])
+    const tries = find.length ? [[0, 0], ...bothSides, ...oneSided] : [...oneSided, ...bothSides]
+    // A deletion leaves nothing of its own to find when it is taken out again, so it keeps lines of his on both
+    // sides when it can, and prefers a run whose two halves stand together only once in the fork's file.
+    if (find.length && !put.length) {
+      const sure = [...bothSides, ...oneSided].find(([before, after]) => unique(before, after) && places(mine, [...change.lead, ...change.trail]).length === 1)
+      if (sure || [...bothSides, ...oneSided].some(([before, after]) => unique(before, after))) return change
+    }
     if (!tries.some(([before, after]) => unique(before, after))) throw new Error(`change ${change.id} at line ${change.line} has no run of his lines that occurs only once`)
     return change
   })
@@ -186,7 +225,8 @@ export function removeChanges(text, changes, name = "the file") {
         lines.splice(at, change.put.length)
         return false
       }
-      const found = places(lines, [...change.lead, ...change.put, ...change.trail])
+      const run = [...change.lead, ...change.put, ...change.trail]
+      const found = places(lines, run)
       if (found.length !== 1) return true
       lines.splice(found[0] + change.lead.length, change.put.length, ...change.find)
       return false
@@ -198,7 +238,8 @@ export function removeChanges(text, changes, name = "the file") {
 
 /**
  * Whether a change may be placed, by itself and without git, on a version of his file it was not made for. It is
- * accepted only when its place is found once, his two neighbouring lines still adjoin it (`near`), and none of its
+ * accepted only when its place is found once, his lines right beside it are as they were (`near`: on each side, back
+ * or on to the first line that says something, so a blank line or a bracket is never the only witness), and none of its
  * own new lines is already somewhere in his new file (`already`: a line counts when it says something and his old
  * file did not have it, which is how "he ships this now" shows). `lost` lists the names of his the change uses
  * that his new file no longer has anywhere.
@@ -212,7 +253,8 @@ export function judge(change, his, target) {
   if (place.at === undefined) return { found: false, accepted: false, why: place.why, near: false, already: 0, lost: [] }
   const was = new Set(his.split("\n"))
   const now = new Set(lines)
-  const near = (lines[place.at - 1] ?? null) === change.near[0] && (lines[place.at + change.find.length] ?? null) === change.near[1]
+  const stands = beside(lines, place.at, change.find.length, [change.near[0].length, change.near[1].length])
+  const near = JSON.stringify(stands) === JSON.stringify(change.near)
   const already = change.put.filter(line => plain(line) && !was.has(line) && now.has(line)).length
   const lost = change.uses.filter(name => !hasWord(target, name))
   const why = already ? `${already} of its lines are already in his file` : near ? undefined : "his lines right beside the place changed"
@@ -234,7 +276,8 @@ export function formatChanges(file, release, changes) {
     out.push(...block("after", change.lead), ...block("find", change.find), ...block("before", change.trail))
     if (change.tail !== undefined) out.push(`== at end ${change.tail}`)
     out.push(...block(change.find.length ? "put" : "add", change.put))
-    out.push("== near", ...change.near.map(line => line === null ? "-" : `|${line}`))
+    const beside = (/** @type {(string | null)[]} */ lines) => lines.map(line => line === null ? "-" : `|${line}`)
+    out.push("== near before", ...beside(change.near[0]), "== near after", ...beside(change.near[1]))
     if (change.uses.length) out.push(`== uses ${change.uses.join(" ")}`)
   }
   return `${out.join("\n")}\n`
@@ -256,10 +299,10 @@ export function parseChanges(text) {
   if (lines.at(-1) === "") lines.pop()
   for (const line of lines) {
     const start = /^@@ (\d+) line (\d+)$/.exec(line)
-    const heading = /^== (after|find|before|add|put|near|at end|uses)(?: (.*))?$/.exec(line)
+    const heading = /^== (after|find|before|add|put|near before|near after|at end|uses)(?: (.*))?$/.exec(line)
     if (line.startsWith("#") && !change) continue
     if (start) {
-      change = { id: Number(start[1]), line: Number(start[2]), lead: [], find: [], trail: [], put: [], near: [null, null], uses: [] }
+      change = { id: Number(start[1]), line: Number(start[2]), lead: [], find: [], trail: [], put: [], near: [[], []], uses: [] }
       changes.push(change)
       into = undefined
     } else if (!change) throw new Error(`a line before the first change: ${line}`)
@@ -267,14 +310,12 @@ export function parseChanges(text) {
       const [, name, rest] = heading
       if (name === "at end") change.tail = Number(rest)
       if (name === "uses") change.uses = (rest ?? "").split(" ").filter(Boolean)
-      /** @type {(string | null)[]} */
-      const near = []
-      into = name === "after" ? change.lead : name === "find" ? change.find : name === "before" ? change.trail : name === "add" || name === "put" ? change.put : name === "near" ? near : undefined
-      if (name === "near") change.near = /** @type {[string | null, string | null]} */ (/** @type {unknown} */ (near))
+      into = name === "after" ? change.lead : name === "find" ? change.find : name === "before" ? change.trail : name === "add" || name === "put" ? change.put
+        : name === "near before" ? change.near[0] : name === "near after" ? change.near[1] : undefined
     } else if (into && line.startsWith("|")) into.push(line.slice(1))
     else if (into && line === "-") into.push(null)
     else throw new Error(`not a line of a change file: ${line}`)
   }
-  for (const each of changes) if (each.near.length !== 2) throw new Error(`change ${each.id} does not name his two neighbouring lines`)
+  for (const each of changes) if (!each.near[0].length || !each.near[1].length) throw new Error(`change ${each.id} does not name his lines beside it`)
   return changes
 }

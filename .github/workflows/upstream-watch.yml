@@ -53,13 +53,21 @@ jobs:
           node-version: 22
 
       # Bifrost fork: the overlay's forecast (release/overlay.md): how each of mine's changes to his files would find
-      # its place on his new main, by the overlay's own rule, beside what git's merge makes of the same files. It
-      # reads git only and runs before the rebase below moves this checkout. A preview, never a replacement.
+      # its place on his newest release and on his new main, by the overlay's own rule, beside what git's merge makes
+      # of the same files. It reads git only and runs before the rebase below moves this checkout. A preview, never a
+      # replacement, and it cannot fail the job.
       - name: Forecast the overlay
         if: steps.look.outputs.report == 'yes'
         run: |
-          node scripts/fork/overlay-export.mjs --forecast upstream/main --markdown > "$RUNNER_TEMP/forecast.md" 2> "$RUNNER_TEMP/forecast.err" \
-            || { echo "The forecast did not run:"; echo '```'; cat "$RUNNER_TEMP/forecast.err"; echo '```'; } > "$RUNNER_TEMP/forecast.md"
+          newest=$(git describe --tags --abbrev=0 --match 'v*' upstream/main 2>/dev/null || true)
+          : > "$RUNNER_TEMP/forecast.md"
+          for target in $newest upstream/main; do
+            # His newest release is skipped when his main is that release.
+            if [ "$target" != upstream/main ] && [ "$(git rev-parse "$target^{commit}")" = "$(git rev-parse upstream/main)" ]; then continue; fi
+            node scripts/fork/overlay-export.mjs --forecast "$target" --markdown >> "$RUNNER_TEMP/forecast.md" 2> "$RUNNER_TEMP/forecast.err" \
+              || { echo "The forecast for $target did not run:"; echo '```'; cat "$RUNNER_TEMP/forecast.err"; echo '```'; } >> "$RUNNER_TEMP/forecast.md"
+            echo >> "$RUNNER_TEMP/forecast.md"
+          done
 
       - name: Try the rebase
         id: rebase
@@ -85,6 +93,11 @@ jobs:
       - name: Test the rebased mine
         id: test
         if: steps.rebase.outputs.clean == 'yes'
+        env:
+          # Bifrost fork: the overlay's proof (server/fork/test/fork-overlay.test.mjs) runs against his main, which
+          # the trial sits on, in place of the release scripts/fork/overlay-base.json names: it then proves that his
+          # main with the overlay applied is the rebased mine.
+          BIFROST_OVERLAY_BASE: upstream/main
         run: |
           if { npm ci && npm run build && npm test; } > "$RUNNER_TEMP/test.log" 2>&1; then
             echo "result=passed" >> "$GITHUB_OUTPUT"
