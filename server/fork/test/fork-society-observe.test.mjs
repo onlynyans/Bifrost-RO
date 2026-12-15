@@ -65,6 +65,12 @@ test("busy and free, from his public fields", () => {
     assert.equal(standing().free, false)
     Object.assign(bot, { [field]: field === "dead" || field === "busyDialog" || field === "marketOpen" ? false : undefined })
   }
+  // What his #isFree rules out since v0.11.0: a trade under way, an NPC just touched, a craft at the workshop.
+  for (const [field, value] of /** @type {[string, unknown][]} */ ([["worldTrade", { name: "Other" }], ["touchedNpc", 110000123], ["crafting", { id: 998, until: now + 8000 }]])) {
+    Object.assign(bot, { [field]: value })
+    assert.deepEqual([look(bot).busy, standing().free], [true, false], `${field} makes it busy`)
+    Object.assign(bot, { [field]: undefined })
+  }
   bot.session.idle = true
   assert.equal(look(bot).busy, true, "signed out")
   bot.session.idle = false

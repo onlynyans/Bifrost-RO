@@ -184,11 +184,19 @@ export function createObserver({ bots, humanMaps, names, castOf, castVisitors = 
   }
 
   /**
+   * Whether a bot has its hands full with something his `#isFree` also rules out since v0.11.0 (server/bots.mjs):
+   * a trade with another bot under way, an NPC it has just touched, or a craft at the workshop (bots/workshop.mjs,
+   * 8 seconds). Such a bot is busy, so it is neither cast nor given a line.
+   * @param {any} bot
+   */
+  const occupied = bot => Boolean(bot.worldTrade || bot.touchedNpc || bot.crafting)
+
+  /**
    * Whether a bot is busy (spec 01: "Busy bots don't speak"): dead, in an NPC dialog, in a party, at a stall, on
    * an errand, under a guild's order, or signed out.
    * @param {any} bot
    */
-  const busy = bot => Boolean(bot.dead || bot.busyDialog || bot.party || bot.marketOpen || bot.errand || bot.guildOrder || bot.session?.idle)
+  const busy = bot => Boolean(bot.dead || bot.busyDialog || bot.party || bot.marketOpen || bot.errand || bot.guildOrder || bot.session?.idle || occupied(bot))
 
   /**
    * Whether the director may cast a bot (spec 01, "The director"): not busy, not a hired companion, not on a trip
@@ -234,7 +242,7 @@ export function createObserver({ bots, humanMaps, names, castOf, castVisitors = 
     if (bot.companion) return "companion"
     if (bot.marketOpen) return "vendor"
     if (bot.errand) return "errand"
-    if (bot.dead || bot.busyDialog || bot.guildOrder) return "busy"
+    if (bot.dead || bot.busyDialog || bot.guildOrder || occupied(bot)) return "busy"
     const visitor = visiting(bot, now)
     const away = Boolean(bot.plan.home?.map && bot.plan.home.map !== bot.map)
     const walking = now < (bot.walkEnd ?? 0)
