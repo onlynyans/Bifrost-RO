@@ -141,3 +141,13 @@ test("a full saved roster of 22 jobs takes in his four new ones: the bots he add
     }
   }
 })
+
+test("an apprentice keeps its hunter's role when the home layout changes, while the bots beside it are dealt the layout's roles", async () => {
+  const { fitSavedBots } = await import("../roster.mjs")
+  const jobOf = () => ({})
+  const kept = /** @type {any[]} */ (Array.from({ length: 10 }, (_, index) => ({ name: `Bot${index}`, username: `botbot${index}`, job: "Knight", sex: "M", role: "hunter", layout: 3 })))
+  kept[4] = { ...kept[4], career: "sturdy", level: 1 }
+  fitSavedBots(kept, { homeLayout: 317, jobOf })
+  assert.equal(kept[4].role, "hunter", "his apprentice stays a hunter")
+  assert.ok(kept.some(bot => bot.role !== "hunter"), "the others take the fork's town roles")
+})

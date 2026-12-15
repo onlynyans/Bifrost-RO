@@ -23,7 +23,8 @@ export const maxBots = 2000
 export function fitSavedBots(kept, { homeLayout, jobOf, saved = kept }) {
   const taken = new Set([...kept, ...saved].flatMap(bot => [bot.name.toLowerCase(), bot.username.toLowerCase().replace(/^bot/, "")]))
   kept.forEach((bot, index) => {
-    const role = bot.layout === homeLayout || bot.role === "battleground" ? bot.role : roleFor(index, jobOf(bot.job))
+    // An apprentice of his v0.11.0 (bots/careers.mjs) hunts on a training field whatever the layout: it keeps its role.
+    const role = bot.layout === homeLayout || bot.role === "battleground" || bot.career ? bot.role : roleFor(index, jobOf(bot.job))
     kept[index] = fitIdentity({ ...bot, role }, {
       fixed: jobOf(bot.job)?.sex,
       taken,
