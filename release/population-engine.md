@@ -16,6 +16,7 @@ Off by default. With it off, the game server is built exactly as before. This wa
 | `BIFROST_POPULATION_COUNT` | 1 to 30000; unset means 2000 | A game server restart |
 | `BIFROST_RULESET` | `pre-re` (the only value Bifrost supports today) | A rebuild |
 
+- **Count it:** `node scripts/fork/headcount.mjs`, run from the checkout you start the world from, prints each town's bots, shells, both together, and people. "People" is every other signed-in character, including Bifrost's spectator cameras. The first run makes its own account (saved in `.bifrost/headcount.json`).
 - **Tune it:** the admin page's **Population Engine** link opens a page with seven settings: shells at most, shells chat, shells open shops, number of shops, shop prices (percent of the NPC sell price), most of one item in a shop, and whether dungeon shops sell equipment. Saving restarts the game server, which signs out everyone online. The page's shell count wins over `BIFROST_POPULATION_COUNT`. Bifrost's defaults: 18 shops at 200% (the NPC shops' own price), at most 50 of each item, no equipment, chat on. The mod's own 130–160% prices undercut the NPC shops, and its stock of up to 30,000 never ran out.
 - **Town layout:** Bifrost decides how many shells stand in each town, and which classes, in `rathena/addons/population-engine/town-layout.json`:
   - Prontera 300;
@@ -73,6 +74,8 @@ Off by default. With it off, the game server is built exactly as before. This wa
 - `server/fork/test/fork-population-live.test.mjs`: the live protocol test against a running slot 2 world. It skips unless `BIFROST_POPULATION_LIVE` is set.
 - `scripts/fork/population-qa.mjs`: helpers shared by the live test and the benchmark.
 - `scripts/fork/population-live.mjs`: signs a client in to slot 2, makes test accounts there and runs read-only SQL in slot 2's database.
+- `scripts/fork/headcount.mjs`: a headcount of every town in the running world, counting bots, shells, both together, and people (`node scripts/fork/headcount.mjs`). It signs in a hidden character of its own, which has administrator rights only while it counts.
+- `server/fork/test/fork-headcount.test.mjs`: tests for the headcount's sorting and table.
 - `scripts/fork/population-bench.mjs`: the benchmark (`check`, `db-check`, `sample`, `run`, `soak`). It runs only against slot 2 and refuses the host's world.
 - `docs/population-engine-qa.md`: the QA and benchmark plan: risks ranked, how each is tested, pass lines, and the commands.
 - `server/fork/test/fork-release.test.mjs`: checks that the files in `release/` list every file of their feature.
