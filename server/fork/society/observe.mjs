@@ -285,10 +285,14 @@ export function createObserver({ bots, humanMaps, names, castOf, castVisitors = 
 
   /**
    * A bot's plain view for its speaker facts. The job's id goes with its name, and the family comes from the id.
+   * The job is the one the bot plays now (`bot.job`), not its roster's: since his v0.11.0 an apprentice
+   * (bots/careers.mjs) is a Knight or an Assassin in the roster while it is still a Novice, a Swordsman or a Thief,
+   * so its roster job would give it a Knight's lines at Level 1. A job outside his 26 has no class family and no
+   * level band, so only cards that ask for neither fit it.
    * @param {any} bot @param {Notes} notes @returns {import("./facts.mjs").SpeakerView}
    */
   const viewOf = (bot, notes) => ({
-    username: bot.plan.username, job: bot.plan.job, jobId: bot.job?.id, role: bot.plan.role, level: levelOf(bot.plan), sitting: bot.sitting === true, map: bot.map,
+    username: bot.plan.username, job: bot.job?.name ?? bot.plan.job, jobId: bot.job?.id, role: bot.plan.role, level: levelOf(bot.plan), sitting: bot.sitting === true, map: bot.map,
     home: bot.plan.home?.map, life: bot.life, questDoneAt: notes.questDoneAt, carries: carriesOf(bot),
     cast: castOf?.({ username: bot.plan.username, job: bot.plan.job, temperament: bot.life?.temperament, aspiration: bot.life?.aspiration }),
   })
@@ -481,7 +485,7 @@ export function createObserver({ bots, humanMaps, names, castOf, castVisitors = 
       const target = errand?.kind === "mvp" ? errand.campaign?.[Math.max(0, errand.index ?? 0)] : undefined
       const cast = viewOf(bot, notes).cast
       return {
-        username, name: bot.plan.name, map: bot.map, position, level: bot.plan.level, jobId: bot.look?.job ?? bot.job?.id, jobLevel: bot.job?.jobLevel,
+        username, name: bot.plan.name, map: bot.map, position, level: bot.plan.level, jobId: bot.look?.job ?? bot.job?.id, jobLevel: bot.jobLevel ?? bot.job?.jobLevel, // His apprentices carry their real Job Level in `jobLevel`; every other bot has its build's.
         equipped: bag?.filter(item => item.equipped && item.equipped !== wear.arrow).map(item => ({ id: item.id, refine: item.refine ?? 0, location: item.equipped, cards: item.cards ?? [] })),
         skills: learned, sp: bot.sp, maxSp: bot.maxSp,
         party: { role: bot.plan.role, accountId: bot.accountId, party: members ? { members } : undefined, companion: bot.companion ? { owner: owner ? { accountId: owner.accountId, name: ownerName } : undefined, benched: Boolean(bot.companion.benched) } : undefined },

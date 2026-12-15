@@ -91,6 +91,11 @@ export const families = Object.freeze({
   ninja: [25],
   gunslinger: [24],
 })
+/**
+ * The Novice and the six first classes, with their High and Baby forms (rAthena's job ids 0 to 6, 4001 to 4007 and
+ * 4023 to 4029): jobs a character passes through on its way to the class it will play.
+ */
+const beginnerJobs = new Set([0, 4001, 4023].flatMap(novice => [0, 1, 2, 3, 4, 5, 6].map(step => novice + step)))
 /** @type {Map<number, string>} */
 const familyOfJob = new Map()
 for (const [family, ids] of Object.entries(families)) for (const id of ids) familyOfJob.set(id, family)
@@ -421,7 +426,11 @@ export function speakerFacts(view, now) {
   const cast = voiceOf(view)
   /** @type {Facts} */
   const facts = {
-    "speaker.family": one(jobId === undefined ? undefined : familyOfJob.get(jobId)),
+    // A Novice or a first class has no family here, though the table knows one. The class cards were written and
+    // checked for bots of a second class or beyond; an apprentice of his v0.11.0 (a Novice, Swordsman or Thief on its
+    // way up, bots/careers.mjs) has none of the skills and years they speak of, so it is left with the cards that
+    // ask for no class.
+    "speaker.family": one(jobId === undefined || beginnerJobs.has(jobId) ? undefined : familyOfJob.get(jobId)),
     "speaker.job": one(view.job ?? job?.name),
     "speaker.archetype": one(job?.archetype),
     "speaker.role": one(view.role),

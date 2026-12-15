@@ -166,3 +166,31 @@ test("questDoneAt is set when a finished quest leaves the Quest Log, not when on
     assert.equal(look(bot).view.questDoneAt, 4000, "a spoiled favor is not a quest done")
   }
 })
+
+test("an apprentice is seen as the job it plays now, not the one its roster plans", () => {
+  // His v0.11.0 (bots/careers.mjs careerJob): the roster says Knight, the bot's job says Novice until the Job Master changes it.
+  const apprentice = new FakeBot({ name: "Pip", job: "Knight", level: 1, role: "hunter" }, "prontera", 100, 100)
+  Object.assign(apprentice, { job: { id: 0, name: "Novice", archetype: "melee", jobLevel: 50 }, jobLevel: 4 })
+  Object.assign(apprentice.plan, { career: "sturdy" })
+  const knight = new FakeBot({ name: "Sir", job: "Knight", level: 80 }, "prontera", 101, 100)
+  Object.assign(knight, { job: { id: 7, name: "Knight", archetype: "tank", jobLevel: 50 } })
+  const plain = new FakeBot({ name: "Old", job: "Priest", level: 70 }, "prontera", 102, 100)
+  const { look, observer } = watch([apprentice, knight, plain])
+  const view = look(apprentice).view
+  assert.deepEqual([view.job, view.jobId, view.level], ["Novice", 0, 1])
+  const facts = speakerFacts(view, Date.now())
+  /** A fact's values as a list (a fact is a set of them, a yes or no, or unknown). @param {unknown} fact */
+  const listed = fact => (fact instanceof Set ? [...fact] : [])
+  assert.deepEqual(listed(facts["speaker.job"]), ["Novice"])
+  assert.equal(facts["speaker.family"], undefined, "no class family, so no card that asks for one fits")
+  assert.equal(speakerFacts({ ...view, job: "Swordsman", jobId: 1 }, Date.now())["speaker.family"], undefined, "nor as a Swordsman or any first class")
+  assert.equal(speakerFacts({ ...view, job: "High Thief", jobId: 4007 }, Date.now())["speaker.family"], undefined, "nor as a High Thief after its rebirth")
+  assert.deepEqual(listed(facts["speaker.level"]), ["1-30"], "its level band is its real level's, which no card asks for today")
+  assert.equal(facts["speaker.reborn"], false)
+  assert.deepEqual(listed(speakerFacts(look(knight).view, Date.now())["speaker.family"]), ["swordman"], "a Knight is still a Knight")
+  assert.equal(look(plain).view.job, "Priest", "a bot without a job object is named by its roster")
+  // Being understood's view: the job level an apprentice really has, and the build's for everyone else.
+  for (const [bot, job] of /** @type {[FakeBot, number][]} */ ([[apprentice, 0], [knight, 7]])) Object.assign(bot, { look: { job }, position: { x: 100, y: 100 } })
+  assert.deepEqual([observer.answerView(apprentice.plan.username)?.jobId, observer.answerView(apprentice.plan.username)?.jobLevel], [0, 4])
+  assert.deepEqual([observer.answerView(knight.plan.username)?.jobId, observer.answerView(knight.plan.username)?.jobLevel], [7, 50])
+})
