@@ -1,9 +1,10 @@
 // The fork's own bot names (server/fork/names.mjs): names read as a woman's or a man's, a bot's sex follows its
 // name, Bards and Dancers get names that fit their job, and saved bots are brought in line once.
 import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
 import { test } from "node:test"
 import { botNames, planBattlegroundRoster, planRoster, quote } from "../../bots/builds.mjs"
-import { fittingName, identityStatements, nameSex, sexedNames } from "../names.mjs"
+import { fitIdentities, fittingName, identityStatements, nameSex, sexedNames } from "../names.mjs"
 
 test("a bot's name reads as its sex: written names by list, syllable names by their ending", () => {
   assert.equal(nameSex("Octavia"), "F")
@@ -112,4 +113,55 @@ test("battleground Bards and Dancers get names that fit, and saved ones are rena
   const again = replanned.find(bot => bot.username === saved[dancer].username)
   assert.notEqual(nameSex(again.name), "M")
   assert.equal(again.identity?.name, "Kalric")
+})
+
+test("fitted names and sexes are written for bots whose account exists and whose character is let go, and kept for the others", async () => {
+  // A stand-in for his database(): the bot logins, who is online, who owns which character name, and what is written.
+  const sent = []
+  let onlineChecks = 0
+  const database = statement => {
+    if (statement.startsWith("SELECT LOWER(userid) FROM login")) return [["botmade"], ["botbusy"]]
+    if (statement.startsWith("SELECT COUNT(*)")) return [[String(++onlineChecks < 3 ? 2 : 1)]]
+    if (statement.startsWith("SELECT LOWER(l.userid)")) return [["botbusy"]]
+    if (statement.startsWith("SELECT LOWER(c.name)")) return [["lyra", "botother"], ["kalric", "botmade"]]
+    sent.push(statement)
+    return []
+  }
+  const roster = [
+    { username: "botmade", name: "Lyra", sex: "F", identity: { name: "Kalric", sex: "M" } },
+    { username: "botbusy", name: "Mira", sex: "F", identity: { name: "Mira", sex: "M" } },
+    { username: "botnew", name: "Nell", sex: "F", identity: { name: "Nell", sex: "M" } },
+    { username: "botplain", name: "Odo", sex: "M" },
+  ]
+  const names = new Set(["Kalric", "Mira", "Nell", "Odo"])
+  const said = []
+  let waited = 0
+  const changed = await fitIdentities(roster, { root: "root", log: text => said.push(text), names, database, quote, wait: async () => { waited++ } })
+  assert.equal(changed, true, "the host saves the roster again")
+  assert.equal(waited, 60, "it waits a second at a time while the game server holds a character, and a minute at most for one that never goes")
+  assert.equal(roster[0].name, "Lyra2", "a name another account's character holds gets a number")
+  assert.equal(roster[0].identity, undefined)
+  assert.deepEqual([...names].sort(), ["Lyra2", "Mira", "Nell", "Odo"], "his set of bot names follows the rename")
+  assert.deepEqual(roster[1].identity, { name: "Mira", sex: "M" }, "a bot still online keeps its change for the next start")
+  assert.equal(roster[2].identity, undefined, "a bot with no account yet is simply made that way")
+  assert.equal(sent.length, 1)
+  assert.equal(sent[0], identityStatements(roster[0], quote), "one write, for the bot that was ready")
+  assert.match(said[0], /^Matched 1 bot\(s\) to the sex their name reads as, renaming 1 Bard\(s\) and Dancer\(s\) to fit their job; 1 still online will change at the next start\.$/)
+  assert.equal(await fitIdentities([{ username: "botplain", name: "Odo", sex: "M" }], { root: "root", log() {}, names, database() { throw new Error("no question is asked when nothing is pending") }, quote }), false)
+})
+
+test("seam: the identities hook is one marked line right before his provisioning, and passes only what his runBots still declares", () => {
+  const lines = readFileSync(new URL("../../bots.mjs", import.meta.url), "utf8").split(/\r?\n/)
+  const at = lines.findIndex(line => line.includes("hooks.fitIdentities("))
+  assert.ok(at > 0 && lines.filter(line => line.includes("fitIdentities")).length === 1, "one line names it")
+  assert.equal(lines[at].split(" // Bifrost fork: ")[0], '  if (await import("./fork/upstream.mjs").then(fork => fork.hooks.fitIdentities(roster, { root, log, names, database, quote }), () => false)) await save()')
+  // His provisioning (bots/provision.mjs since v0.11.0) writes characters next, so the fitted names are in the roster before it reads it.
+  assert.match(lines[at + 1], /^  await provisionRoster\(\{ roster, .*\}\)$/, "his provisionRoster call is the next line")
+  // A name the hook passes that his file no longer has would throw inside the hook's then(), past its fail-open: the bots would not start.
+  const source = lines.join("\n")
+  const body = source.slice(source.indexOf("export async function runBots({"))
+  assert.match(body, /\n  url, token, count, root, log = console\.log,/, "root and log are runBots' own parameters")
+  for (const declared of ["const roster = ", "const names = new Set(", "const save = "]) assert.ok(body.indexOf(declared) > 0 && body.indexOf(declared) < body.indexOf("hooks.fitIdentities("), `declared before the hook: ${declared}`)
+  assert.match(source, /^import \{ database, provisionRoster \} from "\.\/bots\/provision\.mjs"$/m, "his database()")
+  assert.match(source, /\n  planRoster, quote, roles, /, "his quote() is still imported from bots/builds.mjs")
 })

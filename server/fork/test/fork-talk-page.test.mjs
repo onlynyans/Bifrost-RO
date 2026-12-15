@@ -33,14 +33,20 @@ function hookIn(text, hook) {
 
 test("seam: fileMap is still a literal the admin server looks a page up in, and the fork's line extends it right after", () => {
   const hook = hookIn(read("server", "admin.mjs"), /fork\/admin\/pages\.mjs/)
-  assert.match(hook.before, /^\s*const fileMap = \{ "\/": "index\.html".*\}\s*$/, "his fileMap literal is the line before")
+  // His literal runs over several lines since v0.11.0 (the costume pages): from its opening line to the line before the hook.
+  const lines = linesOf(read("server", "admin.mjs"))
+  const opens = lines.findIndex(line => /^\s*const fileMap = \{ "\/": "index\.html"/.test(line))
+  const literal = lines.slice(opens, lines.findIndex(line => line === hook.line)).join("\n")
+  assert.ok(opens > 0 && literal.length > 0 && literal.split("\n").length <= 6, "his fileMap literal opens a few lines above the hook")
+  assert.doesNotThrow(() => JSON.parse(literal.replace(/^\s*const fileMap = /, "")), "and is one closed literal of plain strings, ending on the line before the hook")
+  assert.match(hook.before, /\}\s*$/, "his fileMap literal ends on the line before")
   assert.match(hook.after, /^\s*const target = fileMap\[pathname\]\s*$/, "and his lookup is the line after")
   assert.match(hook.line, /^\s*Object\.assign\(fileMap, await import\("\.\/fork\/admin\/pages\.mjs"\)\.then\(fork => fork\.pages, \(\) => \(\{\}\)\)\) \/\/ Bifrost fork: /, "one statement, a dynamic import, and his pages still served if it fails")
   // His server resolves a file from server/admin-ui and takes its type from the ending.
   assert.match(read("server", "admin.mjs"), /const fullPath = path\.join\(uiDir, target\)/)
   assert.deepEqual(Object.keys(pages), ["/talk.html", "/talk-data.js", "/talk-draft.js", "/population.html", "/population.js"])
   // The fork's line is applied after his literal, so a page of his at the same address would be replaced unseen.
-  for (const address of Object.keys(pages)) assert.ok(!hook.before.includes(`"${address}"`), `his fileMap has no ${address} of its own`)
+  for (const address of Object.keys(pages)) assert.ok(!literal.includes(`"${address}"`), `his fileMap has no ${address} of its own`)
   for (const file of Object.values(pages)) {
     assert.ok(existsSync(path.join(root, "server", "admin-ui", file)), `${file} exists`)
     assert.equal(path.dirname(path.join(root, "server", "admin-ui", file)), path.join(root, "server", "fork", "admin"), "the fork's pages live in the fork's folder")

@@ -110,7 +110,11 @@ test("the hold: one marked statement in his town routine, after his errands and 
   const body = botClass.slice(from, to)
   const order = [
     "const now = Date.now()",
-    "this.#marketTick(now))return this.#pause(1200)",
+    // Since his v0.11.0 the routine opens with an apprentice's training, the workshop and the market (bots/careers.mjs,
+    // workshop.mjs, market.mjs), each returning before anything below while it has work.
+    "train(this, now)",
+    "if (workshopTick(this, now)) return this.#pause(1200)",
+    "if (now >= this.foundingUntil && marketTick(this, now, {",
     "if (this.errand) return this.#errandTick(now)",
     "&& this.#startErrand(now)) return this.#pause(300)",
     "if (await this.#followRoute(homeZone.map, now)) return",

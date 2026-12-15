@@ -104,7 +104,8 @@ test("his travel graph is rebuilt in place when the map mods change, so the grap
 test("his social reply and memory greeting, which the whisper hint asks, and his session's whisper and party speech", () => {
   assert.equal(socialReply("the weather is strange today", "Mira", "Priest", () => 0), undefined)
   assert.ok(socialReply("hello", "Mira", "Priest", () => 0))
-  assert.equal(memoryGreeting({ memories: [] }, "Tester"), undefined)
+  // His greeting reads a life's relationships since v0.11.0 (a rival, a friend from an expedition); a bot's life always has them.
+  assert.equal(memoryGreeting({ memories: [], relationships: {} }, "Tester"), undefined)
   assert.match(method("#onWhisper").join("\n"), /const fallback = \(\) => \(this\.life && memoryGreeting\(this\.life, event\.from\)\) \|\| socialReply\(event\.text, this\.plan\.name, this\.plan\.job, this\.random\)/)
   assert.ok(lines.some(line => line.startsWith("    partySay(text) {")))
   assert.ok(source.includes("this.session.whisper(event.from, "), "his session still whispers")
