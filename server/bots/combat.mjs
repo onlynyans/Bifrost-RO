@@ -337,7 +337,7 @@ export function decideSurvival(ctx) {
  * Monster ids whose element is Undead, filled by the host from its leveling table (db/pre-re/mob_db.yml, read by
  * server/locale/leveling.mjs), for Priests who Heal them as an attack. Empty when the table is missing.
  */
-export const undeadMobs = new Set()
+export const undeadMobs = new Set() // Atelier: Heal on the Undead (a kept patch).
 
 /**
  * The casts a buff order (buffs.mjs `buffOrder`) still wants, the asker's first. Within a whole party only those hits
@@ -534,7 +534,7 @@ function decideSupport(ctx, allies, mobs, recoveryOnly = false) {
     }
   }
 
-  // 8b. Nobody needs a hand: Heal hurts the Undead (Bifrost's own addition; in rAthena AL_HEAL on an Undead-element
+  // Atelier: 8b. Nobody needs a hand: Heal hurts the Undead (Bifrost's own addition; in rAthena AL_HEAL on an Undead-element
   //     target deals half the heal as Holy damage, skill.cpp). Only with SP to spare, so the party's healing comes first.
   if (self.maxSp > 0 && pct(self.sp, self.maxSp) >= 0.5 && canCast(ctx, skills.heal, 40)) {
     const undead = mobs.find(m => undeadMobs.has(m.job) && !m.dead && distance(self.position, m.position) <= 9 && hasLos(ctx, m.position))

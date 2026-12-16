@@ -124,7 +124,7 @@ test("the hold: one marked statement in his town routine, after his errands and 
     "townTalkHold",
     "if (role === \"buffer\") {",
     "if (role === \"sitter\") {",
-    "// Wanderer: strolls about its own district",
+    "// Atelier: Wanderer: strolls about its own district",
   ]
   let at = -1
   for (const step of order) {

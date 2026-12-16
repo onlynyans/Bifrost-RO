@@ -39,7 +39,7 @@ test("the game image gives every card DropAnnounce, loaded from Bifrost's item i
   assert.match(dockerfile, /^COPY card-announce\.py \/tmp\/$/m)
   assert.match(dockerfile, /^RUN python3 \/tmp\/card-announce\.py \/rathena db\/import\/bifrost_card_announce\.yml$/m)
   const imported = YAML.parse(await readFile(path.join(root, "rathena", "db", "bifrost_item_db.yml"), "utf8"))
-  assert.deepEqual(imported.Footer?.Imports, [{ Path: "db/import/bifrost_card_announce.yml" }, { Path: "db/import/bifrost_patch_items.yml" }])
+  assert.deepEqual(imported.Footer?.Imports, [{ Path: "db/import/bifrost_card_announce.yml" }, { Path: "db/import/bifrost_patch_items.yml" }]) // Atelier: the look patches.
   // A card Bifrost adds itself is not in rAthena's files the script reads, so it must carry the flag.
   for (const item of imported.Body.filter(entry => entry.Type === "Card" || (entry.Id >= 4001 && entry.Id <= 4699))) {
     assert.equal(item.Flags?.DropAnnounce, true, `${item.AegisName ?? item.Id} announces its drop`)

@@ -34,7 +34,7 @@ const assetRoots = /^(?:data|system|systemen|bgm|skin)\//
 // The client folders that are served as the web application. Tests and vendored build files stay private.
 const clientFiles = /^\/(?:[a-z0-9_-]+\/)*[a-z0-9_.-]+\.(?:html|css|mjs|js|json|webmanifest|svg|png|webp|ico|woff2)$/
 
-// An add-on's folder name under addons/ (addons/item-previewer).
+// Atelier: An add-on's folder name under addons/ (addons/item-previewer).
 const addonName = /^[a-z0-9][a-z0-9-]*$/
 
 class Cache {
@@ -64,7 +64,7 @@ class Cache {
 // `cells(map)` gives the game server's walkable cells of a map ({ width, height, cells }), see mapcache.mjs.
 // `hd` holds the sharper map textures the host has made ({ has, read }), see hd.mjs.
 // `battleground` is the host's battleground bots ({ state, choose }), see battleground-crew.mjs.
-// `addons` is the folder of Bifrost's add-ons (addons/<name>/). Only an add-on's web/ folder is served, at
+// Atelier: `addons` is the folder of Bifrost's add-ons (addons/<name>/). Only an add-on's web/ folder is served, at
 // /addons/<name>/ beside the client, whose modules its pages import from the site root; whatever else the add-on
 // holds (server code, written content, tests) never reaches a browser.
 export async function startWeb({ assets, client, addons, locale, token, cells, hd, battleground, spectate, preferences, world, log = () => {} }) {
@@ -227,7 +227,7 @@ export async function startWeb({ assets, client, addons, locale, token, cells, h
         const [, name, ...rest] = pathname.slice(1).split("/")
         const file = `/${rest.join("/")}`
         if (!addons || !addonName.test(name ?? "")) return notFound(response)
-        // An add-on's address without the closing slash goes to its page, so links inside it resolve there.
+        // Atelier: An add-on's address without the closing slash goes to its page, so links inside it resolve there.
         if (!rest.length) {
           response.writeHead(301, { Location: `/addons/${name}/` })
           return response.end()

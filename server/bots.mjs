@@ -40,7 +40,7 @@ import {
 import { createAidPlan } from "./bots/recovery.mjs"
 import { applyEquipment, chooseGearHunt, equipmentPlan, equipmentResult, independent, refineArmor } from "./bots/progression.mjs"
 import { loadCombatData } from "./bots/elements.mjs"
-import { afterCastDelays, buffsLeft, companionRecovery, decideAction, decideHomunculus, decideSurvival, findItem, missingItemCauses, orderedBuff, partyAllies, regroupAfterDefeat, reuseDelays, undeadMobs, visibleMonsters } from "./bots/combat.mjs"
+import { afterCastDelays, buffsLeft, companionRecovery, decideAction, decideHomunculus, decideSurvival, findItem, missingItemCauses, orderedBuff, partyAllies, regroupAfterDefeat, reuseDelays, undeadMobs, visibleMonsters } from "./bots/combat.mjs" // Atelier: Heal on the Undead (a kept patch).
 import { battleMove, lineOf, nextBuff, playbookOf } from "./bots/playbooks.mjs"
 import {
   canReach, distance, facingDirection, findDenseCluster, findNamedNpc, findReachablePortal, formationSpot,
@@ -244,7 +244,7 @@ export async function runBots({
   // English map names for what bots say about where they go (the host's text tables; ids when there are none).
   const mapNames = JSON.parse(await readFile(path.join(root, ".bifrost", "locale", "en", "maps.json"), "utf8").catch(() => "{}"))
   const mapName = map => mapNames[map] ?? map
-  // Which monsters are Undead, for Priests who Heal them as an attack (bots/combat.mjs undeadMobs). The host's
+  // Atelier: Which monsters are Undead, for Priests who Heal them as an attack (bots/combat.mjs undeadMobs). The host's
   // leveling table has each monster's element; without it Priests simply never do it.
   const leveling = JSON.parse(await readFile(path.join(root, ".bifrost", "locale", "en", "leveling.json"), "utf8").catch(() => "{}"))
   for (const [id, monster] of Object.entries(leveling.monsters ?? {})) if (monster?.element === "Undead") undeadMobs.add(Number(id))
@@ -538,7 +538,7 @@ export async function runBots({
     forceSpUntil = 0
     nextTownPauseUntil = 0
     townGoal
-    // When a town Priest set out for its `townGoal`; a walk it cannot finish in a minute and a half is given up.
+    // Atelier: When a town Priest set out for its `townGoal`; a walk it cannot finish in a minute and a half is given up.
     townGoalSince = 0
 
     // Errands (bots/errands.mjs): the one under way ({ kind: "town" | "party" | "member", ... }), when the next
@@ -552,7 +552,7 @@ export async function runBots({
       population.changeErrand(this, previous)
     }
     nextErrandAt = 0
-    // A town bot's next outing (a party hunt, a quest, a story run, a squad, or joining another bot's) waits until
+    // Atelier: A town bot's next outing (a party hunt, a quest, a story run, a squad, or joining another bot's) waits until
     // this time, so it stays home for half an hour or more and players find it there (Bifrost's own pacing).
     nextOutingAt = 0
     invitedTo
@@ -665,7 +665,7 @@ export async function runBots({
       this.independentFocus = this.random() < 0.55
       // The first errand comes a few minutes in, at a different moment for each bot, so a town does not empty at once.
       this.nextErrandAt = Date.now() + between(15000, 90000, this.random)
-      // Town bots leave on their first outing anywhere in the first hour, not all at once.
+      // Atelier: Town bots leave on their first outing anywhere in the first hour, not all at once.
       this.nextOutingAt = Date.now() + between(5 * 60000, 60 * 60000, this.random)
       this.huntLengthMs = between(10 * 60000, 30 * 60000, this.random)
       this.session = new GameSession(loginCodec, event => this.#event(event))
@@ -2064,14 +2064,14 @@ export async function runBots({
       const previousGoal=this.life.goal
       const goal = chooseLifeGoal(this.life, {name:this.plan.name,inTown,resting:this.sitting,bagFull:this.maxWeight>0&&this.weight/this.maxWeight>0.45,canQuest:!this.#withParty()}, now)
       if(this.#withParty())this.worldExplore=undefined
-      // A town bot still home from its last outing does not set off exploring either (Bifrost's pacing).
+      // Atelier: A town bot still home from its last outing does not set off exploring either (Bifrost's pacing).
       if(now >= this.foundingUntil && goal!==previousGoal && goal==="explore" && !this.party && !this.errand && this.hp>this.maxHp*0.6 && this.weight<this.maxWeight*0.45 && this.#homeTimeOver(now)){
         const cost = worldCostsFrom(travelGraph, this.map, { maxCost: 4 })
         const zone=huntZones.filter(zone=>zone.map!==this.map&&zone.level<=levelOf(this.plan)&&zone.level>=levelOf(this.plan)-25)
           .sort((a,b)=>(this.life.visits[a.map]??0)-(this.life.visits[b.map]??0)).slice(0,6)
           .find(zone => cost(zone.map) !== undefined)
         if(zone)this.worldExplore={zone,until:this.life.goalUntil}
-        // Back from exploring, a town bot stays home a while, as after any outing.
+        // Atelier: Back from exploring, a town bot stays home a while, as after any outing.
         if(zone && this.plan.role!=="hunter")this.nextOutingAt=this.life.goalUntil+between(30*60000,60*60000,this.random)
       }
       // A merchant in the mood to trade opens its own shop; the errand would take the same loot to a Tool Dealer first.
@@ -3733,7 +3733,7 @@ export async function runBots({
     /** A bot a party leader may ask along: a town bot on its own, with nothing under way. */
     #isFree() {
       return independent(this) && !this.worldTrade && !this.touchedNpc && !this.crafting && Date.now() >= this.foundingUntil && this.plan.role !== "hunter" && this.plan.role !== "battleground" && !this.errand && !this.party && !this.dead
-        && !this.guildOrder && !this.busyDialog && !this.session.idle && Boolean(this.position) && this.#homeTimeOver()
+        && !this.guildOrder && !this.busyDialog && !this.session.idle && Boolean(this.position) && this.#homeTimeOver() // Atelier: town pacing (a kept patch).
     }
 
     /** Whether a town bot has stayed home long enough for another outing (always, for a hunter). */
@@ -4051,14 +4051,14 @@ export async function runBots({
           return true
         }
       }
-      // A town bot still home from its last outing only shops or stores (bots/errands.mjs), whatever else is on.
+      // Atelier: A town bot still home from its last outing only shops or stores (bots/errands.mjs), whatever else is on.
       const outing = this.#homeTimeOver(now)
       if (outing && workshopTrip(this, now)) {
         this.workshopTripAt = now + 15 * 60000
         this.errand = { kind: "workshop", since: now }
         return true
       }
-      if (outing && this.#startWorldHunt(now)) return true
+      if (outing && this.#startWorldHunt(now)) return true // Atelier: town pacing (a kept patch).
       if (outing && this.#startBiolabRun(now)) return true
       if (outing && this.#startHocusParty(now)) return true
       if (outing && this.#startBranchParty(now)) return true
@@ -4089,7 +4089,7 @@ export async function runBots({
       }
       const town = this.#errandTown()
       const keep = this.#keep()
-      const quest = outing ? this.#questOffer(now) : undefined
+      const quest = outing ? this.#questOffer(now) : undefined // Atelier: town pacing (a kept patch).
       const errand = (town || quest) && chooseErrand({
         role: this.plan.role,
         town,
@@ -4102,14 +4102,14 @@ export async function runBots({
         cards: storable(this.inventory, keep).length,
         huntedMs: now - this.huntStartedAt,
         huntLengthMs: this.huntLengthMs,
-        partyOk: outing && this.#mayLeadParty(),
+        partyOk: outing && this.#mayLeadParty(), // Atelier: town pacing (a kept patch).
         questOk: Boolean(quest),
         questOpen: Boolean(quest?.resume),
       }, this.random)
       // A quest turned down for now is looked at again in a while, not at every thought.
       if (quest && errand?.kind !== "quest") this.nextQuestAt = now + between(4 * 60000, 12 * 60000, this.random)
       if (!errand) {
-        this.nextErrandAt = now + (this.plan.role === "hunter" ? 20000 : between(10 * 60000, 20 * 60000, this.random))
+        this.nextErrandAt = now + (this.plan.role === "hunter" ? 20000 : between(10 * 60000, 20 * 60000, this.random)) // Atelier: town pacing (a kept patch).
         return false
       }
       this.errand = { ...errand, since: now, stage: errand.kind === "party" ? "recruit" : "go", tries: 0, stuck: 0, reentries: 0, settleTries: 0 }
@@ -4160,7 +4160,7 @@ export async function runBots({
           && findItem(this.inventory, 2707)?.equipped === wear.accRight) this.session.equip(errand.accessory.index, wear.accRight)
       }
       if (errand.kind === "quest") this.nextQuestAt = now + between(10 * 60000, 25 * 60000, this.random)
-      // A town bot thinks of its next errand 15 to 30 minutes on (Bifrost's pacing). Every 3 to 8 minutes, one whose
+      // Atelier: A town bot thinks of its next errand 15 to 30 minutes on (Bifrost's pacing). Every 3 to 8 minutes, one whose
       // bag could not take 25 potions (a Priest's heavy kit) or whose Zeny ran short went back to the Tool Dealer
       // again and again, and town bots crowded the cell outside Prontera's tool shop door.
       this.nextErrandAt = now + (this.plan.role === "hunter" ? 20000 : between(15 * 60000, 30 * 60000, this.random))
@@ -5672,7 +5672,7 @@ export async function runBots({
       }
 
       if (role === "sitter") {
-        // Bifrost's pacing: a sitter keeps to its home spot (Prontera's are mostly round the fountain), sits a few
+        // Atelier: Bifrost's pacing: a sitter keeps to its home spot (Prontera's are mostly round the fountain), sits a few
         // minutes at a time and only now and then moves to a free cell nearby. Sitting still also costs the server
         // and every client in view almost nothing, which a crowded plaza needs.
         const occupied = this.#occupiedPlayerPositions()
@@ -5687,7 +5687,7 @@ export async function runBots({
           await this.#pause(between(2500, 5500, this.random))
         }
         if (this.#withParty() || stopping) return
-        this.#face(homeAnchor)
+        this.#face(homeAnchor) // Atelier: town pacing (a kept patch).
         this.session.sit(true)
         const end = Date.now() + between(2 * 60000, 6 * 60000, this.random)
         while (!stopping && !this.#withParty() && Date.now() < end && !this.session.idle && !this.buffOrders.length) {
@@ -5699,7 +5699,7 @@ export async function runBots({
         return this.#pause(1500)
       }
 
-      // Wanderer: strolls about its own district, now and then visits another district of its city, and rarely
+      // Atelier: Wanderer: strolls about its own district, now and then visits another district of its city, and rarely
       // takes a sightseeing trip to a neighboring city (Bifrost's pacing: most strolls stay near home, so a town's
       // plaza keeps its crowd and players find the same faces there).
       if (!this.townGoal || (this.position && distance(this.position, this.townGoal) <= 4)) {
@@ -5719,7 +5719,7 @@ export async function runBots({
           }
         }
         const occupied = this.#occupiedPlayerPositions()
-        const district = this.random() < 0.15 ? pickCityDistrict(this.map, this.position, { occupiedPositions: occupied, random: this.random }) : undefined
+        const district = this.random() < 0.15 ? pickCityDistrict(this.map, this.position, { occupiedPositions: occupied, random: this.random }) : undefined // Atelier: town pacing (a kept patch).
         if (district) {
           this.cityDistrict = district
           this.townGoal = pickUncrowdedCell(this.walkGrid ?? this.grid, district, district.radius ?? 12, occupied, this.random) ?? district
@@ -5738,7 +5738,7 @@ export async function runBots({
         }
         this.#chat(0.14)
         if (this.random() < 0.12) this.session.emote(pick([emotes.smile, emotes.music, emotes.nod], this.random))
-        // A wanderer stands about a while before its next stroll.
+        // Atelier: A wanderer stands about a while before its next stroll.
         return this.#pause(between(8000, 25000, this.random))
       }
       this.#walkToward(this.townGoal)

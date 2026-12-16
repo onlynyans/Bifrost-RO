@@ -7,7 +7,7 @@ import { readFile, readdir } from "node:fs/promises"
 import path from "node:path"
 
 const root = path.resolve(import.meta.dirname, "..")
-const folders = ["client", "server", "addons"]
+const folders = ["client", "server", "addons"] // Atelier: the add-ons' text is audited too.
 const skip = new Set(["test", "vendor", "fixtures"])
 const extensions = new Set([".mjs", ".js", ".html", ".css", ".json"])
 const foreign = /[ᄀ-ᇿ぀-ヿ㄰-㆏㐀-䶿一-鿿가-힯＀-￯]/u

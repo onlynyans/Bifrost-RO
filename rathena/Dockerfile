@@ -42,6 +42,7 @@ RUN if [ "$BIFROST_RULESET" != pre-re ]; then echo "Bifrost builds Pre-Renewal o
 # and socket_init (src/common/socket.cpp) also lowers the open-file limit to it. A thousand bot players fill the
 # map server's 1024, after which it refuses every new sign-in ("accept failed ... error 24") and spins on the
 # refused accepts. 16384 leaves room; compose.yml gives the game container an open-file limit that matches.
+# Atelier: the ruleset (the change is in the instruction below).
 RUN printf '\n#undef PACKET_OBFUSCATION\n#undef PACKET_OBFUSCATION_WARN\n#undef OFFICIAL_GUILD_STORAGE\n' >> src/custom/defines_post.hpp \
     && ./configure --enable-prere="$([ "$BIFROST_RULESET" = re ] && echo no || echo yes)" --enable-packetver=20220406 --enable-epoll --with-maxconn=16384 \
     && make -j"$(nproc)" server
@@ -95,7 +96,7 @@ COPY npc/bifrost_leveling.txt /usr/local/share/bifrost/leveling.txt
 COPY db/bifrost_item_db.yml /rathena/db/import/item_db.yml
 COPY db/bifrost_battleground_db.yml /rathena/db/import/battleground_db.yml
 COPY db/bifrost_item_group_db.yml /rathena/db/import/item_group_db.yml
-# The look patches' costumes (addons/look-patches/server/server.mjs): empty until the host mounts its own (rathena/start.sh).
+# Atelier: The look patches' costumes (addons/look-patches/server/server.mjs): empty until the host mounts its own (rathena/start.sh).
 RUN printf 'Header:\n  Type: ITEM_DB\n  Version: 3\n' > /rathena/db/import/bifrost_patch_items.yml
 RUN addgroup -S rathena && adduser -S -G rathena rathena \
     && sed -i 's/\r$//' /usr/local/bin/start-rathena /usr/local/share/bifrost/storage.txt /usr/local/share/bifrost/helper.txt \

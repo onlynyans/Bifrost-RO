@@ -69,7 +69,7 @@ While Bifrost runs, npm run invite prints its links again.`)
 // "--bots" alone means six.
 const botArg = flag("--bots")
 const botCount = !args.includes("--bots") ? 0 : botArg && !botArg.startsWith("--") ? Number(botArg) : 6
-if (!Number.isInteger(botCount) || botCount < 0 || botCount > MAX_BOT_COUNT) {
+if (!Number.isInteger(botCount) || botCount < 0 || botCount > MAX_BOT_COUNT) { // Atelier: the bot limit.
   console.error(`--bots takes a number of bot players from 1 to ${MAX_BOT_COUNT}, for example: npm start -- --bots 1000`)
   process.exit(1)
 }

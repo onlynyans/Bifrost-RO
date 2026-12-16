@@ -1025,7 +1025,7 @@ Body:
     Refineable: false
     View: 572
 
-  # Costume pieces from rAthena's Renewal item database (db/re/item_db_equip.yml at RATHENA_REF) that the
+  # Atelier: Costume pieces from rAthena's Renewal item database (db/re/item_db_equip.yml at RATHENA_REF) that the
   # Pre-Renewal database lacks, kept only where the iRO English client has the item's name and description
   # (System/iteminfo) and the worn sprite for its view (accname or spriterobename tables). They are look-only:
   # Script, EquipScript and UnEquipScript are left out, as are level requirements above 99, so no Renewal
@@ -23092,5 +23092,5 @@ Body:
 Footer:
   Imports:
     - Path: db/import/bifrost_card_announce.yml
-    # The host's look patches' costumes (addons/look-patches/server/server.mjs); empty unless the host made a patch.
+    # Atelier: The host's look patches' costumes (addons/look-patches/server/server.mjs); empty unless the host made a patch.
     - Path: db/import/bifrost_patch_items.yml

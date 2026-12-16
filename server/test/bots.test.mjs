@@ -347,7 +347,7 @@ test("a party Priest with nobody to help Heals an Undead monster, and leaves the
     const heal = decideAction(zombie)
     assert.equal(heal.skill, skills.heal)
     assert.equal(heal.targetId, 901)
-    // A Poring is not Undead: no Heal thrown at it.
+    // Atelier: A Poring is not Undead: no Heal thrown at it.
     const poring = busy()
     poring.units.set(902, { id: 902, kind: 5, job: 1002, maxHp: 50, position: { x: 25, y: 20 }, dead: false })
     assert.notEqual(decideAction(poring)?.targetId, 902)

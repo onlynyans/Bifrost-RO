@@ -70,6 +70,8 @@ A Cardinal wearing C_2022Cosutama_Imp_JP (middle, look 2299, an imp on the head 
 
 ## Filling the gaps from other clients
 
+<!-- Atelier: this section is Atelier's (the look patches). -->
+
 A host with a look patch (addons/look-patches/README.md) takes layer entries from the patch's client for the looks its own table leaves out. This is Bifrost's own addition; a client reads only its own table.
 
 - A patch records its client's entries by accessory name (`ACCESSORY_IDs` in `datainfo/accessoryid.lub`), because look ids differ between clients and the looks a patch brings get Bifrost's own ids.

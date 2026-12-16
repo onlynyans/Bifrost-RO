@@ -23,7 +23,7 @@ async function start(t, { battleground } = {}) {
   await writeFile(path.join(client, "main.mjs"), "export {}")
   await writeFile(path.join(client, "backdrop.webp"), "RIFF")
   await writeFile(path.join(client, "test", "secret.mjs"), "secret")
-  const addons = path.join(directory, "addons")
+  const addons = path.join(directory, "addons") // Atelier: the add-ons' pages.
   await mkdir(path.join(addons, "item-previewer", "test"), { recursive: true })
   await mkdir(path.join(addons, "item-previewer", "web"), { recursive: true })
   await mkdir(path.join(addons, "item-previewer", "server"), { recursive: true })
@@ -41,7 +41,7 @@ async function start(t, { battleground } = {}) {
     ["data/sprite/인간족/몸통/남/초보자_남.spr", Buffer.from("SP")],
   ])
   const assets = { read: async name => files.get(name) }
-  const server = await startWeb({ assets, client, addons, locale, token, battleground })
+  const server = await startWeb({ assets, client, addons, locale, token, battleground }) // Atelier: the add-ons' pages.
   t.after(() => server.close())
   return `http://127.0.0.1:${server.address().port}`
 }
@@ -197,7 +197,7 @@ test("maps and sprites use gzip over the wire and preserve their decoded bytes",
     assert.equal((await head.arrayBuffer()).byteLength, 0)
   }
 })
-
+ // Atelier: the add-ons' pages.
 test("serves each add-on's web folder at its address, and nothing else of the add-on", async t => {
   const base = await start(t)
   const page = await fetch(`${base}/addons/item-previewer/`)

@@ -267,6 +267,33 @@ test("his release with the overlay applied is this commit, and taking it out giv
   }
 })
 
+test("every run of Atelier's lines in a file of the owner's carries the marker Atelier:", { skip: !tagged && "his release is missing" }, () => {
+  // What a line of Atelier's is comes from the overlay's own cut of his release against this commit, so a new line
+  // in one of his files that nobody marked fails here. A run stands as marked when one of its lines says "Atelier",
+  // or when it sits within three lines under a marked run of the same file (a marked comment over his keyword line,
+  // then the changed lines). The notices are apart: they are whole sections of his README, AGENTS and workflows.
+  const unmarkable = new Map([
+    ["package.json", "JSON has no comments: the patch command, test:addons in his test line, and the test:addons script"],
+    ["scripts/host.mjs", "one line inside his help text, a string: the bot limit's marker is on the import of MAX_BOT_COUNT"],
+  ])
+  /** @type {string[]} */
+  const unmarked = []
+  let runs = 0
+  for (const [file, list] of buildOverlay({ release }).changes) {
+    let markedUntil = -Infinity
+    for (const change of list) {
+      runs++
+      const marked = change.put.some(line => line.includes("Atelier"))
+      if (!marked && change.line - markedUntil > 3) unmarked.push(`${file}:${change.line}: ${(change.put[0] ?? "(his lines removed)").trim().slice(0, 100)}`)
+      if (marked) markedUntil = change.line + change.find.length
+    }
+  }
+  assert.ok(runs > 100, `${runs} runs of lines`)
+  const named = unmarked.filter(line => unmarkable.has(line.split(":")[0]))
+  assert.deepEqual(unmarked.filter(line => !unmarkable.has(line.split(":")[0])), [], "mark each with // Atelier: <reason> (# in shell, YAML and Docker files, <!-- --> in HTML and Markdown)")
+  assert.equal(named.length, 4, `the four runs that cannot carry a comment, and no more: ${named.join(" | ")}`)
+})
+
 test("the forecast, tried on the release the overlay is made for, accepts every change and leaves none for a person", { skip: !tagged && "his release is missing" }, () => {
   const record = forecast({ release, target: release })
   assert.ok(record.changes > 20)
