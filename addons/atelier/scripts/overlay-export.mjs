@@ -126,7 +126,7 @@ export function buildOverlay({ release, snapshot = "HEAD" }) {
   /** @type {Overlay} */
   const overlay = {
     about: {
-      about: "Atelier: the overlay. The fork's own files (files/) and its changes to the owner's files (changes/), made for one release of his.",
+      about: "Atelier: the overlay. Atelier's add-ons (addons/, with other/ for what lands elsewhere) and its changes to the owner's files (changes/), made for one release of his.",
       madeFor: { release, commit: commitOf(release) }, from: commitOf(snapshot), licence: "GPL-3.0",
     },
     release: Object.fromEntries([...his].map(([file, bytes]) => [file, { kind: isBinary(bytes) ? "binary" : "text", fingerprint: fingerprint(bytes) }])),
@@ -156,7 +156,10 @@ export function buildOverlay({ release, snapshot = "HEAD" }) {
 }
 
 // What an export writes into its folder, and all it replaces there.
-const written = ["overlay.json", "files", "changes", "release", "notices", "features"]
+// The add-ons are written at their own place, addons/<name>/, as they land in his game; a file of the fork's that
+// lands anywhere else (the build files under rathena/, the stated exception) goes under other/ at its path.
+const written = ["overlay.json", "addons", "other", "changes", "release", "notices"]
+const placeOf = (/** @type {string} */ file) => file.startsWith("addons/") ? file : `other/${file}`
 // A release's name as a file name: a tag as it is, a branch of his ("upstream/main") without its slash.
 const releaseFile = (/** @type {string} */ release) => release.replaceAll("/", "-")
 
@@ -185,12 +188,10 @@ export function writeOverlay(overlay, folder) {
   write("overlay.json", `${JSON.stringify(overlay.about, null, 2)}\n`, "utf8")
   write(`release/${releaseFile(release)}.json`, `${JSON.stringify(overlay.release, null, 1)}\n`, "utf8")
   write("release/result.json", `${JSON.stringify(overlay.result, null, 1)}\n`, "utf8")
-  for (const [file, bytes] of overlay.files) write(`files/${file}`, bytes)
+  for (const [file, bytes] of overlay.files) write(placeOf(file), bytes)
   for (const [file, changes] of overlay.changes) write(`changes/${file}.changes`, formatChanges(file, release, changes))
   for (const [file, bytes] of overlay.notices.files) write(`notices/files/${file}`, bytes)
   for (const [file, changes] of overlay.notices.changes) write(`notices/changes/${file}.changes`, formatChanges(file, release, changes))
-  // The feature pages, for people: the fork's release/ files.
-  for (const [file, bytes] of overlay.files) if (/^release\/[^/]+\.md$/.test(file) && file !== "addons/README.md") write(`features/${path.posix.basename(file)}`, bytes)
   return out
 }
 
@@ -210,7 +211,7 @@ export function readOverlay(folder) {
     about,
     release: JSON.parse(readFileSync(path.join(out, "release", `${releaseFile(about.madeFor.release)}.json`), "utf8")),
     result: JSON.parse(readFileSync(path.join(out, "release", "result.json"), "utf8")),
-    files: new Map(under("files")), changes: changes("changes"),
+    files: new Map([...under("addons").map(([file, bytes]) => /** @type {[string, Bytes]} */ ([`addons/${file}`, bytes])), ...under("other")]), changes: changes("changes"),
     notices: { files: new Map(under("notices/files")), changes: changes("notices/changes") },
   }
 }
