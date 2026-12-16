@@ -23,7 +23,7 @@ import { mkdir, mkdtemp, rm, stat, writeFile } from "node:fs/promises"
 import os from "node:os"
 import path from "node:path"
 import { openAssets } from "./assets.mjs"
-const patches = await import(new URL("../addons/look-patches/server/index.mjs", import.meta.url).href).catch(error => { if (error?.code !== "ERR_MODULE_NOT_FOUND" || error.url !== new URL("../addons/look-patches/server/index.mjs", import.meta.url).href) console.warn(`Atelier: the look patches are off (${error?.message ?? error})`) }) // Atelier: the look patches (npm run patch) add costumes and looks from another install; without their folder, nothing, and the launcher starts as his.
+const patches = await import(new URL("../addons/look-patches/server/index.mjs", import.meta.url).href).catch(error => { if (error?.code === "ERR_MODULE_NOT_FOUND" && error.url === new URL("../addons/look-patches/server/index.mjs", import.meta.url).href) return undefined; throw error }) // Atelier: the look patches (npm run patch) add costumes and looks from another install; without their folder, nothing, and the launcher starts as his. A fault in them stops the launcher, as any broken import does.
 import { createBattlegroundCrew } from "./battleground-crew.mjs"
 import { noBridgeProblem, platformKey, prepareBridge } from "./bridge.mjs"
 import { createErrorLog } from "./error-log.mjs"

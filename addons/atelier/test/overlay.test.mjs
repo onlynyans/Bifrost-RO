@@ -195,8 +195,13 @@ test("the overlay is written only outside the repository, and writing it again k
     writeFileSync(path.join(folder, "overlay.json"), "{}")
     mkdirSync(path.join(folder, "addons", "stale"), { recursive: true })
     writeFileSync(path.join(folder, "addons", "stale", "old.mjs"), "left from the last export")
+    // An export made before the folder move left files/ and features/: those go too.
+    mkdirSync(path.join(folder, "files", "server"), { recursive: true })
+    writeFileSync(path.join(folder, "files", "server", "old.mjs"), "from the old layout")
+    mkdirSync(path.join(folder, "features"))
     writeOverlay(overlay, folder)
     assert.deepEqual([existsSync(path.join(folder, "README.md")), existsSync(path.join(folder, ".git", "HEAD")), existsSync(path.join(folder, "addons", "stale", "old.mjs"))], [true, true, false])
+    assert.deepEqual([existsSync(path.join(folder, "files")), existsSync(path.join(folder, "features"))], [false, false])
     const back = readOverlay(folder)
     assert.deepEqual([[...back.files.keys()], back.changes.get("a.mjs")], [["fork/own.mjs"], overlay.changes.get("a.mjs")])
     // Applying refuses a file of his that is not his release's, and a file of the fork's that is already there.

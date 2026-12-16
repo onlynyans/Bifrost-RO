@@ -79,7 +79,6 @@ Off by default. With it off, the game server is built exactly as before. This wa
 - `addons/population-engine/test/headcount.test.mjs`: tests for the headcount's sorting and table.
 - `addons/population-engine/scripts/population-bench.mjs`: the benchmark (`check`, `db-check`, `sample`, `run`, `soak`). It runs only against slot 2 and refuses the host's world.
 - `addons/population-engine/qa.md`: the QA and benchmark plan: risks ranked, how each is tested, pass lines, and the commands.
-- `addons/atelier/test/release.test.mjs`: checks that the files in `release/` list every file of their feature.
 - `addons/README.md`: what this folder is and how to keep it current.
 - `addons/population-engine/release.md`: this file.
 
@@ -91,7 +90,6 @@ Off by default. With it off, the game server is built exactly as before. This wa
 - `scripts/host.mjs`: labels the game image by the switches, so turning the mod on or off rebuilds it. It also wraps the admin actions for the tuner page and puts the tuner's saved settings into the game container at start.
 - `server/admin-ui/admin.js`: one line that links the Population Engine page, shown only when the fork serves it.
 - `server/admin.mjs`: one marked line that adds the Population Engine page's two files to the pages the admin server sends, and fails open.
-- `addons/atelier/test/talk-page.test.mjs`: the fork's page list now holds the tuner's files.
 - `client/test/rathena.test.mjs`: with `BIFROST_RATHENA_PORTS` set, the live player tests run against a test world's ports. That is how the switched-off build was tested. Unset, the tests run as before.
 - `server/bots.mjs`: every bot event first adds any shell it names to the bots' names.
 - `addons/atelier/scripts/test-world.mjs`: the second test-world slot (`--slot 2`, its own project and ports).

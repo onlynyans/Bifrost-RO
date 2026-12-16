@@ -83,7 +83,7 @@ import { buildWarps } from "./warps.mjs"
 import { readGarmentLayers } from "./garment-layers.mjs"
 import { readLayerPriority } from "./layer-priority.mjs"
 import { buildWorldMap } from "./worldmap.mjs"
-const patches = await import(new URL("../../addons/look-patches/server/locale.mjs", import.meta.url).href).catch(error => { if (error?.code !== "ERR_MODULE_NOT_FOUND" || error.url !== new URL("../../addons/look-patches/server/locale.mjs", import.meta.url).href) console.warn(`Atelier: the look patches are off (${error?.message ?? error})`) }) // Atelier: the look patches add to the tables only through this (addons/look-patches/server/locale.mjs); without their folder, his tables.
+const patches = await import(new URL("../../addons/look-patches/server/locale.mjs", import.meta.url).href).catch(error => { if (error?.code === "ERR_MODULE_NOT_FOUND" && error.url === new URL("../../addons/look-patches/server/locale.mjs", import.meta.url).href) return undefined; throw error }) // Atelier: the look patches add to the tables only through this (addons/look-patches/server/locale.mjs); without their folder, his tables. A fault in them stops the build, as any broken import does.
 
 export const localeVersion = 17
 
@@ -545,7 +545,7 @@ async function main(argv) {
     : await fetchRathenaData({ cacheDir: path.join(repoRoot, ".bifrost", "rathena"), projectDir: repoRoot, log })
   const { openAssets } = await import("../assets.mjs")
   // The same patches the host reads (scripts/host.mjs), so a standalone build matches the host's.
-  const host = await import(new URL("../../addons/look-patches/server/index.mjs", import.meta.url).href).catch(() => undefined) // Atelier: the look patches; without their folder, his assets as they are.
+  const host = await import(new URL("../../addons/look-patches/server/index.mjs", import.meta.url).href).catch(error => { if (error?.code === "ERR_MODULE_NOT_FOUND" && error.url === new URL("../../addons/look-patches/server/index.mjs", import.meta.url).href) return undefined; throw error }) // Atelier: the look patches; without their folder, his assets as they are.
   const assets = await openAssets(path.resolve(assetsDir), { log }).then(async opened => host ? host.withPatches(opened, (await host.listPatches(repoRoot)).map(patch => patch.folder)) : opened)
   try {
     const manifest = await buildLocale({ assets, rathenaDir, outDir, log })

@@ -40,7 +40,7 @@ test("seam: fileMap is still a literal the admin server looks a page up in, and 
   assert.ok(opens > 0 && literal.length > 0 && literal.split("\n").length <= 6, "his fileMap literal opens a few lines above the hook")
   assert.doesNotThrow(() => JSON.parse(literal.replace(/^\s*const fileMap = /, "")), "and is one closed literal of plain strings, ending on the line before the hook")
   assert.match(hook.before, /\}\s*$/, "his fileMap literal ends on the line before")
-  // The Population Engine's own list follows on a marked line of its own, then his lookup.
+  // Another add-on's own list follows on a marked line of its own, then his lookup.
   const lookup = linesOf(read("server", "admin.mjs")).slice(lines.findIndex(line => line === hook.line) + 1).find(line => !/population-pages\.mjs/.test(line)) ?? ""
   assert.match(hook.after, /population-pages\.mjs.*\/\/ Atelier: /, "the other add-on's list is the next line")
   assert.match(lookup, /^\s*const target = fileMap\[pathname\]\s*$/, "and his lookup comes right after the lists")

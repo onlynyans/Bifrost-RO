@@ -1491,7 +1491,7 @@ export async function startAdmin({
         "/costumes.html": "costumes.html", "/costumes.js": "costumes.js", "/costumes.css": "costumes.css",
         "/costume-base.mjs": "../../client/render/costume-base.mjs" }
       Object.assign(fileMap, await import("../addons/atelier/admin/pages.mjs").then(atelier => atelier.pages, () => ({}))) // Atelier: the Town talk page's files (spec 01), which live in addons/atelier/admin.
-      Object.assign(fileMap, await import("../addons/population-engine/admin/population-pages.mjs").then(atelier => atelier.pages, () => ({}))) // Atelier: the Population Engine tuner's page files, which live in addons/atelier/admin.
+      Object.assign(fileMap, await import("../addons/population-engine/admin/population-pages.mjs").then(atelier => atelier.pages, () => ({}))) // Atelier: the Population Engine tuner's page files, which live in addons/population-engine/admin.
       const target = fileMap[pathname]
       if (!target) {
         response.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" })

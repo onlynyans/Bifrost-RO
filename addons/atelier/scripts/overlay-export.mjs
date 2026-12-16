@@ -159,6 +159,8 @@ export function buildOverlay({ release, snapshot = "HEAD" }) {
 // The add-ons are written at their own place, addons/<name>/, as they land in his game; a file of the fork's that
 // lands anywhere else (the build files under rathena/, the stated exception) goes under other/ at its path.
 const written = ["overlay.json", "addons", "other", "changes", "release", "notices"]
+// What the exporter wrote before the folder move; a second export clears these as well.
+const writtenBefore = ["files", "features"]
 const placeOf = (/** @type {string} */ file) => file.startsWith("addons/") ? file : `other/${file}`
 // A release's name as a file name: a tag as it is, a branch of his ("upstream/main") without its slash.
 const releaseFile = (/** @type {string} */ release) => release.replaceAll("/", "-")
@@ -176,7 +178,7 @@ export function writeOverlay(overlay, folder) {
   if (existsSync(out) && readdirSync(out).length) {
     if (!existsSync(path.join(out, "overlay.json"))) throw new Error(`${out} is not empty and is not an overlay written before.`)
     // Only what an export writes is replaced: the folder may hold a repository, a README and tools of its own.
-    for (const part of written) rmSync(path.join(out, part), { recursive: true, force: true })
+    for (const part of [...written, ...writtenBefore]) rmSync(path.join(out, part), { recursive: true, force: true })
   }
   // A change file holds his lines byte for byte (latin1 keeps every byte); the lists are JSON, in UTF-8.
   const write = (/** @type {string} */ file, /** @type {string | Bytes} */ data, /** @type {string} */ encoding = "latin1") => {

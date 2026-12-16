@@ -40,7 +40,8 @@ export function defaultOwnerPlace() {
   return path.join(base, "bifrost-test-world", "owner")
 }
 
-const atelierFolders = ["addons/atelier", "addons/population-engine", "addons/look-patches", "addons/item-previewer", "addons/zoom-slider"]
+// His release has no addons/ folder at all, so any is Atelier's: one add-on is enough to make a checkout not his.
+const atelierFolders = ["addons"]
 const foldersBeforeTheMove = ["server/fork", "scripts/fork", "server/patch", "client/fork"]
 
 /** What git and the file system say about a folder, for owner-mode.mjs checkoutProblems. */

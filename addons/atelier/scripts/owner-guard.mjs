@@ -41,10 +41,10 @@ function stop(reason) {
 }
 
 if (!checkout || !existsSync(files.launcher)) stop(`BIFROST_OWNER_CHECKOUT does not name the owner's checkout (${checkout || "unset"}), so there is no telling what to guard`)
-// Atelier's hooks in his files would load addons/atelier/server/upstream.mjs (server/fork/upstream.mjs before the
-// folder move); in a clean checkout neither exists.
-for (const entry of [["addons", "atelier", "server", "upstream.mjs"], ["server", "fork", "upstream.mjs"]]) {
-  if (existsSync(path.join(checkout, ...entry))) stop(`${checkout} holds Atelier's ${entry.slice(0, -1).join("/")}, so it is not his clean code`)
+// Atelier's hooks in his files would load its add-ons from addons/ (from server/fork, scripts/fork and server/patch
+// before the folder move); his clean code has none of these folders.
+for (const folder of [["addons"], ["server", "fork"], ["scripts", "fork"], ["server", "patch"]]) {
+  if (existsSync(path.join(checkout, ...folder))) stop(`${checkout} holds Atelier's ${folder.join("/")}, so it is not his clean code`)
 }
 const composeFile = composeFileValue(checkout)
 // Tests and the stand-in can see that the guard is loaded in a process.

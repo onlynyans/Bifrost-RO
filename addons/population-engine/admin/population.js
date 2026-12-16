@@ -1,8 +1,21 @@
 // Atelier: fills the Population Engine page (population.html) from the admin actions "population.status" and
-// "population.save" (population-actions.mjs, POST /api/world behind the admin token) and saves the form. The token
-// comes the way the Town talk page takes it (talk-data.js): from #admin= in the address, or from what the admin page
-// remembered for this tab.
-import { pageToken } from "/talk-data.js"
+// "population.save" (population-actions.mjs, POST /api/world behind the admin token) and saves the form. It loads
+// nothing of another add-on's, so the page works whichever add-ons are there.
+
+/** Where the admin page keeps the token for this tab (server/admin-ui/admin.js). */
+const tokenKey = "bifrost-admin-token"
+
+/**
+ * The admin token of this tab: from the address (#admin=...), which is then cleaned and remembered for the tab as
+ * the admin page does, or from what the admin page remembered. The Town talk page's own copy is in its talk-data.js.
+ */
+function pageToken({ location = globalThis.location, storage = globalThis.sessionStorage, history = globalThis.history } = {}) {
+  const found = new URLSearchParams(location.hash.replace(/^#/, "")).get("admin")
+  if (!found) return storage.getItem(tokenKey) ?? ""
+  storage.setItem(tokenKey, found)
+  history.replaceState(null, "", location.pathname)
+  return found
+}
 
 const token = pageToken()
 const form = document.getElementById("settings")
