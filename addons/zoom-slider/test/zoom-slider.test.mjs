@@ -3,8 +3,8 @@ import assert from "node:assert/strict"
 import test from "node:test"
 import { Camera } from "../../../client/render/camera.mjs"
 import { layerQuad, spritePixelSize } from "../../../client/render/sprites.mjs"
-import { snapQuad } from "../crisp.mjs"
-import { distanceAtOne, distanceOf, label, placeOf, wholePixelSide } from "../scale.mjs"
+import { snapQuad } from "../web/crisp.mjs"
+import { distanceAtOne, distanceOf, label, placeOf, wholePixelSide } from "../web/scale.mjs"
 
 const width = 1921
 const height = 1033

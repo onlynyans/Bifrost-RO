@@ -64,8 +64,9 @@ class Cache {
 // `cells(map)` gives the game server's walkable cells of a map ({ width, height, cells }), see mapcache.mjs.
 // `hd` holds the sharper map textures the host has made ({ has, read }), see hd.mjs.
 // `battleground` is the host's battleground bots ({ state, choose }), see battleground-crew.mjs.
-// `addons` is the folder of Bifrost's add-on pages (addons/<name>/), each served at /addons/<name>/ beside the
-// client, whose modules it imports from the site root. The game itself never loads them.
+// `addons` is the folder of Bifrost's add-ons (addons/<name>/). Only an add-on's web/ folder is served, at
+// /addons/<name>/ beside the client, whose modules its pages import from the site root; whatever else the add-on
+// holds (server code, written content, tests) never reaches a browser.
 export async function startWeb({ assets, client, addons, locale, token, cells, hd, battleground, spectate, preferences, world, log = () => {} }) {
   const cache = new Cache(256 * 1024 * 1024)
   const pending = new Map()
@@ -231,10 +232,10 @@ export async function startWeb({ assets, client, addons, locale, token, cells, h
           response.writeHead(301, { Location: `/addons/${name}/` })
           return response.end()
         }
-        if (file === "/") return sendFile(request, response, path.join(addons, name, "index.html"), staticTypes[".html"])
+        if (file === "/") return sendFile(request, response, path.join(addons, name, "web", "index.html"), staticTypes[".html"])
         const type = staticTypes[path.extname(file)]
-        if (!type || !clientFiles.test(file) || file.startsWith("/test/")) return notFound(response)
-        return sendFile(request, response, path.join(addons, name, file.slice(1)), type)
+        if (!type || !clientFiles.test(file)) return notFound(response)
+        return sendFile(request, response, path.join(addons, name, "web", file.slice(1)), type)
       }
       const type = staticTypes[path.extname(pathname)]
       if (!type || !clientFiles.test(pathname) || pathname.startsWith("/test/")) return notFound(response)

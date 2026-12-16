@@ -4,8 +4,8 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { crc32 } from "node:zlib"
-import { assembleWebp, imageChunks } from "../formats/webp.mjs"
-import { encodeZip } from "../formats/zip.mjs"
+import { assembleWebp, imageChunks } from "../web/formats/webp.mjs"
+import { encodeZip } from "../web/formats/zip.mjs"
 
 const ascii = text => [...text].map(char => char.charCodeAt(0))
 

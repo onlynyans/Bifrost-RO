@@ -37,7 +37,7 @@ async function main([grfPath]) {
   const parents = readJobParents(await grf.read(jobInheritFile))
   if (!Object.keys(parents).length) throw new Error(`${grfPath} has no ${jobInheritFile}.`)
   const sorted = Object.fromEntries(Object.entries(parents).sort(([a], [b]) => a - b))
-  const out = path.join(import.meta.dirname, "..", "job-lines.json")
+  const out = path.join(import.meta.dirname, "..", "web", "job-lines.json")
   await writeFile(out, `${JSON.stringify(sorted, null, 1)}\n`)
   console.log(`Wrote ${Object.keys(sorted).length} job lines to ${out}.`)
 }

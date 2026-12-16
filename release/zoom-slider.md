@@ -15,9 +15,9 @@ A small slider in the game's bottom right corner that zooms the camera. Clicking
 
 ## Added
 
-- `addons/zoom-slider/zoom-slider.mjs`: the slider and its link to the game.
-- `addons/zoom-slider/scale.mjs`: the arithmetic of 1x and of the slider.
-- `addons/zoom-slider/crisp.mjs`: puts sprites on whole screen pixels at 1x.
+- `addons/zoom-slider/web/zoom-slider.mjs`: the slider and its link to the game.
+- `addons/zoom-slider/web/scale.mjs`: the arithmetic of 1x and of the slider.
+- `addons/zoom-slider/web/crisp.mjs`: puts sprites on whole screen pixels at 1x.
 - `addons/zoom-slider/README.md`: what it does, its limits and how it fits in.
 - `addons/zoom-slider/test/zoom-slider.test.mjs`: its tests.
 - `release/zoom-slider.md`: this file.

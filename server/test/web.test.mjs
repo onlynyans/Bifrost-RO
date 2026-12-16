@@ -25,9 +25,13 @@ async function start(t, { battleground } = {}) {
   await writeFile(path.join(client, "test", "secret.mjs"), "secret")
   const addons = path.join(directory, "addons")
   await mkdir(path.join(addons, "item-previewer", "test"), { recursive: true })
-  await writeFile(path.join(addons, "item-previewer", "index.html"), "<title>Item Previewer</title>")
-  await writeFile(path.join(addons, "item-previewer", "preview.mjs"), "export {}")
+  await mkdir(path.join(addons, "item-previewer", "web"), { recursive: true })
+  await mkdir(path.join(addons, "item-previewer", "server"), { recursive: true })
+  await writeFile(path.join(addons, "item-previewer", "web", "index.html"), "<title>Item Previewer</title>")
+  await writeFile(path.join(addons, "item-previewer", "web", "preview.mjs"), "export {}")
   await writeFile(path.join(addons, "item-previewer", "test", "secret.test.mjs"), "secret")
+  await writeFile(path.join(addons, "item-previewer", "server", "secret.mjs"), "export const secret = true")
+  await writeFile(path.join(addons, "item-previewer", "release.md"), "not a page")
   await writeFile(path.join(locale, "en", "skills.json"), JSON.stringify({ 1: { name: "Basic Skill", pad: "x".repeat(2000) } }))
   await writeFile(path.join(locale, "en", "manifest.json"), JSON.stringify({ generatedAt: "2026-01-01T00:00:00.000Z" }))
   const files = new Map([
@@ -194,7 +198,7 @@ test("maps and sprites use gzip over the wire and preserve their decoded bytes",
   }
 })
 
-test("serves each add-on page from its own folder, but never its tests", async t => {
+test("serves each add-on's web folder at its address, and nothing else of the add-on", async t => {
   const base = await start(t)
   const page = await fetch(`${base}/addons/item-previewer/`)
   assert.equal(page.status, 200)
@@ -206,6 +210,9 @@ test("serves each add-on page from its own folder, but never its tests", async t
   assert.equal(bare.status, 301)
   assert.equal(bare.headers.get("location"), "/addons/item-previewer/")
   assert.equal((await fetch(`${base}/addons/item-previewer/test/secret.test.mjs`)).status, 404)
+  assert.equal((await fetch(`${base}/addons/item-previewer/server/secret.mjs`)).status, 404, "server code is not served")
+  assert.equal((await fetch(`${base}/addons/item-previewer/web/preview.mjs`)).status, 404, "the web folder has no address of its own")
+  assert.equal((await fetch(`${base}/addons/item-previewer/%2e%2e/server/secret.mjs`)).status, 404)
   assert.equal((await fetch(`${base}/addons/item-previewer/missing.mjs`)).status, 404)
   assert.equal((await fetch(`${base}/addons/Bad_Name/`)).status, 404)
   assert.equal((await fetch(`${base}/addons/item-previewer/%2e%2e/%2e%2e/client/main.mjs`)).status, 404)

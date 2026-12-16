@@ -29,7 +29,7 @@ test("a table keyed 1, 2, 3 ... keeps its ids", () => {
 })
 
 test("the committed table leads each first class from Novice and each job on from its own", async () => {
-  const parents = JSON.parse(await readFile(new URL("../job-lines.json", import.meta.url), "utf8"))
+  const parents = JSON.parse(await readFile(new URL("../web/job-lines.json", import.meta.url), "utf8"))
   for (const first of [1, 2, 3, 4, 5, 6]) assert.equal(parents[first], 0)
   assert.equal(parents[7], 1, "Knight comes from Swordman")
   assert.equal(parents[4008], 7, "Lord Knight from Knight")

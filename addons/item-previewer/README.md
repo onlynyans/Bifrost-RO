@@ -52,4 +52,4 @@ The game doesn't load anything from this folder. The page imports the game clien
 | `standalone/` | The page on its own: `index.html` and `standalone.mjs` (the file picker), `grf.mjs` (reads a GRF in the browser), `tables.mjs` (builds the tables the page needs from it), `host.mjs` (answers the page's requests from them), `bytes.mjs` (lets the host's Lua reader run in the browser), and the two build scripts. |
 | `test/` | Tests for all of the above, run by `npm run test:addons`. The server never serves them. |
 
-The server serves `addons/<name>/` at `/addons/<name>/` (`server/web.mjs`). Removing this folder removes the page and nothing else.
+The files a browser loads are in `web/`: the server serves `addons/<name>/web/` at `/addons/<name>/` (`server/web.mjs`), and nothing else of an add-on. `standalone/`, `tools/` and `test/` are beside it. Removing this folder removes the page and nothing else.

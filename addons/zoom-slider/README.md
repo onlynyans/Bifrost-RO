@@ -24,9 +24,9 @@ Limits:
 
 ## Files
 
-- `zoom-slider.mjs`: the slider, and everything that touches the game.
-- `scale.mjs`: the arithmetic.
-- `crisp.mjs`: puts sprites on whole pixels at 1x.
+- `web/zoom-slider.mjs`: the slider, and everything that touches the game.
+- `web/scale.mjs`: the arithmetic.
+- `web/crisp.mjs`: puts sprites on whole pixels at 1x.
 - `test/`: `node --test "addons/zoom-slider/test/*.test.mjs"`.
 
-The game's page loads `zoom-slider.mjs` with one script tag in `client/index.html`. No game module knows about it: it works through `window.bifrost`, wrapping the camera's `scale` and the sprite renderer's `draw` on the running game, and its styles live in a shadow root. `release/zoom-slider.md` says how to turn it off.
+The server serves `web/` at `/addons/zoom-slider/`. The game's page loads `zoom-slider.mjs` from there with one script tag in `client/index.html`. No game module knows about it: it works through `window.bifrost`, wrapping the camera's `scale` and the sprite renderer's `draw` on the running game, and its styles live in a shadow root. `release/zoom-slider.md` says how to turn it off.

@@ -2,7 +2,7 @@
 // page that keeps working when storage is refused.
 import assert from "node:assert/strict"
 import test from "node:test"
-import { openWardrobe } from "../wardrobe.mjs"
+import { openWardrobe } from "../web/wardrobe.mjs"
 
 const memory = () => {
   const items = new Map()

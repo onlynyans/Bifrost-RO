@@ -2,7 +2,7 @@
 // transparency and looping, even when the LZW table fills and starts again.
 import assert from "node:assert/strict"
 import test from "node:test"
-import { encodeGif, quantize } from "../formats/gif.mjs"
+import { encodeGif, quantize } from "../web/formats/gif.mjs"
 
 // A small GIF reader for what encodeGif writes: one global palette, frames with their own LZW data.
 function decode(bytes) {

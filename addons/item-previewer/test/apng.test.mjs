@@ -3,7 +3,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { crc32 as zlibCrc, inflateSync } from "node:zlib"
-import { encodeApng } from "../formats/apng.mjs"
+import { encodeApng } from "../web/formats/apng.mjs"
 
 function chunks(bytes) {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)

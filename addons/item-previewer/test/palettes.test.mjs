@@ -2,7 +2,7 @@
 // read from a GRF's head sprites (standalone/tables.mjs). Synthetic file names and bytes only.
 import assert from "node:assert/strict"
 import test from "node:test"
-import { paletteCounter } from "../palettes.mjs"
+import { paletteCounter } from "../web/palettes.mjs"
 import { readHairStyles } from "../standalone/tables.mjs"
 
 test("counts palettes up to the first missing one, and asks once per list", async () => {

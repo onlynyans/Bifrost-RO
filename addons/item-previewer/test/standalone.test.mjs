@@ -8,7 +8,7 @@ import path from "node:path"
 import test from "node:test"
 import { deflateSync } from "node:zlib"
 import { desBlock } from "../../../server/grf-des.mjs"
-import { moduleTree } from "../standalone/build-site.mjs"
+import { moduleTree, source } from "../standalone/build-site.mjs"
 import { previewItems } from "../standalone/build-tables.mjs"
 import { Bytes, BufferShim } from "../standalone/bytes.mjs"
 import { openGrf } from "../standalone/grf.mjs"
@@ -118,13 +118,11 @@ test("the shipped item table keeps what the previewer draws, named as the host n
 })
 
 test("the site copies only browser modules that exist, all inside the site", async () => {
-  const repo = path.resolve(import.meta.dirname, "../../..")
   const tree = await moduleTree()
   assert.ok(tree.includes("addons/item-previewer/preview.mjs"), "the standalone page starts the shared previewer")
   assert.ok(tree.includes("server/locale/equipment.mjs"))
   for (const sitePath of tree) {
-    const file = /^(?:addons|server)\//.test(sitePath) ? path.join(repo, sitePath) : path.join(repo, "client", sitePath)
-    const code = await readFile(file, "utf8")
+    const code = await readFile(source(sitePath), "utf8")
     assert.doesNotMatch(code, /from\s+["']node:|import\s*\(\s*["']node:/, `${sitePath} needs Node`)
   }
 })
