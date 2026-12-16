@@ -40,14 +40,20 @@ export function defaultOwnerPlace() {
   return path.join(base, "bifrost-test-world", "owner")
 }
 
+const atelierFolders = ["addons/atelier", "addons/population-engine", "addons/look-patches", "addons/item-previewer", "addons/zoom-slider"]
+const foldersBeforeTheMove = ["server/fork", "scripts/fork", "server/patch", "client/fork"]
+
 /** What git and the file system say about a folder, for owner-mode.mjs checkoutProblems. */
 function checkoutFacts(/** @type {string} */ dir) {
   const { main, refusal } = checkoutOf(dir)
   const facts = { isMain: Boolean(main && refusal), gitRefusal: main ? undefined : refusal, forkFolders: /** @type {string[]} */ ([]), markedFiles: /** @type {string[]} */ ([]), forkCommits: /** @type {number | undefined} */ (undefined), changed: /** @type {string[]} */ ([]) }
   if (!main) return facts
-  facts.forkFolders = ["addons/atelier/server", "addons/atelier/scripts", "client/fork"].filter(folder => existsSync(path.join(dir, folder)))
-  // The fork marks every line it adds to his files "Atelier:"; his own prose may say "Bifrost fork" otherwise.
-  const marked = git(dir, "grep", "-I", "-l", "Atelier:")
+  // Atelier's folders as they are now, and as they were before the folder move (server/fork and the rest): a
+  // checkout of an older mine is not his clean code either, so both are looked for, for good.
+  facts.forkFolders = [...atelierFolders, ...foldersBeforeTheMove].filter(folder => existsSync(path.join(dir, folder)))
+  // Atelier marks every line it adds to his files "Atelier:", and before the move "Bifrost fork:"; his own prose
+  // may say "Bifrost fork" otherwise.
+  const marked = git(dir, "grep", "-I", "-l", "-e", "Atelier:", "-e", "Bifrost fork:")
   if (marked.status === 0) facts.markedFiles = marked.stdout.split(/\r?\n/).filter(Boolean)
   else if (marked.status !== 1) facts.gitRefusal = `git grep failed in ${dir}: ${marked.stderr.trim()}`
   const count = (/** @type {string[]} */ ...refs) => {
@@ -237,7 +243,7 @@ export async function ownerStart(/** @type {string[]} */ args) {
 
 async function dryRunReport(/** @type {{ checkout: string, head: string, goVersion: string, bots: number, hostArgs: string[] }} */ { checkout, head, goVersion, bots, hostArgs }) {
   say("Owner mode, dry run: nothing is started, and nothing is written in his checkout.")
-  say(`\nHis checkout: ${checkout}\n  ${head}\n  Clean: no fork folders, no "Atelier:" marker, no commit of mine, no changes of its own.`)
+  say(`\nHis checkout: ${checkout}\n  ${head}\n  Clean: none of Atelier's folders, no "Atelier:" or "Bifrost fork:" marker, no commit of mine, no changes of its own.`)
   const found = containers()
   const runningFrom = found.find(box => box.state === "running")?.workingDir
   say(runningFrom ? `\nThe test world is running, from ${runningFrom}: a start would be refused.` : "\nThe test world is not running.")

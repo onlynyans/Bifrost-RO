@@ -41,8 +41,11 @@ function stop(reason) {
 }
 
 if (!checkout || !existsSync(files.launcher)) stop(`BIFROST_OWNER_CHECKOUT does not name the owner's checkout (${checkout || "unset"}), so there is no telling what to guard`)
-// The fork's hooks in his files would load addons/atelier/server/upstream.mjs; in a clean checkout it does not exist.
-if (existsSync(path.join(checkout, "addons", "atelier", "server", "upstream.mjs"))) stop(`${checkout} holds the fork's addons/atelier/server, so it is not his clean code`)
+// Atelier's hooks in his files would load addons/atelier/server/upstream.mjs (server/fork/upstream.mjs before the
+// folder move); in a clean checkout neither exists.
+for (const entry of [["addons", "atelier", "server", "upstream.mjs"], ["server", "fork", "upstream.mjs"]]) {
+  if (existsSync(path.join(checkout, ...entry))) stop(`${checkout} holds Atelier's ${entry.slice(0, -1).join("/")}, so it is not his clean code`)
+}
 const composeFile = composeFileValue(checkout)
 // Tests and the stand-in can see that the guard is loaded in a process.
 Object.defineProperty(globalThis, Symbol.for("bifrost.owner-guard"), { value: process.pid })

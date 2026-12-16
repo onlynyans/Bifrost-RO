@@ -70,7 +70,7 @@ test("owner-checkout's place check: only a detached, clean worktree of this repo
     assert.equal(placeRefusal(clean, repo), undefined)
     assert.match(placeRefusal(repo, repo) ?? "", /main checkout/)
     assert.match(placeRefusal(onBranch, repo) ?? "", /on the branch mine, so it is a fork worktree/)
-    assert.match(placeRefusal(forked, repo) ?? "", /fork's folders addons\/atelier\/server/)
+    assert.match(placeRefusal(forked, repo) ?? "", /fork's folders addons\/atelier;/)
     assert.match(placeRefusal(forked, repo) ?? "", /1 commit\(s\) of the fork's branch mine/)
     const other = mkdtempSync(path.join(os.tmpdir(), "bifrost-owner-other-"))
     assert.match(placeRefusal(other, repo) ?? "", /not a worktree of this repository/)

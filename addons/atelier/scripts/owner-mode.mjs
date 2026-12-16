@@ -470,7 +470,7 @@ export function checkoutProblems(facts) {
   const problems = []
   if (facts.isMain) problems.push("is the repository's main checkout, where the host's own world runs")
   if (facts.forkFolders.length) problems.push(`holds the fork's folders ${facts.forkFolders.join(", ")}`)
-  if (facts.markedFiles.length) problems.push(`has the fork's marker "Atelier:" in ${facts.markedFiles.length} tracked file(s), such as ${facts.markedFiles.slice(0, 3).join(", ")}`)
+  if (facts.markedFiles.length) problems.push(`has the marker "Atelier:" or "Bifrost fork:" in ${facts.markedFiles.length} tracked file(s), such as ${facts.markedFiles.slice(0, 3).join(", ")}`)
   if (facts.forkCommits === undefined) problems.push("cannot be compared with origin/main and mine, so there is no telling whether it holds fork commits")
   else if (facts.forkCommits) problems.push(`has ${facts.forkCommits} commit(s) of the fork's branch mine in its history`)
   if (facts.changed.length) problems.push(`has changes of its own (${facts.changed.slice(0, 3).join(", ")}${facts.changed.length > 3 ? ", …" : ""})`)

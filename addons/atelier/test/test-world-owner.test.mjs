@@ -288,4 +288,15 @@ test("guard process: it refuses to load without the owner's checkout, or in a ch
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
+  // A checkout of mine from before the folder move is not his clean code either.
+  const old = fakeCheckout()
+  try {
+    mkdirSync(path.join(old, "server", "fork"), { recursive: true })
+    writeFileSync(path.join(old, "server", "fork", "upstream.mjs"), "")
+    const forked = underGuard("console.log('ran')", old)
+    assert.equal(forked.status, refusalStatus)
+    assert.match(forked.stderr, /not his clean code/)
+  } finally {
+    rmSync(old, { recursive: true, force: true })
+  }
 })
