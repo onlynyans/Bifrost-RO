@@ -71,7 +71,7 @@ const plain = (/** @type {string | null | undefined} */ line) => typeof line ===
 const word = /[A-Za-z_$#][\w$]{3,}/g
 // Words of the language itself, which are nobody's names.
 const keywords = new Set("async await break case catch class const continue default delete else export false finally from function import instanceof null return static super switch this throw true typeof undefined void while with yield".split(" "))
-const withoutComment = (/** @type {string} */ line) => line.replace(/\/\/ .*$|^\s*(\/\/|#|\*|\/\*).*$/, "")
+const withoutComment = (/** @type {string} */ line) => line.replace(/\/\/ .*$|^\s*(\/\/|#|\*|\/\*).*$|<!--.*?-->/, "")
 const hasWord = (/** @type {string} */ text, /** @type {string} */ name) => new RegExp(`(?<![\\w$#])${name.replace(/[$#]/g, "\\$&")}(?![\\w$])`).test(text)
 
 /**
@@ -250,13 +250,15 @@ export function removeChanges(text, changes, name = "the file") {
 export function judge(change, his, target) {
   const lines = target.split("\n")
   const place = locate(change, lines)
-  if (place.at === undefined) return { found: false, accepted: false, why: place.why, near: false, already: 0, lost: [] }
+  // The names are looked for whether or not the place is found: a hook whose line he rewrote and whose values he
+  // removed needs its own code reworked, not only a new place (the identities hook at his v0.11.0).
+  const lost = change.uses.filter(name => !hasWord(target, name))
+  if (place.at === undefined) return { found: false, accepted: false, why: place.why, near: false, already: 0, lost }
   const was = new Set(his.split("\n"))
   const now = new Set(lines)
   const stands = beside(lines, place.at, change.find.length, [change.near[0].length, change.near[1].length])
   const near = JSON.stringify(stands) === JSON.stringify(change.near)
   const already = change.put.filter(line => plain(line) && !was.has(line) && now.has(line)).length
-  const lost = change.uses.filter(name => !hasWord(target, name))
   const why = already ? `${already} of its lines are already in his file` : near ? undefined : "his lines right beside the place changed"
   return { found: true, at: place.at, accepted: near && !already, why, near, already, lost }
 }

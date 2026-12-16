@@ -33,9 +33,43 @@ Each row is the overlay of `mine` as it stood on one release, tried on a later o
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | v0.10.1 (a59dac1) | v0.10.2 | 164 | 164 | 163 | 0 | 163 (163 / 0 / 0) | 1 | 1 | |
 | v0.10.1 (a59dac1) | v0.10.3 | 164 | 155 | 148 | 6 | 147 (147 / 0 / 0) | 17 | 3 | |
-| v0.10.1 (a59dac1) | v0.11.0 | 164 | 152 | 142 | 6 | 140 (140 / 0 / 0) | 24 | 11 | |
+| v0.10.1 (a59dac1) | v0.11.0 | 164 | 152 | 142 | 6 | 140 (140 / 0 / 0) | 24 | 11 | 12 stops in a replay of 160 commits; 9 commits not carried because he ships their work; 4 new commits. See below |
 
 The six wrong ones on v0.10.3 and v0.11.0 are layering lines he merged himself; the rule stopped all six.
+
+### The rebase onto v0.11.0 against its forecast (2026-12-15)
+
+The first real row. The rebase's own account is the lead's note `rebase-0110-report.md`. The forecast is the row above, made from `mine` on v0.10.1 before the rebase.
+
+**What the forecast got right.** Every place in his files where the rebase stopped is on the forecast's list for a person:
+
+| Where the rebase stopped | In the forecast |
+| --- | --- |
+| `server/bots.mjs`, the identities hook (he moved provisioning and removed `existingLogins` and `untilOffline`); stops 1, 3 and 5 | Yes: "his lines are not found" |
+| `server/bots/builds.mjs`, beside his `stays` line; stops 1, 2, 3 and 5 | Yes: "his lines right beside the place changed" |
+| `server/bots.mjs`, `#isFree` and `#startErrand` (town pacing); stop 2 | Yes: three changes, "right beside the place changed" |
+| `server/admin.mjs`, his page list; stop 4 | Yes: "not found" |
+| `package.json`; stop 8 | Yes: "not found" |
+| The eight layering files; stop 9 | Yes: fifteen changes not found or "already in his file", and the five files of the fork's that he now has under the same name |
+| `server/locale/build.mjs`, look patches beside his layering lines; stop 10 | Yes: two changes |
+| `CHANGELOG.md`; stop 11 | Yes |
+
+Nothing the forecast accepted turned out wrong in his files: the rebase's report found no silent mis-merge, and outside the stops its result equals git's merge, which is what the forecast's "confirmed" compares with.
+
+**What the forecast missed, or could not see:**
+
+- **The zeny refill had to retire, and the forecast accepted its hook.** He ships the refill now. The hook's line still found its place, his lines beside it were unchanged, and none of its text was his, so nothing in the rule could tell. A person knew, from his release notes. This is the gap the forecast prints a warning about under every result, and it is real.
+- **The identities hook needed its own code reworked, not only a new place.** The forecast listed the hook as "not found", which sends a person to it. It did not say why. Since this rebase it also prints the names of his that are gone, for a change it cannot place too: run again on the old `mine`, it says `server/bots.mjs:377: existingLogins, untilOffline`, and names no other change.
+- **His new workshop trip had to be put behind the fork's "is this bot home long enough" check.** The forecast flagged the place; what to do there was a judgment about his new code.
+- **Three fixes that are not about places at all:** an apprentice is the job it plays, a bot trading or crafting is busy, an apprentice keeps its hunter's role. They came from reading his release and from the test world. No tool that compares lines finds these, the rebase included.
+- **Stops 6, 7 and 12 and one in stop 2** were in the fork's own files, or came from replaying the fork's history one commit at a time (a test that an earlier commit added at the end of his test file and a later one moved away). The overlay has no history to replay, so it has no such stops; it also gives no help with them.
+
+**How the hand work compares.** Counted by distinct places, it is about the same:
+
+- The rebase: 12 stops, several of them the same place met again in a later commit (the identities hook three times, `builds.mjs` four). About nine distinct places in his files, plus one decision not to carry nine commits.
+- The overlay route, by the forecast: 24 changes for a person. Fifteen of them are one decision ("he ships layering: delete it"), which leaves the same nine or so places, each met once.
+
+So on this release the overlay route would not have been less thinking. It would have met each place once and not several times, and it would have had nothing to say about the zeny refill, where the rebase at least stopped on the retired file. Every judgment the rebase needed, the overlay route needs too.
 
 ## Added
 

@@ -125,7 +125,8 @@ test("on a newer file of his, a change is accepted only when his lines beside it
   // He renamed a value the change uses, and kept the line the change stands after.
   const renamed = his.replaceAll("list", "items")
   assert.deepEqual(judge({ ...replace, find: ["  return items[0]"] }, his, renamed).lost, ["list"])
-  assert.equal(judge(replace, his, renamed).found, false)
+  // The names he removed are named even when the change's own line is gone too: such a hook needs reworking.
+  assert.deepEqual([judge(replace, his, renamed).found, judge(replace, his, renamed).lost], [false, ["list"]])
 })
 
 // A made-up overlay over made-up files, for the forecast and the folder rules.
