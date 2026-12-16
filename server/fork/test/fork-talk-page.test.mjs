@@ -12,6 +12,7 @@ import path from "node:path"
 import test from "node:test"
 import { createAdminBackend, startAdmin } from "../../admin.mjs"
 import { pages } from "../admin/pages.mjs"
+import { pages as populationPages } from "../admin/population-pages.mjs"
 import { withTownTalk } from "../admin/talk-actions.mjs"
 // @ts-ignore: a browser script with no types of its own; it runs here against a made-up fetch.
 import { createTalkData, layerState, pageToken, settingNames, settingsApplied, tokenKey } from "../admin/talk-data.js"
@@ -40,16 +41,19 @@ test("seam: fileMap is still a literal the admin server looks a page up in, and 
   assert.ok(opens > 0 && literal.length > 0 && literal.split("\n").length <= 6, "his fileMap literal opens a few lines above the hook")
   assert.doesNotThrow(() => JSON.parse(literal.replace(/^\s*const fileMap = /, "")), "and is one closed literal of plain strings, ending on the line before the hook")
   assert.match(hook.before, /\}\s*$/, "his fileMap literal ends on the line before")
-  assert.match(hook.after, /^\s*const target = fileMap\[pathname\]\s*$/, "and his lookup is the line after")
+  // The Population Engine's own list follows on a marked line of its own, then his lookup.
+  const lookup = linesOf(read("server", "admin.mjs")).slice(lines.findIndex(line => line === hook.line) + 1).find(line => !/population-pages\.mjs/.test(line)) ?? ""
+  assert.match(hook.after, /population-pages\.mjs.*\/\/ Bifrost fork: /, "the other add-on's list is the next line")
+  assert.match(lookup, /^\s*const target = fileMap\[pathname\]\s*$/, "and his lookup comes right after the lists")
   assert.match(hook.line, /^\s*Object\.assign\(fileMap, await import\("\.\/fork\/admin\/pages\.mjs"\)\.then\(fork => fork\.pages, \(\) => \(\{\}\)\)\) \/\/ Bifrost fork: /, "one statement, a dynamic import, and his pages still served if it fails")
   // His server resolves a file from server/admin-ui and takes its type from the ending.
   assert.match(read("server", "admin.mjs"), /const fullPath = path\.join\(uiDir, target\)/)
-  assert.deepEqual(Object.keys(pages), ["/talk.html", "/talk-data.js", "/talk-draft.js", "/population.html", "/population.js"])
+  assert.deepEqual(Object.keys(pages), ["/talk.html", "/talk-data.js", "/talk-draft.js"])
   // The fork's line is applied after his literal, so a page of his at the same address would be replaced unseen.
   for (const address of Object.keys(pages)) assert.ok(!literal.includes(`"${address}"`), `his fileMap has no ${address} of its own`)
   for (const file of Object.values(pages)) {
     assert.ok(existsSync(path.join(root, "server", "admin-ui", file)), `${file} exists`)
-    assert.equal(path.dirname(path.join(root, "server", "admin-ui", file)), path.join(root, "server", "fork", "admin"), "the fork's pages live in the fork's folder")
+    assert.notEqual(path.dirname(path.join(root, "server", "admin-ui", file)), path.join(root, "server", "admin-ui"), "the pages live in a folder of their own, not among his")
   }
 })
 
@@ -95,13 +99,13 @@ test("the admin server serves the draft behind his own rules, and answers its ac
   t.after(() => admin.close())
   const base = `http://127.0.0.1:${admin.port}`
   const types = { "/talk.html": "text/html; charset=utf-8", "/talk-data.js": "text/javascript; charset=utf-8", "/talk-draft.js": "text/javascript; charset=utf-8", "/population.html": "text/html; charset=utf-8", "/population.js": "text/javascript; charset=utf-8" }
-  assert.deepEqual(Object.keys(types), Object.keys(pages))
+  assert.deepEqual(Object.keys(types), [...Object.keys(pages), ...Object.keys(populationPages)])
   for (const [address, type] of Object.entries(types)) {
     const response = await fetch(`${base}${address}`)
     assert.equal(response.status, 200, address)
     assert.equal(response.headers.get("content-type"), type)
     assert.equal(response.headers.get("cache-control"), "no-store")
-    assert.equal(await response.text(), read("server", "fork", "admin", address.slice(1)))
+    assert.equal(await response.text(), readFileSync(path.join(root, "server", "admin-ui", { ...pages, ...populationPages }[address]), "utf8"))
   }
   assert.equal((await fetch(`${base}/`)).status, 200, "his page is still served")
   assert.equal((await fetch(`${base}/world.html`)).status, 200)

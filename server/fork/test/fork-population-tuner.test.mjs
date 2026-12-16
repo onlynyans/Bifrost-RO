@@ -4,12 +4,12 @@
 // only a differing file, and that every other admin call still reaches the upstream's function. The page's files are
 // served by the fork's page list and linked from his admin page only through a marked line.
 import assert from "node:assert/strict"
-import { mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync } from "node:fs"
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync } from "node:fs"
 import { tmpdir } from "node:os"
 import path from "node:path"
 import test from "node:test"
 import { checkSettings, createPopulationActions, defaults, formatConf, syncPopulation, withPopulation } from "../admin/population-actions.mjs"
-import { pages } from "../admin/pages.mjs"
+import { pages } from "../admin/population-pages.mjs"
 
 const root = path.resolve(import.meta.dirname, "../../..")
 
@@ -115,8 +115,11 @@ test("the page's actions are answered here and everything else reaches the upstr
 })
 
 test("the page is served from the fork's folder and linked from his admin page by one marked line", () => {
-  assert.equal(pages["/population.html"], "../fork/admin/population.html")
-  assert.equal(pages["/population.js"], "../fork/admin/population.js")
+  assert.deepEqual(Object.keys(pages), ["/population.html", "/population.js"])
+  for (const file of Object.values(pages)) assert.ok(existsSync(path.join(root, "server", "admin-ui", file)), `${file} is where the admin server looks for it`)
+  const hook = readFileSync(path.join(root, "server", "admin.mjs"), "utf8").split(/\r?\n/).filter(line => line.includes("population-pages.mjs"))
+  assert.equal(hook.length, 1, "one marked line in his admin server adds the list, and fails open")
+  assert.match(hook[0], /^\s*Object\.assign\(fileMap, await import\(.*\)\.then\(\w+ => \w+\.pages, \(\) => \(\{\}\)\)\) \/\/ Bifrost fork: /)
   const admin = readFileSync(path.join(root, "server", "admin-ui", "admin.js"), "utf8").split(/\r?\n/).filter(line => line.includes("/population.html"))
   assert.equal(admin.length, 1)
   assert.match(admin[0], /\/\/ Bifrost fork: /)

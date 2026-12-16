@@ -56,6 +56,7 @@ Off by default. With it off, the game server is built exactly as before. This wa
 - `server/fork/admin/population-actions.mjs`: the tuner's settings, their limits, the file it writes into the game container, its sync at host start, and the page's two actions.
 - `server/fork/admin/population.html`: the admin page's Population Engine page, a draft until the interface rework.
 - `server/fork/admin/population.js`: fills that page from the tuner's actions and saves it.
+- `server/fork/admin/population-pages.mjs`: the list of those two files, for the admin server.
 - `server/fork/test/fork-population-tuner.test.mjs`: tests for the tuner, using a fake docker.
 - `rathena/addons/population-engine/check.mjs`: checks the mod's data against Pre-Renewal's own databases: items, slots, who can wear what, levels, skills, maps and vendors.
 - `rathena/addons/population-engine/pre-re/population_gear_sets.yml`: Bifrost's Pre-Renewal gear sets. They replace the mod's Eden Group and Renewal gear, add sets of Bifrost's own for first jobs and Super Novices, and give Bards instruments and Dancers whips.
@@ -89,7 +90,7 @@ Off by default. With it off, the game server is built exactly as before. This wa
 - `compose.yml`: passes the two build switches and `BIFROST_POPULATION_COUNT` to the game server.
 - `scripts/host.mjs`: labels the game image by the switches, so turning the mod on or off rebuilds it. It also wraps the admin actions for the tuner page and puts the tuner's saved settings into the game container at start.
 - `server/admin-ui/admin.js`: one line that links the Population Engine page, shown only when the fork serves it.
-- `server/fork/admin/pages.mjs`: serves the Population Engine page's two files.
+- `server/admin.mjs`: one marked line that adds the Population Engine page's two files to the pages the admin server sends, and fails open.
 - `server/fork/test/fork-talk-page.test.mjs`: the fork's page list now holds the tuner's files.
 - `client/test/rathena.test.mjs`: with `BIFROST_RATHENA_PORTS` set, the live player tests run against a test world's ports. That is how the switched-off build was tested. Unset, the tests run as before.
 - `server/bots.mjs`: every bot event first adds any shell it names to the bots' names.
