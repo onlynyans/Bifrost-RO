@@ -15,7 +15,8 @@ import { pathToFileURL } from "node:url"
 import { hooks } from "../server/upstream.mjs"
 
 const root = path.resolve(import.meta.dirname, "../../..")
-const forkFolders = [path.join(root, "addons", "atelier", "server"), path.join(root, "addons", "atelier", "scripts")]
+// Every add-on's folder: none of it is one of his files.
+const forkFolders = [path.join(root, "addons")]
 const insideFork = (/** @type {string} */ file) => forkFolders.some(folder => file.startsWith(folder + path.sep))
 
 /** Every relative module a file names: import and export lines, and import() of a literal. @param {string} file */
@@ -56,8 +57,10 @@ test("the owner's files reach the fork only by a dynamic import on a line marked
   for (const file of files) {
     readFileSync(file, "utf8").split(/\r?\n/).forEach((line, index) => {
       const where = `${path.relative(root, file)}:${index + 1}`
-      if (/^\s*(?:import|export)\b[^(]*\bfrom\s*["'][^"']*\/fork\//.test(line)) assert.fail(`${where} imports the fork with an import line: ${line.trim()}`)
-      if (!/import\([^)]*\/fork\//.test(line)) return
+      // The look patches are the stated exception: his launcher and text build import them with import lines
+      // (addons/look-patches/README.md), as they did when they lived in server/patch.
+      if (/^\s*(?:import|export)\b[^(]*\bfrom\s*["'][^"']*\/addons\/(?:atelier|population-engine)\//.test(line)) assert.fail(`${where} imports the fork with an import line: ${line.trim()}`)
+      if (!/import\([^)]*\/addons\/(?:atelier|population-engine)\//.test(line)) return
       assert.match(line, /\/\/ Atelier: /, `${where} reaches the fork without the marker`)
       hooked++
     })
@@ -66,7 +69,7 @@ test("the owner's files reach the fork only by a dynamic import on a line marked
 })
 
 test("every import of the fork in server/bots.mjs handles its rejection on the same line", () => {
-  const lines = readFileSync(path.join(root, "server", "bots.mjs"), "utf8").split(/\r?\n/).filter(line => /import\([^)]*\/fork\//.test(line))
+  const lines = readFileSync(path.join(root, "server", "bots.mjs"), "utf8").split(/\r?\n/).filter(line => /import\([^)]*\/addons\/(?:atelier|population-engine)\//.test(line))
   assert.ok(lines.length >= 3, `found ${lines.length}`)
   for (const line of lines) {
     const code = line.split(" // Atelier:")[0]
@@ -81,7 +84,7 @@ test("every hook the owner's files call is one the entry has", () => {
   for (const file of files) {
     const text = readFileSync(file, "utf8")
     if (!text.includes("addons/atelier/server/upstream.mjs")) continue
-    for (const match of text.matchAll(/\bfork\??\.(?:hooks\??\.)?([A-Za-z]+)\b/g)) called.add(match[1])
+    for (const match of text.matchAll(/\batelier\??\.(?:hooks\??\.)?([A-Za-z]+)\b/g)) called.add(match[1])
     for (const match of text.matchAll(/\bmodule\.hooks\??\.([A-Za-z]+)\b/g)) called.add(match[1])
   }
   called.delete("hooks")

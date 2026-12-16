@@ -17,8 +17,9 @@ test("the fork's type check takes the upstream's options and adds only its own l
   const config = JSON.parse(readFileSync(path.join(root, "addons", "atelier", "tsconfig.json"), "utf8"))
   assert.equal(config.extends, "../../tsconfig.json")
   assert.equal(config.compilerOptions, undefined, "the options stay his")
-  // The fork's tests live in addons/atelier/test, so "./**/*.mjs" covers them.
-  for (const folder of ["./**/*.mjs", "../../scripts/fork/*.mjs"]) assert.ok(config.include.includes(folder), folder)
+  // Every add-on's code and tests; never a web/ folder, whose pages are checked in the browser's terms, not Node's.
+  for (const folder of ["../*/server/**/*.mjs", "../*/admin/**/*.mjs", "../*/scripts/**/*.mjs", "../*/test/**/*.mjs"]) assert.ok(config.include.includes(folder), folder)
+  assert.ok(!config.include.some((/** @type {string} */ folder) => folder.includes("web")), "no web/ folder")
   // Only files that open with // @ts-check are checked, so every module of the living world must.
   const society = path.join(root, "addons", "atelier", "server", "society")
   for (const name of readdirSync(society).filter(file => file.endsWith(".mjs"))) {

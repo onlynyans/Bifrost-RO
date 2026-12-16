@@ -154,7 +154,7 @@ test("seam: the identities hook is one marked line right before his provisioning
   const lines = readFileSync(new URL("../../../server/bots.mjs", import.meta.url), "utf8").split(/\r?\n/)
   const at = lines.findIndex(line => line.includes("hooks.fitIdentities("))
   assert.ok(at > 0 && lines.filter(line => line.includes("fitIdentities")).length === 1, "one line names it")
-  assert.equal(lines[at].split(" // Atelier: ")[0], '  if (await import("./fork/upstream.mjs").then(fork => fork.hooks.fitIdentities(roster, { root, log, names, database, quote }), () => false)) await save()')
+  assert.equal(lines[at].split(" // Atelier: ")[0], '  if (await import("../addons/atelier/server/upstream.mjs").then(atelier => atelier.hooks.fitIdentities(roster, { root, log, names, database, quote }), () => false)) await save()')
   // His provisioning (bots/provision.mjs since v0.11.0) writes characters next, so the fitted names are in the roster before it reads it.
   assert.match(lines[at + 1], /^  await provisionRoster\(\{ roster, .*\}\)$/, "his provisionRoster call is the next line")
   // A name the hook passes that his file no longer has would throw inside the hook's then(), past its fail-open: the bots would not start.

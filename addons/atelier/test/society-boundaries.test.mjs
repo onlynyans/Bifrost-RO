@@ -49,7 +49,7 @@ test("the engine never imports render code, and every module says what it is for
     assert.ok(!/from\s+["'][^"']*client\/render\//.test(text), `${path.relative(root, file)} imports render code`)
     const [first, second] = text.split(/\r?\n/)
     assert.equal(first, "// @ts-check", `${path.relative(root, file)} opens with // @ts-check`)
-    assert.match(second, /^\/\/ Atelier, living world/, `${path.relative(root, file)} opens with what it is for`)
+    assert.match(second, /^\/\/ Atelier[ :(]/, `${path.relative(root, file)} opens with what it is for`)
   }
 })
 
@@ -60,6 +60,6 @@ test("only the store, the content loaders, the install's names and the start-up 
     assert.ok(!/from\s+["']node:(fs|fs\/promises|child_process|net)["']/.test(readFileSync(file, "utf8")), `${path.relative(root, file)} reads or writes files`)
   }
   const store = readFileSync(path.join(society, "store.mjs"), "utf8")
-  assert.ok(/import \{ atomicJson \} from "\.\.\/\.\.\/world\/store\.mjs"/.test(store), "whole files are written with his atomicJson")
+  assert.ok(/import \{ atomicJson \} from "(?:\.\.\/)+server\/world\/store\.mjs"/.test(store), "whole files are written with his atomicJson")
   assert.ok(!/lives\.json["'`]/.test(store.replace(/^\/\/.*$/gm, "")), "and never his lives.json")
 })

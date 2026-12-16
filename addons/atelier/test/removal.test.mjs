@@ -59,7 +59,7 @@ const removed = JSON.parse(probes.gone.stdout || "{}")
 
 // His files that load the fork's entry and say so when it fails: each says it once.
 const loaders = ["server/bots", "server/locale"].flatMap(folder => readdirSync(path.join(root, folder)).filter(name => name.endsWith(".mjs")).map(name => path.join(root, folder, name)))
-  .filter(file => /fork\/upstream\.mjs.*console\.warn/.test(readFileSync(file, "utf8")))
+  .filter(file => /addons\/atelier\/server\/upstream\.mjs.*console\.warn/.test(readFileSync(file, "utf8")))
 const warnings = (/** @type {string} */ stderr) => stderr.split(/\r?\n/).filter(line => line.startsWith("Atelier: off"))
 
 test("without the fork, the owner's modules load and say nothing; a broken fork is turned off with one line from each file", () => {
@@ -78,7 +78,7 @@ test("a fork whose entry is there but one of its files is missing says so in eac
   assert.equal(probes.inner.status, 0, probes.inner.stderr)
   const lines = warnings(probes.inner.stderr)
   assert.equal(lines.length, loaders.length, probes.inner.stderr)
-  for (const line of lines) assert.match(line, /^Atelier: off \(Cannot find module '[^']*\/server\/fork\/(?!upstream\.mjs)[^']+'/)
+  for (const line of lines) assert.match(line, /^Atelier: off \(Cannot find module '[^']*\/addons\/atelier\/server\/(?!upstream\.mjs)[^']+'/)
   assert.deepEqual(JSON.parse(probes.inner.stdout), removed)
 })
 
@@ -145,7 +145,7 @@ test("his type check never reaches the fork's files, so deleting them cannot bre
   assert.equal(run.status, 0, run.stdout)
   const files = run.stdout.split(/\r?\n/).map(line => line.replaceAll("\\", "/"))
   assert.ok(files.some(file => file.endsWith("/server/bots/world.mjs")), "his list is checked")
-  assert.deepEqual(files.filter(file => file.includes("/server/fork/") || file.includes("/scripts/fork/")), [])
+  assert.deepEqual(files.filter(file => file.includes("/addons/")), [])
 })
 
 test("with the fork present, his jobs, line-up and decisions are his own: all 26 of his jobs, the fork's own classes gone", () => {

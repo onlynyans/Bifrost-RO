@@ -3,7 +3,9 @@
   "include": [
     "./node.d.ts",
     "../../server/bots/types.d.ts",
-    "./**/*.mjs",
-    "../../scripts/fork/*.mjs"
+    "../*/server/**/*.mjs",
+    "../*/admin/**/*.mjs",
+    "../*/scripts/**/*.mjs",
+    "../*/test/**/*.mjs"
   ]
 }

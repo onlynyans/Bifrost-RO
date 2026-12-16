@@ -1,13 +1,16 @@
 // @ts-check
-// Atelier: the module-resolution hook behind addons/atelier/scripts/without-addons.mjs. In "gone" mode every module under
-// addons/atelier/server/ or addons/atelier/scripts/ cannot be found, as if both folders were deleted. In "broken" mode only the fork's
-// entry (addons/atelier/server/upstream.mjs) is replaced by a module that throws while it loads, as a fork with a fault would.
-// In "inner" mode the entry is there but every other file of the fork is missing, as in a fork deleted in part.
+// Atelier: the module-resolution hook behind addons/atelier/scripts/without-addons.mjs. In "gone" mode every module
+// under addons/ cannot be found, as if the folder were deleted. In "broken" mode only Atelier's entry
+// (addons/atelier/server/upstream.mjs) is replaced by a module that throws while it loads, as an add-on with a fault
+// would. In "inner" mode the entry is there but every other file under addons/ is missing, as in a folder deleted
+// in part.
 import path from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..")
-const folders = [path.join(root, "addons", "atelier", "server"), path.join(root, "addons", "atelier", "scripts"), path.join(root, "addons", "look-patches", "server")].map(folder => pathToFileURL(folder).href.toLowerCase() + "/")
+// What is hidden: the whole addons/ folder, which is everything Atelier adds. His files reach it only through marked
+// imports that fail open, the look patches included.
+const folders = [pathToFileURL(path.join(root, "addons")).href.toLowerCase() + "/"]
 const entry = pathToFileURL(path.join(root, "addons", "atelier", "server", "upstream.mjs")).href.toLowerCase()
 const broken = `data:text/javascript,${encodeURIComponent('throw new Error("a broken fork (the removal test)")')}`
 // The removal test's own files stay reachable: `node --test` loads the hook again in each test file's process, and
@@ -23,7 +26,7 @@ function check(mode, resolved) {
   const url = resolved.url.toLowerCase()
   if (mode === "broken") return url === entry ? { url: broken, shortCircuit: true } : resolved
   if (folders.some(folder => url.startsWith(folder)) && !own.includes(url) && !(mode === "inner" && url === entry)) {
-    const error = /** @type {Error & { code?: string, url?: string }} */ (new Error(`Cannot find module '${resolved.url}': the fork's folders are removed (addons/atelier/scripts/without-addons.mjs)`))
+    const error = /** @type {Error & { code?: string, url?: string }} */ (new Error(`Cannot find module '${resolved.url}': the add-ons' folders are removed (addons/atelier/scripts/without-addons.mjs)`))
     error.code = "ERR_MODULE_NOT_FOUND"
     error.url = resolved.url
     throw error

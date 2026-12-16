@@ -33,7 +33,7 @@ function hookIn(text, hook) {
 }
 
 test("seam: fileMap is still a literal the admin server looks a page up in, and the fork's line extends it right after", () => {
-  const hook = hookIn(read("server", "admin.mjs"), /fork\/admin\/pages\.mjs/)
+  const hook = hookIn(read("server", "admin.mjs"), /atelier\/admin\/pages\.mjs/)
   // His literal runs over several lines since v0.11.0 (the costume pages): from its opening line to the line before the hook.
   const lines = linesOf(read("server", "admin.mjs"))
   const opens = lines.findIndex(line => /^\s*const fileMap = \{ "\/": "index\.html"/.test(line))
@@ -45,7 +45,7 @@ test("seam: fileMap is still a literal the admin server looks a page up in, and 
   const lookup = linesOf(read("server", "admin.mjs")).slice(lines.findIndex(line => line === hook.line) + 1).find(line => !/population-pages\.mjs/.test(line)) ?? ""
   assert.match(hook.after, /population-pages\.mjs.*\/\/ Atelier: /, "the other add-on's list is the next line")
   assert.match(lookup, /^\s*const target = fileMap\[pathname\]\s*$/, "and his lookup comes right after the lists")
-  assert.match(hook.line, /^\s*Object\.assign\(fileMap, await import\("\.\.\/addons\/atelier\/admin\/pages\.mjs"\)\.then\(fork => fork\.pages, \(\) => \(\{\}\)\)\) \/\/ Atelier: /, "one statement, a dynamic import, and his pages still served if it fails")
+  assert.match(hook.line, /^\s*Object\.assign\(fileMap, await import\("\.\.\/addons\/atelier\/admin\/pages\.mjs"\)\.then\(atelier => atelier\.pages, \(\) => \(\{\}\)\)\) \/\/ Atelier: /, "one statement, a dynamic import, and his pages still served if it fails")
   // His server resolves a file from server/admin-ui and takes its type from the ending.
   assert.match(read("server", "admin.mjs"), /const fullPath = path\.join\(uiDir, target\)/)
   assert.deepEqual(Object.keys(pages), ["/talk.html", "/talk-data.js", "/talk-draft.js"])
@@ -60,9 +60,9 @@ test("seam: fileMap is still a literal the admin server looks a page up in, and 
 test("seam: world.admin is still the admin server's way in, and the hosts wrap it with one marked line each", () => {
   assert.match(read("server", "admin.mjs"), /pathname==="\/api\/world" && world && \["GET","POST"\]\.includes\(request\.method\)\) \{\s*try\{return sendJson\(response,200,await world\.admin\(request\.method,/, "POST /api/world goes to world.admin")
   for (const [file, made] of /** @type {const} */ ([["host.mjs", /^\s*const world = createWorldService\(\{ root, preferences \}\)\s*$/], ["admin.mjs", /^const world = createWorldService\(\{ root, preferences: createPlayerPreferences\(\{ root \}\) \}\)\s*$/]])) {
-    const hook = hookIn(read("scripts", file), /fork\/admin\/talk-actions\.mjs/)
+    const hook = hookIn(read("scripts", file), /atelier\/admin\/talk-actions\.mjs/)
     assert.match(hook.before, made, `${file}: right after his world service is made`)
-    assert.match(hook.line, /^\s*await import\("\.\.\/addons\/atelier\/admin\/talk-actions\.mjs"\)\.then\(fork => fork\.withTownTalk\(world, \{ root, log: console\.log \}\)\)\.catch\(error => console\.warn\(.*\)\) \/\/ Atelier: /, `${file}: one statement that can't stop the host`)
+    assert.match(hook.line, /^\s*await import\("\.\.\/addons\/atelier\/admin\/talk-actions\.mjs"\)\.then\(atelier => atelier\.withTownTalk\(world, \{ root, log: console\.log \}\)\)\.catch\(error => console\.warn\(.*\)\) \/\/ Atelier: /, `${file}: one statement that can't stop the host`)
   }
   // His service still has the two ways in the wrapper tells apart: `admin` for the host, `handle` for players.
   const world = createWorldService({ root: tempRoot(), preferences: /** @type {any} */ ({}) })
