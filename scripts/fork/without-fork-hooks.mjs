@@ -7,7 +7,7 @@ import path from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..")
-const folders = [path.join(root, "server", "fork"), path.join(root, "scripts", "fork")].map(folder => pathToFileURL(folder).href.toLowerCase() + "/")
+const folders = [path.join(root, "server", "fork"), path.join(root, "scripts", "fork"), path.join(root, "server", "patch")].map(folder => pathToFileURL(folder).href.toLowerCase() + "/")
 const entry = pathToFileURL(path.join(root, "server", "fork", "upstream.mjs")).href.toLowerCase()
 const broken = `data:text/javascript,${encodeURIComponent('throw new Error("a broken fork (the removal test)")')}`
 // The removal test's own files stay reachable: `node --test` loads the hook again in each test file's process, and

@@ -23,9 +23,7 @@ import { mkdir, mkdtemp, rm, stat, writeFile } from "node:fs/promises"
 import os from "node:os"
 import path from "node:path"
 import { openAssets } from "./assets.mjs"
-import { withPatches } from "./patch/assets.mjs"
-import { listPatches } from "./patch/make.mjs"
-import { syncServerItems, takenItemIds, writeServerItems } from "./patch/server.mjs"
+const patches = await import(new URL("./patch/index.mjs", import.meta.url).href).catch(error => { if (error?.code !== "ERR_MODULE_NOT_FOUND" || error.url !== new URL("./patch/index.mjs", import.meta.url).href) console.warn(`Bifrost fork: the look patches are off (${error?.message ?? error})`) }) // Bifrost fork: the look patches (npm run patch) add costumes and looks from another install; without their folder, nothing, and the launcher starts as his.
 import { createBattlegroundCrew } from "./battleground-crew.mjs"
 import { noBridgeProblem, platformKey, prepareBridge } from "./bridge.mjs"
 import { createErrorLog } from "./error-log.mjs"
@@ -291,9 +289,9 @@ export async function startHost(options, emitEvent = () => {}) {
     progress("wait", undefined, "Waiting for the game server")
     // The look patches' costumes (npm run patch) go to the game server through its mounted import; written before it
     // starts, and a server already running restarts below when they changed.
-    const patchItems = await writeServerItems({ root, taken: await takenItemIds(root), log: message => say(`  ${message}`, "warn") })
+    const patchItems = await patches?.writeServerItems({ root, taken: await patches.takenItemIds(root), log: message => say(`  ${message}`, "warn") }) ?? [] // Bifrost fork: none without the look patches.
     await startGameServer(root, 5, signal)
-    if (await syncServerItems({ root })) {
+    if (await patches?.syncServerItems({ root })) { // Bifrost fork: nothing to load without the look patches.
       say(`  Loaded ${patchItems.length} costumes from look patches and restarted the game server.`)
       await startGameServer(root, 3, signal)
     }
@@ -315,7 +313,7 @@ export async function startHost(options, emitEvent = () => {}) {
 
     step(4)
     // The look patches (npm run patch) add their headgear and garment looks after the install's own.
-    const assets = await withPatches(await openAssets(game, { log: message => message.startsWith("Skipped") && say(`  ${message}`) }), (await listPatches(root)).map(patch => patch.folder))
+    const assets = await openAssets(game, { log: message => message.startsWith("Skipped") && say(`  ${message}`) }).then(async opened => patches ? patches.withPatches(opened, (await patches.listPatches(root)).map(patch => patch.folder)) : opened) // Bifrost fork: the look patches' files after the install's own; without them, his assets as they are.
     startupArchives = assets
     const localeDir = path.join(root, ".bifrost", "locale", "en")
     await world.activate()
