@@ -137,15 +137,7 @@ Object.assign(childProcess, { spawn, spawnSync, execFile, execFileSync, exec, ex
 syncBuiltinESMExports()
 
 if (process.argv[1] && samePath(process.argv[1], files.launcher)) {
-  // His item table is a Map his locale reader imports (server/locale/items.mjs). Node loads his launcher by its real
-  // path, so the same real path names the same module here, and the fork's entries join it in place; his own entries
-  // win where both have one (addons/atelier/server/locale/items.mjs withAtelierItemTranslations).
-  const table = pathToFileURL(path.join(realpathSync(checkout), "server", "locale", "item-translations.mjs")).href
-  const { itemTranslations } = await import(table)
-  const { withAtelierItemTranslations } = await import("../server/locale/items.mjs")
-  const before = itemTranslations.size
-  withAtelierItemTranslations(itemTranslations)
-  console.log(`[owner guard] Owner mode: his Docker calls are held to the test world, and the fork's English item text joined his table (${itemTranslations.size - before} items added).`)
+  console.log("[owner guard] Owner mode: his Docker calls are held to the test world.")
   // A refusal in any process he started stops his launcher too.
   const size = () => {
     try {

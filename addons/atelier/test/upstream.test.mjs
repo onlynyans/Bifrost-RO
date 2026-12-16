@@ -47,7 +47,7 @@ test("the entry's imports, all the way down, stay inside addons/atelier/server",
     }
   }
   walk(path.join(root, "addons", "atelier", "server", "upstream.mjs"))
-  assert.ok(seen.size >= 5, "the entry and the four modules it gathers")
+  assert.ok(seen.size >= 4, "the entry and the three modules it gathers")
 })
 
 test("the owner's files reach the fork only by a dynamic import on a line marked Atelier:", () => {
@@ -86,7 +86,7 @@ test("every hook the owner's files call is one the entry has", () => {
     for (const match of text.matchAll(/\bmodule\.hooks\??\.([A-Za-z]+)\b/g)) called.add(match[1])
   }
   called.delete("hooks")
-  assert.ok(called.size >= 15, `found ${[...called].join(", ")}`)
+  assert.ok(called.size >= 12, `found ${[...called].join(", ")}`)
   for (const name of called) assert.ok(name in hooks, `the entry has no hook named ${name}`)
 })
 
@@ -103,12 +103,11 @@ test("a hook that throws while his modules load gives his value, says so once, a
       role: hooks.roleFor(0, {}) ?? "his",
       maxBots: hooks.maxBots ?? "his",
       districts: hooks.withAtelierDistricts({ prontera: [] }).prontera.length,
-      items: hooks.items,
     }
     process.stdout.write(JSON.stringify(out))`
   const run = spawnSync(process.execPath, ["--input-type=module", "-e", script], { cwd: root, encoding: "utf8", windowsHide: true })
   assert.equal(run.status, 0, run.stderr)
-  assert.deepEqual(JSON.parse(run.stdout), { layoutBefore: 317, broken: null, zones: true, layout: "his", name: "his", role: "his", maxBots: "his", districts: 1, items: true })
+  assert.deepEqual(JSON.parse(run.stdout), { layoutBefore: 317, broken: null, zones: true, layout: "his", name: "his", role: "his", maxBots: "his", districts: 1 })
   const warnings = run.stderr.split(/\r?\n/).filter(line => line.startsWith("Atelier:"))
   assert.equal(warnings.length, 1, run.stderr)
   assert.match(warnings[0], /withAtelierTowns failed .*the fork's roster is off/)

@@ -5,8 +5,7 @@
 // entry throw while it loads ("broken"). The fork's own value is then the fork's function applied to his: so his
 // value is what the fork starts from, and nothing of the fork is left in it.
 //
-// What this cannot see: the fork's direct edits to his files that are not hooks (town pacing, the Undead Heal, Myu's
-// dozen, the party-buffs fix, the second world's ports) still run under it; and nothing live (the game server,
+// What this cannot see: the fork's direct edits to his files that are not hooks (town pacing, the Undead Heal) still run under it; and nothing live (the game server,
 // bots signed in, the browser) is started.
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
@@ -19,9 +18,6 @@ import { planRoster } from "../../../server/bots/builds.mjs"
 import { cityDistricts } from "../../../server/bots/cities.mjs"
 import { botNames, homeLayout, townZones } from "../../../server/bots/world.mjs"
 import { MAX_BOT_COUNT } from "../../../server/bots/scale.mjs"
-import { itemTranslations } from "../../../server/locale/item-translations.mjs"
-import { readItemInfo } from "../../../server/locale/items.mjs"
-import { withAtelierItemTranslations } from "../server/locale/items.mjs"
 import { maxBots } from "../server/roster.mjs"
 import { atelierHomeLayout, withAtelierDistricts, withAtelierTowns } from "../server/towns.mjs"
 
@@ -58,12 +54,12 @@ rmSync(scratch, { recursive: true, force: true })
 const removed = JSON.parse(probes.gone.stdout || "{}")
 
 // His files that load the fork's entry and say so when it fails: each says it once.
-const loaders = ["server/bots", "server/locale"].flatMap(folder => readdirSync(path.join(root, folder)).filter(name => name.endsWith(".mjs")).map(name => path.join(root, folder, name)))
+const loaders = ["server/bots"].flatMap(folder => readdirSync(path.join(root, folder)).filter(name => name.endsWith(".mjs")).map(name => path.join(root, folder, name)))
   .filter(file => /addons\/atelier\/server\/upstream\.mjs.*console\.warn/.test(readFileSync(file, "utf8")))
 const warnings = (/** @type {string} */ stderr) => stderr.split(/\r?\n/).filter(line => line.startsWith("Atelier: off"))
 
 test("without the fork, the owner's modules load and say nothing; a broken fork is turned off with one line from each file", () => {
-  assert.equal(loaders.length, 7, "world, cities, builds, scale, item-translations, items, build")
+  assert.equal(loaders.length, 4, "world, cities, builds, scale")
   assert.equal(probes.gone.status, 0, probes.gone.stderr)
   assert.deepEqual(warnings(probes.gone.stderr), [], "a removed fork is not reported as broken")
   assert.equal(probes.broken.status, 0, probes.broken.stderr)
@@ -91,15 +87,6 @@ test("without the fork, his lists are his: the fork's own are its functions appl
   assert.ok(removed.botNames.length < botNames.length && removed.botNames.every((name, index) => botNames[index] === name), "his names, the start of the fork's")
   assert.equal(MAX_BOT_COUNT, maxBots)
   assert.ok(removed.maxBots < maxBots, `his limit (${removed.maxBots})`)
-  const his = new Map(removed.itemTranslations.map(([id, lines]) => [id, new Map(lines)]))
-  assert.deepEqual(withAtelierItemTranslations(his), itemTranslations)
-})
-
-test("without the fork, item text follows his rule: his translation replaces the installed line", () => {
-  const table = Buffer.from('tbl = { [1864] = { identifiedDescriptionName = { "Installed English" } }, [1865] = { identifiedDescriptionName = { "?? ??? 5% ??." } } }')
-  const present = Object.fromEntries([...readItemInfo(table)].map(([id, entry]) => [id, entry.description]))
-  assert.deepEqual(present[1864], ["Installed English"], "with the fork, an English line stays")
-  assert.deepEqual(removed.itemText[1864], [itemTranslations.get(1864)?.get(0)])
 })
 
 test("without the fork, a new world is planned on his towns, names and layout", () => {

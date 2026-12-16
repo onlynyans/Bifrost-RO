@@ -88,7 +88,6 @@ const patches = await import(new URL("../../addons/look-patches/server/locale.mj
 export const localeVersion = 17
 
 const localeCodeDirs = [path.dirname(fileURLToPath(import.meta.url)), path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "lua")]
-await import(new URL("../../addons/atelier/server/upstream.mjs", import.meta.url).href).then(module => module.hooks?.localeDir && localeCodeDirs.push(module.hooks.localeDir), error => { if (error?.code !== "ERR_MODULE_NOT_FOUND" || error.url !== new URL("../../addons/atelier/server/upstream.mjs", import.meta.url).href) console.warn(`Atelier: off (${error?.message ?? error})`) }) // Atelier: its item text (addons/atelier/server/locale/) is fingerprinted too, so a change to it, or removing the fork, builds the English tables again.
 
 async function describeFile(file) {
   try {
@@ -544,7 +543,7 @@ async function main(argv) {
     ? path.resolve(options.rathena)
     : await fetchRathenaData({ cacheDir: path.join(repoRoot, ".bifrost", "rathena"), projectDir: repoRoot, log })
   const { openAssets } = await import("../assets.mjs")
-  // The same patches the host reads (scripts/host.mjs), so a standalone build matches the host's.
+  // The same patches the host reads (server/host-session.mjs), so a standalone build matches the host's.
   const host = await import(new URL("../../addons/look-patches/server/index.mjs", import.meta.url).href).catch(error => { if (error?.code === "ERR_MODULE_NOT_FOUND" && error.url === new URL("../../addons/look-patches/server/index.mjs", import.meta.url).href) return undefined; throw error }) // Atelier: the look patches; without their folder, his assets as they are.
   const assets = await openAssets(path.resolve(assetsDir), { log }).then(async opened => host ? host.withPatches(opened, (await host.listPatches(repoRoot)).map(patch => patch.folder)) : opened)
   try {

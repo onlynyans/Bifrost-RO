@@ -13,8 +13,6 @@ const builds = await load("../../../server/bots/builds.mjs")
 const world = await load("../../../server/bots/world.mjs")
 const cities = await load("../../../server/bots/cities.mjs")
 const scale = await load("../../../server/bots/scale.mjs")
-const translations = await load("../../../server/locale/item-translations.mjs")
-const items = await load("../../../server/locale/items.mjs")
 const combat = await load("../../../server/bots/combat.mjs")
 // The rest of what `npm start` and the bot process load, so a module that cannot load without the fork shows here.
 await load("../../../server/bots.mjs")
@@ -24,8 +22,6 @@ await load("../../../server/locale/build.mjs")
 
 const strip = (/** @type {any[]} */ roster) => roster.map(({ password, ...bot }) => bot)
 const saved = savedFile ? JSON.parse(readFileSync(savedFile, "utf8")) : []
-// An item his table translates (1864, line 0), installed once in English and once lost to a missing font.
-const table = Buffer.from('tbl = { [1864] = { identifiedDescriptionName = { "Installed English" } }, [1865] = { identifiedDescriptionName = { "?? ??? 5% ??." } } }')
 
 // The decision of each of his jobs in one fight (a Golem beside it, a party with a Lord Knight), so the removal test
 // can compare it with the fork present: the fork changes no job, no line-up and no fight of his.
@@ -51,8 +47,6 @@ process.stdout.write(JSON.stringify({
   townZones: world.townZones,
   cityDistricts: cities.cityDistricts,
   maxBots: scale.MAX_BOT_COUNT,
-  itemTranslations: [...translations.itemTranslations].map(([id, lines]) => [id, [...lines]]),
-  itemText: Object.fromEntries([...items.readItemInfo(table)].map(([id, entry]) => [id, entry.description])),
   roster: strip(builds.planRoster(1000)),
   replanned: strip(builds.planRoster(saved.length, saved)),
   battleground: strip(builds.planBattlegroundRoster(builds.battlegroundRosterSize, [], "standard")),
