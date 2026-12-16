@@ -2,7 +2,7 @@
 // Atelier: the Population Engine add-on's benchmark and soak run (addons/population-engine/qa.md, B1 to B6). It
 // works only on the second test-world slot and refuses everything else: every command needs --slot 2, and before
 // anything runs, addons/population-engine/scripts/population-live.mjs proves that slot 2's containers carry the bifrost-test-2 project
-// and its ports, and that its page and login port are not the host's. The host's world (project "bifrost", ports
+// and its ports, and that its page and ports are not the host's. The host's world (project "bifrost", ports
 // 6900, 6121, 5121, 8099, 8100) is never named.
 //
 //   node addons/population-engine/scripts/population-bench.mjs check    --slot 2                          proves the target; changes nothing
@@ -315,7 +315,7 @@ async function check() {
   const world = await prove()
   say(`Slot 2 is proven: ${slot2.game} and ${slot2.db} are project ${slot2.project}, ports ${world.game.published.join(", ")}.`)
   say(`  Checkout: ${world.dir}`)
-  say(`  Page: ${new URL(world.url).origin} (login ${new URL(world.url).searchParams.get("login")}); launcher pid ${world.launcherPid}`)
+  say(`  Page: ${new URL(world.url).origin} (login ${slot2.ports.login}); launcher pid ${world.launcherPid}`)
   say(`  Shell count asked: ${world.game.env.BIFROST_POPULATION_COUNT || "(unset; bifrost.conf gives 1000)"}; live: ${shellCountInDatabase() ?? "(no row yet)"}`)
   say(`  The host's world is ${(await hostUp()) ? "up: counts above " + besideHostMax + " and soak runs need --beside-host" : "down"}.`)
 }

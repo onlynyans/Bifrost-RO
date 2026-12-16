@@ -87,10 +87,10 @@ Off by default. With it off, the game server is built exactly as before. This wa
 - `rathena/Dockerfile`: the `BIFROST_RULESET` and `BIFROST_POPULATION` build arguments; `install.sh` runs before rAthena compiles, only when on, and the ruleset sets `--enable-prere`.
 - `rathena/start.sh`: runs the add-on's start step when the server was built with it.
 - `compose.yml`: passes the two build switches and `BIFROST_POPULATION_COUNT` to the game server.
-- `scripts/host.mjs`: labels the game image by the switches, so turning the mod on or off rebuilds it. It also wraps the admin actions for the tuner page and puts the tuner's saved settings into the game container at start.
+- `server/host-session.mjs`: labels the game image by the switches, so turning the mod on or off rebuilds it. It also wraps the admin actions for the tuner page and puts the tuner's saved settings into the game container at start.
 - `server/admin-ui/admin.js`: one line that links the Population Engine page, shown only when the fork serves it.
 - `server/admin.mjs`: one marked line that adds the Population Engine page's two files to the pages the admin server sends, and fails open.
-- `client/test/rathena.test.mjs`: with `BIFROST_RATHENA_PORTS` set, the live player tests run against a test world's ports. That is how the switched-off build was tested. Unset, the tests run as before.
+- `client/test/rathena.test.mjs`: with `BIFROST_RATHENA_PORTS` set, the live player tests run against a test world: their bridge routes the usual ports to that world's. That is how the switched-off build was tested. Unset, the tests run as before.
 - `server/bots.mjs`: every bot event first adds any shell it names to the bots' names.
 - `addons/atelier/scripts/test-world.mjs`: the second test-world slot (`--slot 2`, its own project and ports).
 - `addons/atelier/test/test-world.test.mjs`: tests for the second slot.

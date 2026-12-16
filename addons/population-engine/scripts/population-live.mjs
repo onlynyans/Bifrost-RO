@@ -47,7 +47,7 @@ export function inspectContainer(name) {
 
 /**
  * Slot 2, proven: its game and database containers carry its Compose project, publish only its ports, and its
- * launcher's host.json (in the folder Compose recorded, or the one given) points at its page and login port. Throws a
+ * launcher's host.json (in the folder Compose recorded, or the one given) points at its page. Throws a
  * Refusal naming every problem otherwise.
  * @param {{ dir?: string }} [options] the test world's checkout; by default the folder of its game container
  */
@@ -118,7 +118,7 @@ export const onlineCharacters = () => Number(slot2Sql("SELECT COUNT(*) FROM `cha
  * @param {{ onEvent?: (event: any) => void }} [options]
  */
 export function slot2Player(world, { onEvent } = {}) {
-  // GameSession reads the bridge's address and the login port from globalThis.location (client/session.mjs).
+  // GameSession reads the bridge's address from globalThis.location (client/session.mjs).
   /** @type {any} */ (globalThis).location = new URL(world.url)
   /** @type {any[]} */
   const events = []

@@ -26,7 +26,7 @@ export const isShell = id => typeof id === "number" && id >= shellRange.from && 
 
 /**
  * Every reason a target is not slot 2. An empty list means the tools may go on. A target is what a tool would
- * connect to or act on: the Compose project, the bridge's page and the login port the page names. The host's
+ * connect to or act on: the Compose project, the bridge's page and any ports it names. The host's
  * ports (6900, 6121, 5121, 8099, 8100) are refused wherever they appear, so a host.json copied from the host's
  * checkout cannot slip through.
  * @param {{ project?: string, url?: string, ports?: number[] }} target
@@ -46,9 +46,8 @@ export function targetProblems({ project, url, ports = [] }) {
     if (page) {
       if (!["127.0.0.1", "localhost"].includes(page.hostname)) problems.push(`the page is on ${page.hostname}, not this computer`)
       if (Number(page.port) !== slot2.ports.web) problems.push(`the page answers on port ${page.port || "(default)"}, not slot 2's ${slot2.ports.web}`)
-      const login = Number(page.searchParams.get("login"))
-      if (login !== slot2.ports.login) problems.push(`the page names login port ${login || "(none, so 6900)"}, not slot 2's ${slot2.ports.login}`)
-      ports = [...ports, Number(page.port), login]
+      // Slot 2's page reaches only slot 2's game server: its bridge routes the usual ports there (test-world.mjs).
+      ports = [...ports, Number(page.port)]
     }
   }
   for (const port of new Set(ports)) if (hostPorts.includes(port)) problems.push(`port ${port} is the host's`)

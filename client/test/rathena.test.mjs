@@ -30,7 +30,7 @@ async function startBridge(t) {
   t.after(() => web.close())
   const child = spawn(executable, [
     "-listen", "127.0.0.1:0", "-token", token, "-web-upstream", `127.0.0.1:${web.address().port}`,
-    ...(gamePorts ? ["-allow", gamePorts.map(port => `127.0.0.1:${port}`).join(",")] : []), // Atelier: a test world's own ports, when BIFROST_RATHENA_PORTS names them.
+    ...(gamePorts ? ["-allow", ["6900", "6121", "5121"].map((port, index) => `127.0.0.1:${port}=127.0.0.1:${gamePorts[index]}`).join(",")] : []), // Atelier: a test world's own ports, when BIFROST_RATHENA_PORTS names them.
   ], { cwd: root, stdio: ["ignore", "pipe", "inherit"] })
   t.after(() => child.kill())
   return new Promise((resolve, reject) => {
@@ -44,7 +44,7 @@ async function startBridge(t) {
     child.stdout.on("data", chunk => {
       output += chunk
       const match = output.match(/^listening ([^ ]+) token ([^ \r\n]+)/m)
-      if (match) finish(null, { url: new URL(`http://${match[1]}/${gamePorts ? `?login=${gamePorts[0]}` : ""}`), token: match[2] }) // Atelier: the client signs in to a test world's login port, as its page does (?login=).
+      if (match) finish(null, { url: new URL(`http://${match[1]}/`), token: match[2] })
     })
     child.once("error", finish)
     child.once("exit", code => finish(new Error(`Bridge exited with status ${code}.`)))

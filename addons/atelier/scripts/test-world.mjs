@@ -15,8 +15,9 @@
 //   because COMPOSE_PROJECT_NAME ranks above compose.yml's `name:`. Start proves it with `docker compose config`
 //   before anything runs, and writes the name into this checkout's .env too, so docker compose run here by
 //   anything else (the director, scripts/account.mjs, an agent's own command) acts on the test world as well.
-// - Its own game server ports, which rAthena listens on and tells the client (compose.yml, rathena/start.sh). Its
-//   bridge lets players reach only those, and its web and admin pages have ports of their own.
+// - Its own game server ports on this computer: compose.yml publishes rAthena's usual ones there, and its bridge
+//   routes the client's 6900, 6121 and 5121 to them and nowhere else (bridgeAllow in server/launcher.mjs, the
+//   owner's since v0.11.1). Its web and admin pages have ports of their own.
 // - This checkout's own .bifrost folder: its own bot passwords, settings and English text tables.
 // It refuses to start in the repository's main checkout, where the host's world runs, and when its ports are taken.
 // Every Docker command here names the test project or reads only; none acts on the host's (bifrost). In a checkout
@@ -114,7 +115,8 @@ export function configProblems(config) {
   if (config?.name !== project) problems.push(`the Compose project would be "${config?.name}", not ${project}`)
   const volume = config?.volumes?.database?.name
   if (volume !== `${project}_database`) problems.push(`the database volume would be "${volume}", not ${project}_database`)
-  const game = [ports.login, ports.char, ports.map].map(port => `127.0.0.1:${port}:${port}`)
+  // rAthena keeps its own ports inside the container (compose.yml); only the published ones move.
+  const game = [[ports.login, 6900], [ports.char, 6121], [ports.map, 5121]].map(([port, inside]) => `127.0.0.1:${port}:${inside}`)
   const published = (config?.services?.game?.ports ?? []).map(port => `${port.host_ip}:${port.published}:${port.target}`)
   if ([...published].sort().join() !== [...game].sort().join()) {
     problems.push(`the game server would publish ${published.join(", ") || "no ports"}, not ${game.join(", ")}`)
@@ -123,10 +125,6 @@ export function configProblems(config) {
     for (const port of service.ports ?? []) {
       if (hostPorts.includes(Number(port.published))) problems.push(`${name} would publish the host's port ${port.published}`)
     }
-  }
-  const environment = config?.services?.game?.environment ?? {}
-  for (const [name, port] of [["BIFROST_LOGIN_PORT", ports.login], ["BIFROST_CHAR_PORT", ports.char], ["BIFROST_MAP_PORT", ports.map]]) {
-    if (environment[name] !== String(port)) problems.push(`rAthena would get ${name}=${environment[name] || "(unset)"}, not ${port}`)
   }
   return problems
 }
