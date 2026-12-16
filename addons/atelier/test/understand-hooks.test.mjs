@@ -57,10 +57,14 @@ test("the whisper hook sits after his party leader's commands and his help reply
 test("the public hook sits after his speaker and distance guards, before his 35% roll", () => {
   const body = method("#onPublicChat")
   const at = body.findIndex(line => line.includes("this.understand"))
-  assert.equal(at, body.findIndex(line => line.includes("distance(this.position, speaker.position) > 7")) + 1, "right after his 7-cell guard")
+  const guard = body.findIndex(line => line.includes("distance(this.position, speaker.position) > 7"))
+  const orders = body.findIndex(line => line.includes("if (this.#onBuffRequest(event, speaker) || this.#withParty()) return"))
+  assert.ok(guard >= 0)
+  assert.equal(orders, guard + 1, "his buff requests come right after his 7-cell guard")
+  assert.equal(at, orders + 1, "and the hook right after them, so a buff asked for is cast, not talked about")
   assert.ok(at < body.findIndex(line => line.includes("this.random() > 0.35")), "before his roll")
-  // A bot in a party with a player never reaches his handler, so it never answers the crowd (spec 02).
-  assert.ok(source.includes("if (!event.self && !this.#withParty()) this.#onPublicChat(event)"))
+  // A bot in a party with a player stops at the line before the hook, so it never answers the crowd (spec 02).
+  assert.ok(source.includes("if (!event.self) this.#onPublicChat(event)"))
 })
 
 test("the party hook sits after his leader's commands, before his AI", () => {

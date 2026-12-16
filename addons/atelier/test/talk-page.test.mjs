@@ -58,10 +58,10 @@ test("seam: fileMap is still a literal the admin server looks a page up in, and 
 
 test("seam: world.admin is still the admin server's way in, and the hosts wrap it with one marked line each", () => {
   assert.match(read("server", "admin.mjs"), /pathname==="\/api\/world" && world && \["GET","POST"\]\.includes\(request\.method\)\) \{\s*try\{return sendJson\(response,200,await world\.admin\(request\.method,/, "POST /api/world goes to world.admin")
-  for (const [file, made] of /** @type {const} */ ([["host.mjs", /^\s*const world = createWorldService\(\{ root, preferences \}\)\s*$/], ["admin.mjs", /^const world = createWorldService\(\{ root, preferences: createPlayerPreferences\(\{ root \}\) \}\)\s*$/]])) {
-    const hook = hookIn(read("scripts", file), /atelier\/admin\/talk-actions\.mjs/)
+  for (const [file, made] of /** @type {const} */ ([["server/host-session.mjs", /^\s*const world = createWorldService\(\{ root, preferences \}\)\s*$/], ["scripts/admin.mjs", /^const world = createWorldService\(\{ root, preferences: createPlayerPreferences\(\{ root \}\) \}\)\s*$/]])) {
+    const hook = hookIn(read(...file.split("/")), /atelier\/admin\/talk-actions\.mjs/)
     assert.match(hook.before, made, `${file}: right after his world service is made`)
-    assert.match(hook.line, /^\s*await import\("\.\.\/addons\/atelier\/admin\/talk-actions\.mjs"\)\.then\(atelier => atelier\.withTownTalk\(world, \{ root, log: console\.log \}\)\)\.catch\(error => console\.warn\(.*\)\) \/\/ Atelier: /, `${file}: one statement that can't stop the host`)
+    assert.match(hook.line, /^\s*await import\("\.\.\/addons\/atelier\/admin\/talk-actions\.mjs"\)\.then\(atelier => atelier\.withTownTalk\(world, \{ root, log: (?:console\.log|say) \}\)\)\.catch\(error => (?:console\.warn|say)\(.*\)\) \/\/ Atelier: /, `${file}: one statement that can't stop the host`)
   }
   // His service still has the two ways in the wrapper tells apart: `admin` for the host, `handle` for players.
   const world = createWorldService({ root: tempRoot(), preferences: /** @type {any} */ ({}) })
@@ -79,7 +79,7 @@ test("seam: world.admin is still the admin server's way in, and the hosts wrap i
 
 test("three hooks, and one link: his admin page links to the draft only from one marked line, and only when the fork serves it", () => {
   const marked = (/** @type {string} */ text) => linesOf(text).filter(line => /Atelier: the Town talk page/.test(line)).length
-  assert.equal(marked(read("scripts", "host.mjs")) + marked(read("scripts", "admin.mjs")) + marked(read("server", "admin.mjs")), 3)
+  assert.equal(marked(read("server", "host-session.mjs")) + marked(read("scripts", "admin.mjs")) + marked(read("server", "admin.mjs")), 3)
   for (const file of ["index.html", "world.html", "world.js"]) assert.ok(!/talk\.html|Town talk/.test(read("server", "admin-ui", file)), `${file} is as the upstream wrote it`)
   // The host asked for the link (2026-12-12). It asks first whether /talk.html is served, so without the fork his
   // page shows no link to a page that isn't there, and a failed request draws nothing.

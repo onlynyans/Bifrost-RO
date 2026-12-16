@@ -64,7 +64,7 @@ export function populationSettings({ root, env = process.env }) {
 export const imageSource = (source, { population, ruleset }) => (population === "on" ? `${source}-population-${ruleset}` : source)
 
 /**
- * What the launcher labels the game images with (scripts/host.mjs), saying so when the mod is on.
+ * What the launcher labels the game images with (server/host-session.mjs), saying so when the mod is on.
  * @param {string} source the fingerprint of rathena/
  * @param {{ root: string, log?: (line: string) => void, env?: Record<string, string | undefined> }} options
  */

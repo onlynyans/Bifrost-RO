@@ -328,7 +328,7 @@ export function refreshRefusal({ isMain, isWorktreeOfThisRepo, onBranch, problem
 }
 
 /**
- * His launcher's bridge arguments, as the stand-in takes them (scripts/host.mjs: -listen, -token, -max-sessions,
+ * His launcher's bridge arguments, as the stand-in takes them (server/host-session.mjs: -listen, -token, -max-sessions,
  * -web-upstream, and -origin for a tunnel). Fail closed: an unknown flag or an address not on 127.0.0.1 is refused.
  * @param {readonly string[]} args
  */

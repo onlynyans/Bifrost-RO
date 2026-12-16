@@ -163,7 +163,7 @@ test("what ends an exchange is still told the way the performer's listener reads
   assert.match(botClass, /\n    #onWhisper\(event\) \{\n      if \(names\.has\(event\.from\)\) return/, "and his own code tells a roster bot's whisper by that name")
   assert.match(events, /return \{ type: "chat", id: data\.getUint32\(4, true\), text: /, "public chat names its speaker by id")
   assert.match(events, /return \{ type: "chat", self: true, text: /, "and the bot's own line is marked")
-  assert.match(botClass, /case "chat":\n {10}if \(!event\.self && !this\.#withParty\(\)\) this\.#onPublicChat\(event\)/)
+  assert.match(botClass, /case "chat":\n {10}if \(!event\.self\) this\.#onPublicChat\(event\)/)
   assert.match(botClass, /\n    #onPublicChat\(event\) \{\n      const speaker = this\.units\.get\(event\.id\)\n      if \(!speaker \|\| speaker\.kind !== 0 \|\| names\.has\(speaker\.name\)\) return\n      if \(!this\.position \|\| !speaker\.position \|\| distance\(this\.position, speaker\.position\) > 7\) return/,
     "he answers a player speaking within 7 cells, which is the reach that ends an exchange")
   assert.equal(replyReach, 7)

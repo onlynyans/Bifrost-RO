@@ -34,6 +34,7 @@ Each row is the overlay of `mine` as it stood on one release, tried on a later o
 | v0.10.1 (a59dac1) | v0.10.2 | 164 | 164 | 163 | 0 | 163 (163 / 0 / 0) | 1 | 1 | |
 | v0.10.1 (a59dac1) | v0.10.3 | 164 | 155 | 148 | 6 | 147 (147 / 0 / 0) | 17 | 3 | |
 | v0.10.1 (a59dac1) | v0.11.0 | 164 | 152 | 142 | 6 | 140 (140 / 0 / 0) | 24 | 11 | 12 stops in a replay of 160 commits; 9 commits not carried because he ships their work; 4 new commits. See below |
+| v0.11.0 (f09f569) | v0.11.4 | 153 | 124 | 112 | 0 | 111 (111 / 0 / 0) | 42 | 24 | 9 stops in a replay of 185 commits; 5 commits not carried because he ships their work (the buff fix, the iRO item table, the second world's ports and images); 3 new commits. Nineteen of the 42 were one cause: his start-up steps moved from `scripts/host.mjs` to `server/host-session.mjs`, and the hooks moved with them |
 
 The six wrong ones on v0.10.3 and v0.11.0 are layering lines he merged himself; the rule stopped all six.
 

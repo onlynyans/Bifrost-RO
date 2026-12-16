@@ -1,5 +1,5 @@
 {
   "about": "Atelier: the overlay is made for this release of the owner's, the one `mine` sits on (addons/atelier/release-overlay.md). Set it to his new tag in the same commit series as each rebase; addons/atelier/test/overlay.test.mjs fails while it names another.",
-  "release": "v0.11.0",
+  "release": "v0.11.4",
   "upstream": "https://github.com/LemonMantis5571/Bifrost-RO.git"
 }
