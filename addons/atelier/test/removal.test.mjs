@@ -131,8 +131,7 @@ test("without the fork, `npm start` loads (host --help), and his server tests pa
     assert.equal(help.status, 0, help.stderr)
     assert.match(help.stdout, /1 to 1000;/, `${mode}: his bot limit in the help`)
   }
-  // The look patches' own two tests stand among his until the folder move; they test what is hidden here.
-  const his = readdirSync(path.join(root, "server", "test")).filter(name => name.endsWith(".test.mjs") && !/^patch(-layers)?\.test\.mjs$/.test(name)).map(name => path.join("server", "test", name))
+  const his = readdirSync(path.join(root, "server", "test")).filter(name => name.endsWith(".test.mjs")).map(name => path.join("server", "test", name))
   assert.ok(his.length > 30 && !his.some(name => path.basename(name).startsWith("fork-")))
   const run = without("gone", ["--test", "--test-reporter=spec", ...his])
   assert.equal(run.status, 0, `his tests fail without the fork:\n${run.stdout.split("\n").filter(line => /^✖|not ok|Error/.test(line)).slice(0, 40).join("\n")}${run.stderr}`)

@@ -57,10 +57,8 @@ test("the owner's files reach the fork only by a dynamic import on a line marked
   for (const file of files) {
     readFileSync(file, "utf8").split(/\r?\n/).forEach((line, index) => {
       const where = `${path.relative(root, file)}:${index + 1}`
-      // The look patches are the stated exception: his launcher and text build import them with import lines
-      // (addons/look-patches/README.md), as they did when they lived in server/patch.
-      if (/^\s*(?:import|export)\b[^(]*\bfrom\s*["'][^"']*\/addons\/(?:atelier|population-engine)\//.test(line)) assert.fail(`${where} imports the fork with an import line: ${line.trim()}`)
-      if (!/import\([^)]*\/addons\/(?:atelier|population-engine)\//.test(line)) return
+      if (/^\s*(?:import|export)\b[^(]*\bfrom\s*["'][^"']*\/addons\//.test(line)) assert.fail(`${where} imports the fork with an import line: ${line.trim()}`)
+      if (!/import\([^)]*\/addons\//.test(line)) return
       assert.match(line, /\/\/ Atelier: /, `${where} reaches the fork without the marker`)
       hooked++
     })
@@ -69,7 +67,7 @@ test("the owner's files reach the fork only by a dynamic import on a line marked
 })
 
 test("every import of the fork in server/bots.mjs handles its rejection on the same line", () => {
-  const lines = readFileSync(path.join(root, "server", "bots.mjs"), "utf8").split(/\r?\n/).filter(line => /import\([^)]*\/addons\/(?:atelier|population-engine)\//.test(line))
+  const lines = readFileSync(path.join(root, "server", "bots.mjs"), "utf8").split(/\r?\n/).filter(line => /import\([^)]*\/addons\//.test(line))
   assert.ok(lines.length >= 3, `found ${lines.length}`)
   for (const line of lines) {
     const code = line.split(" // Atelier:")[0]

@@ -18,7 +18,7 @@
 > - **A file list for every feature:** each add-on's folder under [addons/](addons/) has a `release.md` naming every file it adds or changes, how to turn it on or off and how to remove it.
 > - **Coming, planned but not built yet:** bots talking in a party out on the road; bots casting the buffs players ask for; bonds between bots, and between bots and players, that grow from what they live through together; journals and a "while you were away" recap; and an optional AI that reads what the rules can't, while every answer stays true.
 >
-> **Mostly an add-on.** The features live in [addons/](addons/), one folder each, which upstream's code loads through small marked hooks; delete `addons/atelier` and `addons/population-engine` and the game falls back to upstream's own behaviour, apart from a few small fixes in upstream's files and the English item text an iRO install needs to start.
+> **Mostly an add-on.** The features live in [addons/](addons/), one folder each, which upstream's code loads through small marked hooks; delete `addons/` and the game falls back to upstream's own behaviour, apart from a few small fixes in upstream's files and the English item text an iRO install needs to start.
 >
 > To run it, clone `https://github.com/onlynyans/Bifrost-RO.git`, check out `mine`, and follow the steps below. Like Bifrost, it is under the [GPL-3.0](LICENSE).
 

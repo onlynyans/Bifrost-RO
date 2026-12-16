@@ -25,16 +25,17 @@ addons/<name>/
 
 ## The rules
 
-- **An add-on is loaded only through a marked hook:** one line in one of the owner's files, marked `// Atelier: <reason>`, that fails open. With `addons/atelier` and `addons/population-engine` deleted, the game starts and plays as his; `addons/atelier/test/removal.test.mjs` runs his tests that way.
+- **An add-on is loaded only through a marked hook:** one line in one of the owner's files, marked `// Atelier: <reason>`, that fails open. With `addons/` deleted, the game starts and plays as his; `addons/atelier/test/removal.test.mjs` runs his tests that way. (His own `npm run test:world` copies only `client`, `server`, `rathena` and `scripts`, so it runs his game without the add-ons, which this rule makes safe.)
 - **An add-on imports the owner's modules and its own, never another add-on's.** `addons/atelier/test/addons.test.mjs` checks it.
 - **Only `web/` reaches a browser.** The owner's web server (`server/web.mjs`, one marked change) serves `addons/<name>/web/` at `/addons/<name>/` and nothing else of the folder.
 - **Saved data keeps its place.** An add-on's data is under `.bifrost/`, never in its folder, and its names did not change when the folders did.
 
-Three stated exceptions, each to be closed, not copied:
+The stated exceptions. `addons/atelier/test/addons.test.mjs` names each one and fails on any other; each is to be closed, not copied:
 
-- **The look patches are imported with import lines** by the owner's launcher and text build (`scripts/host.mjs`, `server/locale/build.mjs`), not through hooks that fail open. Deleting `addons/look-patches` stops the game from starting.
-- **The Population Engine's build files are in `rathena/addons/population-engine/`,** not here: Docker reads them while it builds the game server, and it reads only inside `rathena/`.
-- **The Population Engine's two test-world scripts import `addons/atelier/scripts/test-world.mjs`,** the developers' test world, which is one tool for every add-on.
+- **The Population Engine's build files are in `rathena/addons/population-engine/`,** not here. Docker reads them while it builds the game server, and it reads only inside its build folder, `rathena/`. A second build folder under `addons/` would make the game server fail to build once `addons/` is deleted, which breaks the first rule.
+- **The Population Engine's two test-world scripts import `addons/atelier/scripts/test-world.mjs`** (`population-bench.mjs`, `population-qa.mjs`). The test world is the developers' one tool for every add-on, and it lives with Atelier's tools.
+- **The Population Engine's admin page loads `/talk-data.js`,** a file of the Town talk page, for the one function that reads the admin token (`population.js`). Without `addons/atelier` that page does not load.
+- **The Population Engine's release page lists four files of `addons/atelier`** it changed: the test world and its test (the second slot), the release-page test (which it added) and the Town talk page's test (which checks that the tuner's line follows its own).
 
 ## Release pages
 
