@@ -55,3 +55,10 @@ Guidance for coding agents working on Bifrost. Read [README.md](README.md) first
 
 - Each fork feature has a file in `release/` (`release/README.md` gives the format) listing every file it adds and every file it changes, its settings, and how to turn it off and remove it. **A commit that adds, changes or removes a feature's files updates that feature's release file in the same commit**, and a new feature starts one.
 - Mark a feature's hooks and new files with its marker text (the release file's `Marker:` line). `server/fork/test/fork-release.test.mjs` fails when a file holding the marker is not listed, or a listed file is missing.
+
+## Bifrost fork: who merges into `mine` and who pushes
+
+- **Only the lead session merges into `mine`, and only the lead pushes it.** Every other session, whatever it builds, works on its own branch in its own worktree and never merges, cherry-picks or commits into `mine`, in the main checkout or anywhere else. When the work is ready, say so to the host or the lead; the lead reviews it, runs the merge check and merges it.
+- **Why:** one push of `mine` publishes everything on it, so a commit that went in unreviewed goes public with the next push, whoever made it. And `mine` is rebuilt onto each of the owner's releases: a commit added while that is under way has to be carried over by hand, and is easy to lose.
+- **Never push `mine`, never force-push anything, and never move, reset or delete `mine` or another session's branch.** If your branch was cut from an older `mine`, rebase your own branch onto the new one; do not merge `mine` forward yourself.
+- The host set this rule on 2026-12-15, after several sessions' merges into `mine` cost a round of taking work off and putting it back, two holds on pushing and a harder rebase.
