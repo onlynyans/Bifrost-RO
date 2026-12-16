@@ -1,4 +1,4 @@
-# Bifrost fork: the Population Engine's town layout for Pre-Renewal, made by towns.mjs from town-layout.json; edit
+# Atelier: the Population Engine's town layout for Pre-Renewal, made by towns.mjs from town-layout.json; edit
 # those and run towns.mjs again rather than editing this file. install.sh keeps it aside, and start.sh adds it after the
 # spawn targets it scales: every town count here is fixed (1251 shells in all), and fields and dungeons share what
 # the shell count leaves. TownShells (Bifrost's patch to the mod, bifrost-population.patch) gives each of a profile's

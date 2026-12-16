@@ -18,7 +18,7 @@ import path from "node:path"
 import { runBots } from "../server/bots.mjs"
 import { inMatch } from "../server/bots/battle.mjs"
 import { battlegroundRosterSize, gearTiers } from "../server/bots/builds.mjs"
-import { MAX_BOT_COUNT } from "../server/bots/scale.mjs" // Bifrost fork: the most bots a host may run, 2,000 with the fork (server/fork/roster.mjs maxBots), his 1,000 without.
+import { MAX_BOT_COUNT } from "../server/bots/scale.mjs" // Atelier: the most bots a host may run, 2,000 with the fork (addons/atelier/server/roster.mjs maxBots), his 1,000 without.
 import { openMapCache } from "../server/mapcache.mjs"
 
 const root = path.resolve(import.meta.dirname, "..")

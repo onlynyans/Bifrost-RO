@@ -1,4 +1,4 @@
-# Bifrost fork: the Population Engine's vendor shells for Pre-Renewal (rathena/addons/population-engine/install.sh
+# Atelier: the Population Engine's vendor shells for Pre-Renewal (rathena/addons/population-engine/install.sh
 # copies this file to db/import/, which the mod loads after db/population_vendors.yml). Each VendorKey here replaces
 # the mod's entry of the same key whole (population_config.cpp: PopulationVendorDatabase::parseBodyNode builds a fresh
 # entry), so every key is repeated in full. Made from the mod's file with three changes:

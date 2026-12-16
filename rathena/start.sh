@@ -147,7 +147,7 @@ EOF
 if [ -f conf/import/bifrost_rates.txt ]; then
     cat conf/import/bifrost_rates.txt >> conf/import/battle_conf.txt
 fi
-# Bifrost fork: the Population Engine's settings and table, only in a server built with it (BIFROST_POPULATION=on,
+# Atelier: the Population Engine's settings and table, only in a server built with it (BIFROST_POPULATION=on,
 # rathena/addons/population-engine/install.sh); one built without it has no such file.
 if [ -f conf/population_engine/start.sh ]; then
     source conf/population_engine/start.sh
@@ -200,7 +200,7 @@ for ((number = 2; number <= storages; number++)); do
         -e "CREATE TABLE IF NOT EXISTS \`storage_$number\` LIKE \`storage\`;"
 done
 
-# The host's look patches' costumes (server/patch/server.mjs), mounted at /bifrost-patch; Bifrost's item table
+# The host's look patches' costumes (addons/look-patches/server/server.mjs), mounted at /bifrost-patch; Bifrost's item table
 # loads this file from its Footer. Without a mount it stays the image's empty one.
 if [[ -f /bifrost-patch/items.yml ]]; then
     cp /bifrost-patch/items.yml db/import/bifrost_patch_items.yml

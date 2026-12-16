@@ -1,4 +1,4 @@
-# Bifrost fork: Bifrost's Pre-Renewal override of the Population Engine's gear sets (db/population_gear_sets.yml).
+# Atelier: Bifrost's Pre-Renewal override of the Population Engine's gear sets (db/population_gear_sets.yml).
 #
 # How it loads: install.sh copies this file to db/import/population_gear_sets.yml, which the mod's gear set file
 # imports last. An entry here with the same GearSetName replaces the mod's whole set (population_config.cpp:

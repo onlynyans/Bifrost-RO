@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Bifrost fork: cuts population-engine.patch, the Population Engine mod's changes to rAthena, from the mod's repository.
+# Atelier: cuts population-engine.patch, the Population Engine mod's changes to rAthena, from the mod's repository.
 # Run it when the mod has a new commit worth taking, or when rathena/Dockerfile's RATHENA_REF moves:
 #
 #   bash rathena/addons/population-engine/cut.sh [mod-commit] [work-folder]

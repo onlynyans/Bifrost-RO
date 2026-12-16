@@ -1,7 +1,7 @@
 // @ts-check
 // World-wide Pre-Renewal Rune-Midgarts distribution (80 verified maps: 22 towns, 16 fields, 43 dungeons)
 // and 1,050 unique classic RPG/RO player names so up to 1,000 bots populate every city and dungeon naturally.
-const fork = await import(new URL("../fork/upstream.mjs", import.meta.url).href).then(module => module.hooks, error => { if (error?.code !== "ERR_MODULE_NOT_FOUND" || error.url !== new URL("../fork/upstream.mjs", import.meta.url).href) console.warn(`Bifrost fork: off (${error?.message ?? error})`) }) // Bifrost fork: its town layout and names reshape the lists below (server/fork/upstream.mjs); without it, his own.
+const atelier = await import(new URL("../../addons/atelier/server/upstream.mjs", import.meta.url).href).then(module => module.hooks, error => { if (error?.code !== "ERR_MODULE_NOT_FOUND" || error.url !== new URL("../../addons/atelier/server/upstream.mjs", import.meta.url).href) console.warn(`Atelier: off (${error?.message ?? error})`) }) // Atelier: its town layout and names reshape the lists below (addons/atelier/server/upstream.mjs); without it, his own.
 
 // Original 24 names stay first so existing saved rosters and tests keep exact indices 0..23.
 const originalNames = [
@@ -80,7 +80,7 @@ function buildBotNames(target = 1050) {
 }
 
 export const botNames = buildBotNames(1050)
-if (fork) botNames.splice(0, botNames.length, ...fork.withForkNames(botNames, { written: [...originalNames, ...classicNames], prefixes, extraPrefixes, suffixes, extraSuffixes })) // Bifrost fork: names past 1,050 for up to 2,000 bots (fork/names.mjs).
+if (atelier) botNames.splice(0, botNames.length, ...atelier.withAtelierNames(botNames, { written: [...originalNames, ...classicNames], prefixes, extraPrefixes, suffixes, extraSuffixes })) // Atelier: names past 1,050 for up to 2,000 bots (addons/atelier/server/names.mjs).
 
 /**
  * Names for battleground bots: the same syllables as the world's names, in pairs the world's list never reaches,
@@ -149,7 +149,7 @@ export const townZones = [
   { map: "umbala", x: 97, y: 153, radius: 14, kind: "town" },
   { map: "moscovia", x: 223, y: 184, radius: 14, kind: "town" },
 ]
-if (fork) townZones.splice(0, townZones.length, ...fork.withForkTowns(townZones)) // Bifrost fork: its own town layout in place of the list above (fork/towns.mjs).
+if (atelier) townZones.splice(0, townZones.length, ...atelier.withAtelierTowns(townZones)) // Atelier: its own town layout in place of the list above (addons/atelier/server/towns.mjs).
 
 // Verified walkable Pre-Renewal fields (16) and classic dungeons (43) = 59 hunting zones. `level` is the level of
 // its monsters: four in five of those that live there are this level or lower (npc/pre-re/mobs and db/pre-re/
@@ -218,7 +218,7 @@ export const huntZones = [
   { map: "ra_san01", x: 140, y: 135, radius: 24, kind: "dungeon", level: 62 },
 ]
 
-const nonPronteraTowns = townZones.filter(z => !z.hub && !z.extra) // Bifrost fork: a town's extra spots (fork/towns.mjs) are not its one spot; his zones have none.
+const nonPronteraTowns = townZones.filter(z => !z.hub && !z.extra) // Atelier: a town's extra spots (addons/atelier/server/towns.mjs) are not its one spot; his zones have none.
 const pronteraHubs = townZones.filter(z => z.hub)
 
 /**
@@ -227,7 +227,7 @@ const pronteraHubs = townZones.filter(z => z.hub)
  * while jobs came round every 21, so every town got one job only (all Bards in Payon, all Assassin Crosses in
  * Geffen); layout 2 deals homes by job (`placeHome`).
  */
-export const homeLayout = fork?.forkHomeLayout(3) ?? 3 // Bifrost fork: the fork's layout number joins his (fork/towns.mjs).
+export const homeLayout = atelier?.atelierHomeLayout(3) ?? 3 // Atelier: the fork's layout number joins his (addons/atelier/server/towns.mjs).
 
 const zoneKey = zone => `${zone.map}:${zone.x}:${zone.y}`
 
@@ -278,7 +278,7 @@ export function placeHome(index, role, job, load, level = 99) {
       // sets of jobs that never met (Payon and Geffen one, Amatsu the other).
       const jitter = (Math.imul(index + 1, 2654435761) ^ Math.imul(order + 1, 40503)) >>> 0
       // Six Prontera districts at 0.5 weight each equal 3.0 towns total, keeping Prontera lively without agglomerating.
-      const score = fork?.homeScore(candidate, entry, job, jitter) ?? entry.total / (candidate.hub ? 0.5 : 1) + 2 * (entry.jobs.get(job) ?? 0) + (jitter / 4294967296) * 0.9 // Bifrost fork: the fork's spots fill by weight (fork/towns.mjs).
+      const score = atelier?.homeScore(candidate, entry, job, jitter) ?? entry.total / (candidate.hub ? 0.5 : 1) + 2 * (entry.jobs.get(job) ?? 0) + (jitter / 4294967296) * 0.9 // Atelier: the fork's spots fill by weight (addons/atelier/server/towns.mjs).
       if (score < bestScore) {
         zone = candidate
         bestScore = score

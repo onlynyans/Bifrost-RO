@@ -83,12 +83,12 @@ import { buildWarps } from "./warps.mjs"
 import { readGarmentLayers } from "./garment-layers.mjs"
 import { readLayerPriority } from "./layer-priority.mjs"
 import { buildWorldMap } from "./worldmap.mjs"
-const patches = await import(new URL("../patch/locale.mjs", import.meta.url).href).catch(error => { if (error?.code !== "ERR_MODULE_NOT_FOUND" || error.url !== new URL("../patch/locale.mjs", import.meta.url).href) console.warn(`Bifrost fork: the look patches are off (${error?.message ?? error})`) }) // Bifrost fork: the look patches add to the tables only through this (server/patch/locale.mjs); without their folder, his tables.
+const patches = await import(new URL("../../addons/look-patches/server/locale.mjs", import.meta.url).href).catch(error => { if (error?.code !== "ERR_MODULE_NOT_FOUND" || error.url !== new URL("../../addons/look-patches/server/locale.mjs", import.meta.url).href) console.warn(`Atelier: the look patches are off (${error?.message ?? error})`) }) // Atelier: the look patches add to the tables only through this (addons/look-patches/server/locale.mjs); without their folder, his tables.
 
 export const localeVersion = 17
 
 const localeCodeDirs = [path.dirname(fileURLToPath(import.meta.url)), path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "lua")]
-await import(new URL("../fork/upstream.mjs", import.meta.url).href).then(module => module.hooks?.localeDir && localeCodeDirs.push(module.hooks.localeDir), error => { if (error?.code !== "ERR_MODULE_NOT_FOUND" || error.url !== new URL("../fork/upstream.mjs", import.meta.url).href) console.warn(`Bifrost fork: off (${error?.message ?? error})`) }) // Bifrost fork: its item text (fork/locale/) is fingerprinted too, so a change to it, or removing the fork, builds the English tables again.
+await import(new URL("../../addons/atelier/server/upstream.mjs", import.meta.url).href).then(module => module.hooks?.localeDir && localeCodeDirs.push(module.hooks.localeDir), error => { if (error?.code !== "ERR_MODULE_NOT_FOUND" || error.url !== new URL("../../addons/atelier/server/upstream.mjs", import.meta.url).href) console.warn(`Atelier: off (${error?.message ?? error})`) }) // Atelier: its item text (addons/atelier/server/locale/) is fingerprinted too, so a change to it, or removing the fork, builds the English tables again.
 
 async function describeFile(file) {
   try {
@@ -118,7 +118,7 @@ export async function inputFingerprint({ assets, rathenaDir }) {
     parts.push(await describeFile(path.join(rathenaDir, "db", "import", "item_db.yml")))
   }
   for (const archive of assets.archives ?? []) parts.push(await describeFile(archive.path))
-  parts.push(...(await patches?.patchFingerprint(assets) ?? [])) // Bifrost fork: a new look patch builds the tables again.
+  parts.push(...(await patches?.patchFingerprint(assets) ?? [])) // Atelier: a new look patch builds the tables again.
   if (assets.root) {
     const top = await readdir(assets.root).catch(() => [])
     const find = (directory, name) => directory.find(entry => entry.toLowerCase() === name)
@@ -288,10 +288,10 @@ export async function buildLocale({ assets, rathenaDir, outDir, log = () => {}, 
   // The client's own item names: where they are English (iRO's), they show the ids it gave to items of its own.
   const itemNamesBytes = await tryRead(assets, "data/idnum2itemdisplaynametable.txt")
   const { items, replaced: otherItems } = buildItems({
-    entries: patches?.withPatchItems(itemEntries, assets) ?? itemEntries, // Bifrost fork: the look patches' costume items.
+    entries: patches?.withPatchItems(itemEntries, assets) ?? itemEntries, // Atelier: the look patches' costume items.
     itemInfo,
     names: itemNamesBytes ? readItemNames(itemNamesBytes) : new Map(),
-    resources: (table => patches?.withPatchIcons(table, assets) ?? table)(resourceBytes ? readIdTable(resourceBytes) : new Map()), // Bifrost fork: the look patches' item icons.
+    resources: (table => patches?.withPatchIcons(table, assets) ?? table)(resourceBytes ? readIdTable(resourceBytes) : new Map()), // Atelier: the look patches' item icons.
     cardArt: cardArtBytes ? readIdTable(cardArtBytes) : new Map(),
     catalog,
     log,
@@ -348,14 +348,14 @@ export async function buildLocale({ assets, rathenaDir, outDir, log = () => {}, 
   const mobFacts = new Map(mobDb.map(mob => [mob.Id, { level: Number(mob.Level) || 0, hp: Number(mob.Hp) || 0 }]))
   const { entities } = buildEntities({ jobs, entityNames, mobs: mobById, facts: mobFacts, catalog, log })
   const appearance = buildAppearance({ names: known })
-  appearance.equipment = (equipment => patches?.addPatchLooks(equipment, assets, catalog, known) ?? equipment)(await buildEquipment({ read: name => tryRead(assets, name), catalog, names: known, log })) // Bifrost fork: the look patches' headgear and garment looks.
+  appearance.equipment = (equipment => patches?.addPatchLooks(equipment, assets, catalog, known) ?? equipment)(await buildEquipment({ read: name => tryRead(assets, name), catalog, names: known, log })) // Atelier: the look patches' headgear and garment looks.
   // Whether each garment is drawn over or under the body, frame by frame, from the client's own scripts.
   const garmentLayers = await readGarmentLayers({ read: name => tryRead(assets, name), robes: Object.keys(appearance.equipment.robes), jobs: Object.keys(jobs), sprites: Object.fromEntries(Object.values(jobs).map(job => [job.id, job.bodySprite?.male ?? job.bodySprite?.female])), log })
   if (garmentLayers) appearance.equipment.garmentLayers = garmentLayers
   // How far in front each headgear look is drawn, from the client's own priority table.
   const layerPriority = await readLayerPriority({ read: name => tryRead(assets, name), log })
   if (layerPriority) appearance.equipment.layerPriority = layerPriority
-  const backfilled = await patches?.addPatchLayers(layerPriority, assets, name => tryRead(assets, name)) // Bifrost fork: the look patches' layer order.
+  const backfilled = await patches?.addPatchLayers(layerPriority, assets, name => tryRead(assets, name)) // Atelier: the look patches' layer order.
   if (backfilled) log(`Layer priority: ${backfilled} looks the client's table leaves out take their order from the look patches.`)
 
   // --- maps ------------------------------------------------------------------------------------
@@ -545,7 +545,7 @@ async function main(argv) {
     : await fetchRathenaData({ cacheDir: path.join(repoRoot, ".bifrost", "rathena"), projectDir: repoRoot, log })
   const { openAssets } = await import("../assets.mjs")
   // The same patches the host reads (scripts/host.mjs), so a standalone build matches the host's.
-  const host = await import(new URL("../patch/index.mjs", import.meta.url).href).catch(() => undefined) // Bifrost fork: the look patches; without their folder, his assets as they are.
+  const host = await import(new URL("../../addons/look-patches/server/index.mjs", import.meta.url).href).catch(() => undefined) // Atelier: the look patches; without their folder, his assets as they are.
   const assets = await openAssets(path.resolve(assetsDir), { log }).then(async opened => host ? host.withPatches(opened, (await host.listPatches(repoRoot)).map(patch => patch.folder)) : opened)
   try {
     const manifest = await buildLocale({ assets, rathenaDir, outDir, log })

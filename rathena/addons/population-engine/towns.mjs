@@ -1,4 +1,4 @@
-// Bifrost fork: makes Bifrost's town layout for the Population Engine from town-layout.json (the host's request,
+// Atelier: makes Bifrost's town layout for the Population Engine from town-layout.json (the host's request,
 // 2026-12-14). Run it after changing that file, on an rAthena tree at RATHENA_REF with population-engine.patch applied
 // (the tree cut.sh fetched, once the patch is applied to it):
 //
@@ -94,7 +94,7 @@ if (import.meta.filename === path.resolve(process.argv[1] ?? "")) {
   const spawn = parse(readFileSync(path.join(tree, "db", "population_presets", "prerenewal_4000", "population_spawn.yml"), "utf8")).Body
   const entries = buildLayout(layout, spawn)
   const fixed = townTotal(entries)
-  const header = `# Bifrost fork: the Population Engine's town layout for Pre-Renewal, made by towns.mjs from town-layout.json; edit
+  const header = `# Atelier: the Population Engine's town layout for Pre-Renewal, made by towns.mjs from town-layout.json; edit
 # those and run towns.mjs again rather than editing this file. install.sh keeps it aside, and start.sh adds it after the
 # spawn targets it scales: every town count here is fixed (${fixed} shells in all), and fields and dungeons share what
 # the shell count leaves. TownShells (Bifrost's patch to the mod, bifrost-population.patch) gives each of a profile's

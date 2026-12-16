@@ -1,4 +1,4 @@
-// Bifrost fork: checks the Population Engine's data against Pre-Renewal's own databases, as Bifrost installs it
+// Atelier: checks the Population Engine's data against Pre-Renewal's own databases, as Bifrost installs it
 // (install.sh: the mod's files, its prerenewal_4000 preset for engine, spawn and pvp, then this folder's pre-re/
 // files as db/import overrides). The map server reports only item names it cannot find; this also reports items a
 // job cannot wear, items in the wrong slot, gear above the shells' levels, and skill rules for skills that are not in

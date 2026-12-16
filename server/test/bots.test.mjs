@@ -14,7 +14,7 @@ import { createAidPlan, rallyPoint } from "../bots/recovery.mjs"
 import { companionRecovery, companionRests, partyAllies, regroupAfterDefeat } from "../bots/combat.mjs"
 import { facingAfter } from "../bots/navigation.mjs"
 import { undeadMobs } from "../bots/combat.mjs"
-const fork = await import(new URL("../fork/upstream.mjs", import.meta.url).href).then(() => true, () => false) // Bifrost fork: whether the fork is loaded, for the checks of his that its town layout and names change.
+const atelier = await import(new URL("../../addons/atelier/server/upstream.mjs", import.meta.url).href).then(() => true, () => false) // Atelier: whether the fork is loaded, for the checks of his that its town layout and names change.
 
 test("a roster is the same every time, with valid account names and a role for each bot", () => {
   const first = planRoster(12)
@@ -81,7 +81,7 @@ test("saved bots keep their accounts and characters, and more are added after th
   assert.deepEqual(roster.slice(3).map(bot => bot.name), botNames.slice(3, 5))
   assert.equal(roster[3].ready, false)
   // More bots than names: the names come round again with a number.
-  if (fork) return // Bifrost fork: its Bards and Dancers may take the first such names (server/fork/test/fork-roster.test.mjs).
+  if (atelier) return // Atelier: its Bards and Dancers may take the first such names (addons/atelier/test/roster.test.mjs).
   assert.equal(planRoster(botNames.length + 1).at(-1).name, `${botNames[0]}2`)
 })
 
@@ -463,7 +463,7 @@ test("500-bot world roster produces unique names, spans all 80 maps, and builds 
   const allMaps = new Set([...townZones.map(z => z.map), ...huntZones.map(z => z.map)])
   assert.ok(allMaps.size >= 80)
   assert.equal(byMap.size, allMaps.size, "every Pre-Renewal town, field, and dungeon in the world list is populated at 500 bots")
-  if (fork) return // Bifrost fork: its layout puts a quarter of the town bots in Prontera (server/fork/test/fork-roster.test.mjs).
+  if (atelier) return // Atelier: its layout puts a quarter of the town bots in Prontera (addons/atelier/test/roster.test.mjs).
   assert.ok(byMap.get("prontera") >= 15 && byMap.get("prontera") <= 45, `Prontera hub stays bustling but uncapped: ${byMap.get("prontera")}`)
 
   const accSql = batchAccountStatements(roster.slice(0, 3))

@@ -321,7 +321,7 @@ export async function runBots({
     return enteredNews.get(map)
   }
   const names = new Set(roster.map(bot => bot.name))
-  const noteShells = await import("./fork/population.mjs").then(population => population.shellNoter(names), () => undefined) // Bifrost fork: Population Engine shells (server-side players, rathena/addons/population-engine) join `names` when a bot sees one, so every check that tells bots from humans by name leaves them out (fork/population.mjs); without the fork, nothing.
+  const noteShells = await import("../addons/population-engine/server/population.mjs").then(population => population.shellNoter(names), () => undefined) // Atelier: Population Engine shells (server-side players, rathena/addons/population-engine) join `names` when a bot sees one, so every check that tells bots from humans by name leaves them out (addons/population-engine/server/population.mjs); without the fork, nothing.
   // Tracks which maps currently have a human player so those maps run at 1.0x full speed while empty maps stay calm.
   // Deduplicated background error reporter: logs each unique error at most once per minute instead of hiding it or flooding.
   const reportedErrors = new Map()
@@ -382,7 +382,7 @@ export async function runBots({
     return teamPlans.get(key)
   }
 
-  if (await import("./fork/upstream.mjs").then(fork => fork.hooks.fitIdentities(roster, { root, log, names, database, quote }), () => false)) await save() // Bifrost fork: saved bots whose names and sexes it brought in line are written to the database (fork/names.mjs); without it, nothing.
+  if (await import("../addons/atelier/server/upstream.mjs").then(atelier => atelier.hooks.fitIdentities(roster, { root, log, names, database, quote }), () => false)) await save() // Atelier: saved bots whose names and sexes it brought in line are written to the database (addons/atelier/server/names.mjs); without it, nothing.
   await provisionRoster({ roster, companions, names, combatData, customRoster, battleground, root, cells, log, save, zenyRefill })
 
   const founders = battleground || customRoster ? new Map() : guildFounders(roster, companions, sql => database(sql, root))
@@ -1037,7 +1037,7 @@ export async function runBots({
 
     #event(event) {
       const now = Date.now()
-      noteShells?.(event) // Bifrost fork: before anything reads `names` for this event (fork/population.mjs).
+      noteShells?.(event) // Atelier: before anything reads `names` for this event (addons/population-engine/server/population.mjs).
       if (telemetry && activeHunt) this.#trace(event, now)
       switch (event.type) {
         case "map":
@@ -2196,7 +2196,7 @@ export async function runBots({
         this.#handleCommand(cmd, sender?.name)
         return
       }
-      if (this.understand?.("party", event)) return // Bifrost fork: Being understood (spec 02) answers a party question it understood, after his leader's commands; false leaves it to his reply (the observer of the fork's society layer sets it).
+      if (this.understand?.("party", event)) return // Atelier: Being understood (spec 02) answers a party question it understood, after his leader's commands; false leaves it to his reply (the observer of the fork's society layer sets it).
       if (!llmConfig.enabled) return
       const stripped = event.text.includes(" : ") ? event.text.slice(event.text.indexOf(" : ") + 3).trim() : event.text.trim()
       const speaker = sender?.name || (event.text.includes(" : ") ? event.text.slice(0, event.text.indexOf(" : ")).trim() : "Teammate")
@@ -2225,7 +2225,7 @@ export async function runBots({
         this.session.whisper(event.from, lines.helpReply)
         return
       }
-      if (this.understand?.("whisper", event)) return // Bifrost fork: Being understood (spec 02) answers a whisper it understood, after his party commands and help; false leaves it to his reply (the observer of the fork's society layer sets it).
+      if (this.understand?.("whisper", event)) return // Atelier: Being understood (spec 02) answers a whisper it understood, after his party commands and help; false leaves it to his reply (the observer of the fork's society layer sets it).
       const fallback = () => (this.life && memoryGreeting(this.life, event.from)) || socialReply(event.text, this.plan.name, this.plan.job, this.random)
       if (llmConfig.enabled) {
         llm.ask({ bot: this.#llmContext(), speaker: event.from, text: event.text, channel: "whisper" }).then(reply => {
@@ -2248,7 +2248,7 @@ export async function runBots({
       if (!speaker || speaker.kind !== 0 || names.has(speaker.name)) return
       if (!this.position || !speaker.position || distance(this.position, speaker.position) > 7) return
       if (this.#onBuffRequest(event, speaker) || this.#withParty()) return
-      if (this.understand?.("public", event, speaker)) return // Bifrost fork: Being understood (spec 02) answers a public question it understood, once for every bot that heard it; false leaves it to his reply (the observer of the fork's society layer sets it).
+      if (this.understand?.("public", event, speaker)) return // Atelier: Being understood (spec 02) answers a public question it understood, once for every bot that heard it; false leaves it to his reply (the observer of the fork's society layer sets it).
       const mentionsMe = event.text.toLowerCase().includes(this.plan.name.toLowerCase())
       if (!mentionsMe && this.random() > 0.35) return
       if (llmConfig.enabled) {
@@ -5639,7 +5639,7 @@ export async function runBots({
         return this.#pause(between(1000, 2200, this.random))
       }
 
-      if (this.townTalkHold > now) return this.#pause(Math.min(400, this.townTalkHold - now), { fixed: true }) // Bifrost fork: a bot cast in a Town talk exchange (spec 01) waits here, in its town routine alone, until its hold ends, 12 seconds at most (the performer of the fork's society layer sets the time).
+      if (this.townTalkHold > now) return this.#pause(Math.min(400, this.townTalkHold - now), { fixed: true }) // Atelier: a bot cast in a Town talk exchange (spec 01) waits here, in its town routine alone, until its hold ends, 12 seconds at most (the performer of the fork's society layer sets the time).
       if (role === "buffer") {
         // Town Priest (Bifrost's pacing): keeps to its own corner of town (Prontera's Priests mostly the Sanctuary),
         // now and then steps to a free spot nearby, and heals and buffs players. A cast stops a walk under way
@@ -6137,7 +6137,7 @@ export async function runBots({
   // Concurrent staggered login waves: smoothly brings up to 1,000 bots online across Rune-Midgarts
   // without overwhelming MariaDB or rAthena's login/char handshake.
   const worldWorker = !battleground ? await createWorldWorker({root,bots,log,onTopology:updateTopology}) : undefined
-  if (worldWorker && !customRoster) import("./fork/society/index.mjs").then(society => society.start({ bots, humanMaps, names, root, log, travelGraph, admin: () => ({ llm: llmConfig.enabled, warper: warperConfig }) })).catch(error => { if (error?.code !== "ERR_MODULE_NOT_FOUND" || error.url !== new URL("./fork/society/index.mjs", import.meta.url).href) log(`Town talk did not start: ${error?.message ?? error}`) }) // Bifrost fork: Town talk (spec 01) wraps each bot's say, and Being understood (spec 02) answers questions; it gets his live travel graph and a getter for his AI and Warper settings, which he reassigns every few seconds; off without a world worker or with a custom roster.
+  if (worldWorker && !customRoster) import("../addons/atelier/server/society/index.mjs").then(society => society.start({ bots, humanMaps, names, root, log, travelGraph, admin: () => ({ llm: llmConfig.enabled, warper: warperConfig }) })).catch(error => { if (error?.code !== "ERR_MODULE_NOT_FOUND" || error.url !== new URL("../addons/atelier/server/society/index.mjs", import.meta.url).href) log(`Town talk did not start: ${error?.message ?? error}`) }) // Atelier: Town talk (spec 01) wraps each bot's say, and Being understood (spec 02) answers questions; it gets his live travel graph and a getter for his AI and Warper settings, which he reassigns every few seconds; off without a world worker or with a custom roster.
   const quiet = roster.length > 16
   const { concurrency, staggerMs, reportEvery } = loginWaveTuning(roster.length)
   let nextIndex = 0

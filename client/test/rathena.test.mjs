@@ -15,8 +15,8 @@ import { storageNumber, tidyStorages } from "../storage-tidy.mjs"
 
 const root = path.resolve(import.meta.dirname, "../..")
 const executable = path.join(root, "host", "bin", process.platform === "win32" ? "bifrost-host.exe" : "bifrost-host")
-// Bifrost fork: BIFROST_RATHENA_PORTS="26900,26121,25121" (login, char, map) runs these tests against a test world on other
-// ports (scripts/fork/test-world.mjs); the accounts are made by docker compose in this checkout, whose .env names that
+// Atelier: BIFROST_RATHENA_PORTS="26900,26121,25121" (login, char, map) runs these tests against a test world on other
+// ports (addons/atelier/scripts/test-world.mjs); the accounts are made by docker compose in this checkout, whose .env names that
 // world. Unset, the tests use rAthena's own ports as before.
 const gamePorts = process.env.BIFROST_RATHENA_PORTS?.split(",").map(port => port.trim()).filter(Boolean)
 
@@ -30,7 +30,7 @@ async function startBridge(t) {
   t.after(() => web.close())
   const child = spawn(executable, [
     "-listen", "127.0.0.1:0", "-token", token, "-web-upstream", `127.0.0.1:${web.address().port}`,
-    ...(gamePorts ? ["-allow", gamePorts.map(port => `127.0.0.1:${port}`).join(",")] : []), // Bifrost fork: a test world's own ports, when BIFROST_RATHENA_PORTS names them.
+    ...(gamePorts ? ["-allow", gamePorts.map(port => `127.0.0.1:${port}`).join(",")] : []), // Atelier: a test world's own ports, when BIFROST_RATHENA_PORTS names them.
   ], { cwd: root, stdio: ["ignore", "pipe", "inherit"] })
   t.after(() => child.kill())
   return new Promise((resolve, reject) => {
@@ -44,7 +44,7 @@ async function startBridge(t) {
     child.stdout.on("data", chunk => {
       output += chunk
       const match = output.match(/^listening ([^ ]+) token ([^ \r\n]+)/m)
-      if (match) finish(null, { url: new URL(`http://${match[1]}/${gamePorts ? `?login=${gamePorts[0]}` : ""}`), token: match[2] }) // Bifrost fork: the client signs in to a test world's login port, as its page does (?login=).
+      if (match) finish(null, { url: new URL(`http://${match[1]}/${gamePorts ? `?login=${gamePorts[0]}` : ""}`), token: match[2] }) // Atelier: the client signs in to a test world's login port, as its page does (?login=).
     })
     child.once("error", finish)
     child.once("exit", code => finish(new Error(`Bridge exited with status ${code}.`)))

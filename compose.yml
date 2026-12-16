@@ -31,13 +31,13 @@ services:
       target: game
       args:
         BIFROST_SOURCE: "${BIFROST_SOURCE:-}"
-        # Bifrost fork: the Population Engine mod is built in only when on (rathena/addons/population-engine), and its
+        # Atelier: the Population Engine mod is built in only when on (rathena/addons/population-engine), and its
         # data follows the ruleset; changing either rebuilds the game server (npm start does, server/population.mjs).
         BIFROST_POPULATION: "${BIFROST_POPULATION:-off}"
         BIFROST_RULESET: "${BIFROST_RULESET:-pre-re}"
     volumes:
       - ./.bifrost/world/runtime:/bifrost-world:ro
-      # The host's look patches' costume items (server/patch/server.mjs), copied in by rathena/start.sh.
+      # The host's look patches' costume items (addons/look-patches/server/server.mjs), copied in by rathena/start.sh.
       - ./.bifrost/patch-server:/bifrost-patch:ro
     init: true
     # rAthena raises its own open-file limit to MAXCONN (16384, --with-maxconn in rathena/Dockerfile) but cannot
@@ -52,7 +52,7 @@ services:
     environment:
       BIFROST_STORAGES: "${BIFROST_STORAGES:-9}"
       BIFROST_HELPERS: "${BIFROST_HELPERS:-off}"
-      # Bifrost fork: how many Population Engine shells at most, in a server built with the mod; unset, its
+      # Atelier: how many Population Engine shells at most, in a server built with the mod; unset, its
       # addon's bifrost.conf decides. A restart applies it.
       BIFROST_POPULATION_COUNT: "${BIFROST_POPULATION_COUNT:-}"
     depends_on:

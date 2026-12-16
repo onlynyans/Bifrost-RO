@@ -1,9 +1,9 @@
-# Bifrost fork: the Population Engine's part of the game server's start (rathena/start.sh sources this file from
+# Atelier: the Population Engine's part of the game server's start (rathena/start.sh sources this file from
 # conf/population_engine/, where install.sh put it; a server built without the mod has no such file). Runs from the
 # rAthena root after start.sh has written conf/import/battle_conf.txt. Everything it makes is made afresh from the
 # installed files at every start, so a restart never applies a change twice.
 
-# The host's tuner (the admin page's Population Engine page, server/fork/population.mjs), as key=value lines in
+# The host's tuner (the admin page's Population Engine page, addons/population-engine/server/population.mjs), as key=value lines in
 # conf/import/bifrost_population.conf. A missing file or key keeps Bifrost's default, and a bad value is reported and
 # replaced by the default, so a hand-edited file can never stop the game server. The tuner's count wins over
 # BIFROST_POPULATION_COUNT (compose.yml), which wins over bifrost.conf.

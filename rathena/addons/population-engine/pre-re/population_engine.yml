@@ -1,4 +1,4 @@
-# Bifrost fork: Bifrost's Pre-Renewal override of five Population Engine profiles from the prerenewal_4000 preset
+# Atelier: Bifrost's Pre-Renewal override of five Population Engine profiles from the prerenewal_4000 preset
 # (db/population_presets/prerenewal_4000/population_engine.yml, which install.sh installs as db/population_engine.yml).
 #
 # How it loads: install.sh copies this file to db/import/population_engine.yml, which the preset's file imports last.

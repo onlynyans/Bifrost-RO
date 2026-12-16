@@ -1,4 +1,4 @@
-# Bifrost fork: Bifrost's Pre-Renewal override of one arena profile from the Population Engine's prerenewal_4000
+# Atelier: Bifrost's Pre-Renewal override of one arena profile from the Population Engine's prerenewal_4000
 # preset (db/population_presets/prerenewal_4000/population_pvp.yml, which install.sh installs as
 # db/population_pvp.yml).
 #

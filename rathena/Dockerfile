@@ -20,7 +20,7 @@ COPY patches/battleground-requeue.patch patches/battleground-support-balance.pat
 RUN sed -i 's/\r$//' /tmp/battleground-requeue.patch /tmp/battleground-support-balance.patch /tmp/battleground-party.patch /tmp/battleground-admission.patch \
     && git apply /tmp/battleground-requeue.patch && git apply /tmp/battleground-support-balance.patch && git apply /tmp/battleground-party.patch && git apply /tmp/battleground-admission.patch \
     && python3 /tmp/quest-markers.py /rathena /tmp/quest-markers.json
-# Bifrost fork: the ruleset, and the Population Engine mod (server-side shell players), only when
+# Atelier: the ruleset, and the Population Engine mod (server-side shell players), only when
 # BIFROST_POPULATION=on (rathena/addons/population-engine/README.md). Off, nothing of the mod reaches the source and
 # the server is built as before. Bifrost itself is Pre-Renewal only; BIFROST_RULESET=re is refused until it supports
 # Renewal, and the mod's data layer already follows the ruleset when it does.
@@ -95,7 +95,7 @@ COPY npc/bifrost_leveling.txt /usr/local/share/bifrost/leveling.txt
 COPY db/bifrost_item_db.yml /rathena/db/import/item_db.yml
 COPY db/bifrost_battleground_db.yml /rathena/db/import/battleground_db.yml
 COPY db/bifrost_item_group_db.yml /rathena/db/import/item_group_db.yml
-# The look patches' costumes (server/patch/server.mjs): empty until the host mounts its own (rathena/start.sh).
+# The look patches' costumes (addons/look-patches/server/server.mjs): empty until the host mounts its own (rathena/start.sh).
 RUN printf 'Header:\n  Type: ITEM_DB\n  Version: 3\n' > /rathena/db/import/bifrost_patch_items.yml
 RUN addgroup -S rathena && adduser -S -G rathena rathena \
     && sed -i 's/\r$//' /usr/local/bin/start-rathena /usr/local/share/bifrost/storage.txt /usr/local/share/bifrost/helper.txt \

@@ -1,0 +1,2307 @@
+# Atelier (spec 01, phase 1e): lines for each class family the bots have (swordman, mage,
+# archer, acolyte, merchant, thief), six each, true in any town. They talk about the class's own skills, tools and
+# job changes, from docs/living-world/world/classes.md, combat.md and player-culture.md. A line naming one job asks
+# for that job; the rest suit the whole family. A bot talks about having a skill only if its build has it
+# (`jobs` in server/bots/builds.mjs): no falcons, traps, Warp Portal, Weapon Repair, Vending, Overcharge, Plagiarism,
+# Strip or Peco Pecos, which no bot learns. It may still talk about those as things other people do. Offers name
+# class services the bot has (a Blessing, Devotion), never an item it isn't known to carry. See town.yaml for how
+# the voices on variants work.
+#
+# The owner's four transcendent jobs (`advancedJob` in server/bots/builds.mjs) keep their parent's skills, so a
+# Whitesmith says the Blacksmith's lines, a Stalker the Rogue's, a Clown the Bard's and a Gypsy the Dancer's; each was that class before
+# rebirth and took its job test. The family-wide cards (swordman.front, mage.geffen-tower, merchant.mammonite,
+# thief.test) and one card each for Hunters, Bards and Dancers, Priests and Monks carry a variant for every one of
+# the ten newer voices, so a cold, mean or gloomy bot of any class has a line of its own about its class.
+schema: 1
+cards:
+  # ---- Swordman: Knight, Lord Knight, Crusader, Paladin ----
+
+  - id: family.swordman.bowling-bash
+    tier: ambient
+    moment: idle
+    reviewed: true
+    cast:
+      a:
+        speaker.job: { any: [Knight, Lord Knight] }
+        speaker.voice: { none: [cold-certain, indifferent, gloomy, mean, cutting] }
+    # Bowling Bash pushes its target back a cell and hits what stands around it (rA pre-re skill_db KN_BOWLINGBASH,
+    # Knockback 1, SplashArea 1). The card already keeps the cold and unkind voices out of its own cast.
+    asked:
+      - id: into-the-party
+        reviewed: true
+        by: { speaker.family: { none: [swordman] } }
+        say:
+          - neutral: true
+            say: "Do you ever knock a monster straight into your own party with Bowling Bash?"
+          - voices: [shy]
+            say: "Um, does Bowling Bash ever send a monster flying at the people behind you?"
+        reply:
+          - "Not if I'm paying attention. It only shoves a monster a step, so I just make sure the healer isn't the step behind it."
+          - neutral: true
+            say: "Not if I aim it. It only pushes a monster back a step."
+          - voices: [courteous]
+            say: "I try very hard not to, of course. I call for room before I swing, and I am grateful to every party that gives it to me."
+          - voices: [blunt]
+            say: "Only when somebody stands right behind the thing I'm hitting. I tell them not to, and then they do it anyway."
+          - voices: [proud]
+            say: "Never by accident. It moves a monster one step, and I decide which way that step goes."
+          - voices: [hearty]
+            say: "It only pushes them one step, friend! You'd have to be standing right on its tail to get hit, and then that's on you!"
+          - voices: [vain]
+            say: "Never! My aim is perfect, and if anyone bothered to watch me instead of the loot, they would know that."
+          - voices: [direct]
+            say: "No. I aim away from the party."
+          - voices: [arrogant]
+            say: "Not I. A monster moves one step, and I always know where that step will land."
+          - voices: [polite-contempt]
+            say: "Not on purpose. Though some parties stand where I am sorely tempted to aim badly."
+          - voices: [teasing]
+            say: "Only at people who annoy me. Be nice, and you'll never have to duck."
+      - id: just-swinging
+        reviewed: true
+        by:
+          speaker.family: { none: [swordman] }
+          speaker.voice: { any: [plain, teasing, vain, mean, sarcastic, cutting, arrogant] }
+        say:
+          - "Bowling Bash has always looked to me like a Knight swinging very hard and hoping."
+          - voices: [mean]
+            say: "Bowling Bash is just a Knight swinging wildly and calling it a skill."
+          - voices: [sarcastic]
+            say: "Bowling Bash, the art of hitting things very hard in a general direction. So skilful."
+          - voices: [arrogant]
+            say: "Bowling Bash has always struck me as a lot of strength and very little thought, Knight."
+        reply:
+          - "It's aimed. Watch where the first monster lands next time, and then tell me I didn't pick the spot."
+          - neutral: true
+            say: "It is aimed. I knock one monster into the others on purpose."
+          - voices: [blunt]
+            say: "If it was luck, I'd miss half the time. I don't. Watch closer."
+          - voices: [proud]
+            say: "Every one is aimed, whether you could see it or not. I would invite you closer, but you would only be in the way."
+          - voices: [hearty]
+            say: "It does look wild! But every monster lands right on the next one, and that part isn't luck!"
+          - voices: [vain]
+            say: "I'll have you know I place every single monster. It's art, and nobody ever notices!"
+          - voices: [teasing]
+            say: "Sure, just swinging. And yet the monster always lands right on top of its friends. Lucky me."
+          - voices: [arrogant]
+            say: "It looks thoughtless to you because you cannot follow it. The monster lands where I chose, every time."
+          - voices: [polite-contempt]
+            say: "How generous of you to have noticed it at all. Next time, watch where the monster lands rather than the sword."
+          - voices: [direct]
+            say: "I aim it. One monster goes into the rest on purpose."
+          - voices: [courteous]
+            say: "It does look that way, I admit. I aim each one so that it lands on the others, and not on the party."
+    beats:
+      - who: a
+        say:
+          - "Bowling Bash is my favourite skill. Knocking one monster into the others and watching them all go over never gets old."
+          - voices: [courteous]
+            say: "If you're in a party with me and you hear me call for room, please give me some. Bowling Bash sends monsters flying, and I'd rather they didn't land on the Priest."
+          - voices: [blunt]
+            say: "Don't stand behind the monster I'm about to Bowling Bash, because it'll land right on top of you and the others will follow it."
+          - voices: [proud]
+            say: "My Bowling Bash sends a monster exactly where I mean it to go. I only ask that the party leave me the room to do it."
+          - voices: [hearty]
+            say: "Bowling Bash is the best thing a Knight gets! One swing and the whole lot of them go over like they tripped on each other."
+          - voices: [vain]
+            say: "Nobody ever watches when I use Bowling Bash, and it's a crime! A whole row of monsters goes over at once, but the party's busy looking at the loot."
+          - voices: [direct]
+            say: "Bowling Bash is best in a crowd, so I let monsters bunch up."
+          - voices: [arrogant]
+            say: "Bowling Bash rewards aim, so I place every monster where it hurts the others most."
+          - voices: [polite-contempt]
+            say: "Bowling Bash sends monsters flying, but I always choose a direction that spares the Priest, which seems only polite."
+
+  - id: family.swordman.knight-test
+    tier: ambient
+    moment: idle
+    reviewed: true
+    cast:
+      a: { speaker.job: { any: [Knight, Lord Knight] } }
+    # The Knight test's seven examiners (classes.md, Knight; rA jobs/2-1/knight.txt): the Captain, Sir Andrew's item
+    # hunt, Sir Siracuse's quiz, Sir Windsor's timed fight, Lady Amy's manners, Sir Edmond's room where nothing may be
+    # killed, and Sir Gray, who asks why you want it. The first lead-in is the host's own example: someone in Chivalry
+    # Square, North Castle Avenue or the castle courtyard wonders aloud, and a Knight picks it up.
+    asked:
+      - id: wonder
+        reviewed: true
+        by: { speaker.family: { none: [swordman] } }
+        needs:
+          place.town: { any: [prontera] }
+          place.district: { any: [Chivalry Square, North Castle Avenue, Castle Courtyard] }
+        say:
+          - "Hm. I wonder how hard it is to become a Knight."
+          - voices: [eager]
+            say: "I wonder what it takes to be a Knight. It must be so hard!"
+          - voices: [gloomy]
+            say: "I wonder how hard it is to become a Knight. Harder than I'd manage, probably."
+        reply:
+          - "Harder on your patience than on your sword arm. There are seven examiners in the Chivalry, and only one of them wants to see you fight."
+          - neutral: true
+            say: "Harder than it looks. Most of it is not fighting."
+          - voices: [hearty]
+            say: "Not as hard as it looks from out here! The worst part is a room where you're not allowed to hit anything!"
+          - voices: [blunt]
+            say: "It's not hard, it's long. One of the examiners grades your manners. Manners!"
+          - voices: [proud]
+            say: "Hard enough. Every examiner in the Chivalry has to pass you, and I would not have it any easier."
+          - voices: [verdict]
+            say: "...There are seven examiners, and only one of them asks you to fight. The one that asks you not to is harder."
+          - voices: [cold-certain]
+            say: "The sword is the easy part. You stand in a room full of monsters and kill none of them."
+          - voices: [arrogant]
+            say: "Not very, for me. I would not expect you to find out."
+          - voices: [mean]
+            say: "Too hard for anyone who stands around wondering about it. There's a quiz, so that's you out."
+          - voices: [cutting]
+            say: "Seven examiners, and one of them only grades manners. Start practising now."
+          - voices: [gloomy]
+            say: "Hard enough. The last examiner asks why you want it, and that one still bothers me."
+          - voices: [polite-contempt]
+            say: "Less hard than it sounds, I'm afraid, judging by some of the Knights it lets through."
+          - voices: [sarcastic]
+            say: "Oh, it's nothing. You just stand among monsters and don't hit any of them."
+          - voices: [grand]
+            say: "Hard, and worth every hour! Every examiner in the Chivalry stood between me and that title, and I would face them all again tomorrow!"
+      - id: whats-in-it
+        reviewed: true
+        by: { speaker.family: { none: [swordman] } }
+        say:
+          - neutral: true
+            say: "What do they actually make you do in the Knight test? I've never heard a Knight say."
+          - voices: [sarcastic]
+            say: "Going by how Knights tell it, the Knight test is one long battle. What is it really?"
+          - voices: [shy]
+            say: "Um, excuse me. What do they ask you to do, to become a Knight? I've always wanted to know."
+        reply:
+          - ["Seven examiners, one after another. There's an item hunt, a quiz, a timed fight and a manners exam.", "Then Sir Edmond stands you among monsters and you're not allowed to hurt one. That was the worst of it for me."]
+          - neutral: true
+            say: "There are seven examiners. They set an item hunt, a quiz, a timed fight, a manners exam and a test of patience."
+          - voices: [blunt]
+            say: "There's hardly any fighting. You get a quiz, a manners exam and a room of monsters you can't hit."
+          - voices: [proud]
+            say: "Knowledge, manners, arm and patience, each tested by its own examiner. Every Knight you meet passed all of them, and I am no exception."
+          - voices: [teasing]
+            say: "A quiz, a manners exam and a room where you can't hit anything. So next time a Knight is rude to you, tell them Lady Amy would be ashamed."
+          - voices: [mean]
+            say: "A quiz, a manners exam and some standing around. Disappointed? You look disappointed."
+          - voices: [arrogant]
+            say: "An item hunt, a quiz, a timed fight, a manners exam and a room where one must kill nothing. Every Knight passed all of it, as you see."
+          - voices: [gloomy]
+            say: ["Seven examiners, and any one of them can send you away.", "The last one asks why you want it, and I still don't know what I said."]
+          - voices: [cold-certain]
+            say: "The fight is the shortest part. The room where you may kill nothing is the one that sends candidates back."
+          - voices: [direct]
+            say: "Seven examiners. Only one is a fight, and the hardest is standing among monsters without killing any."
+          - voices: [hearty]
+            say: "A bit of everything! Fetching, a quiz, a fight on a timer, manners, and one room where you stand among monsters and can't swing. That one nearly broke me!"
+          - voices: [polite-contempt]
+            say: "There is a quiz, a manners exam and a test of patience, among other things. You sound surprised, dear. Did you suppose we were simply handed the sword?"
+          - voices: [cutting]
+            say: ["There is an item hunt, a quiz, a timed fight and a manners exam.", "Then a room where you may kill nothing, which takes patience and not a big mouth."]
+    beats:
+      - who: a
+        say:
+          - "Sir Edmond's part of the Knight test was the worst of it for me. Standing among monsters without hitting a single one was so much harder than any fight."
+          - voices: [hearty]
+            say: "Sir Edmond's part of the Knight test was the hardest training I've ever done! Monsters right there and I couldn't swing once, and my arms itched the whole time."
+          - voices: [verdict]
+            say: "If you're going for Knight, the fighting won't be the problem. Sir Edmond's part will be, because standing still is harder than it sounds."
+          - voices: [blunt]
+            say: "Sir Edmond's part of the Knight test is the worst idea anyone ever had. He has you stand among monsters and not kill any of them, and I hated every minute of it."
+          - voices: [proud]
+            say: "Standing among monsters without killing one is no way to treat a swordsman. Sir Edmond asked it of me anyway, and I did it."
+          - voices: [grand]
+            say: "For Sir Edmond I stood among monsters without killing a single one, and I consider it my hardest fight! Every Swordsman I meet hears about it, so that they will be ready."
+          - voices: [cold-certain]
+            say: "Sir Edmond's test is standing among monsters without killing one, and nothing harder follows."
+          - voices: [gloomy]
+            say: "Sir Edmond's room meant killing nothing, and I expected one to die by accident."
+          - voices: [arrogant]
+            say: ["Sir Edmond's test asks only that you stand among monsters for a while.", "I found it restful, though I gather most candidates do not."]
+          - voices: [cutting]
+            say: "Sir Edmond only asks a candidate not to kill anything, but that is the part candidates fail."
+          - voices: [polite-contempt]
+            say: ["Sir Edmond asks future Knights to stand among monsters without killing one.", "A charming idea, I thought, until I met a few of the Knights it produced."]
+          - voices: [mean]
+            say: "Swordsmen moan about Sir Edmond's test, when all it asks is sparing a few Porings."
+
+  - id: family.swordman.devotion
+    tier: ambient
+    moment: idle
+    reviewed: true
+    cast:
+      a: { speaker.job: { any: [Crusader, Paladin] } }
+    # Devotion: the Crusader takes the hits meant for whoever it is on. Every Crusader and Paladin bot has it at level
+    # 5, which reaches eleven cells, and it breaks when the one under it is hit beyond that (rA pre-re skill_db
+    # CR_DEVOTION Range; builds.mjs:491; battle.cpp:7442-7470).
+    asked:
+      - id: just-standing
+        reviewed: true
+        by:
+          speaker.family: { none: [swordman] }
+          speaker.voice: { any: [plain, blunt, vain, teasing, easy, mean, sarcastic, cutting, arrogant] }
+        say:
+          - "Isn't Devotion just standing still while somebody else does the fighting?"
+          - voices: [sarcastic]
+            say: "Devotion must be such tiring work, standing about while the rest of the party fights."
+          - voices: [mean]
+            say: "Devotion's just a Crusader standing around taking credit for other people's fights."
+          - voices: [easy]
+            say: "Devotion sounds like my kind of job, honestly. You just stand there, don't you?"
+        reply:
+          - "I'm standing still taking every hit meant for them, on top of my own. If that looks like nothing, come and stand beside me for one fight."
+          - neutral: true
+            say: "I take every hit meant for them, as well as my own."
+          - voices: [devoted]
+            say: "I stand still so that every hit meant for them comes to me. I do not mind that nobody notices."
+          - voices: [blunt]
+            say: "Fine. Next time something's hitting you, I'll go back to just standing here."
+          - voices: [gentle]
+            say: "I suppose it looks that way. I'm glad it does, honestly. It means nobody behind me is getting hurt."
+          - voices: [caretaker]
+            say: "If it looks like I'm doing nothing, it means you're not getting hit. Stay close and keep it that way."
+          - voices: [grand]
+            say: "Standing, yes, and proudly! Every blow meant for my companions finds me instead, and I would not stand any other way!"
+          - voices: [mercenary]
+            say: "And yet people pay me for it. Work that one out for yourself."
+          - voices: [direct]
+            say: "It's not nothing. Their hits come to me."
+          - voices: [gloomy]
+            say: "Mostly I stand there waiting for them to wander out of reach, so you're half right."
+          - voices: [cold-certain]
+            say: "Call it what you like. The one under it walks away from fights that would have killed them."
+          - voices: [arrogant]
+            say: "It looks easy from over there because I do it properly. Do keep calling it standing still, I take it as praise."
+          - voices: [cutting]
+            say: "You've noticed the standing. You haven't noticed nobody behind me getting hit."
+          - voices: [polite-contempt]
+            say: "Merely standing, yes. And the party merely stays alive. Do tell me if you find a livelier arrangement."
+          - voices: [proud]
+            say: "Call it standing still if you like. I chose the work knowing nobody would thank me for it."
+          - voices: [teasing]
+            say: "Shh, you've found out my secret. Don't tell the party."
+      - id: how-far
+        reviewed: true
+        by: { speaker.family: { none: [swordman] } }
+        say:
+          - neutral: true
+            say: "How far can someone wander off before your Devotion stops reaching them?"
+        reply:
+          - "Eleven steps, give or take. If something hits them further out than that, the link snaps and the hits are theirs again."
+          - neutral: true
+            say: "Eleven steps. If they are hit beyond that, the link breaks."
+          - voices: [precise]
+            say: "Eleven steps at the level I have it. Anyone hit further out than that loses it."
+          - voices: [caretaker]
+            say: "Not as far as you'd think, so stay close once a fight starts."
+          - voices: [blunt]
+            say: "Further than people manage. They still wander past it, get hit and glare at me."
+          - voices: [devoted]
+            say: "If you were under it, I would simply walk where you walked."
+          - voices: [direct]
+            say: "About eleven steps. Stay inside that."
+          - voices: [cold-certain]
+            say: "I keep whoever is under it well within reach, so it does not come up."
+          - voices: [gloomy]
+            say: "Never as far as people wander."
+          - voices: [arrogant]
+            say: "Far enough, if you stay where I put you. Wander off and you are on your own."
+          - voices: [polite-contempt]
+            say: "Eleven steps, dear. Do stay inside them, I would hate to watch you find out."
+    beats:
+      - who: a
+        say:
+          - "People think Devotion is just me taking hits for them. It is, but it also means I have to watch every one of them coming, and that's tiring."
+          - voices: [devoted]
+            say: "If we go out together, I will put Devotion on you. Whatever hits you will hit me instead, so stay close and don't worry about it."
+          - voices: [mercenary]
+            say: "You can have Devotion from me for a thousand zeny an hour, paid first."
+          - voices: [gentle]
+            say: "Would you like Devotion before you go? I'm sorry, I know it feels strange to have someone take your hits, but I really don't mind."
+          - voices: [caretaker]
+            say: "If you're coming out with me, stay within reach while Devotion is on you. If something hits you while you're out of range, it breaks, and the hits are yours again."
+          - voices: [blunt]
+            say: "Devotion means I take the hits, so whoever's under it has to stay near me. Nobody can take a hit for someone they can't reach."
+          - voices: [grand]
+            say: "A Crusader's Devotion is a serious promise, and I take it seriously! Whoever walks beside me takes no hit I can take for them, as long as they stay close."
+          - voices: [direct]
+            say: "Devotion only holds while the person under it stays near me."
+          - voices: [gloomy]
+            say: "With Devotion every hit lands on me, but someone still wanders out of reach."
+          - voices: [cold-certain]
+            say: ["Devotion breaks if the one under it is hit out of my reach.", "So I keep them within a few steps, and every hit meant for them is mine."]
+          - voices: [arrogant]
+            say: "Devotion breaks if its wearer wanders off and gets hit, so I choose who gets it."
+          - voices: [cutting]
+            say: "People thank a Crusader for Devotion, then walk out of its reach to pick up loot."
+          - voices: [polite-contempt]
+            say: ["Devotion is a pleasure to give, and I give it gladly to anyone in my party.", "It would be nicer still if they stayed near enough for it to hold."]
+
+  - id: family.swordman.front
+    tier: ambient
+    moment: idle
+    reviewed: true
+    cast:
+      a: { speaker.family: { any: [swordman] } }
+    asked:
+      - id: who-goes-first
+        reviewed: true
+        by: { speaker.family: { none: [swordman] } }
+        say:
+          - neutral: true
+            say: "When a party walks into a room, who's supposed to go in first?"
+          - voices: [eager]
+            say: "Who goes in first, in a party? Is it always the one in the heavy armor? Is that you?"
+        reply:
+          - "Me. I'd rather take the first hit myself than find out the hard way who else can't."
+          - neutral: true
+            say: "The tank does. In any party I am in, that is me."
+          - voices: [blunt]
+            say: "Me, and if you want to try it, fine, but don't expect me to drag you back out."
+          - voices: [caretaker]
+            say: "You stay behind me, {b}. Whatever's in that room has to get through me before it gets a look at you."
+          - voices: [devoted]
+            say: "Whatever is waiting in there will have to finish with me before it reaches you."
+          - voices: [cold-certain]
+            say: "I go first. We settle that before we leave town, not at every door."
+          - voices: [gloomy]
+            say: "Me. I go in first and usually go down first, so stand well back."
+          - voices: [mean]
+            say: "Me, so stay put. Whoever asks that is usually the one who runs in early."
+          - voices: [arrogant]
+            say: "I do. If you had to ask, you will be at the back, where I can keep an eye on you."
+          - voices: [mercenary]
+            say: "Whoever's paid for it, and that's me. I take first pick of the loot, and nobody takes the hits for less."
+          - voices: [hearty]
+            say: "Ha ha, me, every time! Biggest armor goes first, that's the whole rule. You just keep up!"
+          - voices: [direct]
+            say: "I do. The one in the heaviest armor always should."
+          - voices: [sarcastic]
+            say: "Whoever has the least armor, obviously. Which is why it's always me."
+          - voices: [indifferent]
+            say: "Me. You can follow or not, I'm going in either way."
+          - voices: [polite-contempt]
+            say: "I do, dear. You may follow at whatever distance lets you feel useful."
+          - voices: [proud]
+            say: "The one who can take it, which is me. I have never asked anyone to take a hit I could take myself."
+          - voices: [grand]
+            say: "Me, and proudly! I take the first blow in any room, so that it never has to be yours!"
+      - id: until-a-boss
+        reviewed: true
+        by:
+          speaker.family: { none: [swordman] }
+          speaker.voice: { any: [plain, blunt, vain, teasing, mean, cutting] }
+        say:
+          - "You tanks love the front when it's Porings. I notice it gets less popular when a boss walks in."
+          - voices: [mean]
+            say: "Sure, you go first. And at the first boss you'll be the first one backing out, tank."
+          - voices: [cutting]
+            say: "You want the front now. Let's see if you still want it when a boss walks in."
+        reply:
+          - "Then come to the next boss with me and watch how many steps back I take. I'll save you the walk: none."
+          - neutral: true
+            say: "I do not leave the front for a boss."
+          - voices: [blunt]
+            say: "Bosses are why I'm at the front. The easy fights I'd happily leave to you."
+          - voices: [proud]
+            say: "I have not given up the front yet, to a boss or to anyone, and I do not intend to start for your benefit."
+          - voices: [mean]
+            say: "And where will you be when the boss walks in? Behind me, like everyone who says that."
+          - voices: [cutting]
+            say: "You've thought about this a lot for someone who isn't offering to take my place."
+          - voices: [arrogant]
+            say: "A boss is the one time the front matters, which is why I keep it. Your opinion of tanks is noted."
+          - voices: [sarcastic]
+            say: "Yes, I hide behind the healer for every boss. It's my famous tactic."
+          - voices: [gloomy]
+            say: "I'll be in front at the boss too. I'll probably die there, but I'll be in front."
+          - voices: [cold-certain]
+            say: "I stand in front at a boss as I do anywhere else."
+          - voices: [hearty]
+            say: "A boss is the best part! I'm the one right under its nose, every time!"
+          - voices: [polite-contempt]
+            say: "How kind of you to worry about my courage. Do tell me if you would like to stand in front instead."
+          - voices: [devoted]
+            say: "When something big walks in, I will still be in front, and I will stay there until it is down."
+          - voices: [teasing]
+            say: "Is that a bet? Next boss, whoever steps back first buys dinner."
+    beats:
+      - who: a
+        say:
+          - "Put me at the front of the party and I'm happy. It's simple, and I know what my job is even when nobody else knows theirs."
+          - voices: [cold-certain]
+            say: "I walk in front. Anyone who wants to go first can find another party."
+          - voices: [caretaker]
+            say: "In any party I'm in, I go in first and everyone else stays behind me. Better I take the first hit than watch you take it, so don't argue."
+          - voices: [gloomy]
+            say: "I'll go in first and probably die first. Keep well back from me."
+          - voices: [devoted]
+            say: "I will go in first when we hunt together. Whatever wants you will have to get past me."
+          - voices: [polite-contempt]
+            say: "Do let me take the front, my dear. I have seen how most parties arrange it otherwise."
+          - voices: [indifferent]
+            say: "I'll be at the front either way. Follow me if you want."
+          - voices: [sarcastic]
+            say: ["Front of the party for me again, what a fresh and exciting idea.", "I don't mind, really. Taking the hits is what I'm here for."]
+          - voices: [cutting]
+            say: ["Parties think I go in front for their sake.", "Mostly I just can't stand waiting behind a slower tank."]
+          - voices: [arrogant]
+            say: "Stand behind me in any party I am in. I do not explain that twice."
+          - voices: [mean]
+            say: "Most tanks I party with fold in ten seconds, so I go in front myself."
+          - voices: [direct]
+            say: "I go in first, and the Priest stays at the back."
+          - voices: [mercenary]
+            say: "I'll take the front for a share of the loot, and I pick first."
+
+  - id: family.swordman.two-hand
+    tier: ambient
+    moment: idle
+    reviewed: true
+    cast:
+      a: { speaker.job: { any: [Knight, Lord Knight] } }
+    # Two-Hand Quicken at level 10 lasts five minutes (rA pre-re skill_db KN_TWOHANDQUICKEN, Time 300000) and needs a
+    # two-handed sword. The shield jab is kept from Hunters, Snipers and Assassins, who carry two-handed weapons too.
+    asked:
+      - id: whole-fight
+        reviewed: true
+        by: { speaker.family: { none: [swordman] } }
+        say:
+          - neutral: true
+            say: "Does Two-Hand Quicken last a whole fight, or do you keep having to cast it again?"
+        reply:
+          - "It lasts five minutes, which is longer than most fights. I still lose track of it, and it always runs out when the monster's nearly dead."
+          - neutral: true
+            say: "Five minutes. That is longer than most fights."
+          - voices: [proud]
+            say: "Long enough. I recast it before it ends, so the question of a whole fight does not arise."
+          - voices: [blunt]
+            say: "It lasts. The trouble is remembering to put it back on, which half of us don't."
+          - voices: [hearty]
+            say: "Longer than most fights! Mind you, I forget about it and then wonder why I've slowed down."
+          - voices: [direct]
+            say: "Five minutes. I recast it before a big pull."
+          - voices: [gloomy]
+            say: "It always runs out right when I need it, however long it's meant to last."
+          - voices: [cold-certain]
+            say: "I recast it before it ends, so it is always up when I swing."
+          - voices: [arrogant]
+            say: "'Keep having to' is the wrong way to put it. I recast it every five minutes, when I choose."
+          - voices: [mean]
+            say: "Longer than you'd last in most fights, anyway."
+          - voices: [courteous]
+            say: "It does, for five minutes. To be fair, a healer's Increase Agility on top does as much for my speed as it does."
+          - voices: [verdict]
+            say: "...Five minutes. Few of my fights last that long."
+      - id: no-shield
+        reviewed: true
+        by:
+          speaker.family: { none: [swordman] }
+          speaker.job: { none: [Hunter, Sniper, Assassin, Assassin Cross] }
+          speaker.voice: { any: [plain, blunt, proud, caretaker, mean, cutting, arrogant] }
+        say:
+          - "I'd never give up a shield just so I could swing a bit faster."
+          - voices: [arrogant]
+            say: "Trading a shield for a little attack speed is a poor bargain, Knight. I would never make it."
+          - voices: [mean]
+            say: "No shield, just a big sword and Two-Hand Quicken? I'd never fight like that. Enjoy getting hit."
+        reply:
+          - "It suits me. I've never once wished for a shield in my other hand."
+          - neutral: true
+            say: "A monster that dies faster hits me less, so the sword is worth more to me than a shield."
+          - voices: [blunt]
+            say: "Good, then don't. Nobody handed you my sword."
+          - voices: [proud]
+            say: "You are free not to. I chose the two-handed sword knowing what I gave up, and I have not been sorry yet."
+          - voices: [hearty]
+            say: "Ha! A shield's lovely, I'll give you that. I just like swinging with both hands too much to give it up!"
+          - voices: [arrogant]
+            say: "Your bargain, not mine. I am sure the shield is very comfortable."
+          - voices: [mean]
+            say: "I get hit less than you'd think, since the monster's dead sooner. Enjoy your shield."
+          - voices: [direct]
+            say: "That's fine. It works for me."
+          - voices: [gloomy]
+            say: "You're probably right. I'll find out the hard way one day."
+          - voices: [verdict]
+            say: "...Then keep the shield. A Knight with Two-Hand Quicken is not asking you to."
+          - voices: [cold-certain]
+            say: "A monster that dies sooner does less to me. I made that choice and I keep it."
+    beats:
+      - who: a
+        say:
+          - "Two-Hand Quicken makes me swing a lot faster, but somehow it runs out right when the monster's nearly dead. Does that happen to anyone else?"
+          - voices: [proud]
+            say: "I fight with a two-handed sword and Two-Hand Quicken. I have heard every argument for a shield, yet I remain unconvinced."
+          - voices: [courteous]
+            say: "Two-Hand Quicken is mine, of course, but I'd be far slower without a Priest's Increase Agility on top. Half the speed is really theirs."
+          - voices: [blunt]
+            say: "Two-Hand Quicken is the whole reason I put up with a sword this heavy, and I'd be slow as a cart without it."
+          - voices: [hearty]
+            say: "Two-Hand Quicken's the best thing a Knight learns! My big sword swings so fast with it that I forget how heavy it is!"
+          - voices: [verdict]
+            say: "...Two-Hand Quicken suits a Knight who does not need a shield. That took me a long time to learn."
+          - voices: [direct]
+            say: "Two-Hand Quicken goes on before every pull, because the first swings matter most."
+          - voices: [gloomy]
+            say: "Two-Hand Quicken makes me faster, but I'll still be the slowest in any party."
+          - voices: [cold-certain]
+            say: ["Two-Hand Quicken lasts the same length every time I cast it.", "I keep track and recast before the last swing, so it never runs out."]
+          - voices: [arrogant]
+            say: "Two-Hand Quicken needs a two-handed sword, so I chose my sword for it first."
+          - voices: [mean]
+            say: "Swordsmen who whine about Two-Hand Quicken running out could just recast it before it does."
+
+  - id: family.swordman.grand-cross
+    tier: ambient
+    moment: idle
+    reviewed: true
+    cast:
+      a: { speaker.job: { any: [Crusader, Paladin] } }
+    # Grand Cross takes a fifth of the caster's current HP each cast (rA pre-re skill_db CR_GRANDCROSS, HpRateCost 20;
+    # skill.cpp:9764), and it is Holy, so the undead take the worst of it (combat.md, Elements).
+    asked:
+      - id: does-it-hurt
+        reviewed: true
+        by: { speaker.family: { none: [swordman] } }
+        say:
+          - neutral: true
+            say: "Does Grand Cross really hurt the one who casts it?"
+          - voices: [shy]
+            say: "Um, sorry, {a}... is it true Grand Cross hurts you too? Every time?"
+          - voices: [gentle]
+            say: "Forgive me for asking, but does Grand Cross hurt you as well? I've heard it does, and I hoped it wasn't true."
+          - voices: [eager]
+            say: "Is it true Grand Cross hits you too? Your own skill? Doesn't that hurt?"
+        reply:
+          - "It does, every cast. It takes a fifth of my HP, and I've stopped flinching, though whoever's healing me never has."
+          - neutral: true
+            say: "Yes. Each cast takes a fifth of my HP."
+          - voices: [polite-contempt]
+            say: "A fifth of my health each time, yes. Do keep a healer near me, if you would like to be useful."
+          - voices: [blunt]
+            say: "Yes, it hurts. I cast it anyway, because what's standing in it gets hurt a lot worse than I do."
+          - voices: [gentle]
+            say: "It does, a little. Please don't worry about it, I chose the skill knowing that, and it's kind of you to ask."
+          - voices: [devoted]
+            say: "Yes. I would rather it hurt me than the people behind me, so I do not mind."
+          - voices: [proud]
+            say: "Every time, and I cast it regardless. I chose the skill knowing the price, and I am not asking anyone to share it."
+          - voices: [grand]
+            say: "Every single time, and I cast it gladly! A fifth of my HP for a whole room of undead is the best bargain a Crusader is ever offered."
+          - voices: [mean]
+            say: "Yes, it hurts. Were you planning to kiss it better, or just stand there staring?"
+          - voices: [gloomy]
+            say: "Yes, a fifth of my HP every cast. Most fights, I'm the one the healer ends up working on, not the party."
+          - voices: [cold-certain]
+            say: "Yes. I cast it when a healer is near, and not otherwise."
+          - voices: [arrogant]
+            say: "It does. You are asking the wrong question, though. Ask whether it is worth it, and against anything undead, it is."
+          - voices: [direct]
+            say: "Yes, and it's worth it."
+          - voices: [hearty]
+            say: "Stings every time! But you should see what it does to a room of Zombies, friend. They come off much worse."
+          - voices: [sarcastic]
+            say: "Tickles, mostly. A fifth of my HP every cast, if you want the real number."
+      - id: on-purpose
+        reviewed: true
+        by:
+          speaker.family: { none: [swordman] }
+          speaker.voice: { any: [plain, blunt, proud, vain, teasing, precise, mean, cutting, arrogant] }
+        say:
+          - "I'll never understand why Crusaders learn Grand Cross on purpose. It hurts the one casting it!"
+          - voices: [mean]
+            say: "You Crusaders pay your own HP to cast Grand Cross? Who talked you into that?"
+          - voices: [cutting]
+            say: "A fifth of your own health for one Grand Cross. Why would anyone learn that on purpose?"
+          - voices: [arrogant]
+            say: "A spell that wounds its own caster is a design flaw, Crusader. I am surprised your order still teaches it."
+        reply:
+          - "Stand next to me in a room full of undead and you'll get it in about three seconds. I'd trade a fifth of my HP for an empty room any day."
+          - neutral: true
+            say: "It takes a fifth of my HP and clears the room around me. I call that a fair trade."
+          - voices: [blunt]
+            say: "Because it empties the room. I can get my HP healed back and the Zombies can't, so yes, on purpose."
+          - voices: [proud]
+            say: "I learned it because I can afford it. If a fifth of your health frightens you, be glad nobody asks you to stand at the front."
+          - voices: [mean]
+            say: "It empties the room before you've picked a target. Go and find something else to sneer at."
+          - voices: [cutting]
+            say: "Because it empties a room, which you would know if you had ever stood near one."
+          - voices: [arrogant]
+            say: "It hurts me less than it hurts everything around me, which is the entire calculation. It is not a difficult one, and yet here you are, struggling with it."
+          - voices: [polite-contempt]
+            say: "On purpose, yes. A fifth of my health buys an empty room. It seems to alarm you, dear, so I shall not cast it where you can watch."
+          - voices: [sarcastic]
+            say: "Clearly I should poke the undead one at a time instead, for an hour."
+          - voices: [gloomy]
+            say: "Because nothing else I have clears a room. I don't enjoy it, if that's what you're asking."
+          - voices: [hearty]
+            say: "Because it works, friend! One cast and the whole room's down, and a bit of my own HP is nothing next to that."
+          - voices: [devoted]
+            say: "I learned it so that the hurt lands on me and on what I am fighting, and not on the people behind me."
+    beats:
+      - who: a
+        say:
+          - "Grand Cross hurts me too, whenever I cast it. People look so surprised when I tell them, and then they ask why I'd ever cast it at all."
+          - voices: [grand]
+            say: ["Grand Cross is the finest skill a Crusader can learn, and I'll say so to anyone who asks!", "Yes, it eats into my own HP every cast, but the undead lose far more than I do."]
+          - voices: [courteous]
+            say: "Grand Cross costs me some of my own HP, I'm afraid, so I only cast it with a Priest nearby. Whatever it kills is as much their doing as mine."
+          - voices: [devoted]
+            say: "Grand Cross hurts me as well as the monsters. I do not mind that, as long as it is me it hurts and not the party."
+          - voices: [blunt]
+            say: "Grand Cross hurts me too, and I'm not going to stop casting it, so save the lecture and keep the Heals coming."
+          - voices: [direct]
+            say: "Grand Cross costs me HP, and still clears a room faster than anything."
+          - voices: [gloomy]
+            say: "Grand Cross takes a fifth of my health, and one day it'll finish me."
+          - voices: [cold-certain]
+            say: "Grand Cross takes a fifth of my health, so I wait for the Priest."
+          - voices: [arrogant]
+            say: "Grand Cross costs the caster health, which I factored in before I learned it, unlike its critics."
+          - voices: [cutting]
+            say: "Everyone asks why a Crusader casts Grand Cross on themselves, until they see the room afterwards."
+          - voices: [polite-contempt]
+            say: ["Grand Cross does hurt me as well, yes, every time I cast it.", "People ask so often that I keep a very polite answer ready."]
+          - voices: [mean]
+            say: "Grand Cross hurts the caster, and Crusaders who can't take their own shouldn't be casting it."
+
+  # ---- Mage: Wizard, High Wizard, Sage, Professor ----
+
+  - id: family.mage.blue-gems
+    tier: ambient
+    moment: idle
+    reviewed: true
+    cast:
+      a:
+        speaker.job: { any: [Wizard, High Wizard] }
+        speaker.carries: { all: [717] }
+    beats:
+      - who: a
+        say:
+          - ["Every Safety Wall uses up a {item:717}, so I go through them faster than anything else I buy.", "I've stopped counting how much I spend on them."]
+          - voices: [precise]
+            say: "A {item:717} is six hundred zeny, and I use one every time I cast Safety Wall, so ten walls in a dungeon cost me six thousand."
+          - voices: [arrogant]
+            say: "My bag holds enough {item:717}s for the whole dungeon. Most Wizards learn to do that rather late."
+          - voices: [mercenary]
+            say: "Need a Safety Wall? It's one {item:717} and three hundred zeny on top."
+
+  - id: family.mage.storm-gust
+    tier: ambient
+    moment: idle
+    reviewed: true
+    cast:
+      a: { speaker.job: { any: [Wizard, High Wizard] } }
+    # Storm Gust: a long cast, a ten-hit storm that pushes monsters back and freezes on about every third hit, and a
+    # frozen monster takes no more of it; bosses never freeze (rA pre-re skill_db WZ_STORMGUST; lives.yaml S-16).
+    asked:
+      - id: any-trick
+        reviewed: true
+        by: { speaker.family: { none: [mage] } }
+        say:
+          - neutral: true
+            say: "Is there a trick to Storm Gust, or do you just cast it on the biggest crowd you can find?"
+          - voices: [eager]
+            say: "How do you pick where to cast Storm Gust? Do you just aim at the biggest crowd?"
+        reply:
+          - "The trick is a tank who brings them to me in a bunch. The crowd I find on my own is three monsters and a lot of empty floor."
+          - neutral: true
+            say: "The trick is a tank who gathers them first. Then it hits everything."
+          - voices: [proud]
+            say: "I cast it where the crowd will be when it lands, not where it stands now. It takes practice, and I have had a great deal of it."
+          - voices: [precise]
+            say: "Cast it before they arrive, since it's slow. A frozen monster stops taking hits, so the best spot is one where they keep walking in."
+          - voices: [teasing]
+            say: "The trick is getting the tank to stand still for a few seconds. You'd think that would be the easy part."
+          - voices: [blunt]
+            say: "Biggest crowd, yes, but the tank has to make the crowd. I'm not walking up to monsters to find one."
+          - voices: [shy]
+            say: "Um, I wait until they're bunched up. I'm not brave enough to ask anyone to gather them, so mostly I take what I'm given."
+          - voices: [cold-certain]
+            say: "Start it before they arrive, because it is slow. Then they walk into it."
+          - voices: [gloomy]
+            say: "There isn't one. Whatever I aim at moves the moment I start casting."
+          - voices: [arrogant]
+            say: "One casts it ahead of the crowd, not on it. Aiming at what you can already see is the mistake you were about to make."
+          - voices: [mean]
+            say: "The trick is not asking me questions in the middle of a cast. Biggest crowd, yes."
+          - voices: [direct]
+            say: "Cast it early, where the tank brings them. It's slow."
+          - voices: [vain]
+            say: "There's a trick, and I'm the one who knows it. The crowd always ends up exactly where my Storm Gust is, and nobody claps!"
+          - voices: [polite-contempt]
+            say: "Patience, mostly. One waits until the crowd has gathered, which takes longer with some tanks than with others."
+    beats:
+      - who: a
+        say:
+          - "I love Storm Gust, but only when the tank brings the monsters to me in a neat group. When they don't, I've used up my SP on three monsters and a lot of empty floor."
+          - voices: [teasing]
+            say: "Whoever's tanking for me today, please bring the monsters in one tidy group. I've seen how you walk, so I'm not getting my hopes up."
+          - voices: [vain]
+            say: "My Storm Gust is the best you'll see in any party, and I'm not just saying that. Well, I am saying it, but it's also true."
+          - voices: [proud]
+            say: "My Storm Gust is placed where the monsters will be, not where they are, and I am rarely wrong about it."
+          - voices: [blunt]
+            say: "If I'm in your party, leave the frozen ones alone while Storm Gust is going. It can't touch them frozen, and hitting them only frees them."
+          - voices: [shy]
+            say: "Storm Gust is lovely when the monsters are gathered up. Um, asking the tank to bring more of them is the part I can't do, so I usually cast it anyway."
+          - voices: [gloomy]
+            say: "Storm Gust freezes half the room, but the other half comes straight for me."
+          - voices: [cold-certain]
+            say: "Storm Gust is slow to cast, so I start it before the monsters arrive."
+          - voices: [arrogant]
+            say: "A Wizard who recasts Storm Gust on a room already frozen has wasted half the spell."
+          - voices: [cutting]
+            say: "No boss ever freezes in Storm Gust, which some parties learn halfway through an MVP."
+          - voices: [polite-contempt]
+            say: "Storm Gust takes a while to cast, the one quiet moment when nobody asks a Wizard for anything."
+          - voices: [mean]
+            say: "Storm Gust eats my SP, so tanks bringing me three monsters get a Fire Bolt."
+
+  - id: family.mage.geffen-tower
+    tier: ambient
+    moment: idle
+    reviewed: true
+    cast:
+      a: { speaker.family: { any: [mage] } }
+    # The Mage test: the examiner names one of four Mixed Solutions, the recipe is in a book on the shelf, and a
+    # wrong mix means doing it again (rA pre-re/jobs/1-1/mage.txt:109-180; classes.md, Mage).
+    asked:
+      - id: whats-in-it
+        reviewed: true
+        by: { speaker.family: { none: [mage] } }
+        say:
+          - neutral: true
+            say: "What do they make you do for the Mage test? All I've ever heard is that there's a book in it."
+          - voices: [blunt]
+            say: "Nobody ever says what's in the Mage test. So what is it?"
+        reply:
+          - "You mix a solution in a machine, from a recipe in a book on the shelf. It sounds like nothing, but get one measure wrong and you start the whole thing again."
+          - neutral: true
+            say: "You mix a solution from a recipe in a book. A wrong measure means doing it again."
+          - voices: [shy]
+            say: "Um, it's mixing a solution. The recipe's in a book right there, so it's only the amounts you have to be careful with."
+          - voices: [arrogant]
+            say: "It is a recipe, a machine and a shelf with the answer on it. It tests whether a Novice can read, and I would be curious to watch you try."
+          - voices: [sarcastic]
+            say: "Only the bravest survive. You read a recipe, mix it, and redo it if you misread it."
+          - voices: [mean]
+            say: "It's mixing a solution out of a book. Why, were you hoping for dragons?"
+          - voices: [cold-certain]
+            say: "The examiner names a solution, and you make it from the book on the shelf. You need nothing else."
+          - voices: [gloomy]
+            say: "You mix a solution from a book. One spilled measure and you're back at the beginning."
+          - voices: [easy]
+            say: "It's following a recipe out of a book, that's all. The book does the thinking, and you just have to not spill anything."
+          - voices: [indifferent]
+            say: "A recipe from a book, mixed in a machine. Why do you want to know?"
+          - voices: [direct]
+            say: "Mixing one solution. Follow the book and it's simple."
+          - voices: [polite-contempt]
+            say: "One mixes a solution from a book, kindly left beside the machine. I am sorry if you were expecting something that required courage."
+          - voices: [precise]
+            say: "It's one solution, mixed to a recipe. There are four, the examiner names one, and the book on the shelf gives the measures for each."
+      - id: only-a-book
+        reviewed: true
+        by:
+          speaker.family: { none: [mage] }
+          speaker.voice: { any: [plain, blunt, vain, teasing, hearty, mean, sarcastic] }
+        say:
+          - "Mages talk about their test like it was a battle. From what I hear, it's a book and a bit of stirring."
+          - voices: [mean]
+            say: "So the big Mage test is reading a book? No wonder none of you can take a hit."
+          - voices: [sarcastic]
+            say: "A book and a bit of mixing. The Mage test sounds terrifying, truly."
+        reply:
+          - neutral: true
+            say: "It is a book. Get one measure wrong, though, and you mix it all again."
+          - "It is a book and a bit of stirring. One wrong measure sends you back to the start, though, and I'd like to see you keep your temper the third time."
+          - voices: [blunt]
+            say: "It's a book, yes. One wrong measure and you start again, and that gets old fast."
+          - voices: [proud]
+            say: "It is a recipe, and it must be exact, which is more care than you are giving this conversation."
+          - voices: [arrogant]
+            say: "A book, yes, and a measure. You keep leaving out the measure."
+          - voices: [mean]
+            say: "It's a book. Shame reading isn't your strong point."
+          - voices: [teasing]
+            say: "It's a book and some stirring, sure. But you brought it up, so some part of you thinks you'd have failed it."
+          - voices: [sarcastic]
+            say: "We only had to read, which I gather is the hard part for you."
+          - voices: [cutting]
+            say: "It is only a book. Candidates still fail it, and most of them sounded like you."
+          - voices: [gloomy]
+            say: "It's only a book, and one wrong measure still sends you back to the start. I hated that part."
+          - voices: [polite-contempt]
+            say: "A book and a little stirring, quite so. I am delighted it impressed you enough to mention."
+    beats:
+      - who: a
+        say:
+          - "Mixing that solution from the book on the shelf for the Mage test was harder than anything I've cast since. Did anyone else find it that hard?"
+          - voices: [shy]
+            say: "The Mage test... um, I read the book on the shelf about ten times before I dared touch the machine. I was so nervous."
+          - voices: [easy]
+            say: "The Mage test was just following a recipe from a book on the shelf. I let the book do the work, which is how I like it."
+          - voices: [cold-certain]
+            say: "Follow the book exactly and you will pass the Mage test the first time."
+          - voices: [polite-contempt]
+            say: "The Mage test troubles some people, I'm told, my dear. The recipes are in a book beside them."
+          - voices: [indifferent]
+            say: "The Mage test was a recipe in a book. I don't remember much else."
+          - voices: [sarcastic]
+            say: "The Mage test was terribly hard. You had to read a book and follow it."
+          - voices: [cutting]
+            say: "Novices fail the Mage test with the recipe sitting in a book right beside them."
+          - voices: [arrogant]
+            say: "The Mage test is a recipe on a shelf. I fail to see the difficulty."
+          - voices: [gloomy]
+            say: "I expected to ruin the mix at the Mage test. I didn't, somehow."
+          - voices: [mean]
+            say: "Want help with the Mage test? Read the book, like everyone else did."
+          - voices: [direct]
+            say: "Anyone taking the Mage test can ask me. I still remember all four recipes."
+          - voices: [mercenary]
+            say: "Whatever Mage test recipe you get, I'll walk you through it. Three hundred zeny, paid first."
+
+  - id: family.mage.sage-free-cast
+    tier: ambient
+    moment: idle
+    reviewed: true
+    cast:
+      a: { speaker.job: { any: [Sage, Professor] } }
+    # Asked moments (the asker lead-in spec, draft 4): another bot says the lead-in, and this card's speaker gives
+    # one of the replies written for those words. Free Cast lets a Sage walk during a cast, slower than its normal
+    # pace (rA status.cpp:8044; the builds give it at level 10). Every Sage and Professor bot wears a Phen card, so a
+    # hit does not break the cast (builds.mjs:746, :832).
+    asked:
+      - id: wizard-sneer
+        reviewed: true
+        by:
+          speaker.job: { any: [Wizard, High Wizard] }
+          speaker.voice: { any: [plain, blunt, proud, vain, teasing, arrogant, mean] }
+        say:
+          - "I've never seen what a Sage needs Free Cast for. If a spell's any good, there's nothing left to walk away from."
+          - voices: [arrogant]
+            say: "Sages learn to cast while walking, I am told. A Wizard never needed it, since what we cast leaves nothing to walk away from."
+          - voices: [mean]
+            say: "Casting while you walk? Some of us don't need to run away from our own fights, Sage."
+        reply:
+          - "It's for the monster your big spell didn't kill. You stand there and wait for it, and I've already stepped away and I'm still casting."
+          - neutral: true
+            say: "It lets me keep moving while I cast."
+          - voices: [arrogant]
+            say: "You may keep standing still, Wizard. When something outlives your spell and comes for you, I will be finishing mine from six steps away."
+          - voices: [mean]
+            say: "And where will you be when one of them lives through it, Wizard? Standing right there, halfway through your next cast."
+          - voices: [polite-contempt]
+            say: "You have given it a great deal of thought, for something you never needed. How touching."
+          - voices: [teasing]
+            say: "You keep bringing up how I cast. Should I be flattered, or are you hoping I'll teach you?"
+          - voices: [proud]
+            say: "I gave up a Wizard's damage for it, and I would choose the same again. I did not ask for your approval."
+          - voices: [direct]
+            say: "It keeps me alive when the spell isn't enough. I'd rather have it than your damage."
+          - voices: [cutting]
+            say: "Wait until your spell leaves something alive. You'll wish you could take a single step."
+          - voices: [sarcastic]
+            say: "Of course, your spells never leave anything alive. I'll stop walking at once."
+          - voices: [gloomy]
+            say: "I use it to get away from what my spells don't kill. That happens to me more than I'd like."
+          - voices: [indifferent]
+            say: "Then do without it. I use it either way."
+      - id: really-walk
+        reviewed: true
+        by: { speaker.family: { none: [mage] } }
+        say:
+          - neutral: true
+            say: "Can a Sage really keep walking in the middle of a cast, or is that only a story?"
+          - voices: [eager]
+            say: "Wait, Sages can walk while they cast? Really? The whole way through the spell?"
+        reply:
+          - "It's true. I can start a spell, wander off, and it still goes off when it's ready. I walk slower while it's going, that's all."
+          - neutral: true
+            say: "It is true. The skill is Free Cast, and the walking is slower than normal."
+          - voices: [proud]
+            say: "It is true, and no Wizard can do it. I chose Juno's academy over the tower in Geffen for that one skill, and I have never regretted it."
+          - voices: [arrogant]
+            say: "Naturally. Standing still to cast is a habit of Wizards, and I gave it up when I stopped being a Mage."
+          - voices: [easy]
+            say: "Mm, it's true, and it's as lazy as it sounds. I start the spell and stroll off, and the monster does all the running."
+          - voices: [precise]
+            say: "Yes, with one cost: I walk slower than normal while the spell is going. It buys distance, not speed."
+          - voices: [direct]
+            say: "Yes. I walk slower while I cast, but I don't have to stop."
+          - voices: [indifferent]
+            say: "Yes. It's called Free Cast. Was that all you wanted to know?"
+          - voices: [mean]
+            say: "Yes. Did you think we stood about like Wizards? Go and ask one how that's working out."
+          - voices: [gloomy]
+            say: "It's true. Things still hit me, though, just a few steps further on."
+          - voices: [sarcastic]
+            say: "It's true. It's only walking, you know, not flying."
+    beats:
+      - who: a
+        say:
+          - "Being able to cast while I walk is the best thing about my class. I don't think I could go back to standing still for every spell."
+          - voices: [precise]
+            say: "I can cast while I walk, though slower than my normal pace. People assume it's free, but it isn't quite."
+          - voices: [cutting]
+            say: "Sages drop Land Protector without a word and then wonder where the Priest's Sanctuary went."
+          - voices: [easy]
+            say: "Free Cast is why I became a Sage. If I can cast while walking away from something, nobody can ask me to stand there and be brave about it."
+          - voices: [proud]
+            say: "I cast while I walk, and I do it well. I would not go back to standing still for every spell, whatever the Wizards say about their damage."
+          - voices: [direct]
+            say: "Free Cast lets me walk while casting, so nothing catches me standing still."
+          - voices: [indifferent]
+            say: "Free Cast was why I picked Sage, and I never looked closely at the rest."
+          - voices: [arrogant]
+            say: "Free Cast beats any Wizard's damage, and the Wizards who argue are always standing still."
+          - voices: [polite-contempt]
+            say: "Free Cast lets one walk away from trouble while casting, which I recommend to anyone who dislikes being hit."
+          - voices: [mean]
+            say: "Wizards plant their feet and hope nothing reaches them, while a Sage just walks away."
+
+  - id: family.mage.yellow-gems
+    tier: ambient
+    moment: idle
+    reviewed: true
+    cast:
+      a:
+        speaker.job: { any: [Sage, Professor] }
+        speaker.carries: { all: [715] }
+    beats:
+      - who: a
+        say:
+          - ["Hocus-pocus goes through {item:715}s faster than anything else I cast.", "I've promised myself to stop gambling with it, but then somebody asks me to try it once more."]
+          - voices: [indifferent]
+            say: "Hocus-pocus casts something random, so I don't use it much. Ask someone else."
+          - voices: [mercenary]
+            say: "You want Hocus-pocus? I'll cast it, but you're paying for the {item:715}s."
+
+  - id: family.mage.glass
+    tier: ambient
+    moment: idle
+    reviewed: true
+    cast:
+      a: { speaker.job: { any: [Wizard, High Wizard] } }
+    asked:
+      - id: so-far-back
+        reviewed: true
+        by:
+          speaker.family: { none: [mage] }
+          speaker.voice: { any: [plain, blunt, vain, teasing, hearty, mean, sarcastic, cutting] }
+        say:
+          - "Wizards always stand so far back I wonder if they're in the party at all."
+          - voices: [mean]
+            say: "You Wizards hide so far behind the tank, I'm amazed you can see what you're casting at."
+          - voices: [sarcastic]
+            say: "Wizards stand so bravely at the very back. Truly an inspiration to us all."
+          - voices: [cutting]
+            say: "Wizards hang back so far that the tank finishes most fights before the spell lands."
+        reply:
+          - "Come stand at the front in these robes and see how long you last. I'm back here because one Orc gets past the tank and I'm on the floor."
+          - neutral: true
+            say: "One monster past the tank and I am down. So I stand back."
+          - voices: [proud]
+            say: "I stand where my spells land best, which is not where yours would. Look at how many monsters are left standing afterwards, and then tell me how far back I was."
+          - voices: [direct]
+            say: "Two hits and I'm on the floor, so I stand back. The room still clears."
+          - voices: [blunt]
+            say: "Yeah, I stand back, because two hits put me on the floor. Want to trade armor?"
+          - voices: [vain]
+            say: "Far back? I clear the whole room from back here, and that's the thanks I get!"
+          - voices: [caretaker]
+            say: "I stand back so the healer can reach both of us without running. If I go down, the whole party has to stop for me."
+          - voices: [gentle]
+            say: "I'm sorry if it looks that way. I go down very quickly, and I'd hate to make everyone wait while I'm raised."
+          - voices: [verdict]
+            say: "...From the back, I can see the whole room. You only see the monster in front of you."
+          - voices: [cold-certain]
+            say: "One monster past the tank kills me. So I stand behind the tank, and the room still clears."
+          - voices: [gloomy]
+            say: "I stand back because something gets past every tank. It still finds me."
+          - voices: [arrogant]
+            say: "I clear the room from here without being reached. You will notice the room is cleared."
+          - voices: [cutting]
+            say: "Far enough that I'm still standing when you're not. Look who the healer is busy with."
+          - voices: [polite-contempt]
+            say: "At the end of the fight, dear, I am usually the one still standing, which the front rarely manages."
+          - voices: [mean]
+            say: "Back where I don't have to listen to you. Didn't work, apparently."
+          - voices: [ominous]
+            say: "Oh, I see everything from back here! Especially who lets a monster through, so I know who to thank later."
+    beats:
+      - who: a
+        say:
+          - "Give me a few seconds and I can clear a room, but one monster past the tank and I'm on the floor. So I stand well behind them."
+          - voices: [proud]
+            say: "I do not need protecting. I need the tank to stand where I asked them to stand, which is a different thing entirely."
+          - voices: [direct]
+            say: "Keep the monsters off me and I'll keep the room clear."
+          - voices: [ominous]
+            say: "Do keep the monsters off me, won't you? If one gets through, I'll remember exactly who let it."
+          - voices: [gentle]
+            say: "I'm sorry to ask, but would you mind staying between me and the monsters? I go down so quickly, and I hate making the party wait for me."
+          - voices: [vain]
+            say: "A whole room cleared in seconds, and all I ask is one tank who keeps the monsters off me while I do it. Is that so much? Apparently it is!"
+          - voices: [blunt]
+            say: "My place is behind the tank, and that's where I'm staying. One monster gets past them and I'm on the floor, so don't ask me to come forward."
+          - voices: [caretaker]
+            say: "Whenever I'm in a party, I ask the tank to keep the monsters in front and to tell me before running low, because I'd sooner stop casting than watch someone drop."
+          - voices: [verdict]
+            say: "...I stand behind the tank and do not move from there. A party that wants me in front can find another Wizard."
+          - voices: [cold-certain]
+            say: ["One monster past the tank puts a Wizard on the floor, so I stand well behind.", "I start casting only once the tank has the room, and not a moment earlier."]
+          - voices: [gloomy]
+            say: "Something slips past every tank eventually, and it finds me before anyone else."
+          - voices: [arrogant]
+            say: "A tank's job is keeping monsters off the Wizard, yet surprisingly many treat it as optional."
+          - voices: [cutting]
+            say: "When a Wizard falls, it's always to the one monster the tank swore it was holding."
+          - voices: [polite-contempt]
+            say: ["A Wizard belongs well behind the tank, and I keep to that very strictly.", "I have seen what happens when a party trusts its tank to hold everything alone."]
+          - voices: [mean]
+            say: "A tank who lets monsters through to me gets no Safety Wall next time."
+
+  # ---- Archer: Hunter, Sniper, Bard, Clown, Dancer, Gypsy ----
+
+  - id: family.archer.double-strafe
+    tier: ambient
+    moment: idle
+    reviewed: true
+    cast:
+      a: { speaker.job: { any: [Hunter, Sniper] } }
+    beats:
+      - who: a
+        say:
+          - "People keep asking whether I use Double Strafe or Arrow Shower. Truthfully, it's whichever one I reach for first when something runs at me."
+          - voices: [gentle]
+            say: "If you'd like me to keep monsters off you with Arrow Shower, just stay where I can see you. I'm sorry, I can't aim around corners."
+          - voices: [verdict]
+            say: "Use Double Strafe when there's one monster and Arrow Shower when there's a crowd. You'll waste a lot less SP that way."
+          - voices: [cold-certain]
+            say: "Hunt with me and anything that reaches you meets Double Strafe first."
+          - voices: [indifferent]
+            say: "I use Double Strafe or Arrow Shower, whichever I reach first. It doesn't much matter."
+          - voices: [cutting]
+            say: "Arrow Shower on a single monster is wasted SP, when Double Strafe hits it far harder."
+          - voices: [gloomy]
+            say: "Arrow Shower will miss one of them, and that's the one that reaches the Priest."
+          - voices: [direct]
+            say: "Need a monster kept off you? Ask me, I'm good with Double Strafe."
+
+  - id: family.archer.sniper
+    tier: ambient
+    moment: idle
+    reviewed: true
+    cast:
+      a: { speaker.job: { any: [Sniper] } }
+    beats:
+      - who: a
+        say:
+          - "Wind Walk is the most useful thing I learned after being reborn. Is anyone heading out who wants it? You'd have to join my party, but the whole party walks faster."
+          - voices: [teasing]
+            say: "If you want Wind Walk, you have to join my party and say something nice. It doesn't have to be true, just nice."
+          - voices: [devoted]
+            say: "If you are going somewhere far, I will walk with you and keep Wind Walk on you. I do not mind."
+          - voices: [vain]
+            say: "My Wind Walk makes the whole party faster, but has anyone thanked me for it? They just assume they got quicker on their own!"
+          - voices: [caretaker]
+            say: "If you're walking somewhere far today, join my party first and let me put Wind Walk on us. There's no sense wearing your legs out before the hunt starts."
+          - voices: [direct]
+            say: "With Wind Walk my whole party walks faster, which saves a lot of time."
+          - voices: [cold-certain]
+            say: "My party walks faster than any other, since I cast Wind Walk before every long field."
+          - voices: [mercenary]
+            say: "Wind Walk speeds up my party, and anyone joining pays a share of the potions."
+          - voices: [arrogant]
+            say: "Under my Wind Walk a party finally keeps pace with me, which is why I cast it."
+          - voices: [polite-contempt]
+            say: ["Do join my party if you would like Wind Walk, and I shall cast it on everyone.", "It is remarkable how many people choose to walk everywhere at ordinary speed."]
+          - voices: [mean]
+            say: "Wind Walk makes my party the fastest on any field, so I don't wait for stragglers."
+
+  - id: family.archer.arrows
+    tier: ambient
+    moment: idle
+    reviewed: true
+    cast:
+      a: { speaker.job: { any: [Hunter, Sniper] } }
+    beats:
+      - who: a
+        say:
+          - "How many arrows do you all carry on a hunt? I take far too many, and then I complain about the weight for the whole walk out."
+          - voices: [precise]
+            say: "If you're going after undead, bring Fire Arrows. Plain ones take noticeably more shots, and every shot is more weight to carry."
+          - voices: [mercenary]
+            say: "Arrows aren't free. If I'm shooting your monster, I'm sending you the bill."
+          - voices: [polite-contempt]
+            say: "Do bring your own arrows if you hunt with me, my dear. Mine are all spoken for."
+          - voices: [sarcastic]
+            say: "Four thousand arrows in my bag again, very sensible. Weight limits are only a suggestion, after all."
+          - voices: [arrogant]
+            say: "Most Hunters bring plain arrows everywhere. I check the monster's element first, as anyone should."
+          - voices: [mean]
+            say: "Don't ask me for arrows. Buy your own, I'm not your shop."
+
+  - id: family.archer.ensemble
+    tier: ambient
+    moment: idle
+    reviewed: true
+    cast:
+      a: { speaker.job: { any: [Bard, Dancer, Clown, Gypsy] } }
+    beats:
+      - who: a
+        say:
+          - "Whenever I see a Bard and a Dancer doing an ensemble, I wonder how they stand each other that long. Most of us can barely share a street."
+          - voices: [teasing]
+            say: "Everyone wants a Bard and a Dancer for an ensemble, but nobody asks whether the two of them can stand each other. Would you want to share a stage with me that long?"
+          - voices: [sarcastic]
+            say: "Nothing says teamwork like a Bard and a Dancer arguing in the middle of an ensemble."
+          - voices: [polite-contempt]
+            say: "Everyone wants an ensemble sooner or later, my dear. I never learned one, and I am rather glad."
+          - voices: [arrogant]
+            say: "I do not do ensembles. I have never needed anyone else on the stage."
+          - voices: [mean]
+            say: "Nobody's getting an ensemble out of me, so don't bother asking."
+
+  - id: family.archer.songs
+    tier: ambient
+    moment: idle
+    reviewed: true
+    cast:
+      a: { speaker.job: { any: [Bard, Dancer, Clown, Gypsy] } }
+    beats:
+      - who: a
+        say:
+          - "My performances only help people standing inside them, so if you want the bonus you have to come and stand near me. I'm not chasing anyone."
+          - voices: [vain]
+            say: "When I perform, come and stand in it, everyone! It's the best bonus around, and you get to watch me while you're at it."
+          - voices: [verdict]
+            say: "If you want the bonus, stand inside the performance. I won't move around to follow you."
+          - voices: [cold-certain]
+            say: "My performance only covers the ground around me. Stand inside it or do without."
+          - voices: [indifferent]
+            say: "When I perform, you can stand inside it or not. It's the same to me."
+          - voices: [cutting]
+            say: "A party asks for a performance and then spreads out across the whole room."
+          - voices: [gloomy]
+            say: "Everyone will wander out of my performance the moment I start."
+          - voices: [direct]
+            say: "Stand close to me while I perform if you want the bonus."
+          - voices: [mercenary]
+            say: "For two hundred zeny a fight, I'll keep a performance going for your party."
+
+  - id: family.archer.dancer-test
+    tier: ambient
+    moment: idle
+    reviewed: true
+    cast:
+      a: { speaker.job: { any: [Dancer, Gypsy] } }
+    beats:
+      - who: a
+        say:
+          - "The Dancer test made me dance the steps they called out on the stage tiles, in front of the examiners. I still think about it when I can't sleep."
+          - voices: [hearty]
+            say: "The Dancer test was harder on my legs than any hunt, ha ha! If you're taking it, eat a proper meal first."
+          - voices: [shy]
+            say: "The Dancer test had me dance the steps they called out, on the stage tiles, with the examiners watching. Um, I still don't know how I got through it."
+          - voices: [vain]
+            say: "The Dancer test was me, a stage, and examiners calling out steps. My dancing was wonderful, obviously, but nobody clapped, which I still find rude."
+          - voices: [sarcastic]
+            say: "The Dancer test was so relaxing, with examiners watching every step you missed on stage."
+          - voices: [direct]
+            say: "The Dancer test is dancing each step they call, harder than it looks."
+          - voices: [gloomy]
+            say: "On the Dancer test's stage, every step they called felt like the one I'd miss."
+          - voices: [arrogant]
+            say: "Dancing the steps they call is the whole Dancer test, and I found it easy enough."
+          - voices: [polite-contempt]
+            say: "The Dancer test has a candidate dance the called steps, and the examiners were kind to those who tripped."
+          - voices: [mean]
+            say: "The Dancer test is following called steps, and some Dancers must have passed it by accident."
+
+  # ---- Acolyte: Priest, High Priest, Monk, Champion ----
+
+  - id: family.acolyte.blessing-offer
+    tier: ambient
+    moment: idle
+    reviewed: true
+    cast:
+      a:
+        speaker.job: { any: [Priest, High Priest] }
+        speaker.voice: { none: [mean, cutting, indifferent, cold-certain] }
+    beats:
+      - who: a
+        say:
+          - "If anyone's heading out, come and stand next to me for a second and I'll give you Blessing and Increase Agility before you go."
+          - voices: [mercenary]
+            say: "I'll bless anyone heading out. A tip gets you Increase Agility too."
+          - voices: [polite-contempt]
+            say: "Do let me bless you before you go out, dear. I would hate to be asked to raise you later."
+          - voices: [caretaker]
+            say: "Come here before you go out, and don't argue. Blessing and Increase Agility take a moment, and I don't want to see you back at the save point."
+          - voices: [courteous]
+            say: "If you're heading out, may I give you Blessing first? It's the least I can do for whoever is doing the real fighting."
+
+  - id: family.acolyte.sanctuary
+    tier: ambient
+    moment: idle
+    reviewed: true
+    cast:
+      a: { speaker.job: { any: [Priest, High Priest] } }
+    beats:
+      - who: a
+        say:
+          - "Sanctuary heals everyone standing in it, so when I put one down, please actually stand in it. Half the party seems to walk straight out the moment it's down."
+          - voices: [precise]
+            say: "Every Sanctuary uses up a {item:717}, so if I put one down, I'd like the party to stand inside it rather than next to it."
+          - voices: [mercenary]
+            say: "Want a Sanctuary? Bring the {item:717} yourself, and a tip on top."
+          - voices: [sarcastic]
+            say: "Nothing makes my day like a party standing right next to my Sanctuary instead of in it."
+          - voices: [mean]
+            say: "The party walks out of every Sanctuary I put down. Why do I bother?"
+          - voices: [caretaker]
+            say: "When I put Sanctuary down, stand in it and stay in it until you're healed, please. It can't do anything for you from across the room."
+          - voices: [gentle]
+            say: "Sorry to keep saying it, but Sanctuary only heals people who are standing in it. It would mean a lot if everyone stayed on it a little longer."
+          - voices: [blunt]
+            say: "Sanctuary heals whoever stands in it, so stand in it. I'm not chasing anyone round the room with Heals when the ground's doing the work."
+          - voices: [vain]
+            say: "Everyone loves standing in my Sanctuary, but does anyone ever mention how nicely I placed it? Never!"
+          - voices: [shy]
+            say: "S-sorry to ask again, but when I put Sanctuary down, could everyone please stay on it? It only heals people who are standing in it."
+          - voices: [devoted]
+            say: "I will put Sanctuary down wherever you are standing. You only need to stay on it, and I will do the rest."
+          - voices: [direct]
+            say: "Sanctuary heals whoever stands in it, so stay on it until you're full."
+          - voices: [gloomy]
+            say: "Whoever needs my Sanctuary most will be standing just outside it, as usual."
+          - voices: [cold-certain]
+            say: "Sanctuary heals everyone in it, so I put it where the fight is, not the loot."
+          - voices: [arrogant]
+            say: "A Sanctuary heals only those inside it, which I explain to every party and repeat to most."
+          - voices: [cutting]
+            say: "A Sanctuary heals everyone on it, but Hunters still step off it for a Jellopy."
+          - voices: [polite-contempt]
+            say: ["Sanctuary heals everyone who stands in it, and I place it with some care.", "One does like it when a party notices the glowing circle on the floor."]
+
+  - id: family.acolyte.resurrection
+    tier: ambient
+    moment: idle
+    reviewed: true
+    cast:
+      a: { speaker.job: { any: [Priest, High Priest] } }
+    beats:
+      - who: a
+        say:
+          - "If you fall anywhere near me, don't go back to your save point straight away. Wait a moment, and I'll come and raise you with Resurrection."
+          - voices: [ominous]
+            say: "If I ever raise you with Resurrection, the first thing you'll see is me, smiling. Try not to look so worried about it."
+          - voices: [gentle]
+            say: "If you fall out there, please don't be embarrassed about it. I'm truly glad to raise you, and I'd never think less of you for it."
+          - voices: [cold-certain]
+            say: "If you fall, stay where you are. I will raise you."
+          - voices: [cutting]
+            say: "Why does every party run ahead of the Priest, then complain that Resurrection takes too long?"
+          - voices: [direct]
+            say: "Don't run ahead. I can't raise you from across the room."
+          - voices: [devoted]
+            say: "If you fall, I will come for you, however far ahead you are, so wait there instead of going back to your save point."
+
+  - id: family.acolyte.spheres
+    tier: ambient
+    moment: idle
+    reviewed: true
+    cast:
+      a: { speaker.job: { any: [Monk, Champion] } }
+    # A Monk holds up to five spirit spheres (rA pre-re skill_db MO_CALLSPIRITS, MaxLevel 5), each lasting ten minutes
+    # (Duration1 600000); a Champion's Zen calls all five at once (builds.mjs:527). Asura Strike spends all five.
+    asked:
+      - id: how-many
+        reviewed: true
+        by: { speaker.family: { none: [acolyte] } }
+        say:
+          - neutral: true
+            say: "How many spirit spheres can a Monk keep up at once?"
+          - voices: [eager]
+            say: "How many spirit spheres can you have floating round you? Is there a limit?"
+        reply:
+          - "Five at most, and I like having all five up before a fight even when one would do."
+          - neutral: true
+            say: "Five, and no more."
+          - voices: [hearty]
+            say: "As many as five! And they hit like little fists when I throw them, too!"
+          - voices: [blunt]
+            say: "Five. I keep all five up, so don't ask me why I bother."
+          - voices: [precise]
+            say: "Up to five, and each lasts about ten minutes. Asura Strike spends all five at once."
+          - voices: [cold-certain]
+            say: "Five. Asura Strike needs all of them, so I keep all of them."
+          - voices: [direct]
+            say: "Five. You can't call more than that."
+          - voices: [gloomy]
+            say: "Five. And I always need a sixth."
+          - voices: [arrogant]
+            say: "I have all five up before a fight begins. You will have noticed."
+          - voices: [sarcastic]
+            say: "Hundreds, they're just shy. It's five."
+          - voices: [mean]
+            say: "Five. You'd notice them if one hit you."
+          - voices: [polite-contempt]
+            say: "No more than five, and they do tend to make people stand back, which I find restful."
+    beats:
+      - who: a
+        say:
+          - "Before any fight I call up all five spirit spheres, even when one would do. Starting with fewer just feels wrong to me."
+          - voices: [hearty]
+            say: "All five spirit spheres up before every fight, that's how I like it! Half the time I don't need them, but they make me feel ready for anything."
+          - voices: [blunt]
+            say: "I call all five spheres before every fight, and it isn't for show. It's so I'm ready when somebody in the party does something stupid."
+          - voices: [cold-certain]
+            say: "I fight with five spheres up. I do not start with fewer."
+          - voices: [polite-contempt]
+            say: "Calling all five spheres before a fight spares me depending on anyone else's timing, dear."
+          - voices: [sarcastic]
+            say: "All five spheres up for a Poring, which I'm sure looks very sensible."
+          - voices: [arrogant]
+            say: "One sphere up at the start of a fight is lazy. I call all five first."
+
+  - id: family.acolyte.asura
+    tier: ambient
+    moment: idle
+    reviewed: true
+    cast:
+      a: { speaker.job: { any: [Monk, Champion] } }
+    # Asura Strike spends the five spirit spheres and all of the Monk's SP (rA pre-re skill_db MO_EXTREMITYFIST,
+    # SpiritSphereCost 5; the card's own lines).
+    asked:
+      - id: if-it-lives
+        reviewed: true
+        by: { speaker.family: { none: [acolyte] } }
+        say:
+          - neutral: true
+            say: "What happens if an Asura Strike doesn't finish the monster off?"
+          - voices: [eager]
+            say: "Asura Strike looks amazing! But what if the monster's still standing afterwards?"
+        reply:
+          - "Then I'm standing in front of an angry monster with no SP and no spheres, and I'm hoping someone in the party is paying attention."
+          - neutral: true
+            say: "Then I have no SP and no spirit spheres left, and I am in trouble."
+          - voices: [hearty]
+            say: "Then I run! I've got no SP and no spheres left, and the monster is very cross with me."
+          - voices: [blunt]
+            say: "Then I'm stuck with no SP. That's why I don't throw it at anything I'm not sure of."
+          - voices: [cold-certain]
+            say: "It does not happen. I use Asura Strike only on what it will kill."
+          - voices: [gloomy]
+            say: "Then I sit down in the middle of the fight and wait for it to finish me."
+          - voices: [mean]
+            say: "Then I've got no SP and you'd better be the one who finishes it. Can you?"
+          - voices: [arrogant]
+            say: "Then the Monk chose the wrong moment, which I do not. Asura Strike is for the last blow, never the first."
+          - voices: [direct]
+            say: "I'm out of SP and spheres, so I back off and let the party finish it."
+          - voices: [indifferent]
+            say: "Then I'm out of SP. Someone else deals with it."
+          - voices: [sarcastic]
+            say: "Nothing much. I just stand there with no SP, which is always relaxing."
+          - voices: [cutting]
+            say: "Then you had better be quick, because I'll have nothing left to help you with."
+          - voices: [mercenary]
+            say: "Then whoever finishes it owes me for the SP. I make sure the party knows that first."
+          - voices: [polite-contempt]
+            say: "Then I am rather short of SP, and the party discovers how much it was relying on me."
+      - id: all-or-nothing
+        reviewed: true
+        by:
+          speaker.family: { none: [acolyte] }
+          speaker.voice: { any: [plain, blunt, teasing, mean, sarcastic, cutting, arrogant] }
+        say:
+          - "Putting everything into one Asura Strike sounds like a bad plan to me."
+          - voices: [mean]
+            say: "Monks throw all their SP into one punch and then stand there useless. Some plan."
+          - voices: [arrogant]
+            say: "Spending all one's SP on a single blow seems poor planning, Monk."
+        reply:
+          - "It's a bad plan if you use it wrong. Used on the last hit, it's the biggest number anyone in the party will see that hunt."
+          - neutral: true
+            say: "It is a bad plan only if the monster survives it. I make sure it will not."
+          - voices: [blunt]
+            say: "It's one hit that ends the fight. If you can do better with all your SP, show me."
+          - voices: [mean]
+            say: "It's one punch and the fight is over. What did your last skill do, besides make noise?"
+          - voices: [cutting]
+            say: "A bad plan for you, maybe. I can tell when a monster is nearly dead."
+          - voices: [arrogant]
+            say: "Poor planning would be throwing it first. I throw it last, when nothing can survive it."
+          - voices: [teasing]
+            say: "Bad plan, sure. Want to be the monster that tests it? I'll go easy, I promise."
+          - voices: [sarcastic]
+            say: "Yes, ending a fight in one hit is a terrible idea. I'll stop at once."
+          - voices: [gloomy]
+            say: "It is a bad plan whenever I misjudge it, and one day I will."
+          - voices: [direct]
+            say: "It's fine if you use it last. I don't use it first."
+    beats:
+      - who: a
+        say:
+          - "Asura Strike empties my SP in one hit, so if the monster's still up afterward, I'm in real trouble. I try to be very sure before I use it."
+          - voices: [direct]
+            say: "I only use Asura Strike when it'll finish the fight."
+          - voices: [mean]
+            say: "Don't expect help after my Asura Strike. I'll have no SP left."
+          - voices: [cutting]
+            say: "Asura Strike leaves a Monk with no SP at all if the monster survives it."
+          - voices: [gloomy]
+            say: "Asura Strike won't be enough, and then I'll be standing there empty."
+          - voices: [indifferent]
+            say: "Asura Strike takes all my SP. If the monster lives, I sit down."
+          - voices: [mercenary]
+            say: "If I spend Asura Strike on your monster, the drop is mine."
+
+  - id: family.acolyte.healing-tired
+    tier: ambient
+    moment: idle
+    reviewed: true
+    cast:
+      a: { speaker.job: { any: [Priest, High Priest] } }
+    # A Priest's natural HP and SP come back twice as fast sitting (rA status.cpp:15539, the interval halves); a
+    # Priest's build heals a whole party (Heal, Sanctuary).
+    asked:
+      - id: easy-job
+        reviewed: true
+        by:
+          speaker.family: { none: [acolyte] }
+          speaker.voice: { any: [plain, blunt, vain, teasing, hearty, mean, sarcastic, arrogant, cutting] }
+        say:
+          - "Priests have the easiest job in any party. You just stand at the back and cast Heal on whoever's hurt."
+          - voices: [sarcastic]
+            say: "Standing at the back casting Heal must be exhausting. However do you manage it?"
+          - voices: [arrogant]
+            say: "Healing seems the least demanding work in a party, Priest. Anyone could stand at the back."
+          - voices: [mean]
+            say: "All you Priests do is stand at the back and wave your hands about."
+        reply:
+          - "Try it once. Five people walk off in five directions, two of them drop at once, and you've got SP for one Heal. Then tell me it's easy."
+          - neutral: true
+            say: "It is harder than it looks. I watch everyone's health at once, and nobody else does."
+          - voices: [blunt]
+            say: "Easy? Then you heal next time, and I'll stand at the front complaining about you."
+          - voices: [vain]
+            say: "Easy? I keep the whole party alive and not one of you says thank you! You wouldn't last a minute back here."
+          - voices: [proud]
+            say: "I keep a whole party alive from the back, and I do it properly. I do not need you to admire it, only to stay where I can reach you."
+          - voices: [arrogant]
+            say: "It looks easy because I do it well, which I shall take as the compliment you did not mean to pay."
+          - voices: [mean]
+            say: "Fine. Next time you're on the floor, I'll stay at the back and see how easy it looks then."
+          - voices: [cutting]
+            say: "It looks easy from where you stand, which is usually just outside my reach."
+          - voices: [teasing]
+            say: "Easy, sure. So next time you go down, you won't mind waiting while I have a little rest."
+          - voices: [sarcastic]
+            say: "Yes, it's lovely back here. Nobody wanders off, and everyone remembers to say thank you."
+          - voices: [gloomy]
+            say: "It's easy until two people drop at once and I can only reach one. Then I get blamed for the other."
+          - voices: [cold-certain]
+            say: "The party lives because I stand at the back. If you think otherwise, hunt without me."
+          - voices: [polite-contempt]
+            say: "Oh, entirely, dear. I merely stand here keeping you alive. Do try to stay within reach while I rest from it."
+          - voices: [direct]
+            say: "It isn't easy. I'm watching five people's health at once."
+          - voices: [devoted]
+            say: "It is not easy, but I would not trade it. If you fall in a party of mine, I will be the one who gets you back up."
+          - voices: [indifferent]
+            say: "Think what you like. I'll still heal you if you're in my party."
+          - voices: [caretaker]
+            say: "Easy, is it? Then you can tell me when you last drank a potion, because I keep track of that for five people at once."
+          - voices: [gentle]
+            say: "I suppose it looks that way from the front. It's a lot of watching, though, and I worry about everyone at once."
+    beats:
+      - who: a
+        say:
+          - "People think all a Priest does is heal, and then they're surprised when I want to sit down. Healing a whole party for an hour is tiring."
+          - voices: [arrogant]
+            say: "A party wants a Priest, but then nobody stands where I can reach them."
+          - voices: [gloomy]
+            say: "Someone will run ahead, and I'll be out of SP right when it matters."
+          - voices: [indifferent]
+            say: "I'll heal whoever's in the party. Who that is doesn't matter to me."
+          - voices: [caretaker]
+            say: "When I've healed a party for a long while, I sit down, and I'd like everyone else to rest too. Nobody heals well on no SP, and you won't fight well tired either."
+          - voices: [blunt]
+            say: "When a Priest sits down after healing, nobody needs to look so surprised. SP comes back faster on the ground, and that's all there is to it."
+          - voices: [vain]
+            say: "A Priest heals a whole party for hours, and people are surprised when we sit down! Why is it fine when the Knight sits?"
+          - voices: [proud]
+            say: "I can heal a full party for an hour, and I do it properly. When I sit down afterwards, I do not expect to be asked why."
+          - voices: [devoted]
+            say: "When I sit after healing, it is only for a few minutes, and then I will heal again for as long as the party needs."
+          - voices: [direct]
+            say: "Healing a party wears me out, so I sit whenever my SP runs low."
+          - voices: [cold-certain]
+            say: "A Priest who has healed long enough sits to recover, then heals again."
+          - voices: [cutting]
+            say: "A party that grumbles when its Priest sits down has usually spent most of that Priest's SP."
+          - voices: [polite-contempt]
+            say: "Do let a Priest rest after a long stretch of healing, since swinging a sword is very hard work too."
+          - voices: [mean]
+            say: "Anyone surprised when a Priest sits down can try healing a whole party themselves first."
+
+  # ---- Merchant: Blacksmith, Whitesmith, Alchemist, Creator ----
+
+  - id: family.merchant.adrenaline
+    tier: ambient
+    moment: idle
+    reviewed: true
+    cast:
+      a: { speaker.job: { any: [Blacksmith, Whitesmith] } }
+    # Adrenaline Rush quickens one-handed axes, two-handed axes and maces, and nothing else (rA pre-re skill_db
+    # BS_ADRENALINE, Weapon 1hAxe, 2hAxe, Mace).
+    asked:
+      - id: no-axes
+        reviewed: true
+        by: { speaker.family: { none: [merchant] } }
+        say:
+          - neutral: true
+            say: "Is Adrenaline Rush any use to a party if nobody's carrying an axe or a mace?"
+          - voices: [sarcastic]
+            say: "Everyone begs for Adrenaline Rush, and then shows up with a sword. I'm sure it helps enormously."
+        reply:
+          - "Not really. It only speeds up axes and maces, so a party of swords gets a nice glow and nothing else."
+          - neutral: true
+            say: "No. It only helps axes and maces."
+          - voices: [blunt]
+            say: "None. It does nothing for swords or daggers, so don't stand in it with one and expect to swing faster."
+          - voices: [hearty]
+            say: "Not a bit! Axes and maces only. Bring one along next time and I'll have you swinging like mad!"
+          - voices: [direct]
+            say: "Only if someone brings an axe or a mace."
+          - voices: [mercenary]
+            say: "Only to axes and maces. I'll still cast it on swords, but I won't refund anyone."
+          - voices: [gloomy]
+            say: "No. It's only axes and maces, and every party I join is all swords."
+          - voices: [cold-certain]
+            say: "It quickens axes and maces. Swords gain nothing from it."
+          - voices: [arrogant]
+            say: "None at all, which is why I choose parties that carry axes and maces. You will want to bring one."
+          - voices: [cutting]
+            say: "None. Bring an axe next time, or stand somewhere else."
+          - voices: [polite-contempt]
+            say: "Very little. For anyone without an axe or a mace, it is a pretty light and nothing more."
+          - voices: [sarcastic]
+            say: "It's marvellous for swords. They glow beautifully and swing at exactly the same speed."
+    beats:
+      - who: a
+        say:
+          - "Adrenaline Rush makes the whole party swing faster with axes and maces. If you're bringing one, stay near me and I'll make it worth your while."
+          - voices: [mercenary]
+            say: "I'll keep Adrenaline Rush up all hunt if you cover my expenses."
+          - voices: [blunt]
+            say: "If you want Adrenaline Rush, bring an axe or a mace. It does nothing for swords, so don't bring one and expect it to help."
+          - voices: [hearty]
+            say: "Anyone with an axe or a mace, come and hunt with me! Adrenaline Rush has the whole party swinging faster, and it's more fun with company."
+          - voices: [direct]
+            say: "Adrenaline Rush does nothing for swords or daggers, only for axes and maces."
+          - voices: [gloomy]
+            say: "Adrenaline Rush only helps axes and maces, but every party I join is all swords."
+          - voices: [cold-certain]
+            say: ["Adrenaline Rush quickens axes and maces, and nothing else the party carries.", "I cast it before the first pull, so the axes are swinging fast from the start."]
+          - voices: [arrogant]
+            say: "Adrenaline Rush is my best skill, so I choose parties that carry axes and maces."
+          - voices: [cutting]
+            say: "Adrenaline Rush is the buff everyone asks for, but almost nobody arrives holding an axe or a mace."
+          - voices: [polite-contempt]
+            say: "Adrenaline Rush quickens axes and maces beautifully, but for everyone else it is a lovely glow and very little more."
+          - voices: [mean]
+            say: "Adrenaline Rush is for axes and maces, so swordsmen standing in it just admire the glow."
+
+  - id: family.merchant.mammonite
+    tier: ambient
+    moment: idle
+    reviewed: true
+    cast:
+      a: { speaker.job: { any: [Blacksmith, Whitesmith, Alchemist, Creator] } }
+    # Mammonite spends 100 zeny per skill level on each use, 1,000 at level 10 (rA pre-re skill_db MC_MAMMONITE,
+    # ZenyCost). Only Mammonite costs zeny; ordinary swings are free. The card's precise line says the total usually
+    # beats the loot, so no reply claims it always pays.
+    asked:
+      - id: throwing-zeny
+        reviewed: true
+        by:
+          speaker.family: { none: [merchant] }
+          speaker.voice: { any: [plain, blunt, teasing, easy, mean, sarcastic, cutting, arrogant] }
+        say:
+          - "Throwing zeny at monsters seems a strange way to get rich."
+          - voices: [sarcastic]
+            say: "Paying the monster to let you hit it. Merchants really do think of everything."
+          - voices: [arrogant]
+            say: "Spending zeny on every Mammonite strikes me as poor business, for a Merchant."
+        reply:
+          - "I don't throw it at everything. It ends a fight quickly, and I only use it when the drop's worth the swing."
+          - neutral: true
+            say: "I only spend it on fights worth more than the zeny."
+          - voices: [precise]
+            say: "A thousand zeny a Mammonite at the level I use. I try to spend it only where the drops cover that, and my tally says I usually fail."
+          - voices: [blunt]
+            say: "It's my zeny and my fight. Swing your own way and leave me to mine."
+          - voices: [mercenary]
+            say: "It's a cost of doing business. The drop pays me back, or I don't swing."
+          - voices: [teasing]
+            say: "Sure, it looks silly. But you've never seen a monster drop dead that fast for a thousand zeny, have you?"
+          - voices: [cold-certain]
+            say: "I use it to end a fight, and only when the drop pays for it."
+          - voices: [gloomy]
+            say: "I always seem to spend more on it than I pick up afterwards."
+          - voices: [indifferent]
+            say: "It depends on the monster. I don't use it on everything."
+          - voices: [arrogant]
+            say: "It would be poor business if I swung it at Porings, and I do not."
+          - voices: [mean]
+            say: "It's my zeny. Go and worry about yours."
+          - voices: [cutting]
+            say: "You'd need a thousand zeny to spare before you could find out."
+          - voices: [direct]
+            say: "It ends fights fast. Sometimes that's worth the zeny."
+          - voices: [polite-contempt]
+            say: "Strange indeed, dear, which is why I do it only where it pays. Do let me know when you find a better use for a thousand zeny."
+    beats:
+      - who: a
+        say:
+          - "Mammonite eats zeny on every swing, so I know to the zeny what each fight costs me, and some days that's not a number I want to see."
+          - voices: [precise]
+            say: "Mammonite spends zeny on every hit, and the price goes up with the level. I have a rough idea of the total, and it's usually more than the loot is worth."
+          - voices: [mercenary]
+            say: "Mammonite throws my own zeny at the monster. Want one on yours? You pay."
+          - voices: [cold-certain]
+            say: "I do not spend Mammonite on anything that drops less than it costs me."
+          - voices: [polite-contempt]
+            say: "Do ask before you expect a Mammonite on your monster, dear. Every swing of it comes out of my purse."
+          - voices: [indifferent]
+            say: "Mammonite or not depends on the monster. I don't think about it much."
+          - voices: [sarcastic]
+            say: "Paying zeny for every Mammonite swing is my favourite part of hunting, truly."
+          - voices: [cutting]
+            say: "Mammonite on a monster that drops Jellopy costs more than the Jellopy will ever sell for."
+          - voices: [arrogant]
+            say: "Opening every fight with Mammonite is a beginner's habit. I check my purse before I swing."
+          - voices: [gloomy]
+            say: "Every fight takes one more Mammonite than I planned for."
+          - voices: [mean]
+            say: "Don't ask me to Mammonite your monster. Pay for your own fights."
+          - voices: [direct]
+            say: "Mammonite isn't free, so I save it for tough monsters."
+
+  - id: family.merchant.chemical-protection
+    tier: ambient
+    moment: idle
+    reviewed: true
+    cast:
+      a: { speaker.job: { any: [Alchemist, Creator] } }
+    beats:
+      - who: a
+        say:
+          - "Does anyone want Chemical Protection before they head out? It stops your weapon or armor breaking or being stripped, and it's much more use before than after."
+          - voices: [easy]
+            say: "I can coat your armor so it won't break, as long as you stand still while I do it. It's the most relaxing part of my day."
+          - voices: [ominous]
+            say: "Would anyone like Chemical Protection on their weapon? It would be such a shame if anything happened to it."
+          - voices: [caretaker]
+            say: "If you're going anywhere near Abysmal Knights, come and get Chemical Protection on your armor first, please. They break armor, and I'd hate to hear later that yours went."
+          - voices: [devoted]
+            say: "Before you go out, let me put Chemical Protection on your armor. I do not want to hear later that it broke when I could have stopped it."
+          - voices: [shy]
+            say: "Would anyone like Chemical Protection before they go? Sorry, it's only that it has to be cast before something breaks, so, um, now would be best."
+          - voices: [direct]
+            say: "Chemical Protection covers one piece of gear per cast, so tell me which one."
+          - voices: [mercenary]
+            say: "Chemical Protection is cheaper than new armor. You pay first, then I cast."
+          - voices: [gloomy]
+            say: "I'll put Chemical Protection on the armor, and the weapon will break instead."
+          - voices: [cold-certain]
+            say: "Chemical Protection stops a Rogue's Strip on what it covers, so I cover my armor."
+          - voices: [arrogant]
+            say: "Abysmal Knights break armor, and I protect mine before Glast Heim rather than afterwards."
+          - voices: [cutting]
+            say: "People pay a fortune refining armor, then skip the Chemical Protection that would have saved it."
+          - voices: [polite-contempt]
+            say: ["Chemical Protection is something I offer quite freely before a hunt.", "People take it far less often than one would expect, given the price of armor."]
+          - voices: [mean]
+            say: "Rogues love stripping armor, so anyone without Chemical Protection is giving them their favourite trick."
+
+  - id: family.merchant.hammer-fall
+    tier: ambient
+    moment: idle
+    reviewed: true
+    cast:
+      a: { speaker.job: { any: [Blacksmith, Whitesmith] } }
+    # Hammer Fall has a chance to stun what stands around the spot it hits (rA skill_db BS_HAMMERFALL, SplashArea), and
+    # bosses resist stun completely (status.yml Stun BossResist; combat.md, boss protocol). The card's own lines say so.
+    asked:
+      - id: on-bosses
+        reviewed: true
+        by: { speaker.family: { none: [merchant] } }
+        say:
+          - neutral: true
+            say: "Does Hammer Fall work on bosses, or only on the small things?"
+        reply:
+          - "Only the small things. A boss shrugs off the stun completely, which is a shame, since that's the one time I'd really want it."
+          - neutral: true
+            say: "Only the small things. Bosses cannot be stunned."
+          - voices: [blunt]
+            say: "Bosses ignore it, so don't stand there waiting for me to stun one."
+          - voices: [hearty]
+            say: "A boss just looks at me like I dropped something! The small ones go down seeing stars, though."
+          - voices: [proud]
+            say: "Bosses cannot be stunned by anyone, so it is no fault of my Hammer Fall. On everything else, it serves me well."
+          - voices: [direct]
+            say: "Not on bosses. Nothing stuns them."
+          - voices: [cold-certain]
+            say: "No boss can be stunned. On an MVP I use other skills, and save Hammer Fall for crowds."
+          - voices: [gloomy]
+            say: "The one monster I need stunned is always the one it can't touch."
+          - voices: [arrogant]
+            say: "No boss can be stunned. It is a crowd skill, and I use it on crowds, not on whatever you were planning."
+          - voices: [mean]
+            say: "Not bosses. Were you planning to fight one? With you there, I'd want everything stunned."
+          - voices: [cutting]
+            say: "Only the small things. You'd have found that out halfway through an MVP."
+          - voices: [mercenary]
+            say: "Small things only. If you want a boss held still, hire someone else."
+          - voices: [polite-contempt]
+            say: "Never a boss. Not one has ever been obliging enough to be stunned at all."
+    beats:
+      - who: a
+        say:
+          - "Hammer Fall stuns most things around me, which is great until something big walks in. Bosses don't care about it at all, and that's when I need it most."
+          - voices: [gloomy]
+            say: "Hammer Fall will stun everything except the one monster that matters."
+          - voices: [blunt]
+            say: "Hammer Fall can stun everything round the spot I hit, except the thing I actually need stunned. Bosses just ignore it, so don't count on me for that."
+          - voices: [hearty]
+            say: "Hammer Fall's great! One swing at the ground and half the things around me are seeing stars. Bosses don't even blink, mind, so it's not for them."
+          - voices: [proud]
+            say: "My Hammer Fall goes off with the axe in my hands, and I would not carry anything else."
+          - voices: [direct]
+            say: "Hammer Fall can stun everything around the spot I hit, not just one monster."
+          - voices: [cold-certain]
+            say: ["Hammer Fall has a good chance to stun what is near me, but never a boss.", "On an MVP I use Mammonite instead, and keep the stunning for small fights."]
+          - voices: [arrogant]
+            say: "Hammer Fall can stun a whole group, which most Blacksmiths overlook for one big swing."
+          - voices: [cutting]
+            say: "Hammer Fall works on everything but the one monster a party actually fears."
+          - voices: [polite-contempt]
+            say: "Hammer Fall can stun most of a crowd around me, and a quiet crowd is my favourite kind to fight."
+          - voices: [mean]
+            say: "Hammer Fall can stun a whole crowd, which is more than most Knights manage."
+
+  - id: family.merchant.homunculus
+    tier: ambient
+    moment: idle
+    reviewed: true
+    cast:
+      a: { speaker.job: { any: [Alchemist, Creator] } }
+    # Each homunculus kind eats its own food (rA pre-re homunculus_db: Lif Pet Food, Amistr Zargon, Filir Garlet,
+    # Vanilmirth Scell), and a hungry one grows less loyal. The card's own direct line says it eats one food only.
+    asked:
+      - id: what-eat
+        reviewed: true
+        by: { speaker.family: { none: [merchant] } }
+        say:
+          - neutral: true
+            say: "What does a homunculus actually eat? It looks like it would eat anything."
+          - voices: [eager]
+            say: "What does your homunculus eat? Can I feed it something, or does it only like what you give it?"
+        reply:
+          - "Each kind eats its own food, and mine won't touch anything else. Leave it hungry too long and it sulks at me, so I keep its food with me."
+          - neutral: true
+            say: "Each kind eats one food of its own, and nothing else."
+          - voices: [direct]
+            say: "One kind of food, and only that. It gets grumpy if I forget."
+          - voices: [shy]
+            say: "Um, just its own food, nothing else. I-I feed it before every hunt, so it won't be hungry."
+          - voices: [precise]
+            say: "Each of the four kinds has one food. Mine eats nothing else, and it grows less loyal if I let it go hungry."
+          - voices: [mean]
+            say: "Not from you. Its own food, and nothing else."
+          - voices: [gloomy]
+            say: "Only its own food, and I always seem to run out of it halfway through a hunt."
+          - voices: [indifferent]
+            say: "Its own food. I buy more when I run low."
+          - voices: [arrogant]
+            say: "Its own food, and only that. Whatever you were about to offer it, keep it."
+          - voices: [polite-contempt]
+            say: "Its own particular food, and nothing from strangers. It is rather choosy about strangers, much like its owner."
+          - voices: [vain]
+            say: "Only its own food, and who goes out and buys it? Me, every time, and nobody ever thanks me for it!"
+          - voices: [teasing]
+            say: "Only its own food. It turns its nose up at everything else, even treats from nice people like you."
+          - voices: [cold-certain]
+            say: "Its own food, and nothing else. I do not let it go hungry."
+          - voices: [mercenary]
+            say: "Its own food, which I pay for. Want to feed it? Buy the food first."
+          - voices: [ominous]
+            say: "Only its own food. It's very fussy, so you're perfectly safe, whatever its face says."
+    beats:
+      - who: a
+        say:
+          - "People keep asking me if my homunculus bites. It doesn't, but I let them wonder for a moment, because the look on their faces is worth it."
+          - voices: [shy]
+            say: "S-sorry if my homunculus ever gets in your way, it just likes being near people. I promise it's harmless."
+          - voices: [ominous]
+            say: "My homunculus is very friendly. It only does what I ask it to, so you're perfectly safe, for as long as you're nice to me."
+          - voices: [vain]
+            say: "Everyone asks whether my homunculus bites, but nobody asks about me. Who raised it? Who feeds it? And it gets all the attention!"
+          - voices: [direct]
+            say: "My homunculus is friendly, but it eats one food only, so don't feed it."
+          - voices: [indifferent]
+            say: "People ask if my homunculus bites, and it doesn't, so I've stopped answering."
+          - voices: [gloomy]
+            say: "My homunculus doesn't bite, but people still step back, so I'm used to being avoided."
+          - voices: [cold-certain]
+            say: "My homunculus attacks only what I set it on, and I never let it starve."
+          - voices: [arrogant]
+            say: "A homunculus does what its Alchemist tells it, which is more discipline than most parties show."
+          - voices: [polite-contempt]
+            say: "My homunculus does not bite, and its manners are better than many I meet at the Kafra."
+          - voices: [mean]
+            say: "My homunculus doesn't bite, and anyone wanting to poke one can raise their own."
+
+  - id: family.merchant.potions
+    tier: ambient
+    moment: idle
+    reviewed: true
+    cast:
+      a: { speaker.job: { any: [Alchemist, Creator] } }
+    # An Alchemist's Prepare Potion uses a Medicine Bowl on each try, and a try can fail (rA pre-re skill_db AM_PHARMACY,
+    # ItemCost Medicine_Bowl; the card's own gloomy line).
+    asked:
+      - id: go-wrong
+        reviewed: true
+        by: { speaker.family: { none: [merchant] } }
+        say:
+          - neutral: true
+            say: "How often does a brew go wrong? It always looks so easy from outside."
+          - voices: [eager]
+            say: "Do your potions ever fail? You make it look so easy! What happens when they do, does it explode?"
+        reply:
+          - "More often than I'd like. A failed try uses up the Medicine Bowl and everything in it, and nothing comes out for it."
+          - neutral: true
+            say: "Often enough. A failed try loses the bowl and the ingredients."
+          - voices: [precise]
+            say: "Often enough that I write every batch down. Each try uses a Medicine Bowl whether it works or not, which is where the money goes."
+          - voices: [eager]
+            say: "All the time! The bowl's gone and the herbs are gone, and I just stare at it! Nothing explodes, though, I promise."
+          - voices: [grand]
+            say: "Now and then, and I take every failure as a lesson! A Medicine Bowl is lost each time, but the next batch is always better for it."
+          - voices: [direct]
+            say: "Sometimes. You lose the bowl and the ingredients."
+          - voices: [gloomy]
+            say: "About half the time, it feels like. The bowl's gone either way."
+          - voices: [mercenary]
+            say: "Often enough that I put the failures into the price. That's why mine aren't cheap."
+          - voices: [arrogant]
+            say: "Rarely, for me. If it looks easy, that is because you are watching me do it."
+          - voices: [cutting]
+            say: "Often. You're watching the potions that worked, not the bowls that didn't."
+          - voices: [polite-contempt]
+            say: "Now and then. It looks easy because I make it look easy, which is not quite the same thing."
+          - voices: [mean]
+            say: "Often. Want to try it yourself? You'd waste more bowls than I do."
+    beats:
+      - who: a
+        say:
+          - "I brew my own potions now, but I can't work out whether it's actually any cheaper than buying them. Has anyone ever done the sums?"
+          - voices: [precise]
+            say: "I write down every batch I brew and how many come out. It's the only way I'll know if brewing beats the shop."
+          - voices: [eager]
+            say: "Has anyone tried brewing their own potions? I want to know if I'm doing it right, because half of mine keep failing!"
+          - voices: [grand]
+            say: "Every potion I drink was brewed with my own hands, because an Alchemist ought to! Whether it is cheaper I have not yet worked out, but that is beside the point."
+          - voices: [direct]
+            say: "I brew potions in batches, since doing them one at a time takes ages."
+          - voices: [mercenary]
+            say: "Brewing might be cheaper than buying, but only if I never count the failed batches."
+          - voices: [gloomy]
+            say: "Brewing takes a Medicine Bowl every try, and half my tries seem to fail."
+          - voices: [arrogant]
+            say: "My name goes on every potion I brew, so I sell none I would not drink."
+          - voices: [cutting]
+            say: "An Alchemist buying shop potions has paid a hundred thousand zeny for a guide that just sits there."
+          - voices: [polite-contempt]
+            say: ["Every potion I brew carries my name, so I take some care over each one.", "I do wonder who drinks them, and whether they ever read the label."]
+          - voices: [mean]
+            say: "Brewed potions beat shop ones, and Alchemists who still buy theirs wasted the guide money."
+
+  # ---- Thief: Assassin, Assassin Cross, Rogue, Stalker ----
+
+  - id: family.thief.katar
+    tier: ambient
+    moment: idle
+    reviewed: true
+    cast:
+      a: { speaker.job: { any: [Assassin, Assassin Cross] } }
+    # A katar is an Assassin's weapon only (classes.md, Assassin), and in Pre-Renewal it doubles the wielder's critical
+    # chance (rA status.cpp:6146-6148). The bots' Assassins carry one (Jur, Chakram: katars in rA item_db_equip).
+    asked:
+      - id: own-hands
+        reviewed: true
+        by: { speaker.family: { none: [thief] } }
+        say:
+          - neutral: true
+            say: "Is a katar hard to fight with? It looks like it would cut you first."
+          - voices: [shy]
+            say: "Um, sorry, is that a katar? Doesn't it ever cut your own hands?"
+        reply:
+          - "Not once you're used to the grip. Then it's like part of your arm, and nothing else lands a critical hit as often."
+          - neutral: true
+            say: "Not once you know how to hold it."
+          - voices: [verdict]
+            say: "...It only cuts what I point it at."
+          - voices: [mean]
+            say: "It cuts whoever pokes at it, so I'd keep asking from over there."
+          - voices: [teasing]
+            say: "Only when somebody distracts me by asking about it. Lucky for you, I'm very good at this."
+          - voices: [cold-certain]
+            say: "No. A katar cuts what it is pointed at, and I do not point it at myself."
+          - voices: [gloomy]
+            say: "Only when I'm careless. I still check my fingers after a hard swing, though."
+          - voices: [arrogant]
+            say: "Only for those who hold it wrong, and I do not. You may keep worrying on behalf of your own fingers."
+          - voices: [polite-contempt]
+            say: "Not if one holds it properly, dear. How kind of you to worry about my hands rather than your own."
+          - voices: [direct]
+            say: "No. The grip keeps your hand behind the blade."
+          - voices: [vain]
+            say: "Look at these hands, not a mark on them! It takes real skill, and nobody ever asks about that part."
+          - voices: [indifferent]
+            say: "No. Why do you ask?"
+          - voices: [sarcastic]
+            say: "Every single time. Can't you tell from how cheerful I am?"
+      - id: clumsy
+        reviewed: true
+        by:
+          speaker.family: { none: [thief] }
+          speaker.voice: { any: [plain, blunt, proud, vain, mean, cutting, arrogant] }
+        say:
+          - "I don't see why anyone picks a katar over a proper dagger. It looks clumsy."
+          - voices: [arrogant]
+            say: "A katar is an odd choice of weapon, Assassin. I have never seen one wielded with any grace."
+          - voices: [mean]
+            say: "Only an Assassin would strap something that ugly to their hands and call it a weapon."
+        reply:
+          - "It doubles my chance of a critical hit, and no dagger does that. Watch me use it on something before you judge it."
+          - neutral: true
+            say: "It doubles my chance of a critical hit. A dagger does not."
+          - voices: [cold-certain]
+            say: "A katar doubles the chance of a critical hit. Only an Assassin may carry one, and that is all you need to know."
+          - voices: [cutting]
+            say: "Stand closer next time and watch it land before you say that again."
+          - voices: [arrogant]
+            say: "If you think it graceless, you were watching the wrong Assassins. You may watch me instead, from a safe distance."
+          - voices: [mean]
+            say: "And what do you fight with? Let me guess, something that looks tidy and hits like a feather."
+          - voices: [blunt]
+            say: "Looks don't kill anything. Go and tell an Orc it's clumsy."
+          - voices: [polite-contempt]
+            say: "Then I shall try very hard to look elegant while it does its work, purely for your sake."
+          - voices: [indifferent]
+            say: "How it looks to you doesn't matter to me. I'm not here to be graceful."
+          - voices: [gloomy]
+            say: "People look at it the way you are, so I'm used to it. It still works, if that helps."
+    beats:
+      - who: a
+        say:
+          - "People look at the katar first and then at me. I don't think it's half as scary as everyone seems to think."
+          - voices: [verdict]
+            say: "...People always look at the katar. You don't need to worry about it in town."
+          - voices: [cold-certain]
+            say: "The katar stays on in town. I am going back out within the hour."
+          - voices: [vain]
+            say: "Everyone looks at the katar first, and never at the Assassin holding it. A little of that attention could come my way, thank you!"
+          - voices: [teasing]
+            say: "Everyone looks at the katar first, right? There could be a Poring sitting on my head and nobody would notice. It's tempting to test."
+          - voices: [direct]
+            say: "Only Assassins carry a katar, so people stare, but it stays put in town."
+          - voices: [gloomy]
+            say: "People see the katar and keep their distance, and I've stopped expecting otherwise."
+          - voices: [indifferent]
+            say: "People look at the katar, and that's fine, since I'm not in town to talk."
+          - voices: [arrogant]
+            say: "People stare at the katar and miss the point, since the katar is not the dangerous part."
+          - voices: [cutting]
+            say: "A katar doubles an Assassin's chance of a critical hit, but people only ever ask whether it's sharp."
+          - voices: [polite-contempt]
+            say: "A katar does draw the eye, so I keep it low in town for those who have never seen one."
+          - voices: [mean]
+            say: "People stare at the katar like it's going to jump, so I let them keep wondering."
+
+  - id: family.thief.cloaking
+    tier: ambient
+    moment: idle
+    reviewed: true
+    cast:
+      a: { speaker.job: { any: [Assassin, Assassin Cross] } }
+    beats:
+      - who: a
+        say:
+          - "I use Cloaking even when I don't need it. Walking through a dungeon without anyone seeing me is just more comfortable."
+          - voices: [teasing]
+            say: "If I go quiet in the party, don't worry. I'm probably cloaked and standing right next to you, listening to what you say about me."
+          - voices: [verdict]
+            say: "...Most dungeons, I walk through cloaked. It isn't for the monsters. Not being looked at is simply better."
+          - voices: [shy]
+            say: "I use Cloaking a lot more than I need to, sorry. It's just nicer when nobody can see me, which is a strange thing for an Assassin to say."
+          - voices: [devoted]
+            say: "When I walk ahead of a party, I go cloaked. If something waits in the next room, I see it before anyone else reaches it."
+          - voices: [direct]
+            say: "Dungeons are better cloaked, though bugs, demons and bosses can still see me."
+          - voices: [indifferent]
+            say: "I stay cloaked in most dungeons, since it's quieter when fewer things notice me."
+          - voices: [arrogant]
+            say: "Cloaking is for before the trouble starts, which I understood long before most Assassins did."
+          - voices: [polite-contempt]
+            say: ["Walking a dungeon cloaked is a good deal more pleasant than walking it seen.", "The company in most parties does make it an easy choice."]
+          - voices: [mean]
+            say: "Cloaking keeps monsters off me, and Assassins who brag about fighting uncloaked die sooner."
+
+  - id: family.thief.edp
+    tier: ambient
+    moment: idle
+    reviewed: true
+    cast:
+      a: { speaker.job: { any: [Assassin Cross] } }
+    # Enchant Deadly Poison uses a Poison Bottle each cast (rA pre-re skill_db ASC_EDP, ItemCost Poison_Bottle) and is
+    # an Assassin Cross's skill; a Poison Bottle kills anyone but an Assassin Cross who drinks it (the card's own lines).
+    asked:
+      - id: what-it-needs
+        reviewed: true
+        by: { speaker.family: { none: [thief] } }
+        say:
+          - neutral: true
+            say: "What does Enchant Deadly Poison actually need? It looks like it comes out of nowhere."
+        reply:
+          - "Just a Poison Bottle every cast. The trick is not running out, and not letting anyone drink one by mistake."
+          - neutral: true
+            say: "One Poison Bottle every cast."
+          - voices: [indifferent]
+            say: "Nothing special. A Poison Bottle each time."
+          - voices: [blunt]
+            say: "Poison Bottles, one every cast. Don't touch mine, they'd kill you."
+          - voices: [verdict]
+            say: "...A Poison Bottle each cast. And a rebirth before that."
+          - voices: [direct]
+            say: "One Poison Bottle per cast, so I carry plenty."
+          - voices: [cold-certain]
+            say: "One Poison Bottle each cast. I never leave town short of them."
+          - voices: [sarcastic]
+            say: "Years of secret training. Also a Poison Bottle, one every cast."
+          - voices: [gloomy]
+            say: "One Poison Bottle every time, and I'm always one short."
+          - voices: [mercenary]
+            say: "One bottle of poison a cast, and they aren't cheap. Want it on your fight? You buy them."
+          - voices: [arrogant]
+            say: "A rebirth first, which I would not count on you managing. Then a Poison Bottle each cast."
+          - voices: [cutting]
+            say: "A rebirth, mostly. The Poison Bottle is the easy part."
+          - voices: [polite-contempt]
+            say: "A Poison Bottle each time, and a rebirth first. Neither is something one picks up by accident."
+    beats:
+      - who: a
+        say:
+          - "Everyone asks about Enchant Deadly Poison as if it's some secret. It isn't, it's just poison, and a lot of practice getting the timing right."
+          - voices: [indifferent]
+            say: "Enchant Deadly Poison is a Poison Bottle and a buff. That's all."
+          - voices: [blunt]
+            say: "Don't touch my Poison Bottles. Enchant Deadly Poison needs one every time, and anyone but an Assassin Cross who drinks one drops."
+          - voices: [verdict]
+            say: "...I carry the Poison Bottles in a separate pouch, so that nobody drinks one by mistake."
+          - voices: [direct]
+            say: "Enchant Deadly Poison uses up a Poison Bottle every cast, so I carry plenty."
+          - voices: [sarcastic]
+            say: "Oh, Poison Bottles are delicious, as long as you happen to be an Assassin Cross."
+          - voices: [gloomy]
+            say: "Enchant Deadly Poison eats a Poison Bottle every cast, and I'm always one short."
+          - voices: [cold-certain]
+            say: "One Poison Bottle per Enchant Deadly Poison. I never leave town without a full stack."
+          - voices: [mercenary]
+            say: "Every Enchant Deadly Poison takes one of my Poison Bottles. Want it? Then you buy them."
+          - voices: [arrogant]
+            say: "Enchant Deadly Poison needs a rebirth, so a first-life Assassin can only watch and wish."
+          - voices: [cutting]
+            say: "Every Assassin who asks about Enchant Deadly Poison is really asking how long a rebirth takes."
+          - voices: [polite-contempt]
+            say: "Enchant Deadly Poison makes one's blades rather alarming, so I keep the bottles from curious hands."
+
+  - id: family.thief.back-stab
+    tier: ambient
+    moment: idle
+    reviewed: true
+    cast:
+      a: { speaker.job: { any: [Rogue, Stalker] } }
+    beats:
+      - who: a
+        say:
+          - "Back Stab only works from behind, so I like a tank who keeps the monster busy and facing away from me. It makes my whole day easier."
+          - voices: [teasing]
+            say: "If you're tanking for me, keep the monster looking at you, because Back Stab needs its back. Do that well and I might even buy you dinner."
+          - voices: [mean]
+            say: "Keep the monster facing you. I'm not chasing its back all day."
+          - voices: [blunt]
+            say: "If you're tanking for me, keep the thing facing you. Back Stab only works from behind, and nobody gets behind something that keeps turning round."
+          - voices: [verdict]
+            say: "Back Stab needs the monster's back. A tank who can't hold it still is no use to me, and I say so before we leave."
+          - voices: [proud]
+            say: "I strike from behind because that is where Back Stab works, not because I am hiding. I expect a tank to understand the difference."
+          - voices: [direct]
+            say: "Back Stab needs the monster's back, so I hunt best behind a good tank."
+          - voices: [sarcastic]
+            say: ["Back Stab only works from behind, which is wonderful.", "Every tank I meet spins the monster round to face me, so I walk a lot."]
+          - voices: [gloomy]
+            say: "Back Stab needs the monster's back, but it'll turn round the moment I get there."
+          - voices: [cold-certain]
+            say: "Back Stab works only from behind, so I wait for the tank to turn the monster."
+          - voices: [arrogant]
+            say: "A tank who lets the monster turn round has wasted every Rogue in the party."
+          - voices: [cutting]
+            say: "The tank promises to hold the monster still, but the Rogue gets called slow when it turns."
+          - voices: [polite-contempt]
+            say: "Back Stab works only from behind, so a tank who holds one monster still is precious, rare as they are."
+
+  - id: family.thief.intimidate
+    tier: ambient
+    moment: idle
+    reviewed: true
+    cast:
+      a: { speaker.job: { any: [Rogue, Stalker] } }
+    beats:
+      - who: a
+        say:
+          - "Intimidate takes me and the monster somewhere else on the map together, which is either very useful or very embarrassing, depending on where we land."
+          - voices: [mercenary]
+            say: "Two hundred zeny and I'll Intimidate a monster off you, more if we land somewhere awful."
+          - voices: [teasing]
+            say: "Intimidate carries me and the monster off somewhere together, and where is anyone's guess. Want to bet whether we land by the Priest or in a mob?"
+          - voices: [direct]
+            say: "Intimidate puts me and the monster somewhere random, where I finish it alone."
+          - voices: [sarcastic]
+            say: ["Intimidate drags me and the monster off to some random corner.", "It's so romantic, just the two of us and nobody coming to help."]
+          - voices: [gloomy]
+            say: "Intimidate takes me and the monster somewhere else, and it's never anywhere better."
+          - voices: [cold-certain]
+            say: ["Intimidate takes the monster and me to a random place on the map.", "I finish it there, and then I walk back to the party."]
+          - voices: [arrogant]
+            say: "Intimidate takes a Rogue and one monster somewhere random, and I finish before anyone notices."
+          - voices: [polite-contempt]
+            say: "Intimidate carries me and one monster to some random corner, which makes every fight a small adventure."
+          - voices: [mean]
+            say: "Intimidate drags me somewhere random with the monster, and lost parties can find me themselves."
+
+  - id: family.thief.test
+    tier: ambient
+    moment: idle
+    reviewed: true
+    cast:
+      a: { speaker.family: { any: [thief] } }
+    # The Thief test: a guide under the Pyramids sends a candidate to Mr. Irrelevant's mushroom farm outside Morroc;
+    # Orange Net Mushrooms score 3, Orange Gooey ones 1, and 25 points pass (rA pre-re/jobs/1-1/thief.txt:186,414;
+    # classes.md, Thief). Nothing in it is stolen from a person.
+    asked:
+      - id: mind-my-bag
+        reviewed: true
+        by:
+          speaker.family: { none: [thief] }
+          speaker.voice: { any: [plain, blunt, vain, teasing, hearty, mean, sarcastic] }
+        say:
+          - "I suppose the Thief test is all about stealing. Should I be keeping a hand on my bag?"
+          - voices: [teasing]
+            say: "Go on, what did the Thief guild make you steal for your test? I'm keeping a hand on my bag while you tell me."
+          - voices: [mean]
+            say: "Thieves pass a test in stealing, I suppose. Stay away from my bag, then."
+        reply:
+          - "Only if there are mushrooms in it. The test was picking mushrooms on a farm out by the Pyramids until I had twenty-five points."
+          - neutral: true
+            say: "Your bag is safe. The Thief test is picking mushrooms on a farm."
+          - voices: [mean]
+            say: "Relax, nobody wants what's in your bag. The test was mushrooms, and they were worth more."
+          - voices: [blunt]
+            say: "It was picking mushrooms on a farm until I had enough points. Nobody's after your bag."
+          - voices: [teasing]
+            say: "Mushrooms, twenty-five points of them. Hold your bag as tight as you like, it's safe."
+          - voices: [sarcastic]
+            say: "Terribly daring. I crept up on a field of mushrooms and picked them. Your bag is safe."
+          - voices: [cold-certain]
+            say: "The Thief test is twenty-five points of mushrooms from a farm. Your bag was never part of it."
+          - voices: [arrogant]
+            say: "The test was a mushroom farm, and nobody has ever needed to steal from a bag like yours."
+          - voices: [gloomy]
+            say: "It was mushrooms on a farm. Keep holding the bag if it helps, though."
+          - voices: [indifferent]
+            say: "It was picking mushrooms. What's in your bag is no concern of mine."
+          - voices: [cutting]
+            say: "It was mushrooms on a farm. You can stop clutching your bag, it was never in the test."
+          - voices: [polite-contempt]
+            say: "Mushrooms, picked on a farm until one has enough points. Your bag is quite safe, though it is sweet that you think it worth stealing."
+          - voices: [direct]
+            say: "No stealing. You pick mushrooms on a farm for points, so your bag's safe."
+          - voices: [mercenary]
+            say: "The test was mushrooms. If you want your bag watched, though, I'll do that for a price."
+      - id: what-test
+        reviewed: true
+        by: { speaker.family: { none: [thief] } }
+        say:
+          - neutral: true
+            say: "What does the Thief guild make you do for its test? I've never known."
+          - voices: [shy]
+            say: "Um, can I ask what the Thief test was like? You don't have to tell me."
+        reply:
+          - "You'd think something sneaky, but it's a mushroom farm outside Morroc. The orange ones with the net are worth three points, and you need twenty-five."
+          - neutral: true
+            say: "You pick mushrooms on a farm outside Morroc until you have twenty-five points."
+          - voices: [precise]
+            say: "Mushrooms on a farm past the Pyramids. An Orange Net Mushroom is three points, an Orange Gooey one is one, and twenty-five passes."
+          - voices: [hearty]
+            say: "Mushrooms! A whole farm of them, and you pick until you've got enough points. I'd hoped for more fighting, honestly."
+          - voices: [gloomy]
+            say: "It was a mushroom farm. I kept thinking someone else would pick all the good ones before I got there."
+          - voices: [cold-certain]
+            say: "Pick the net mushrooms, they score three. Leave the farm when you have twenty-five points."
+          - voices: [indifferent]
+            say: "Picking mushrooms on a farm. It didn't take long."
+          - voices: [sarcastic]
+            say: "The scariest thing I've done. Mushrooms, sitting perfectly still, and you need twenty-five points."
+          - voices: [arrogant]
+            say: "A mushroom farm. I would describe it as a test, but I prefer not to embarrass the guild."
+          - voices: [teasing]
+            say: "Mushrooms. Picking them, I mean, not fighting them, though some of those orange ones looked ready for it."
+    beats:
+      - who: a
+        say:
+          - "My Thief test was picking mushrooms on a farm out past the Pyramids. People expect something more dramatic when I tell them, and I don't blame them."
+          - voices: [sarcastic]
+            say: "The Thief test was picking mushrooms, and I'm still shaken. Those orange ones were terrifying."
+          - voices: [gloomy]
+            say: "My Thief test was a mushroom farm, but I still thought I'd fail it."
+          - voices: [cold-certain]
+            say: "If you take the Thief test, do not leave before you have twenty-five points."
+          - voices: [polite-contempt]
+            say: "If anyone found the Thief test difficult, do tell me how, dear. It was mushrooms."
+          - voices: [indifferent]
+            say: "My Thief test was picking mushrooms on a farm. It's not something I think about."
+          - voices: [cutting]
+            say: "The Thief test is twenty-five points of mushrooms, and I've never understood why anyone calls it hard."
+          - voices: [arrogant]
+            say: "Mushroom picking on a farm is not an achievement, so I never mention my Thief test."
+          - voices: [mean]
+            say: "Want tips for the Thief test? Try not to get lost on the farm."
+          - voices: [direct]
+            say: "For the Thief test, pick Orange Net Mushrooms. They're worth three points."
+          - voices: [mercenary]
+            say: "I'll tell you which mushrooms score best for the Thief test. A hundred zeny."

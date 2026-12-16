@@ -3,7 +3,7 @@
 // Every coordinate is verified walkable and connected to its city's central plaza in rAthena's map_cache.dat,
 // so town bots stroll across avenues, markets, docks, sanctuaries, and gates instead of piling on one fountain.
 import { distance, isWalkable } from "./navigation.mjs"
-const fork = await import(new URL("../fork/upstream.mjs", import.meta.url).href).then(module => module.hooks, error => { if (error?.code !== "ERR_MODULE_NOT_FOUND" || error.url !== new URL("../fork/upstream.mjs", import.meta.url).href) console.warn(`Bifrost fork: off (${error?.message ?? error})`) }) // Bifrost fork: its own districts join the list below (server/fork/upstream.mjs); without it, his own.
+const atelier = await import(new URL("../../addons/atelier/server/upstream.mjs", import.meta.url).href).then(module => module.hooks, error => { if (error?.code !== "ERR_MODULE_NOT_FOUND" || error.url !== new URL("../../addons/atelier/server/upstream.mjs", import.meta.url).href) console.warn(`Atelier: off (${error?.message ?? error})`) }) // Atelier: its own districts join the list below (addons/atelier/server/upstream.mjs); without it, his own.
 
 export const cityDistricts = {
   prontera: [
@@ -149,7 +149,7 @@ export const cityDistricts = {
     { name: "Palace Promenade", x: 255, y: 140, radius: 12, kind: "landmark" },
   ],
 }
-fork?.withForkDistricts(cityDistricts) // Bifrost fork: Prontera's South Avenue joins the list above, in place (fork/towns.mjs).
+atelier?.withAtelierDistricts(cityDistricts) // Atelier: Prontera's South Avenue joins the list above, in place (addons/atelier/server/towns.mjs).
 
 export const allCityMaps = Object.keys(cityDistricts)
 

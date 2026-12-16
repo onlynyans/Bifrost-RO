@@ -1,5 +1,5 @@
 {
-  "about": "Bifrost fork: how many Population Engine shells stand in each town, and which classes (the host's request, 2026-12-14). towns.mjs turns this into pre-re/population_spawn.yml; run it after changing this file. Each town's mix names preset profiles and shares; 'general' is the preset's own mix for towns. A profile's classes come together: the mod keeps one profile per class, so pve_taekwon is Taekwon, Star Gladiator and Soul Linker alike. Towns not listed get no shells; fields and dungeons are unchanged and scale with the shell count.",
+  "about": "Atelier: how many Population Engine shells stand in each town, and which classes (the host's request, 2026-12-14). towns.mjs turns this into pre-re/population_spawn.yml; run it after changing this file. Each town's mix names preset profiles and shares; 'general' is the preset's own mix for towns. A profile's classes come together: the mod keeps one profile per class, so pve_taekwon is Taekwon, Star Gladiator and Soul Linker alike. Towns not listed get no shells; fields and dungeons are unchanged and scale with the shell count.",
   "general": "the preset's town shares: every profile that has towns, in the proportions its TownsPopulation gives them, without the novice profiles",
   "towns": [
     {

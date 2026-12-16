@@ -1,10 +1,10 @@
-# Population Engine add-on (Bifrost fork)
+# Population Engine add-on (Atelier)
 
 [Population Engine](https://github.com/YlenXWalker/Population-Engine) (GPL-3.0, by Louis T Steinhil) is an rAthena mod that fills maps with server-side "shells": players the map server creates itself, with no client, connection or account. Shells walk, fight monsters, sit, vend and chat, and every client draws them as ordinary players. Bifrost's own bots are different: they are scripted players that sign in like real clients. Bifrost builds the mod in only when asked, beside its own bots.
 
 ## Switches
 
-The admin page's **Population Engine** page (`server/fork/admin/population.html`) sets the shell count, chat, and the shops' number, prices, stock and equipment. Saving restarts the game server. The page writes `conf/import/bifrost_population.conf`, which `start.sh` reads at every start and checks value by value; anything wrong falls back to Bifrost's default. The mod's Arena and Companion Recruiter NPCs are not loaded (`install.sh`).
+The admin page's **Population Engine** page (`addons/population-engine/admin/population.html`) sets the shell count, chat, and the shops' number, prices, stock and equipment. Saving restarts the game server. The page writes `conf/import/bifrost_population.conf`, which `start.sh` reads at every start and checks value by value; anything wrong falls back to Bifrost's default. The mod's Arena and Companion Recruiter NPCs are not loaded (`install.sh`).
 
 The build switches:
 
@@ -12,7 +12,7 @@ All are read by Compose from the environment or the checkout's `.env`:
 
 | Setting | Values | What it does | Applies after |
 | --- | --- | --- | --- |
-| `BIFROST_POPULATION` | `off` (default), `on` | Builds the mod into the game server. When off, nothing of the mod is in the build. | A rebuild. `npm start` rebuilds by itself, because the image label changes (`server/fork/population.mjs`). |
+| `BIFROST_POPULATION` | `off` (default), `on` | Builds the mod into the game server. When off, nothing of the mod is in the build. | A rebuild. `npm start` rebuilds by itself, because the image label changes (`addons/population-engine/server/population.mjs`). |
 | `BIFROST_POPULATION_COUNT` | 1 to 30000 | The most shells at once (`population_engine_max_count`). Unset, `bifrost.conf` gives 2000. | A game server restart. |
 | `BIFROST_RULESET` | `pre-re` (default) | Which data layer the mod gets. `re` is refused until Bifrost supports Renewal. | A rebuild. |
 
@@ -35,7 +35,7 @@ Shells fill in at 100 every 10 seconds after each start. At each start, `start.s
 
 ## Bifrost's bots and shells
 
-Bifrost's bots tell each other from humans by name. Shells have account ids from 95,000,000 to 99,999,999, which the mod reserves. `server/fork/population.mjs` adds a shell's name to the bots' list of names as soon as a bot sees it. So bots do not greet shells, answer their chat, follow them as party leaders, remember them, or keep a map at full speed for them.
+Bifrost's bots tell each other from humans by name. Shells have account ids from 95,000,000 to 99,999,999, which the mod reserves. `addons/population-engine/server/population.mjs` adds a shell's name to the bots' list of names as soon as a bot sees it. So bots do not greet shells, answer their chat, follow them as party leaders, remember them, or keep a map at full speed for them.
 
 ## Known costs and gaps
 
@@ -67,7 +67,7 @@ node rathena/addons/population-engine/towns.mjs <rathena-tree>
 node rathena/addons/population-engine/check.mjs <rathena-tree>
 ```
 
-The change reaches the game server on the next rebuild. `server/fork/test/fork-population-towns.test.mjs` fails if the generated file no longer matches `town-layout.json`. If `population-engine.patch` is ever re-cut, check that `bifrost-population.patch` still applies after it.
+The change reaches the game server on the next rebuild. `addons/population-engine/test/population-towns.test.mjs` fails if the generated file no longer matches `town-layout.json`. If `population-engine.patch` is ever re-cut, check that `bifrost-population.patch` still applies after it.
 
 ## Checking the data
 
@@ -87,9 +87,9 @@ It should end with no errors and no warnings. Its info lines list rules for thir
 
 ## Updating or removing
 
-- **New mod commit, or a new `RATHENA_REF`:** run `bash rathena/addons/population-engine/cut.sh <mod-commit>`, then check `git diff --stat`. `server/fork/test/fork-population.test.mjs` fails while the patch names an older `RATHENA_REF`.
+- **New mod commit, or a new `RATHENA_REF`:** run `bash rathena/addons/population-engine/cut.sh <mod-commit>`, then check `git diff --stat`. `addons/population-engine/test/population.test.mjs` fails while the patch names an older `RATHENA_REF`.
 - **Removing it:**
-  1. Delete this folder and `server/fork/population.mjs` with its test.
+  1. Delete this folder and `addons/population-engine/server/population.mjs` with its test.
   2. Delete the lines marked "Population Engine" in `rathena/Dockerfile`, `rathena/start.sh`, `compose.yml`, `scripts/host.mjs` and `server/bots.mjs`.
   
   Each of those lines already does nothing when the switch is off.

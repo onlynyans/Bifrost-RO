@@ -6,7 +6,7 @@
 // supply kit (<50% weight even for low-STR casters so natural HP/SP regeneration stays active).
 import { randomBytes } from "node:crypto"
 import { battlegroundNames, botNames, fitsLevel, homeLayout, homeLoad, huntZones, placeHome, townZones, worldZoneFor } from "./world.mjs"
-const fork = await import(new URL("../fork/upstream.mjs", import.meta.url).href).then(module => module.hooks, error => { if (error?.code !== "ERR_MODULE_NOT_FOUND" || error.url !== new URL("../fork/upstream.mjs", import.meta.url).href) console.warn(`Bifrost fork: off (${error?.message ?? error})`) }) // Bifrost fork: its names and town layout adjust the rosters planned below (server/fork/upstream.mjs); without it, his own.
+const atelier = await import(new URL("../../addons/atelier/server/upstream.mjs", import.meta.url).href).then(module => module.hooks, error => { if (error?.code !== "ERR_MODULE_NOT_FOUND" || error.url !== new URL("../../addons/atelier/server/upstream.mjs", import.meta.url).href) console.warn(`Atelier: off (${error?.message ?? error})`) }) // Atelier: its names and town layout adjust the rosters planned below (addons/atelier/server/upstream.mjs); without it, his own.
 
 export { battlegroundNames, botNames, fitsLevel, homeLayout, homeLoad, huntZones, placeHome, townZones, worldZoneFor }
 
@@ -1252,7 +1252,7 @@ export function planRoster(count, saved = [], companions) {
     }
   }
   const kept = active.map(bot => ({ ...bot, level: Number.isInteger(bot.level) ? bot.level : levelFor(bot.name, bot.job) }))
-  const taken = fork?.fitSavedBots(kept, { homeLayout, jobOf, saved: uniqueSaved }) // Bifrost fork: saved bots brought in line with its layout and names (fork/roster.mjs).
+  const taken = atelier?.fitSavedBots(kept, { homeLayout, jobOf, saved: uniqueSaved }) // Atelier: saved bots brought in line with its layout and names (addons/atelier/server/roster.mjs).
   const stays = bot => bot.career && bot.home || bot.layout === homeLayout && bot.home && (bot.role !== "hunter" || fitsLevel(bot.home.map, bot.level))
   // Bots already on this layout, on ground they can hold, stay where they are; the others are placed around them.
   for (const bot of kept) if (stays(bot)) load.add(bot.home, bot.job)
@@ -1281,7 +1281,7 @@ export function planRoster(count, saved = [], companions) {
     }
   }
   for (let index = roster.length; index < count; index++) {
-    const { name, username } = fork?.newBotName(index, (additions[0] ?? jobs[index % jobs.length]).sex, taken) ?? nextUniqueName() // Bifrost fork: a name that fits a Bard's or Dancer's sex (fork/names.mjs).
+    const { name, username } = atelier?.newBotName(index, (additions[0] ?? jobs[index % jobs.length]).sex, taken) ?? nextUniqueName() // Atelier: a name that fits a Bard's or Dancer's sex (addons/atelier/server/names.mjs).
     const random = seeded(index * 7919 + 17)
     const job = additions.shift() ?? jobs[index % jobs.length]
     // First 12 keep the classic town-heavy balance; larger rosters send ~45% into fields & dungeons worldwide.
@@ -1294,7 +1294,7 @@ export function planRoster(count, saved = [], companions) {
       // Every other bot hunts. Flip each round so an even job count never strands half the jobs in town.
       role = (index + Math.floor(index / jobs.length)) % 2 === 1 ? "hunter" : index % 5 === 0 ? "sitter" : "wanderer"
     }
-    role = fork?.roleFor(index, job) ?? role // Bifrost fork: seven in ten bots in town (fork/towns.mjs).
+    role = atelier?.roleFor(index, job) ?? role // Atelier: seven in ten bots in town (addons/atelier/server/towns.mjs).
     const level = levelFor(name, job.name)
     const zone = placeHome(index, role, job.name, load, level)
     roster.push({
@@ -1306,7 +1306,7 @@ export function planRoster(count, saved = [], companions) {
       role,
       home: { map: zone.map, x: zone.x, y: zone.y, radius: zone.radius },
       layout: homeLayout,
-      sex: fork?.sexFor(job, name, random) ?? job.sex ?? (random() < 0.5 ? "M" : "F"), // Bifrost fork: the sex its name reads as (fork/names.mjs).
+      sex: atelier?.sexFor(job, name, random) ?? job.sex ?? (random() < 0.5 ? "M" : "F"), // Atelier: the sex its name reads as (addons/atelier/server/names.mjs).
       hair: 1 + Math.floor(random() * 17),
       hairColor: Math.floor(random() * 9),
       clothesColor: Math.floor(random() * 4),
@@ -1408,12 +1408,12 @@ export function planBattlegroundRoster(count, saved = [], tier = "standard") {
     const job = battlegroundJob(index)
     const at = unused.findIndex(old => old.job === job)
     if (at >= 0) {
-      const [old] = unused.splice(at, 1).map(bot => fork?.fitIdentity(bot, { fixed: jobOf(job)?.sex, taken: used, rename: sex => fork.takeName(names, sex) }) ?? bot) // Bifrost fork: a saved Bard or Dancer renamed to fit (fork/names.mjs).
+      const [old] = unused.splice(at, 1).map(bot => atelier?.fitIdentity(bot, { fixed: jobOf(job)?.sex, taken: used, rename: sex => atelier.takeName(names, sex) }) ?? bot) // Atelier: a saved Bard or Dancer renamed to fit (addons/atelier/server/names.mjs).
       // A new tier means new gear: provision again.
       roster.push({ ...old, group: groupOfJob.get(job), home: { ...battlegroundLobby }, ready: old.ready && old.gearTier === tier, gearTier: tier, costume: old.costume ?? costumeFor(old.name) })
       continue
     }
-    const name = fork?.takeName(names, jobOf(job)?.sex) ?? names.shift() // Bifrost fork: a name that fits the job's sex (fork/names.mjs).
+    const name = atelier?.takeName(names, jobOf(job)?.sex) ?? names.shift() // Atelier: a name that fits the job's sex (addons/atelier/server/names.mjs).
     const random = seeded(nameSeed(name))
     const plan = jobOf(job)
     roster.push({
@@ -1425,7 +1425,7 @@ export function planBattlegroundRoster(count, saved = [], tier = "standard") {
       role: "battleground",
       gearTier: tier,
       home: { ...battlegroundLobby },
-      sex: fork?.sexFor(plan, name, random) ?? plan.sex ?? (random() < 0.5 ? "M" : "F"), // Bifrost fork: the sex its name reads as (fork/names.mjs).
+      sex: atelier?.sexFor(plan, name, random) ?? plan.sex ?? (random() < 0.5 ? "M" : "F"), // Atelier: the sex its name reads as (addons/atelier/server/names.mjs).
       hair: 1 + Math.floor(random() * 17),
       hairColor: Math.floor(random() * 9),
       clothesColor: Math.floor(random() * 4),

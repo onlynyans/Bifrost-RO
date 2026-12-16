@@ -1,4 +1,4 @@
-Bifrost fork: Bifrost's own change to the Population Engine mod, applied after population-engine.patch (install.sh).
+Atelier: Bifrost's own change to the Population Engine mod, applied after population-engine.patch (install.sh).
 TownShells: a spawn entry may give each town its own shell count ({ map: count }), replacing Towns and TownsPopulation.
 The mod keeps one profile per class, so a profile cannot be copied per town; this is how towns get different numbers
 of its classes (towns.mjs, town-layout.json). Re-make it against the mod's files if population-engine.patch is re-cut.

@@ -23,7 +23,7 @@ import { mkdir, mkdtemp, rm, stat, writeFile } from "node:fs/promises"
 import os from "node:os"
 import path from "node:path"
 import { openAssets } from "./assets.mjs"
-const patches = await import(new URL("./patch/index.mjs", import.meta.url).href).catch(error => { if (error?.code !== "ERR_MODULE_NOT_FOUND" || error.url !== new URL("./patch/index.mjs", import.meta.url).href) console.warn(`Bifrost fork: the look patches are off (${error?.message ?? error})`) }) // Bifrost fork: the look patches (npm run patch) add costumes and looks from another install; without their folder, nothing, and the launcher starts as his.
+const patches = await import(new URL("../addons/look-patches/server/index.mjs", import.meta.url).href).catch(error => { if (error?.code !== "ERR_MODULE_NOT_FOUND" || error.url !== new URL("../addons/look-patches/server/index.mjs", import.meta.url).href) console.warn(`Atelier: the look patches are off (${error?.message ?? error})`) }) // Atelier: the look patches (npm run patch) add costumes and looks from another install; without their folder, nothing, and the launcher starts as his.
 import { createBattlegroundCrew } from "./battleground-crew.mjs"
 import { noBridgeProblem, platformKey, prepareBridge } from "./bridge.mjs"
 import { createErrorLog } from "./error-log.mjs"
@@ -48,8 +48,8 @@ import { startWeb } from "./web.mjs"
 import { createSpectateHub } from "./spectate.mjs"
 import { lanAddresses, tailscaleName, tailscaleServeArgs } from "./sharing.mjs"
 
-// Bifrost fork: the Population Engine module failed to load. Missing, the label is the fingerprint, as before; broken, the same, said once, since BIFROST_POPULATION=on would then not rebuild the game server.
-const populationUnread = (error, source, say) => { if (error?.code !== "ERR_MODULE_NOT_FOUND") say(`  Bifrost fork: the Population Engine switches are not read (${error?.message ?? error}).`, "warn"); return source }
+// Atelier: the Population Engine module failed to load. Missing, the label is the fingerprint, as before; broken, the same, said once, since BIFROST_POPULATION=on would then not rebuild the game server.
+const populationUnread = (error, source, say) => { if (error?.code !== "ERR_MODULE_NOT_FOUND") say(`  Atelier: the Population Engine switches are not read (${error?.message ?? error}).`, "warn"); return source }
 
 export const totalSteps = 5
 export const stepTitles = Object.freeze([
@@ -256,8 +256,8 @@ export async function startHost(options, emitEvent = () => {}) {
 
     const preferences = createPlayerPreferences({ root })
     const world = createWorldService({ root, preferences })
-    await import("./fork/admin/talk-actions.mjs").then(fork => fork.withTownTalk(world, { root, log: say })).catch(error => say(`The Town talk page is off: ${error?.message ?? error}`, "warn")) // Bifrost fork: the Town talk page's actions (spec 01) wrap world.admin; world.handle, which serves players, is left alone.
-    await import("./fork/admin/population-actions.mjs").then(fork => fork.withPopulation(world, { root, log: say })).catch(error => say(`The Population Engine page is off: ${error?.message ?? error}`, "warn")) // Bifrost fork: the Population Engine tuner's actions (population.*) wrap world.admin, as Town talk's do.
+    await import("../addons/atelier/admin/talk-actions.mjs").then(atelier => atelier.withTownTalk(world, { root, log: say })).catch(error => say(`The Town talk page is off: ${error?.message ?? error}`, "warn")) // Atelier: the Town talk page's actions (spec 01) wrap world.admin; world.handle, which serves players, is left alone.
+    await import("../addons/population-engine/admin/population-actions.mjs").then(atelier => atelier.withPopulation(world, { root, log: say })).catch(error => say(`The Population Engine page is off: ${error?.message ?? error}`, "warn")) // Atelier: the Population Engine tuner's actions (population.*) wrap world.admin, as Town talk's do.
     await world.prepare()
     step(3)
     // The bridge from the release that matches host/, or built with Go when there is none (bridge.mjs).
@@ -268,8 +268,8 @@ export async function startHost(options, emitEvent = () => {}) {
     if (bridgeHow === "downloaded" || bridgeHow === "built") say(`  Bridge ${bridgeHow}: ${path.relative(root, binary)}`)
     // Download the images CI built from this exact rathena/ source, or build them here when that is not possible.
     const project = process.env.COMPOSE_PROJECT_NAME || "bifrost"
-    const rathenaSource = await sourceFingerprint(path.join(root, "rathena")) // Bifrost fork: the next line may add to it.
-    const source = await import("./fork/population.mjs").then(population => population.launcherSource(rathenaSource, { root, log: say }), error => populationUnread(error, rathenaSource, say)) // Bifrost fork: the Population Engine add-on's build switches change what the game image holds, so they change its label too, and a wrong value stops here (fork/population.mjs); without the fork, the fingerprint as before.
+    const rathenaSource = await sourceFingerprint(path.join(root, "rathena")) // Atelier: the next line may add to it.
+    const source = await import("../addons/population-engine/server/population.mjs").then(population => population.launcherSource(rathenaSource, { root, log: say }), error => populationUnread(error, rathenaSource, say)) // Atelier: the Population Engine add-on's build switches change what the game image holds, so they change its label too, and a wrong value stops here (addons/population-engine/server/population.mjs); without the fork, the fingerprint as before.
     const images = await prepareImages({
       source, project, log: message => say(`  ${message}`), signal,
       progress: fraction => progress("images", fraction, "Downloading the game server"),
@@ -279,7 +279,7 @@ export async function startHost(options, emitEvent = () => {}) {
     if (images === "build") {
       const built = (await run("docker", ["image", "inspect", projectImages(project).game], { cwd: root, quiet: true }).catch(() => 1)) === 0
       if (!built) say("  First start: building the game server from source. This takes about 5 to 10 minutes and only happens once.")
-      else say("  Rebuilding the game server, because its source or a build switch such as BIFROST_POPULATION changed. This can take 5 to 10 minutes and prints nothing until it is done; leave it running.") // Bifrost fork: a rebuild runs quietly, so without this line a long one looks frozen (the host stopped one, thinking it was).
+      else say("  Rebuilding the game server, because its source or a build switch such as BIFROST_POPULATION changed. This can take 5 to 10 minutes and prints nothing until it is done; leave it running.") // Atelier: a rebuild runs quietly, so without this line a long one looks frozen (the host stopped one, thinking it was).
       progress("build", undefined, "Building the game server")
       process.env.BIFROST_SOURCE = source
       const status = await run("docker", ["compose", ...(built ? ["--progress", "quiet"] : []), "build"], { cwd: root, signal })
@@ -287,11 +287,11 @@ export async function startHost(options, emitEvent = () => {}) {
     }
     say("  Waiting for the game server to be ready (under a minute on most computers, longer the first time)…")
     progress("wait", undefined, "Waiting for the game server")
-    // The look patches' costumes (npm run patch) go to the game server through its mounted import; written before it
+    // Atelier: the look patches' costumes (npm run patch) go to the game server through its mounted import; written before it
     // starts, and a server already running restarts below when they changed.
-    const patchItems = await patches?.writeServerItems({ root, taken: await patches.takenItemIds(root), log: message => say(`  ${message}`, "warn") }) ?? [] // Bifrost fork: none without the look patches.
+    const patchItems = await patches?.writeServerItems({ root, taken: await patches.takenItemIds(root), log: message => say(`  ${message}`, "warn") }) ?? [] // Atelier: none without the look patches.
     await startGameServer(root, 5, signal)
-    if (await patches?.syncServerItems({ root })) { // Bifrost fork: nothing to load without the look patches.
+    if (await patches?.syncServerItems({ root })) { // Atelier: nothing to load without the look patches.
       say(`  Loaded ${patchItems.length} costumes from look patches and restarted the game server.`)
       await startGameServer(root, 3, signal)
     }
@@ -309,11 +309,11 @@ export async function startHost(options, emitEvent = () => {}) {
       say("  Applied saved server rates and restarted the game server.")
       await startGameServer(root, 3, signal)
     }
-    if (await import("./fork/admin/population-actions.mjs").then(fork => fork.syncPopulation({ root, log: say })).then(result => result.changed, error => { say(`  The Population Engine settings were not applied: ${error?.message ?? error}`, "warn"); return false })) await startGameServer(root, 3, signal) // Bifrost fork: the Population Engine page's saved settings go into a game container that lacks them, as the rates do.
+    if (await import("../addons/population-engine/admin/population-actions.mjs").then(atelier => atelier.syncPopulation({ root, log: say })).then(result => result.changed, error => { say(`  The Population Engine settings were not applied: ${error?.message ?? error}`, "warn"); return false })) await startGameServer(root, 3, signal) // Atelier: the Population Engine page's saved settings go into a game container that lacks them, as the rates do.
 
     step(4)
-    // The look patches (npm run patch) add their headgear and garment looks after the install's own.
-    const assets = await openAssets(game, { log: message => message.startsWith("Skipped") && say(`  ${message}`) }).then(async opened => patches ? patches.withPatches(opened, (await patches.listPatches(root)).map(patch => patch.folder)) : opened) // Bifrost fork: the look patches' files after the install's own; without them, his assets as they are.
+    // Atelier: The look patches (npm run patch) add their headgear and garment looks after the install's own.
+    const assets = await openAssets(game, { log: message => message.startsWith("Skipped") && say(`  ${message}`) }).then(async opened => patches ? patches.withPatches(opened, (await patches.listPatches(root)).map(patch => patch.folder)) : opened) // Atelier: the look patches' files after the install's own; without them, his assets as they are.
     startupArchives = assets
     const localeDir = path.join(root, ".bifrost", "locale", "en")
     await world.activate()

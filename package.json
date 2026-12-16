@@ -14,7 +14,7 @@
     "account": "node scripts/account.mjs",
     "bots": "node scripts/bots.mjs",
     "admin": "node scripts/admin.mjs",
-    "patch": "node scripts/patch.mjs",
+    "patch": "node addons/look-patches/scripts/patch.mjs",
     "upscale": "node scripts/upscale.mjs",
     "test": "npm run audit:text && npm run typecheck && npm run test:client && npm run test:server && npm run test:addons && npm run test:host && npm run test:e2e",
     "typecheck": "tsc --noEmit",
@@ -26,7 +26,7 @@
     "test:world": "node scripts/test-world-stack.mjs",
     "test:siege": "node scripts/test-siege.mjs",
     "test:rathena": "node --test client/test/rathena.test.mjs",
-    "test:server": "node --test \"server/test/*.test.mjs\" \"server/fork/test/*.test.mjs\"",
+    "test:server": "node --test \"server/test/*.test.mjs\" \"addons/atelier/test/*.test.mjs\"",
     "audit:text": "node scripts/audit-text.mjs",
     "locale": "node server/locale/build.mjs",
     "audit:locale": "node server/locale/audit.mjs .bifrost/locale/en"

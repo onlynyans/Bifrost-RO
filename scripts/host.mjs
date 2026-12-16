@@ -23,7 +23,7 @@ import {
   askForGameFolder, checkGameFolder, describeProblems, dockerAccessDenied, dockerAccessProblem, dockerIsRunning,
   findFreePort, findGameFolders, gameFolderFrom, pickFolderInWindow, readConfig,
 } from "../server/launcher.mjs"
-import { MAX_BOT_COUNT } from "../server/bots/scale.mjs" // Bifrost fork: the most bots a host may run, 2,000 with the fork (server/fork/roster.mjs maxBots), his 1,000 without.
+import { MAX_BOT_COUNT } from "../server/bots/scale.mjs" // Atelier: the most bots a host may run, 2,000 with the fork (addons/atelier/server/roster.mjs maxBots), his 1,000 without.
 import { shareFrom } from "../server/sharing.mjs"
 
 const root = path.resolve(import.meta.dirname, "..")

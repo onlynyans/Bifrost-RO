@@ -9,7 +9,7 @@ import {
 import { distance, isWalkable } from "../bots/navigation.mjs"
 import { planRoster, townZones } from "../bots/builds.mjs"
 import { openMapCache } from "../mapcache.mjs"
-const fork = await import(new URL("../fork/upstream.mjs", import.meta.url).href).then(() => true, () => false) // Bifrost fork: whether the fork is loaded, for the checks of his that its town layout and names change.
+const atelier = await import(new URL("../../addons/atelier/server/upstream.mjs", import.meta.url).href).then(() => true, () => false) // Atelier: whether the fork is loaded, for the checks of his that its town layout and names change.
 
 const root = path.resolve(import.meta.dirname, "../..")
 const rathena = path.join(root, ".bifrost", "rathena")
@@ -94,7 +94,7 @@ test("anti-clumping cell dispersion and district selection steer away from crowd
 })
 
 test("Prontera bots in 500-bot and 1,000-bot rosters spread across all 6 Prontera home districts", () => {
-  if (fork) return // Bifrost fork: its own Prontera spots replace the six districts (server/fork/test/fork-roster.test.mjs).
+  if (atelier) return // Atelier: its own Prontera spots replace the six districts (addons/atelier/test/roster.test.mjs).
   for (const count of [500, 1000]) {
     const roster = planRoster(count)
     const prt = roster.filter(b => b.home.map === "prontera")

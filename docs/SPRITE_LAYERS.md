@@ -70,10 +70,10 @@ A Cardinal wearing C_2022Cosutama_Imp_JP (middle, look 2299, an imp on the head 
 
 ## Filling the gaps from other clients
 
-A host with a look patch (docs/LOOK_PATCHES.md) takes layer entries from the patch's client for the looks its own table leaves out. This is Bifrost's own addition; a client reads only its own table.
+A host with a look patch (addons/look-patches/README.md) takes layer entries from the patch's client for the looks its own table leaves out. This is Bifrost's own addition; a client reads only its own table.
 
 - A patch records its client's entries by accessory name (`ACCESSORY_IDs` in `datainfo/accessoryid.lub`), because look ids differ between clients and the looks a patch brings get Bifrost's own ids.
-- The locale build puts each entry on the install's look of the same name, or on the patch's own look for that sprite (`server/patch/layers.mjs`).
+- The locale build puts each entry on the install's look of the same name, or on the patch's own look for that sprite (`addons/look-patches/server/layers.mjs`).
 - The install's own entries and its slot defaults always win. Patches are taken in the order the host lists them (the first patch made first), so a look two patches both list takes the first one's entry.
 - With an iRO install and patches from jRO and kRO, 414 looks gain an entry and none of iRO's 250 changes. The imp above takes kRO's 301; the halo, which neither iRO nor kRO lists, takes jRO's 180. The imp is drawn in front of the halo either way.
 

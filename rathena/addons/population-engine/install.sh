@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Bifrost fork: puts the Population Engine mod into the rAthena source tree, before it compiles (rathena/Dockerfile,
+# Atelier: puts the Population Engine mod into the rAthena source tree, before it compiles (rathena/Dockerfile,
 # only when BIFROST_POPULATION=on). Run from the rAthena root:
 #
 #   bash install.sh <pre-re|re>
@@ -70,7 +70,7 @@ done
 
 # The mod's Arena (npc/custom/population/arena.txt, shells fighting players on a PvP map) and Companion Recruiter
 # (companions.txt, shells joining a real player's party) are not loaded: they are the mod's riskiest paths (the
-# host's decision, 2026-12-13; docs/population-engine-qa.md R11). Shells still answer a whisper about parties with a
+# host's decision, 2026-12-13; addons/population-engine/qa.md R11). Shells still answer a whisper about parties with a
 # pointer to the recruiter, which is the mod's C++ text.
 sed -i '/^npc: npc\/custom\/population\//d' npc/scripts_custom.conf
 

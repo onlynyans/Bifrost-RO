@@ -13,7 +13,7 @@ import { battlegroundNames } from "../bots/world.mjs"
 import {
   MAX_BOT_COUNT, adaptiveTickScale, createBotIndex, createSharedGridCache, loginWaveTuning, pruneTimedMap,
 } from "../bots/scale.mjs"
-const fork = await import(new URL("../fork/upstream.mjs", import.meta.url).href).then(() => true, () => false) // Bifrost fork: whether the fork is loaded, for the checks of his that its town layout and names change.
+const atelier = await import(new URL("../../addons/atelier/server/upstream.mjs", import.meta.url).href).then(() => true, () => false) // Atelier: whether the fork is loaded, for the checks of his that its town layout and names change.
 
 test("indexed candidates and active errands match roster scans after sign-ins, warps and party changes", () => {
   const towns = new Set(["prontera", "payon"])
@@ -47,7 +47,7 @@ test("indexed candidates and active errands match roster scans after sign-ins, w
 })
 
 test("1,000-bot roster builds cleanly with unique names disjoint from battlegrounds and spans all 80+ maps", () => {
-  if (fork) return // Bifrost fork: it allows 2,000 bots and lays out its own towns (server/fork/test/fork-roster.test.mjs).
+  if (atelier) return // Atelier: it allows 2,000 bots and lays out its own towns (addons/atelier/test/roster.test.mjs).
   assert.equal(MAX_BOT_COUNT, 1000)
   assert.ok(botNames.length >= 1050, `botNames has ${botNames.length} unique names`)
 
