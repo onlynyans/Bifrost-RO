@@ -33,13 +33,14 @@ addons/<name>/
 The stated exceptions. `addons/atelier/test/addons.test.mjs` names each one and fails on any other; each is to be closed, not copied:
 
 - **The Population Engine's build files are in `rathena/addons/population-engine/`,** not here. Docker reads them while it builds the game server, and it reads only inside its build folder, `rathena/`. A second build folder under `addons/` would make the game server fail to build once `addons/` is deleted, which breaks the first rule.
-- **The Population Engine's two test-world scripts import `addons/atelier/scripts/test-world.mjs`** (`population-bench.mjs`, `population-qa.mjs`). The test world is the developers' one tool for every add-on, and it lives with Atelier's tools.
-- **The Population Engine's admin page loads `/talk-data.js`,** a file of the Town talk page, for the one function that reads the admin token (`population.js`). Without `addons/atelier` that page does not load.
-- **The Population Engine's release page lists four files of `addons/atelier`** it changed: the test world and its test (the second slot), the release-page test (which it added) and the Town talk page's test (which checks that the tuner's line follows its own).
+- **The Population Engine uses the test world, which lives with Atelier's tools.** Two of its scripts import `addons/atelier/scripts/test-world.mjs` (`population-bench.mjs`, `population-qa.mjs`), a third names it in a message (`population-live.mjs`), and its release page lists the test world and its test, because the second slot was added for it. The test world is the developers' one tool for every add-on.
+- **Three developers' tools see every add-on, by their purpose:** the one type check (`addons/atelier/tsconfig.json`), the removal test's helper and owner mode's guard (both name the folder `addons/` itself), and the folder move's record (`move-to-addons.mjs`).
+
+Closed since the move: the Population Engine's admin page reads the admin token itself (it loaded a file of the Town talk page), and its release page no longer lists two tests of Atelier's.
 
 ## Release pages
 
-Each feature has a release page, `addons/<name>/release.md`, that lists every file the feature adds or changes and tells hosts how to turn it on, turn it off and remove it. A second page in a folder is named `release-<part>.md` (`atelier/release-overlay.md`). It serves two readers:
+A feature's release page, `addons/<name>/release.md`, lists every file the feature adds or changes and tells hosts how to turn it on, turn it off and remove it. A second page in a folder is named `release-<part>.md` (`atelier/release-overlay.md`). Two add-ons have theirs today, `population-engine` and `zoom-slider`; Atelier's own, the item previewer's and the look patches' are owed. A page serves two readers:
 
 - **When the feature is merged or released**, the page shows exactly what goes in, and which of the owner's files it touches: the ones to watch at each of his releases.
 - **Hosts** can see what a feature puts on their machine, which setting controls it, and what to delete to remove it.

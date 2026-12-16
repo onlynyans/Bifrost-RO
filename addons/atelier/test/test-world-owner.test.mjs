@@ -298,7 +298,7 @@ test("guard process: it refuses to load without the owner's checkout, or in a ch
     assert.match(forked.stderr, /holds Atelier's server\/fork, so it is not his clean code/)
     // Nor is one that holds any add-on at all, even one with only a page in it.
     rmSync(path.join(old, "server", "fork"), { recursive: true, force: true })
-    mkdirSync(path.join(old, "addons", "zoom-slider", "web"), { recursive: true })
+    mkdirSync(path.join(old, "addons", "any-add-on", "web"), { recursive: true })
     const withAddon = underGuard("console.log('ran')", old)
     assert.equal(withAddon.status, refusalStatus)
     assert.match(withAddon.stderr, /holds Atelier's addons, so it is not his clean code/)
