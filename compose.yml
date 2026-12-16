@@ -37,7 +37,7 @@ services:
         BIFROST_RULESET: "${BIFROST_RULESET:-pre-re}"
     volumes:
       - ./.bifrost/world/runtime:/bifrost-world:ro
-      # The host's look patches' costume items (addons/look-patches/server/server.mjs), copied in by rathena/start.sh.
+      # Atelier: The host's look patches' costume items (addons/look-patches/server/server.mjs), copied in by rathena/start.sh.
       - ./.bifrost/patch-server:/bifrost-patch:ro
     init: true
     # rAthena raises its own open-file limit to MAXCONN (16384, --with-maxconn in rathena/Dockerfile) but cannot
