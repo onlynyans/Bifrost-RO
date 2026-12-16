@@ -12,7 +12,6 @@ import path from "node:path"
 import test from "node:test"
 import { createAdminBackend, startAdmin } from "../../../server/admin.mjs"
 import { pages } from "../admin/pages.mjs"
-import { pages as populationPages } from "../../population-engine/admin/population-pages.mjs"
 import { withTownTalk } from "../admin/talk-actions.mjs"
 // @ts-ignore: a browser script with no types of its own; it runs here against a made-up fetch.
 import { createTalkData, layerState, pageToken, settingNames, settingsApplied, tokenKey } from "../admin/talk-data.js"
@@ -98,14 +97,14 @@ test("the admin server serves the draft behind his own rules, and answers its ac
   const admin = await startAdmin(/** @type {any} */ ({ root: home, token: "page-token", backend: createAdminBackend(/** @type {any} */ ({ root: home, queryDb: () => [] })), world }))
   t.after(() => admin.close())
   const base = `http://127.0.0.1:${admin.port}`
-  const types = { "/talk.html": "text/html; charset=utf-8", "/talk-data.js": "text/javascript; charset=utf-8", "/talk-draft.js": "text/javascript; charset=utf-8", "/population.html": "text/html; charset=utf-8", "/population.js": "text/javascript; charset=utf-8" }
-  assert.deepEqual(Object.keys(types), [...Object.keys(pages), ...Object.keys(populationPages)])
+  const types = { "/talk.html": "text/html; charset=utf-8", "/talk-data.js": "text/javascript; charset=utf-8", "/talk-draft.js": "text/javascript; charset=utf-8" }
+  assert.deepEqual(Object.keys(types), Object.keys(pages))
   for (const [address, type] of Object.entries(types)) {
     const response = await fetch(`${base}${address}`)
     assert.equal(response.status, 200, address)
     assert.equal(response.headers.get("content-type"), type)
     assert.equal(response.headers.get("cache-control"), "no-store")
-    assert.equal(await response.text(), readFileSync(path.join(root, "server", "admin-ui", { ...pages, ...populationPages }[address]), "utf8"))
+    assert.equal(await response.text(), readFileSync(path.join(root, "server", "admin-ui", pages[/** @type {keyof typeof pages} */ (address)]), "utf8"))
   }
   assert.equal((await fetch(`${base}/`)).status, 200, "his page is still served")
   assert.equal((await fetch(`${base}/world.html`)).status, 200)

@@ -15,10 +15,10 @@
 > - **Smaller fixes:** bot names that match their sex (no more male Octavia, female Marek, or Dancer with a man's name), the iRO client's own item table, Priests who Heal the Undead in a party, party Priests asked for buffs giving each member one round instead of Blessing themselves until their SP runs out, idle lines that name a place the bot isn't at (a fountain in Louyang) dropped, and Myu's Favor shared out a dozen bots at a time.
 > - **A test world for development:** a second, separate world on other ports (`node addons/atelier/scripts/test-world.mjs`), which can also run upstream's own code unchanged, so fixes offered upstream are checked on it first.
 > - **Population Engine, off by default (in development, `population-engine` branch).** Builds the [Population Engine](https://github.com/YlenXWalker/Population-Engine) mod into the game server: hundreds or thousands of extra players that the server makes itself, with no connection each, walking, fighting and vending beside Bifrost's own bots, which leave them out of their talk. Turn it on with `BIFROST_POPULATION=on` in `.env`. Its settings, costs and every file it adds or changes are in [addons/population-engine/release.md](addons/population-engine/release.md).
-> - **A file list for every feature:** [release/](release/) has one file per feature naming every file it adds or changes, how to turn it on or off and how to remove it.
+> - **A file list for every feature:** each add-on's folder under [addons/](addons/) has a `release.md` naming every file it adds or changes, how to turn it on or off and how to remove it.
 > - **Coming, planned but not built yet:** bots talking in a party out on the road; bots casting the buffs players ask for; bonds between bots, and between bots and players, that grow from what they live through together; journals and a "while you were away" recap; and an optional AI that reads what the rules can't, while every answer stays true.
 >
-> **Mostly an add-on.** The features live in two folders upstream's code loads through small hooks; delete them and the game falls back to upstream's own behaviour, apart from a few small fixes in upstream's files and the English item text an iRO install needs to start.
+> **Mostly an add-on.** The features live in [addons/](addons/), one folder each, which upstream's code loads through small marked hooks; delete `addons/atelier` and `addons/population-engine` and the game falls back to upstream's own behaviour, apart from a few small fixes in upstream's files and the English item text an iRO install needs to start.
 >
 > To run it, clone `https://github.com/onlynyans/Bifrost-RO.git`, check out `mine`, and follow the steps below. Like Bifrost, it is under the [GPL-3.0](LICENSE).
 
@@ -417,8 +417,8 @@ Releases are version tags. Pushing a tag such as `v0.2.0` runs `.github/workflow
 | `server/` | Web server, GRF and Lua readers, text table builder (`locale/`), admin page, bots and tests. |
 | `rathena/` | Game server image: Dockerfile, start script, Bifrost's NPC scripts (`npc/`) and items (`db/`). |
 | `scripts/` | Command-line entry points: launcher, setup, build, accounts, bots, admin, director, text audit. |
-| `docs/` | Guides and design notes: look patches (`LOOK_PATCHES.md`), how sprites are layered (`SPRITE_LAYERS.md`), the study of a Bifrost game server (`server-plan.md`), and the pictures at the top of this page (`media/`). |
-| `addons/` | Pages that stand beside the game, each at `/addons/<name>/`: the item previewer (`item-previewer/`). |
+| `docs/` | Guides and design notes: how sprites are layered (`SPRITE_LAYERS.md`), the study of a Bifrost game server (`server-plan.md`), and the pictures at the top of this page (`media/`). |
+| `addons/` | Everything this fork adds, one folder per feature (`addons/README.md`): Town talk and its companions (`atelier/`), the item previewer (`item-previewer/`), look patches (`look-patches/`, with its guide), the Population Engine (`population-engine/`) and the zoom slider (`zoom-slider/`). Only a folder's `web/` part is served, at `/addons/<name>/`. |
 
 ## License
 

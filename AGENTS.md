@@ -16,7 +16,7 @@ Guidance for coding agents working on Bifrost. Read [README.md](README.md) first
 - Add a dependency only when the standard library cannot do the job; the Node side has one (`yaml`).
 - **The desktop app in `launcher/` is the one exception.** It is TypeScript with Electron, React, Vite (electron-vite), Tailwind and shadcn/ui, with its own `package.json`, lockfile and build step, and `electron-updater` as its only runtime dependency. It reuses Bifrost's modules (`server/host-session.mjs`, `server/docker-doctor.mjs`, `server/launcher.mjs`) and never copies them; logic both the terminal and the app need goes in `server/`. Keep the shadcn components' stock look: add one with `npx shadcn@latest add <name>` in `launcher/`, then fix its `from "cn"` import to `@/lib/utils`, give it a header comment and remove the `cn` package the CLI adds. [launcher/README.md](launcher/README.md) says how to run, test, package and release it.
 - Each file opens with a comment that says what the module is for. Comments are full sentences that give the reason, the source or the gotcha, not a restatement of the code.
-- Pages that stand beside the game (the item previewer) live in `addons/<name>/`, served at `/addons/<name>/`. An addon may import client modules from the site root, but nothing in `client/` or `server/` imports an addon, and its text and tests stay in its folder (`npm run test:addons` runs `addons/*/test/`).
+- Everything Atelier adds lives in `addons/<name>/`. **An add-on is loaded only through a marked hook**: one line in one of the owner's files, marked `// Atelier: <reason>`, that fails open, so with `addons/` deleted the game starts and plays as his. An add-on may import the owner's modules and its own, never another add-on's. Only an add-on's `web/` folder is served to browsers, at `/addons/<name>/`. Its text, tests, data and release page stay in its folder (`npm run test:addons` runs `addons/*/test/`; `addons/README.md` has the layout and the two stated exceptions).
 - Commit messages: `feat:`, `fix:`, `docs:`, `test:` or `chore:`, then what changed for the player or the host.
 
 ## Testing
@@ -53,8 +53,8 @@ Guidance for coding agents working on Bifrost. Read [README.md](README.md) first
 
 ## Atelier: release files
 
-- Each fork feature has a file in `release/` (`addons/README.md` gives the format) listing every file it adds and every file it changes, its settings, and how to turn it off and remove it. **A commit that adds, changes or removes a feature's files updates that feature's release file in the same commit**, and a new feature starts one.
-- Mark a feature's hooks and new files with its marker text (the release file's `Marker:` line). `addons/atelier/test/release.test.mjs` fails when a file holding the marker is not listed, or a listed file is missing.
+- Each add-on has a release page in its own folder, `addons/<name>/release.md` (`addons/README.md` gives the format), listing every file it adds and every file of the owner's it changes, its settings, and how to turn it off and remove it. **A commit that adds, changes or removes a feature's files updates that feature's release page in the same commit**, and a new feature starts one.
+- Every line Atelier adds to one of the owner's files is marked `// Atelier: <reason>` (`<!-- Atelier: <reason> -->` in HTML, `# Atelier: <reason>` in shell, YAML and Docker files), so `git grep "Atelier:"` finds every one. A feature's hooks and new files also hold its own marker text (its release page's `Marker:` line, such as "Population Engine"). `addons/atelier/test/release.test.mjs` fails when a file holding that marker is not listed, or a listed file is missing.
 
 ## Atelier: who merges into `mine` and who pushes
 

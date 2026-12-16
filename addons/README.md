@@ -1,22 +1,58 @@
-# release/
+# addons/
 
-Each feature of this fork gets one file here that lists every file the feature adds or changes, and tells hosts how to turn it on, turn it off and remove it. It serves two readers:
+Everything Atelier adds to Bifrost lives here, one folder per feature. Atelier is this fork's own work; the owner's game is everything outside this folder, changed only on lines marked `Atelier:`.
 
-- **When the feature is merged or released**, these files show exactly what goes in. They also show which upstream files it touches, which are the ones to watch when merging upstream's updates.
-- **Hosts** can see what a feature puts on their machine, which setting controls it, and which files to delete to remove it.
+| Folder | What it is |
+| --- | --- |
+| `atelier/` | Town talk, the asked moments, Being understood and the record of events; the bot names, town layout, roster, the 2,000-bot limit and item text; and the developers' tools (the test world, owner mode, the harnesses, the overlay's export) |
+| `item-previewer/` | The item previewer page |
+| `look-patches/` | Looks from another Ragnarok install, as costumes (`npm run patch`) |
+| `population-engine/` | The Population Engine mod's shells, off unless switched on |
+| `zoom-slider/` | The zoom slider in the game's corner |
 
-## Keeping it current
+## What a folder holds
 
-**A commit that adds, changes or removes a feature's files updates that feature's file here in the same commit.** `addons/atelier/test/release.test.mjs` (part of `npm test`) checks every file here:
+```
+addons/<name>/
+  release.md     for hosts: what it adds and changes, its switches, how to turn it off and remove it
+  README.md      a guide, where the feature needs one
+  server/        code the owner's server loads through a marked hook
+  admin/         its admin pages and their actions
+  web/           pages and scripts a browser loads: the only part that is served, at /addons/<name>/
+  scripts/       things run by hand
+  test/          its tests, run by npm run test:addons
+```
+
+## The rules
+
+- **An add-on is loaded only through a marked hook:** one line in one of the owner's files, marked `// Atelier: <reason>`, that fails open. With `addons/atelier` and `addons/population-engine` deleted, the game starts and plays as his; `addons/atelier/test/removal.test.mjs` runs his tests that way.
+- **An add-on imports the owner's modules and its own, never another add-on's.** `addons/atelier/test/addons.test.mjs` checks it.
+- **Only `web/` reaches a browser.** The owner's web server (`server/web.mjs`, one marked change) serves `addons/<name>/web/` at `/addons/<name>/` and nothing else of the folder.
+- **Saved data keeps its place.** An add-on's data is under `.bifrost/`, never in its folder, and its names did not change when the folders did.
+
+Three stated exceptions, each to be closed, not copied:
+
+- **The look patches are imported with import lines** by the owner's launcher and text build (`scripts/host.mjs`, `server/locale/build.mjs`), not through hooks that fail open. Deleting `addons/look-patches` stops the game from starting.
+- **The Population Engine's build files are in `rathena/addons/population-engine/`,** not here: Docker reads them while it builds the game server, and it reads only inside `rathena/`.
+- **The Population Engine's two test-world scripts import `addons/atelier/scripts/test-world.mjs`,** the developers' test world, which is one tool for every add-on.
+
+## Release pages
+
+Each feature has a release page, `addons/<name>/release.md`, that lists every file the feature adds or changes and tells hosts how to turn it on, turn it off and remove it. A second page in a folder is named `release-<part>.md` (`atelier/release-overlay.md`). It serves two readers:
+
+- **When the feature is merged or released**, the page shows exactly what goes in, and which of the owner's files it touches: the ones to watch at each of his releases.
+- **Hosts** can see what a feature puts on their machine, which setting controls it, and what to delete to remove it.
+
+**A commit that adds, changes or removes a feature's files updates that feature's page in the same commit.** `addons/atelier/test/release.test.mjs` (part of `npm test`) checks every page:
 
 - Every path listed under **Added** or **Changed** exists.
-- Every file in the repository that contains the feature's **Marker** text is listed. So a new hook, marked as the fork marks its hooks, fails the test until it is listed.
+- Every file in the repository that contains the feature's **Marker** text is listed. So a new hook that names the feature fails the test until it is listed.
 
-## The format
+### The format
 
-Copy `population-engine.md` for a new feature. The test reads these parts:
+Copy `population-engine/release.md` for a new feature. The test reads these parts:
 
-- A line `Marker: \`<text>\``: text that every file the feature touches contains, usually in a comment such as "Atelier: the Population Engine ...". Files outside the repository's text (generated or ignored) are not searched.
+- A line `Marker: \`<text>\``: text that every file the feature touches contains, usually the feature's own name in a comment such as "Atelier: the Population Engine ...". It is the feature's marker, beside the general `Atelier:` that every hook carries. Files outside the repository's text (generated or ignored) are not searched.
 - A `## Added` section and a `## Changed` section, with one bullet per file: ``- `path`: what it is or what changed``.
 
-Everything else is for people: a status line (branch, merged, released in which version), the settings, how to turn it off and remove it, and known costs and gaps. When a feature is released, add its `CHANGELOG.md` entry as usual and set its status line to the version. Keep the file afterwards, because hosts still use it to turn the feature off or remove it.
+Everything else is for people: a status line (branch, merged, released in which version), the settings, how to turn it off and remove it, and known costs and gaps. Keep the page after a release, because hosts still use it to turn the feature off or remove it.
