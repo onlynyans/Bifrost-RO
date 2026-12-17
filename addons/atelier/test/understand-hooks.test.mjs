@@ -9,6 +9,7 @@ import assert from "node:assert/strict"
 import { readdirSync, readFileSync } from "node:fs"
 import path from "node:path"
 import test from "node:test"
+import { readBuffRequest } from "../../../server/bots/buffs.mjs"
 import { socialReply } from "../../../server/bots/social.mjs"
 import { memoryGreeting } from "../../../server/world/life.mjs"
 
@@ -72,6 +73,27 @@ test("the party hook sits after his leader's commands, before his AI", () => {
   const at = body.findIndex(line => line.includes("this.understand"))
   assert.ok(at > body.findIndex(line => line.includes("this.#handleCommand(cmd, sender?.name)")))
   assert.equal(at, body.findIndex(line => line.includes("if (!llmConfig.enabled) return")) - 1, "right before his AI check")
+})
+
+test("his buff requests come before every hook, so his bots cast what players ask for (spec 02 rule 3)", () => {
+  // Party chat: his buff command, anyone in the party may give it, before the hook.
+  const party = method("#onPartyChat")
+  const partyHook = party.findIndex(line => line.includes("this.understand"))
+  assert.ok(party.findIndex(line => line.includes('cmd.action === "buff" || event.accountId === this.#partyLeader()?.accountId')) < partyHook)
+  // A whisper: a party member's request as a command, anyone else's through his stranger's reply, both before the hook.
+  const whisper = method("#onWhisper")
+  const whisperHook = whisper.findIndex(line => line.includes("this.understand"))
+  assert.ok(whisper.findIndex(line => line.includes('cmd?.action === "buff"') && line.includes("const member")) < whisperHook)
+  assert.ok(whisper.findIndex(line => line.includes("this.#helpWhisperer(readBuffRequest(event.text, names), asker)")) < whisperHook)
+  // In public his #onBuffRequest, pinned above, comes first; it returns false only when no bot near can cast it.
+})
+
+test("a question about having a buff: his reading takes the ones a player means as a request; the rest stay Being understood's", () => {
+  // "do you have blessing?" and "anyone got agi?" are how players ask for a buff, and his reading casts them before
+  // the hook; Being understood answers them only in public when no bot near can cast what was named. The wordings he
+  // doesn't read as a request reach the hook and get Being understood's answer from the bot's skills.
+  for (const text of ["do you have blessing?", "anyone got agi?", "you got kyrie?"]) assert.ok(readBuffRequest(text), text)
+  for (const text of ["do you know blessing?", "who has blessing?", "does anyone have agi?"]) assert.equal(readBuffRequest(text), undefined, text)
 })
 
 test("the patch surface in server/bots.mjs: three hook lines and the changed start line", () => {

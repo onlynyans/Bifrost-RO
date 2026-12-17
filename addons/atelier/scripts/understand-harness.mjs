@@ -178,8 +178,8 @@ export async function syntheticScene(built, roster) {
 }
 
 /**
- * Answers every message the matcher understands, from the synthetic bot, and times composing, choosing and filling
- * (spec 02: under 0.3 ms). Counts any understood message left without a line, which must be none.
+ * Answers every message the matcher understands but a buff request, from the synthetic bot, and times composing,
+ * choosing and filling (spec 02: under 0.3 ms). Counts any understood message left without a line, which must be none.
  * @param {{ messages: Entry[], context: CorpusContext }} corpus
  * @param {Awaited<ReturnType<typeof buildMatcher>>} built
  * @param {{ rounds?: number }} [options]
@@ -189,7 +189,8 @@ export async function answerTiming(corpus, built, { rounds = 20 } = {}) {
   const readings = corpus.messages.map(entry => built.matcher.understand(entry.in === "whisper" || !entry.in ? entry.say : `Tester : ${entry.say}`, {
     channel: entry.in ?? "whisper", self: corpus.context.whisperedTo,
     hearing: (entry.in ?? "whisper") === "whisper" ? [corpus.context.whisperedTo] : corpus.context.hearing,
-  })).filter(reading => reading.understood)
+  // A buff request is left to his code, whose bots cast it, so it is never composed (spec 02 rule 3).
+  })).filter(reading => reading.understood && reading.intent !== "buff")
   let random = 1
   const next = () => ((random = (random * 16807) % 2147483647) / 2147483647)
   /** @type {string[]} */

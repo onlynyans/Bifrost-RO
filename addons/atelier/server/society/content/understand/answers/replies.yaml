@@ -150,19 +150,6 @@ cards:
           - "I don't have {buff.name} myself, sorry."
           - { neutral: true, say: "I don't have {buff.name}." }
 
-  # A buff request before phase 2c, or when an errand or a walk is in the way: it never promises a cast.
-  - id: answer.buff.notnow.1
-    tier: answer
-    moment: answer.buff.notNow
-    reviewed: true
-    cast: { a: {} }
-    needs: {}
-    beats:
-      - who: a
-        say:
-          - "Sorry, I can't do that for you right now."
-          - { neutral: true, say: "I can't do that for you right now." }
-
   # The short lines.
   - id: answer.unknown.1
     tier: answer
@@ -235,7 +222,7 @@ cards:
     tier: answer
     moment: answer.buff.notNow
     reviewed: false
-    retired: "The checker's review of 2b (2026-12-11): before phase 2c every buff request gets this line, also from an idle bot, so 'can't stop' was a false reason; answer.buff.notnow.1 keeps the line that holds."
+    retired: "The checker's review of 2b (2026-12-11): before phase 2c every buff request gets this line, also from an idle bot, so 'can't stop' was a false reason; answer.buff.notnow.1 keeps the line that holds. (answer.buff.notnow.1 was retired in turn on 2026-12-17.)"
     cast: { a: {} }
     needs: {}
     beats:
@@ -243,6 +230,20 @@ cards:
         say:
           - "I can't stop right now, sorry."
           - { neutral: true, say: "I can't stop to do that right now." }
+  # Retired on 2026-12-17: the owner's bots cast the buffs players ask for since his v0.11.3, so Being understood
+  # leaves every buff request to his code and no longer says "not now" (spec 02 rule 3).
+  - id: answer.buff.notnow.1
+    tier: answer
+    moment: answer.buff.notNow
+    reviewed: false
+    retired: "2026-12-17: the owner's bots cast the buffs players ask for since his v0.11.3, and say so themselves, so a buff request goes to his code and this 'not now' would turn down a cast he makes; reviewed and approved by the host on 2026-12-12 before that."
+    cast: { a: {} }
+    needs: {}
+    beats:
+      - who: a
+        say:
+          - "Sorry, I can't do that for you right now."
+          - { neutral: true, say: "I can't do that for you right now." }
   - id: answer.toldyou.retired.1
     tier: answer
     moment: answer.toldYou

@@ -164,13 +164,60 @@ test("a party question is answered in party chat when one player is with one bot
   await layer.stop()
 })
 
-test("a buff request is answered without a cast, never left to his code, which would promise one", async () => {
-  const bot = new AnswerBot({ name: "Mira" }, "prontera", 150, 180)
-  const { clock, layer } = await world([bot])
-  assert.equal(bot.ask("whisper", { from: "Tester", text: "bless pls" }), true)
+test("a buff request is left to his code on every channel, with no line of ours, since his bots cast it (spec 02 rule 3)", async () => {
+  // On the code before 2026-12-17 each of these was taken and answered "I can't do that for you right now", so his
+  // casting never saw the request.
+  const mira = new AnswerBot({ name: "Mira" }, "prontera", 150, 180)
+  const galen = new AnswerBot({ name: "Galen" }, "prontera", 151, 180)
+  const { clock, layer } = await world([mira, galen])
+  for (const text of ["bless pls", "agi?", "can you buff me", "kyrie me please", "buffs please"]) {
+    assert.equal(mira.ask("whisper", { from: "Tester", text }), false, `whispered: ${text}`)
+    clock.pass(5000)
+  }
+  // In public: to the crowd, addressed by name, and to the one bot near, in a fight or not.
+  const id = mira.sees("Other", 151, 181)
+  const asked = (/** @type {string} */ text) => mira.ask("public", { id, text: `Other : ${text}` }, mira.units.get(id))
+  assert.equal(asked("can someone bless me"), false)
+  clock.pass(5000)
+  assert.equal(asked("Mira, can i get blessing and agi"), false)
+  clock.pass(5000)
+  mira.target = 1
+  assert.equal(asked("Mira bless pls"), false)
+  mira.target = undefined
+  clock.pass(5000)
+  // In party chat: addressed, and with no one bot meant.
+  const members = new Map([[1, { name: "Tester", accountId: 1, online: true, leader: true }], [mira.accountId, { name: "Mira", accountId: mira.accountId, online: true }], [galen.accountId, { name: "Galen", accountId: galen.accountId, online: true }]])
+  mira.party = galen.party = { name: "pt", members }
+  assert.equal(mira.ask("party", { accountId: 1, text: "Tester : can you bless me" }), false)
+  assert.equal(galen.ask("party", { accountId: 1, text: "Tester : can you bless me" }), false)
+  clock.pass(5000)
+  assert.equal(mira.ask("party", { accountId: 1, text: "Tester : Galen, agi please" }), false)
+  clock.pass(10000)
+  assert.deepEqual(said([mira, galen]), [], "no line of ours: his code casts and answers")
+  const tally = layer.live().understood.tally
+  assert.equal(tally.declined.buffRequest, 10)
+  assert.equal(tally.intents.buff, 10, "still counted by intent")
+  assert.equal(tally.taken, 0)
+  await layer.stop()
+})
+
+test("a question about having a buff stays Being understood's, answered from the bot's real skills", async () => {
+  const mira = new AnswerBot({ name: "Mira" }, "prontera", 150, 180)
+  const { clock, layer } = await world([mira])
+  assert.equal(mira.ask("whisper", { from: "Tester", text: "do you have blessing?" }), true)
   clock.pass(3000)
-  assert.equal(bot.whispers.length, 1)
-  assert.doesNotMatch(bot.whispers[0], /coming|right up|sure|here you go/i)
+  assert.match(mira.whispers[0], /Blessing/)
+  assert.doesNotMatch(mira.whispers[0], /don't|can't/)
+  clock.pass(5000)
+  assert.equal(mira.ask("whisper", { from: "Tester", text: "do you know assumptio?" }), true)
+  clock.pass(3000)
+  assert.match(mira.whispers[1], /don't have Assumptio/)
+  // In public, which his code leaves to the hook when no bot near can cast what was named.
+  clock.pass(60000)
+  const id = mira.sees("Other", 151, 181)
+  assert.equal(mira.ask("public", { id, text: "Other : Mira, do you have kyrie?" }, mira.units.get(id)), true)
+  clock.pass(3000)
+  assert.match(mira.spoken.join(" "), /Kyrie Eleison/)
   await layer.stop()
 })
 
@@ -273,61 +320,6 @@ test("stopping the layer takes the hook off every bot, so his handlers run as hi
 })
 
 // The review of 2b: each test below fails on the code it reviewed.
-
-test("review 1: a buff request never reaches his code while the slice is on: not now, or silence within 30 seconds or past the budget", async () => {
-  const mira = new AnswerBot({ name: "Mira" }, "prontera", 150, 180)
-  const { clock, layer } = await world([mira], { crowd: false, perMinute: 3 })
-  // Whispered twice within 4 seconds: "not now", then nothing, and his reply is held back both times.
-  assert.equal(mira.ask("whisper", { from: "Tester", text: "bless pls" }), true)
-  clock.pass(3000)
-  assert.equal(mira.ask("whisper", { from: "Tester", text: "bless pls" }), true)
-  clock.pass(3000)
-  assert.equal(mira.whispers.length, 1)
-  assert.match(mira.whispers[0], /can't do that/)
-  // After 30 seconds, "not now" again; in a fight too, where it is true.
-  clock.pass(30000)
-  mira.target = 1
-  assert.equal(mira.ask("whisper", { from: "Tester", text: "agi pls" }), true)
-  clock.pass(3000)
-  assert.equal(mira.whispers.length, 2)
-  assert.match(mira.whispers[1], /can't do that/)
-  mira.target = undefined
-  // In public with the crowd switch off and the map cap just used, and from a bot in a fight: still "not now".
-  clock.pass(60000)
-  const id = mira.sees("Other", 151, 181)
-  const asked = (/** @type {string} */ text) => mira.ask("public", { id, text: `Other : ${text}` }, mira.units.get(id))
-  assert.equal(asked("Mira, what level are you"), true)
-  mira.target = 1
-  assert.equal(asked("can someone bless me"), true)
-  clock.pass(3000)
-  assert.equal(mira.spoken.length, 2)
-  assert.match(mira.spoken[1], /can't do that/)
-  mira.target = undefined
-  // Past the budget (3 a minute here): his reply is held back with no line.
-  clock.pass(60000)
-  for (const text of ["what level are you", "are you a bot", "what are you using"]) {
-    assert.equal(mira.ask("whisper", { from: "Third", text }), true)
-    clock.pass(5000)
-  }
-  assert.equal(mira.ask("whisper", { from: "Third", text: "bless pls" }), true)
-  clock.pass(3000)
-  assert.equal(mira.whispers.filter(line => line.startsWith("Third:")).length, 3)
-  assert.deepEqual(layer.live().understood.tally.hushed, { toldNotNow: 1, budget: 1 })
-  await layer.stop()
-})
-
-test("review 1: in party chat a buff request with no one bot meant goes to the bot that heard it, never to his code", async () => {
-  const mira = new AnswerBot({ name: "Mira" }, "prontera", 150, 180)
-  const galen = new AnswerBot({ name: "Galen" }, "prontera", 151, 180)
-  const { clock, layer } = await world([mira, galen])
-  const members = new Map([[1, { name: "Tester", accountId: 1, online: true, leader: true }], [mira.accountId, { name: "Mira", accountId: mira.accountId, online: true }], [galen.accountId, { name: "Galen", accountId: galen.accountId, online: true }]])
-  mira.party = galen.party = { name: "pt", members }
-  assert.equal(mira.ask("party", { accountId: 1, text: "Tester : can you bless me" }), true)
-  assert.equal(galen.ask("party", { accountId: 1, text: "Tester : can you bless me" }), true)
-  clock.pass(3000)
-  assert.equal(mira.partyLines.length + galen.partyLines.length, 1)
-  await layer.stop()
-})
 
 test("review 2: a hired bot whispered where something is keeps where it is to itself, unless the asker named the town", async () => {
   const mira = new AnswerBot({ name: "Mira" }, "prontera", 150, 180)

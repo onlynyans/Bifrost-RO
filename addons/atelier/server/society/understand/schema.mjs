@@ -31,7 +31,7 @@ export const moments = Object.freeze([
 /** The moments phase 2b plays: each needs an ordinary variant every bot of the first voices may say, and a neutral one for the newer voices. */
 export const requiredMoments = Object.freeze([
   "answer.gear", "answer.level", "answer.where", "answer.going", "answer.here", "answer.party", "answer.bot", "answer.hasBuff",
-  "answer.buff.notNow", "answer.party.no", "answer.party.hired", "answer.party.follow", "answer.withSomeone",
+  "answer.party.no", "answer.party.hired", "answer.party.follow", "answer.withSomeone",
   "answer.unknown", "answer.hint", "answer.busy", "answer.toldYou", "answer.fallback", "answer.thanks",
 ])
 

@@ -190,7 +190,7 @@ export function chooseAnswer(byMoment, ask) {
 /**
  * The moment, facts and slots for answering a reading, from the bot's real state at this moment (spec 02, "Truth").
  * Undefined when a fact the answer needs is not known yet (the inventory or the skill list not in after sign-in),
- * so the message passes to his code. Buff requests get `answer.buff.notNow` until phase 2c casts.
+ * so the message passes to his code. A buff request never comes here: his bots cast it (spec 02 rule 3).
  * @param {import("./match.mjs").Understood} reading
  * @param {Scene} scene
  * @returns {Composed | undefined}
@@ -302,10 +302,6 @@ export function composeAnswer(reading, scene) {
         },
       }
     }
-    case "buff":
-      // Until phase 2c a recognised buff request is answered here, without casting, and never handed to his code,
-      // whose reply would promise a cast (spec 02, "Can I have a buff?").
-      return { moment: "answer.buff.notNow", facts, slots }
     default:
       return undefined
   }

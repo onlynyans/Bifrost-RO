@@ -188,7 +188,7 @@ test("composing: each intent's moment, facts and slots from the bot's state, and
   const noInventory = scene()
   noInventory.self.equipped = undefined
   assert.equal(composeAnswer(reading({ intent: "gear" }), noInventory), undefined)
-  assert.equal(composeAnswer(reading({ intent: "buff", buffs: ["blessing"] }), scene())?.moment, "answer.buff.notNow", "no cast promised before phase 2c")
+  assert.equal(composeAnswer(reading({ intent: "buff", buffs: ["blessing"] }), scene()), undefined, "a buff request is his code's: his bots cast it (spec 02 rule 3)")
   assert.deepEqual(composeAnswer(reading({ intent: "hasBuff", buffs: ["kyrie"] }), scene())?.facts["hasBuff.has"], true)
   assert.deepEqual(composeAnswer(reading({ intent: "hasBuff", buffs: ["assumptio"] }), scene())?.facts["hasBuff.has"], false)
   const hired = scene()
@@ -200,7 +200,8 @@ test("composing: each intent's moment, facts and slots from the bot's state, and
   assert.equal(composeAnswer(reading({ intent: "bot", ask: "human" }), scene())?.facts["ask.polarity"], "human")
   const here = composeAnswer(reading({ intent: "going", ask: "here" }), scene())
   assert.equal(here?.slots["here.town"], "Prontera")
-  for (const intent of intentIds) {
+  // Every intent but a buff request, which is left to his code before it is composed.
+  for (const intent of intentIds.filter(id => id !== "buff")) {
     const composed = composeAnswer(reading({ intent, ask: intent === "going" ? "going" : undefined, place: intent === "where" ? "kafra" : undefined, buffs: intent.endsWith("uff") ? ["blessing"] : [] }), scene())
     assert.ok(composed, intent)
     assert.ok(chooseAnswer(unit.byMoment, ask({ ...composed })), `${intent}: a line`)
