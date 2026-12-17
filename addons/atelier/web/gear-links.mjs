@@ -24,7 +24,7 @@
 import { equipSlots } from "/state.mjs"
 import { ui } from "/strings.mjs"
 import { createReader } from "./chat-links.mjs"
-import { createSharing, insertLabel, ownedAt, roomFor, shareLabel } from "./share-links.mjs"
+import { createShareClicks, createSharing, roomFor } from "./share-links.mjs"
 
 /** The owner's words for a line of links (client/ui/hud.mjs and card-window.mjs). */
 const labels = {
@@ -40,25 +40,19 @@ const watching = setInterval(() => reader.watch() && clearInterval(watching), 50
 const sharing = createSharing()
 const chatBox = () => document.querySelector(".chat-form input")
 
-// Shift and a click on an item: its label goes into the chat box, and nothing else happens to the click. Listened to
-// before the game's own handlers, so only a click that shares an item is kept from them.
-addEventListener("click", event => {
-  if (!event.shiftKey) return
-  try {
-    const game = globalThis.bifrost
-    const item = game?.state && ownedAt(event.target, game.state, equipSlots)
-    const input = chatBox()
-    const label = item && input && shareLabel(item, game.locale, labels)
-    if (!label) return
-    event.preventDefault()
-    event.stopPropagation()
-    if (!insertLabel(input, label)) return
-    sharing.add(label, item)
-    input.focus()
-  } catch (error) {
-    console.warn(error)
-  }
-}, true)
+// Shift and a click on an item: its label goes into the chat box, and nothing else happens to the click, or to a
+// Shift and a double-click (share-links.mjs createShareClicks). Listened to before the game's own handlers, so only
+// clicks on an item while Shift is held are kept from them.
+const clicks = createShareClicks({ game: () => globalThis.bifrost, chatBox, labels, equipSlots, sharing })
+for (const [type, handle] of [["click", clicks.click], ["dblclick", clicks.doubleClick]]) {
+  addEventListener(type, event => {
+    try {
+      handle(event)
+    } catch (error) {
+      console.warn(error)
+    }
+  }, true)
+}
 
 // Sending: the labels become links before the game reads the chat box (client/ui/hud.mjs sends on the form's submit).
 addEventListener("submit", event => {

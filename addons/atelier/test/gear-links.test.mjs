@@ -7,7 +7,7 @@ import test from "node:test"
 import { createReader, linkPart, readLinks, waitMost } from "../web/chat-links.mjs"
 import { itemLink, readItemLink, splitLinks } from "../web/item-link.mjs"
 import { chatBytes, linkGear, linksAsWords, roomFor } from "../server/society/understand/links.mjs"
-import { createSharing, insertLabel, ownedAt, roomFor as typedRoom, shareLabel } from "../web/share-links.mjs"
+import { createShareClicks, createSharing, insertLabel, ownedAt, roomFor as typedRoom, shareLabel } from "../web/share-links.mjs"
 import { gearFilled, gearPieces } from "../server/society/understand/truth.mjs"
 import { checkUnderstood } from "../server/society/understand/settings.mjs"
 
@@ -45,7 +45,7 @@ test("a message splits at its links, and a code that isn't one stays text", () =
 // A bot's gear, as his worldView reads it, and the install's names for it.
 const names = {
   item: (/** @type {number} */ id) => /** @type {Record<number, string>} */ ({
-    1168: "Zweihander", 2104: "Buckler", 2621: "Ring", 2626: "Earring", 2412: "Shoes", 2414: "Variant Shoes", 5019: "Corsair",
+    1168: "Zweihander", 1201: "Knife", 2301: "Cotton Shirt", 2104: "Buckler", 2621: "Ring", 2626: "Earring", 2412: "Shoes", 2414: "Variant Shoes", 5019: "Corsair",
     31000: "Costume Bunny Band", 4140: "Abysmal Knight Card", 4058: "Thara Frog Card", 4044: "Smokie Card",
   })[id],
   isCard: (/** @type {number} */ id) => id >= 4000 && id < 5000,
@@ -290,4 +290,113 @@ test("Shift and a click finds the item in the bag, storage, the cart or the equi
   assert.equal(ownedAt(clicked("trade", { index: "3" }), state, slots), undefined)
   assert.equal(ownedAt(clicked("storage", { index: "3" }), { ...state, storage: undefined }, slots), undefined)
   assert.equal(ownedAt(undefined, state, slots), undefined)
+})
+
+// The lead's review of the branch (2026-12-16), findings 1 to 3.
+
+test("Shift and a double-click on an item neither uses it nor takes it off, and puts its label in once", () => {
+  const { game } = fakeGame([1201, 2301])
+  const state = { items: new Map([[2, { id: 1201, equipped: 2 }], [3, { id: 2301, equipped: 0 }]]) }
+  const input = { value: "", maxLength: 150, selectionStart: 0, selectionEnd: 0, focus() {} }
+  const sharing = createSharing()
+  const clicks = createShareClicks({ game: () => ({ state, locale: game.locale }), chatBox: () => input, labels, equipSlots: { weapon: 2 }, sharing })
+  /** A mouse event on an element of a window, as far as the handlers read it. */
+  const on = (/** @type {string} */ window, /** @type {Record<string, string>} */ dataset, /** @type {Record<string, any>} */ more = {}) => {
+    const event = { shiftKey: true, detail: 1, kept: false, ...more, target: { closest: (/** @type {string} */ selector) => (selector.startsWith(`.win-${window} `) ? { dataset } : null) } }
+    return Object.assign(event, { preventDefault() {}, stopPropagation() { event.kept = true } })
+  }
+  // A double-click on the Cotton Shirt in the bag: two clicks, then the double-click itself.
+  const first = on("inventory", { index: "3" })
+  clicks.click(first)
+  const second = on("inventory", { index: "3" }, { detail: 2 })
+  clicks.click(second)
+  const double = on("inventory", { index: "3" })
+  clicks.doubleClick(double)
+  assert.equal(input.value, "[Cotton Shirt] ", "one label")
+  assert.ok(first.kept && second.kept && double.kept, "the game sees none of them, so the bag never uses the item")
+  // The worn Knife in the equipment window is not taken off.
+  const unequip = on("equipment", { slot: "weapon" })
+  clicks.doubleClick(unequip)
+  assert.ok(unequip.kept)
+  // Without Shift, or away from an item, the game has its clicks as before.
+  const plain = on("inventory", { index: "3" }, { shiftKey: false })
+  clicks.doubleClick(plain)
+  clicks.click(plain)
+  assert.equal(plain.kept, false)
+  const elsewhere = on("trade", { index: "3" })
+  clicks.doubleClick(elsewhere)
+  assert.equal(elsewhere.kept, false)
+})
+
+/** The game's handler for map events, as client/main.mjs runs it, with the reader in front. */
+function playing(/** @type {ReturnType<typeof fakeGame>} */ fake, /** @type {ReturnType<typeof createReader>} */ reader) {
+  /** @type {any[]} */
+  const applied = []
+  /** @param {any} event */
+  const onEvent = event => {
+    if (reader.hold(event, onEvent)) return
+    fake.game.state.apply(event)
+    applied.push(event)
+    if (chatEvent.has(event.type)) fake.game.state.addChat({ channel: event.type === "chat" ? "public" : event.type, text: event.text })
+  }
+  return { applied, onEvent }
+}
+const chatEvent = new Set(["chat", "whisper", "partyChat", "guildChat"])
+const buckler2104 = "<ITEML>0000w1xW&00'00)00)00)00)00</ITEML>"
+
+test("one message that fails to be read while released goes through as it came, and the rest still come", async () => {
+  const fake = fakeGame([])
+  let loaded = false
+  fake.game.locale.item = (/** @type {number} */ id) => ({ get name() { if (loaded && id === 2104) throw new Error("a broken name"); return loaded ? names.item(id) : `Unknown Item #${id}` } })
+  fake.game.locale.prepareItems = async () => { loaded = true }
+  Object.assign(fake.game.state, { apply() {}, reset() {} })
+  const reader = createReader(() => fake.game, labels, { wait: () => new Promise(() => {}) })
+  const { applied, onEvent } = playing(fake, reader)
+  const warn = console.warn
+  console.warn = () => {}
+  try {
+    onEvent({ type: "chat", id: 1, text: `Ana : a ${buckler2104}` })
+    onEvent({ type: "chat", id: 2, text: "Bo : after" })
+    await new Promise(done => setTimeout(done, 0))
+  } finally {
+    console.warn = warn
+  }
+  assert.deepEqual(applied.map(event => event.id), [1, 2])
+  assert.equal(applied[0].text, `Ana : a ${buckler2104}`, "as it came")
+})
+
+test("held chat is let through as words before a map change, leaving a room or a sign-out, never after", async () => {
+  for (const leave of [{ type: "changeMap", map: "geffen" }, { type: "chatRoomLeft" }, { type: "chatRoomGone" }, "reset", "apply"]) {
+    const fake = fakeGame([])
+    /** @type {string[]} */
+    const order = []
+    Object.assign(fake.game.state, { apply(/** @type {any} */ event) { order.push(event.type) }, reset() { order.push("reset") } })
+    const reader = createReader(() => fake.game, labels, { wait: () => new Promise(() => {}) })
+    const { onEvent } = playing(fake, reader)
+    onEvent({ type: "chat", id: 1, text: `Ana : a ${buckler2104}` })
+    onEvent({ type: "whisper", from: "Bo", text: "later" })
+    assert.deepEqual(order, [], "waiting for the name")
+    // A map change and a room's end come as events; a sign-out resets the game's state, and entering a map on
+    // another server applies a map change straight to it (client/main.mjs).
+    if (leave === "reset") fake.game.state.reset()
+    else if (leave === "apply") fake.game.state.apply({ type: "changeMap", map: "geffen" })
+    else onEvent(leave)
+    const left = leave === "reset" ? "reset" : leave === "apply" ? "changeMap" : /** @type {{ type: string }} */ (leave).type
+    assert.deepEqual(order, ["chat", "whisper", left], "the held chat first, where it was said")
+    assert.equal(fake.lines[0].text, "Ana : a Unknown Item #2104", "words, not the code")
+    assert.equal(fake.lines[0].parts, undefined, "and no link")
+    // The wait that was cut short gives nothing back a second time.
+    fake.load()
+    await new Promise(done => setTimeout(done, 0))
+    assert.equal(fake.lines.length, 2)
+  }
+})
+
+test("a hidden server line doesn't wait behind held chat", () => {
+  const fake = fakeGame([])
+  Object.assign(fake.game.state, { apply() {}, reset() {} })
+  const reader = createReader(() => fake.game, labels, { wait: () => new Promise(() => {}) })
+  assert.equal(reader.hold({ type: "chat", text: `Ana : a ${buckler2104}` }, () => {}), true)
+  assert.equal(reader.hold({ type: "message", text: "BIFROST_VITALS 1 2 3" }, () => {}), false, "applied at once")
+  assert.equal(reader.hold({ type: "chat", text: "Bo : after" }, () => {}), true, "chat still keeps its order")
 })

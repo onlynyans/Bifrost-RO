@@ -132,3 +132,48 @@ export function insertLabel(input, label) {
   }
   return true
 }
+
+/**
+ * The page's handlers for Shift and a click on an item, listened to before the game's own. While Shift is held over
+ * an item, the click and the double-click are the player's to share it, and the game never sees them: a Shift and a
+ * double-click on a potion must not drink it, nor one on worn gear take it off (client/ui/inventory.mjs uses an item
+ * on a double-click in the bag, storage and the cart, and takes worn gear off on one in the equipment window). A
+ * double-click's second click puts no second label in.
+ * @param {object} page
+ * @param {() => { state: any, locale: any } | undefined} page.game
+ * @param {() => any} page.chatBox  the chat box's input
+ * @param {{ link(words: string): string }} page.labels
+ * @param {Record<string, number>} page.equipSlots
+ * @param {ReturnType<typeof createSharing>} page.sharing
+ */
+export function createShareClicks({ game, chatBox, labels, equipSlots, sharing }) {
+  /** @param {any} event */
+  const owned = event => {
+    const found = game()
+    return found?.state ? ownedAt(event.target, found.state, equipSlots) : undefined
+  }
+  /** @param {any} event */
+  const keep = event => {
+    event.preventDefault()
+    event.stopPropagation()
+  }
+  return {
+    /** @param {any} event */
+    click(event) {
+      if (!event.shiftKey) return
+      const item = owned(event)
+      if (!item) return
+      keep(event)
+      if ((event.detail ?? 1) > 1) return
+      const input = chatBox()
+      const label = input && shareLabel(item, /** @type {any} */ (game()).locale, labels)
+      if (!label || !insertLabel(input, label)) return
+      sharing.add(label, item)
+      input.focus()
+    },
+    /** @param {any} event */
+    doubleClick(event) {
+      if (event.shiftKey && owned(event)) keep(event)
+    },
+  }
+}
