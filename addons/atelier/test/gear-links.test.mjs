@@ -1,12 +1,13 @@
 // @ts-check
 // Atelier (gear links): the item link's code against rAthena's, the bots' answers with their gear as links, and the
-// reader that turns the codes in the chat back into words and links. Item ids are rAthena's Pre-Renewal ones; no game
-// data is read.
+// reader that turns the codes in the chat back into words and links, and a player's own items put in the chat. Item ids
+// are rAthena's Pre-Renewal ones; no game data is read.
 import assert from "node:assert/strict"
 import test from "node:test"
 import { createReader, linkPart, readLinks, waitMost } from "../web/chat-links.mjs"
 import { itemLink, readItemLink, splitLinks } from "../web/item-link.mjs"
-import { chatBytes, linkGear, roomFor } from "../server/society/understand/links.mjs"
+import { chatBytes, linkGear, linksAsWords, roomFor } from "../server/society/understand/links.mjs"
+import { createSharing, insertLabel, roomFor as typedRoom, shareLabel } from "../web/share-links.mjs"
 import { gearFilled, gearPieces } from "../server/society/understand/truth.mjs"
 import { checkUnderstood } from "../server/society/understand/settings.mjs"
 
@@ -204,4 +205,66 @@ test("the reader fails open: no game yet, or a broken one, and the event goes on
   } finally {
     console.warn = warn
   }
+})
+
+// A player's own items in the chat.
+const buckler = { id: 2104, refine: 7, cards: [4058, 0, 0, 0], location: 32, identified: true }
+
+test("an item a player shares is labelled as its link reads: refine and name, a costume without 'Costume '", () => {
+  const { game } = fakeGame()
+  assert.equal(shareLabel(buckler, game.locale, labels), "[+7 Buckler]")
+  assert.equal(shareLabel({ id: 31000, location: 1024 }, game.locale, labels), "[Bunny Band]")
+  // Not identified, or not named by the install: nothing to share.
+  assert.equal(shareLabel({ ...buckler, identified: false }, game.locale, labels), undefined)
+  assert.equal(shareLabel({ id: 9999 }, game.locale, labels), undefined)
+})
+
+test("a label goes in at the cursor, spaced, and only if the chat box has room for it", () => {
+  const input = { value: "is this good?", maxLength: 150, selectionStart: 7, selectionEnd: 7 }
+  assert.equal(insertLabel(input, "[+7 Buckler]"), true)
+  assert.equal(input.value, "is this [+7 Buckler] good?")
+  const full = { value: "x".repeat(140), maxLength: 150, selectionStart: 140, selectionEnd: 140 }
+  assert.equal(insertLabel(full, "[+7 Buckler]"), false)
+  assert.equal(full.value, "x".repeat(140))
+})
+
+test("on sending, each shared label becomes its item's link while the message has room; anything else stays words", () => {
+  const sharing = createSharing()
+  sharing.add("[+7 Buckler]", buckler)
+  const code = "<ITEML>0000w1xW%07&00'00)13s)00)00)00</ITEML>"
+  assert.equal(sharing.send("is [+7 Buckler] good?", 200), `is ${code} good?`)
+  // A label typed by hand, or changed, links nothing.
+  assert.equal(sharing.send("is [+8 Buckler] good?", 200), "is [+8 Buckler] good?")
+  // The same item shared twice is two links, and the second without room stays words.
+  sharing.add("[+7 Buckler]", buckler)
+  const two = "[+7 Buckler] or [+7 Buckler]?"
+  assert.equal(sharing.send(two, 200), `${code} or ${code}?`)
+  assert.equal(sharing.send(two, two.length + code.length - 12), `${code} or [+7 Buckler]?`)
+  assert.equal(sharing.count, 2)
+  sharing.clear()
+  assert.equal(sharing.send("is [+7 Buckler] good?", 200), "is [+7 Buckler] good?")
+  assert.equal(typedRoom("Linktester"), 200 - 13)
+})
+
+test("the link a player sends reads back as the same piece, and a bot understands it as the words it shows", () => {
+  const sharing = createSharing()
+  sharing.add("[+7 Buckler]", buckler)
+  const sent = sharing.send("what about [+7 Buckler]?", 200)
+  const { game } = fakeGame([2104, 4058])
+  const read = readLinks(sent, game.locale, labels)
+  assert.equal(read?.text, "what about +7 Buckler?")
+  assert.deepEqual(read?.parts[1], { itemId: 2104, name: "Buckler", text: "[+7 Buckler]", item: { refine: 7, cards: [4058] } })
+  assert.equal(linksAsWords(sent, { item: id => names.item(id) }), "what about +7 Buckler?")
+  assert.equal(linksAsWords(`a ${zweihander.replace("iQ", "zzz")}`, { item: () => undefined }), "a an item")
+})
+
+test("a line the game adds itself with a link in it, as a whisper the player sent, gets its links too", () => {
+  const { game, lines } = fakeGame()
+  const reader = createReader(() => game, labels)
+  assert.equal(reader.watch(), true)
+  game.state.addChat({ channel: "whisper", to: "Brynn", text: `is ${zweihander} good?` })
+  assert.equal(lines[0].text, "is +10 Zweihander good?")
+  assert.equal(lines[0].parts[1].text, "[+10 Zweihander]")
+  game.state.addChat({ channel: "system", text: "plain" })
+  assert.equal(lines[1].parts, undefined)
 })

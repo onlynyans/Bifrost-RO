@@ -113,6 +113,10 @@ test("a whispered question is taken, and answered from the bot's real state afte
   assert.deepEqual(record.map((/** @type {any} */ line) => line.intent), ["level", "gear"])
   for (const line of record) assert.ok(!/Tester|Other/.test(JSON.stringify(line)), "no player's name or words are kept")
   assert.ok(!JSON.stringify(record).includes("<ITEML>"))
+  // A player's own item link is read as the words it shows: the question is understood as the one typed out.
+  assert.equal(bot.ask("whisper", { from: "Third", text: "is that a <ITEML>0000y1iT%0a&00'00)00)00)00)00</ITEML>" }), true)
+  clock.pass(3000)
+  assert.match(bot.whispers[2], /^Third: .*Zweihander/)
   await layer.stop()
 })
 

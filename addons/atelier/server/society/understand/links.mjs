@@ -4,13 +4,29 @@
 // piece's words in a filled gear slot ("+10 Zweihander" in "a +10 Zweihander with two Abysmal Knight Cards in it")
 // become its link, one piece after another in the order they are said, while the message stays within what the chat
 // takes. A piece with no room stays words, so a link never costs a bot its line or adds a message. Only text a gear
-// slot filled is looked at: a line's own words are never linked. Pure: no bots, no files, no clock.
-import { itemLink } from "../../../web/item-link.mjs"
+// slot filled is looked at: a line's own words are never linked. The other way, a player's links are read back as
+// the words they show before a message is understood. Pure: no bots, no files, no clock.
+import { itemLink, mayHoldLink, splitLinks } from "../../../web/item-link.mjs"
 
 /**
  * One piece a bot may name, as truth.mjs `gearPieces` gives it.
  * @typedef {{ words: string, item: import("../../../web/item-link.mjs").Linked }} Piece
  */
+
+/**
+ * A player's message with the item links in it read as the words they show ("is +7 Buckler good?"), so a question
+ * about a linked item is understood as one typed out. An item the install doesn't name is "an item".
+ * @param {string} text
+ * @param {{ item(id: number): string | undefined }} names
+ */
+export function linksAsWords(text, names) {
+  if (!mayHoldLink(text)) return text
+  return splitLinks(text).map(part => {
+    if (typeof part === "string") return part
+    const name = names.item(part.item.id)
+    return name ? `${part.item.refine > 0 ? `+${part.item.refine} ` : ""}${name.replace(/^Costume\s+/i, "")}` : "an item"
+  }).join("")
+}
 
 /** The game's limit for one message's bytes, the speaker's "name : " counted in public and party chat (client/protocol.mjs). */
 export const chatBytes = 200

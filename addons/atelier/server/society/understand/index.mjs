@@ -22,7 +22,7 @@ import { createClaims } from "./claims.mjs"
 import { lexiconFrom, loadUnderstandContent, unitStamp, understandDir } from "./content.mjs"
 import { gameWords, installNames } from "./install.mjs"
 import { createMatcher, youIs } from "./match.mjs"
-import { linkGear, roomFor } from "./links.mjs"
+import { linkGear, linksAsWords, roomFor } from "./links.mjs"
 import { createRoutes } from "./places.mjs"
 import { installNamesOutsideSlots, voiceNames } from "./schema.mjs"
 
@@ -509,6 +509,8 @@ export function createUnderstanding(deps) {
       if (!listening()) return false
       if (!heardAs.from.name || names.has(heardAs.from.name)) return false
       try {
+        // A player's item links (gear links) are read as the words they show.
+        if (installed) heardAs = { ...heardAs, text: linksAsWords(heardAs.text, installed) }
         if (heardAs.channel === "whisper") return whispered(heardAs)
         // One decision per message, however many bots heard it: the first takes a pending claim before matching,
         // so a matcher that throws is counted once, and the others read what it decided (spec 02, "Faults").

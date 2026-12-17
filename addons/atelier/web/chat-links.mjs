@@ -73,8 +73,9 @@ export function createReader(game, labels, { wait = ms => new Promise(done => se
   let holding = false
   const wrapped = new WeakSet()
 
-  // The chat line of the message being applied gets its links. Wrapped on the game's own state object, once.
-  function wrap(state) {
+  // The chat line of the message being applied gets its links. A line the game adds itself with a link in it, as a
+  // whisper the player sent with an item in it, is read here too. Wrapped on the game's own state object, once.
+  function wrap(state, locale) {
     if (wrapped.has(state)) return
     wrapped.add(state)
     const addChat = state.addChat.bind(state)
@@ -82,8 +83,21 @@ export function createReader(game, labels, { wait = ms => new Promise(done => se
       const read = pending
       pending = undefined
       if (read && entry && !entry.parts && entry.text === read.text) return addChat({ ...entry, parts: [labels.prefix(entry.channel), ...read.parts].filter(Boolean) })
+      try {
+        const own = entry && !entry.parts ? readLinks(entry.text, locale, labels) : undefined
+        if (own) return addChat({ ...entry, text: own.text, parts: [labels.prefix(entry.channel), ...own.parts].filter(Boolean) })
+      } catch (error) {
+        console.warn(error)
+      }
       return addChat(entry)
     }
+  }
+
+  /** Reads the links in the lines the game adds itself, from now on: called once the game is there. */
+  function watch() {
+    const found = game()
+    if (found?.state && found.locale) wrap(found.state, found.locale)
+    return Boolean(found?.state)
   }
 
   /**
@@ -105,7 +119,7 @@ export function createReader(game, labels, { wait = ms => new Promise(done => se
       if (!found?.state || !found.locale) return false
       const first = readLinks(event.text, found.locale, labels)
       if (!first) return false
-      wrap(found.state)
+      wrap(found.state, found.locale)
       const known = first.ids.every(id => !unknownName.test(found.locale.item(id).name))
       if (known) {
         event.text = first.text
@@ -147,5 +161,5 @@ export function createReader(game, labels, { wait = ms => new Promise(done => se
     }
   }
 
-  return { hold }
+  return { hold, watch }
 }

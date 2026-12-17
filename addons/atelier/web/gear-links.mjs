@@ -8,9 +8,15 @@
 // way the owner's card-drop announcement has them (client/ui/card-window.mjs). The names come from the install's item
 // text, which loads in pieces: a message naming an item not loaded yet waits for it, a moment at most, and the chat
 // that comes after it waits behind it so the order stays. Anything that goes wrong lets the event through as it came.
-// The work is in chat-links.mjs; this file gives it the game and the owner's words.
+//
+// A player shares an item of their own as the original client does: Shift and a click on it in the bag or the
+// equipment window puts its label in the chat box, and sending turns the label into its link (share-links.mjs).
+//
+// The work is in chat-links.mjs and share-links.mjs; this file gives them the game and the owner's words.
+import { equipSlots } from "/state.mjs"
 import { ui } from "/strings.mjs"
 import { createReader } from "./chat-links.mjs"
+import { createSharing, insertLabel, roomFor, shareLabel } from "./share-links.mjs"
 
 /** The owner's words for a line of links (client/ui/hud.mjs and card-window.mjs). */
 const labels = {
@@ -19,4 +25,53 @@ const labels = {
 }
 
 // The page's reader, which client/main.mjs finds here. The game makes window.bifrost once it has read the install.
-globalThis.atelierGearLinks = createReader(() => globalThis.bifrost, labels)
+const reader = createReader(() => globalThis.bifrost, labels)
+globalThis.atelierGearLinks = reader
+const watching = setInterval(() => reader.watch() && clearInterval(watching), 500)
+
+const sharing = createSharing()
+const chatBox = () => document.querySelector(".chat-form input")
+
+// The item under a click: a bag slot holds its bag index, an equipment row its place (client/ui/inventory.mjs).
+function ownedAt(target, state) {
+  const slot = target?.closest?.(".win-inventory .slot[data-index]")
+  if (slot) return state.items.get(Number(slot.dataset.index))
+  const row = target?.closest?.(".win-equipment .equip-slot[data-slot]")
+  const mask = row ? equipSlots[row.dataset.slot] : 0
+  return mask ? [...state.items.values()].find(item => item.equipped & mask) : undefined
+}
+
+// Shift and a click on an item: its label goes into the chat box, and nothing else happens to the click. Listened to
+// before the game's own handlers, so only a click that shares an item is kept from them.
+addEventListener("click", event => {
+  if (!event.shiftKey) return
+  try {
+    const game = globalThis.bifrost
+    const item = game?.state && ownedAt(event.target, game.state)
+    const input = chatBox()
+    const label = item && input && shareLabel(item, game.locale, labels)
+    if (!label) return
+    event.preventDefault()
+    event.stopPropagation()
+    if (!insertLabel(input, label)) return
+    sharing.add(label, item)
+    input.focus()
+  } catch (error) {
+    console.warn(error)
+  }
+}, true)
+
+// Sending: the labels become links before the game reads the chat box (client/ui/hud.mjs sends on the form's submit).
+addEventListener("submit", event => {
+  try {
+    const input = event.target?.matches?.(".chat-form") ? chatBox() : undefined
+    if (!input || !sharing.count) return
+    input.value = sharing.send(input.value, roomFor(globalThis.bifrost?.state?.self?.name ?? ""))
+    sharing.clear()
+  } catch (error) {
+    console.warn(error)
+  }
+}, true)
+addEventListener("input", event => {
+  if (event.target === chatBox() && !event.target.value) sharing.clear()
+}, true)

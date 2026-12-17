@@ -1,0 +1,105 @@
+// @ts-check
+// Atelier (gear links): a player's own item in the chat, as the original client does it with Shift and a click on
+// an item. The item's name goes into the chat box as the label a link shows ("[+7 Buckler]"); when the message is
+// sent, each label put there this way becomes the item's link (item-link.mjs), one after another, while the message
+// stays within what the chat takes. A label with no room, or one the player has changed, is sent as the words it
+// shows. Typing a label by hand links nothing. Pure: gear-links.mjs gives it the page.
+import { itemLink } from "./item-link.mjs"
+
+/** The game's limit for one message's bytes, the speaker's "name : " counted (client/protocol.mjs `chatMessage`). */
+export const chatBytes = 200
+
+/**
+ * A bag or worn item as the game's state holds it (client/map-events.mjs).
+ * @typedef {{ id: number, refine?: number, cards?: readonly number[], location?: number, identified?: boolean }} Owned
+ */
+
+/**
+ * The label for an item in the chat box, the same words its link shows when read: "[+7 Buckler]". Undefined for an
+ * item not identified, whose name the player doesn't know, or one the install doesn't name.
+ * @param {Owned} item
+ * @param {{ item(id: number): { name: string } }} locale
+ * @param {{ link(words: string): string }} labels
+ */
+export function shareLabel(item, locale, labels) {
+  if (item.identified === false) return undefined
+  const name = locale.item(item.id).name
+  if (!name || /^Unknown Item #/.test(name)) return undefined
+  const refine = item.refine ?? 0
+  return labels.link(`${refine > 0 ? `+${refine} ` : ""}${name.replace(/^Costume\s+/i, "")}`)
+}
+
+/**
+ * How much of a typed message the chat takes. The whole line counts, a "/w Name" or "%" in front of it too, so it is
+ * never too little: rAthena counts "name : message" in public, party and guild chat, and a whisper's message alone.
+ * @param {string} name  the player's character name
+ */
+export const roomFor = name => chatBytes - name.length - " : ".length
+
+/**
+ * The items shared into one message, until it is sent.
+ */
+export function createSharing() {
+  /** @type {{ label: string, item: Owned }[]} */
+  let shared = []
+  return {
+    /** Remembers the item behind a label put in the chat box. @param {string} label @param {Owned} item */
+    add(label, item) {
+      shared.push({ label, item })
+    },
+    /** Forgets them: the message was sent or emptied. */
+    clear() {
+      shared = []
+    },
+    get count() {
+      return shared.length
+    },
+    /**
+     * The message as it is sent: each shared label, where it still stands, as its item's link while there is room.
+     * @param {string} text
+     * @param {number} room
+     */
+    send(text, room) {
+      /** @type {{ at: number, end: number, code: string }[]} */
+      const found = []
+      for (const { label, item } of shared) {
+        let at = text.indexOf(label)
+        while (at >= 0 && found.some(other => at < other.end && at + label.length > other.at)) at = text.indexOf(label, at + 1)
+        if (at < 0) continue
+        found.push({ at, end: at + label.length, code: itemLink({ id: item.id, refine: item.refine ?? 0, cards: (item.cards ?? []).slice(0, 4), location: item.location ?? 0, gear: (item.location ?? 0) > 0 }) })
+      }
+      found.sort((a, b) => a.at - b.at)
+      let length = text.length
+      let out = ""
+      let from = 0
+      for (const { at, end, code } of found) {
+        const grown = length - (end - at) + code.length
+        if (grown > room) continue
+        length = grown
+        out += text.slice(from, at) + code
+        from = end
+      }
+      return out + text.slice(from)
+    },
+  }
+}
+
+/**
+ * Puts a label into a text box at its cursor, if it fits the box's limit; false when it doesn't.
+ * @param {{ value: string, maxLength: number, selectionStart: number | null, selectionEnd: number | null, setRangeText?: (text: string, start: number, end: number, mode: string) => void }} input
+ * @param {string} label
+ */
+export function insertLabel(input, label) {
+  const start = input.selectionStart ?? input.value.length
+  const end = input.selectionEnd ?? start
+  const before = input.value.slice(0, start)
+  const after = input.value.slice(end)
+  const spaced = `${before && !/\s$/.test(before) ? " " : ""}${label}${/^\s/.test(after) ? "" : " "}`
+  if (input.maxLength > 0 && input.value.length - (end - start) + spaced.length > input.maxLength) return false
+  if (input.setRangeText) input.setRangeText(spaced, start, end, "end")
+  else {
+    input.value = before + spaced + after
+    input.selectionStart = input.selectionEnd = start + spaced.length
+  }
+  return true
+}
