@@ -3,7 +3,8 @@
 // an item. The item's name goes into the chat box as the label a link shows ("[+7 Buckler]"); when the message is
 // sent, each label put there this way becomes the item's link (item-link.mjs), one after another, while the message
 // stays within what the chat takes. A label with no room, or one the player has changed, is sent as the words it
-// shows. Typing a label by hand links nothing. Pure: gear-links.mjs gives it the page.
+// shows. Typing a label by hand links nothing. It needs no hooks in the owner's files: gear-links.mjs listens on the
+// page itself. Pure: gear-links.mjs gives it the page.
 import { itemLink } from "./item-link.mjs"
 
 /** The game's limit for one message's bytes, the speaker's "name : " counted (client/protocol.mjs `chatMessage`). */
@@ -13,6 +14,34 @@ export const chatBytes = 200
  * A bag or worn item as the game's state holds it (client/map-events.mjs).
  * @typedef {{ id: number, refine?: number, cards?: readonly number[], location?: number, identified?: boolean }} Owned
  */
+
+/**
+ * Where an item can be shared from, by its window's name (client/ui/window.mjs gives a window the class "win-<name>"):
+ * each slot there holds its index in this list of the game's state (client/ui/inventory.mjs `itemSlot`).
+ */
+export const shareFrom = Object.freeze({
+  inventory: (/** @type {any} */ state) => state.items,
+  storage: (/** @type {any} */ state) => state.storage?.items,
+  cart: (/** @type {any} */ state) => state.cart?.items,
+})
+
+/**
+ * The item under a click: a slot in the bag, storage or the cart, or a row of the equipment window, which names the
+ * place an item is worn (client/ui/inventory.mjs `createEquipment`). Undefined anywhere else.
+ * @param {any} target  the clicked element
+ * @param {any} state  the game's state
+ * @param {Record<string, number>} equipSlots  the places items are worn, as client/state.mjs names them
+ * @returns {Owned | undefined}
+ */
+export function ownedAt(target, state, equipSlots) {
+  for (const [name, list] of Object.entries(shareFrom)) {
+    const slot = target?.closest?.(`.win-${name} .slot[data-index]`)
+    if (slot) return list(state)?.get(Number(slot.dataset.index))
+  }
+  const row = target?.closest?.(".win-equipment .equip-slot[data-slot]")
+  const mask = row ? equipSlots[row.dataset.slot] ?? 0 : 0
+  return mask ? [...state.items.values()].find(item => item.equipped & mask) : undefined
+}
 
 /**
  * The label for an item in the chat box, the same words its link shows when read: "[+7 Buckler]". Undefined for an

@@ -1,22 +1,30 @@
-// Atelier (gear links): reads the original client's item links (item-link.mjs) in what arrives in the chat, so a
-// bot's gear in its answer, and the items rAthena names in the answers of @iteminfo and its like, are links that open
-// the item. Bifrost's own addition: before this nothing in the client read them, and the code showed as it is.
+// Atelier (gear links): the page's script for item links in the chat.
 //
-// The game's page loads this file with one script tag. One marked line in client/main.mjs hands each map event to
-// `hold` before the game applies it: a chat message holding links has each code replaced by the item's words, so the
-// words over a head, a chat room and the saved chat read as words, and its chat line gets the links as `parts`, the
-// way the owner's card-drop announcement has them (client/ui/card-window.mjs). The names come from the install's item
-// text, which loads in pieces: a message naming an item not loaded yet waits for it, a moment at most, and the chat
-// that comes after it waits behind it so the order stays. Anything that goes wrong lets the event through as it came.
+// SHARING YOUR OWN ITEMS NEEDS NO HOOKS. No line of the owner's was added or changed for it. Shift and a click on an
+// item in the bag, the equipment window, storage or the cart, and the sending of the chat box, are caught by the
+// listeners at the end of this file, on the page itself, before the game's own handlers see them. All it uses is the
+// script tag in client/index.html that loads this file, which was there already for reading links. Reading the links
+// that arrive is the part that does use marked lines in the owner's files; release-gear-links.md lists them.
 //
-// A player shares an item of their own as the original client does: Shift and a click on it in the bag or the
-// equipment window puts its label in the chat box, and sending turns the label into its link (share-links.mjs).
+// Reading: the original client's item links (item-link.mjs) in what arrives in the chat, so a bot's gear in its answer,
+// a player's shared item, and the items rAthena names in the answers of @iteminfo and its like, are links that open the
+// item. Bifrost's own addition: before this nothing in the client read them, and the code showed as it is. One marked
+// line in client/main.mjs hands each map event to `hold` before the game applies it: a chat message holding links has
+// each code replaced by the item's words, so the words over a head, a chat room and the saved chat read as words, and
+// its chat line gets the links as `parts`, the way the owner's card-drop announcement has them
+// (client/ui/card-window.mjs). The names come from the install's item text, which loads in pieces: a message naming an
+// item not loaded yet waits for it, a moment at most, and the chat that comes after it waits behind it so the order
+// stays. Anything that goes wrong lets the event through as it came.
+//
+// Sharing: a player shares an item of their own as the original client does. Shift and a click on it in the bag, the
+// equipment window, storage or the cart puts its label in the chat box, and sending turns the label into its link
+// (share-links.mjs).
 //
 // The work is in chat-links.mjs and share-links.mjs; this file gives them the game and the owner's words.
 import { equipSlots } from "/state.mjs"
 import { ui } from "/strings.mjs"
 import { createReader } from "./chat-links.mjs"
-import { createSharing, insertLabel, roomFor, shareLabel } from "./share-links.mjs"
+import { createSharing, insertLabel, ownedAt, roomFor, shareLabel } from "./share-links.mjs"
 
 /** The owner's words for a line of links (client/ui/hud.mjs and card-window.mjs). */
 const labels = {
@@ -32,22 +40,13 @@ const watching = setInterval(() => reader.watch() && clearInterval(watching), 50
 const sharing = createSharing()
 const chatBox = () => document.querySelector(".chat-form input")
 
-// The item under a click: a bag slot holds its bag index, an equipment row its place (client/ui/inventory.mjs).
-function ownedAt(target, state) {
-  const slot = target?.closest?.(".win-inventory .slot[data-index]")
-  if (slot) return state.items.get(Number(slot.dataset.index))
-  const row = target?.closest?.(".win-equipment .equip-slot[data-slot]")
-  const mask = row ? equipSlots[row.dataset.slot] : 0
-  return mask ? [...state.items.values()].find(item => item.equipped & mask) : undefined
-}
-
 // Shift and a click on an item: its label goes into the chat box, and nothing else happens to the click. Listened to
 // before the game's own handlers, so only a click that shares an item is kept from them.
 addEventListener("click", event => {
   if (!event.shiftKey) return
   try {
     const game = globalThis.bifrost
-    const item = game?.state && ownedAt(event.target, game.state)
+    const item = game?.state && ownedAt(event.target, game.state, equipSlots)
     const input = chatBox()
     const label = item && input && shareLabel(item, game.locale, labels)
     if (!label) return

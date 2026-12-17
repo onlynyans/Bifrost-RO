@@ -2,11 +2,11 @@
 
 Marker: `gear links`
 
-**Status:** on branch `claude/gear-links`, built on `claude/understood-voices`. Not merged or released. Tried in the test world on 2026-12-16: a whispered answer, a public answer of three messages with several pieces and costumes, the item window from a link, a click beside a whisper's link, and rAthena's own `@iteminfo` links. Players' own links, the same day: Shift and a click on a worn Knife and on a Cotton Shirt in the bag, sent in public chat and in whispers, and shown as links in the player's own lines.
+**Status:** on branch `claude/gear-links`, built on `claude/understood-voices`. Not merged or released. Tried in the test world on 2026-12-16: a whispered answer, a public answer of three messages with several pieces and costumes, the item window from a link, a click beside a whisper's link, and rAthena's own `@iteminfo` links. Players' own links, the same day: Shift and a click on a worn Knife, and on a Cotton Shirt in the bag and in storage, sent in public chat and in whispers, and shown as links in the player's own lines. Sharing from the cart is covered by the tests only.
 
 When a bot answers a question about its gear ("what weapon is that?"), the gear it names is a link: "It's a [+10 Zweihander] with two Abysmal Knight Cards in it." Clicking it opens the item window that card drops open, showing that exact piece with its refine and cards. It works in public chat, whispers and party chat. In a whisper, a click on the link opens the item, and a click anywhere else on the line still answers.
 
-Players link their own items the way the original client does: hold Shift and click an item in the bag or the equipment window, and its name goes into the chat box as "[+7 Buckler]". When the message is sent, that name becomes the item's link, so everyone sees the exact piece. A bot asked about a linked item understands it as the name it shows.
+Players link their own items the way the original client does: hold Shift and click an item in the bag, the equipment window, storage or the cart, and its name goes into the chat box as "[+7 Buckler]". When the message is sent, that name becomes the item's link, so everyone sees the exact piece. A bot asked about a linked item understands it as the name it shows.
 
 The link is the original client's item link, the code rAthena itself writes (`create_item_link` in its `src/map/itemdb.cpp`). So the items rAthena names in the answers of `@iteminfo`, `@mobinfo`, `@whodrops` and its other commands become links too; before this they showed as code.
 
@@ -23,7 +23,8 @@ The link is the original client's item link, the code rAthena itself writes (`cr
 - Cards named after a piece stay words: the piece's window lists them. Asked about its cards, a bot links each card it names once. A card counted ("two Abysmal Knight Cards") stays words.
 - A costume is linked by the words the bot says ("Bunny Band"), and opens the costume.
 - In the browser, a message's codes are turned into the item's words before the game handles it, so the words over a head, a chat room and the saved chat read as words. Its line in the chat gets the links. A message naming an item whose name isn't loaded yet waits for it (3 seconds at most), and the chat that comes after it waits behind it.
-- **A player's link:** Shift and a click on an item in the bag or the equipment window puts its label in the chat box, at the cursor, if the box has room (150 characters). The click does nothing else. An item not identified can't be shared. On sending, each label put there this way becomes the item's link while the message has room (200 characters less "name : "). A label with no room, or one the player changed or typed by hand, is sent as words. The player's own line in the chat, a sent whisper included, shows the links.
+- **A player's link:** Shift and a click on an item in the bag, the equipment window, storage (a guild's too) or the cart puts its label in the chat box, at the cursor, if the box has room (150 characters). The click does nothing else. An item not identified can't be shared. On sending, each label put there this way becomes the item's link while the message has room (200 characters less "name : "). A label with no room, or one the player changed or typed by hand, is sent as words. The player's own line in the chat, a sent whisper included, shows the links.
+- **No hooks for sharing:** a player's own links add no line to the owner's files. The page's script (loaded by the script tag that reading needs anyway) listens for Shift and a click and for the chat box's sending, before the game's own handlers.
 - **Bots and players' links:** Being understood reads a player's links as the words they show before it understands a message ("is +7 Buckler good?").
 - A code naming an item the install doesn't know shows as "Unknown Item #id" and opens nothing. A code with an impossible refine (above +20) is left as it came.
 
@@ -31,7 +32,7 @@ The link is the original client's item link, the code rAthena itself writes (`cr
 
 - With a card in every piece, about 1 piece in 10 stays words in public chat (about 1 in 50 in a whisper). Without cards, about 1 in 50.
 - A bot doesn't know an item's look number, so its links carry 0 there. The original client uses it for a picture of the item; this client doesn't.
-- Only the bag and the equipment window share items. Storage, the cart and a trade don't.
+- A trade window and shops don't share items.
 - When Being understood doesn't take a message, the owner's own replies to it (his AI replies, when switched on) see the link's code, not its name. His bot code has no place to read it first without a hook in it.
 
 ## Added

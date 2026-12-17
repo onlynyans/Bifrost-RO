@@ -7,7 +7,7 @@ import test from "node:test"
 import { createReader, linkPart, readLinks, waitMost } from "../web/chat-links.mjs"
 import { itemLink, readItemLink, splitLinks } from "../web/item-link.mjs"
 import { chatBytes, linkGear, linksAsWords, roomFor } from "../server/society/understand/links.mjs"
-import { createSharing, insertLabel, roomFor as typedRoom, shareLabel } from "../web/share-links.mjs"
+import { createSharing, insertLabel, ownedAt, roomFor as typedRoom, shareLabel } from "../web/share-links.mjs"
 import { gearFilled, gearPieces } from "../server/society/understand/truth.mjs"
 import { checkUnderstood } from "../server/society/understand/settings.mjs"
 
@@ -267,4 +267,27 @@ test("a line the game adds itself with a link in it, as a whisper the player sen
   assert.equal(lines[0].parts[1].text, "[+10 Zweihander]")
   game.state.addChat({ channel: "system", text: "plain" })
   assert.equal(lines[1].parts, undefined)
+})
+
+test("Shift and a click finds the item in the bag, storage, the cart or the equipment window, and nowhere else", () => {
+  // A clicked element in a window: closest() answers for the selector of the window it sits in, as the page's does.
+  const clicked = (/** @type {string} */ window, /** @type {Record<string, string>} */ dataset) => ({
+    closest: (/** @type {string} */ selector) => (selector.startsWith(`.win-${window} `) ? { dataset } : null),
+  })
+  const knife = { id: 1201, equipped: 2 }
+  const state = {
+    items: new Map([[2, knife], [3, { id: 2301, equipped: 0 }]]),
+    storage: { items: new Map([[3, { id: 2104, refine: 7 }]]) },
+    cart: { items: new Map([[3, { id: 5019 }]]) },
+  }
+  const slots = { weapon: 2, armor: 16 }
+  assert.equal(ownedAt(clicked("inventory", { index: "3" }), state, slots)?.id, 2301)
+  assert.equal(ownedAt(clicked("storage", { index: "3" }), state, slots)?.id, 2104, "the same index means the storage's own item")
+  assert.equal(ownedAt(clicked("cart", { index: "3" }), state, slots)?.id, 5019)
+  assert.equal(ownedAt(clicked("equipment", { slot: "weapon" }), state, slots), knife)
+  assert.equal(ownedAt(clicked("equipment", { slot: "armor" }), state, slots), undefined, "nothing worn there")
+  // A trade or a shop window shares nothing, nor does a closed storage.
+  assert.equal(ownedAt(clicked("trade", { index: "3" }), state, slots), undefined)
+  assert.equal(ownedAt(clicked("storage", { index: "3" }), { ...state, storage: undefined }, slots), undefined)
+  assert.equal(ownedAt(undefined, state, slots), undefined)
 })
