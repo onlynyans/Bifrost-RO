@@ -4,7 +4,7 @@ Everything Atelier adds to Bifrost lives here, one folder per feature. Atelier i
 
 | Folder | What it is |
 | --- | --- |
-| `atelier/` | Town talk, the asked moments, Being understood and the record of events; the bot names, town layout, roster, and the 2,000-bot limit; and the developers' tools (the test world, owner mode, the harnesses, the overlay's export) |
+| `atelier/` | Town talk, the asked moments, Being understood with its gear links, and the record of events; the bot names, town layout, roster, and the 2,000-bot limit; and the developers' tools (the test world, owner mode, the harnesses, the overlay's export) |
 | `item-previewer/` | The item previewer page |
 | `look-patches/` | Looks from another Ragnarok install, as costumes (`npm run patch`) |
 | `population-engine/` | The Population Engine mod's shells, off unless switched on |

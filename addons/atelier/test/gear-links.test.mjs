@@ -1,0 +1,207 @@
+// @ts-check
+// Atelier (gear links): the item link's code against rAthena's, the bots' answers with their gear as links, and the
+// reader that turns the codes in the chat back into words and links. Item ids are rAthena's Pre-Renewal ones; no game
+// data is read.
+import assert from "node:assert/strict"
+import test from "node:test"
+import { createReader, linkPart, readLinks, waitMost } from "../web/chat-links.mjs"
+import { itemLink, readItemLink, splitLinks } from "../web/item-link.mjs"
+import { chatBytes, linkGear, roomFor } from "../server/society/understand/links.mjs"
+import { gearFilled, gearPieces } from "../server/society/understand/truth.mjs"
+import { checkUnderstood } from "../server/society/understand/settings.mjs"
+
+// A +10 Zweihander (1168) worn in both hands (34) with two Abysmal Knight Cards (4140), its look 3, worked out by hand
+// from rAthena's create_item_link (src/map/itemdb.cpp) and base62_encode (src/common/utilities.cpp): 1168 is 18 * 62 +
+// 52, "iQ"; 4140 is 1 * 62 * 62 + 4 * 62 + 48, "14M"; 34 is "y", padded to five; the refine 10 is "a", padded to two.
+const zweihander = "<ITEML>0000y1iQ%0a&03'00)14M)14M)00)00</ITEML>"
+
+test("an item link is written as rAthena writes it for PACKETVER 20220406", () => {
+  assert.equal(itemLink({ id: 1168, refine: 10, cards: [4140, 4140], location: 34, look: 3 }), zweihander)
+  // At +0 the refine is left out; an item that isn't gear has no look.
+  assert.equal(itemLink({ id: 4140, gear: false }), "<ITEML>000000"+"14M'00)00)00)00)00</ITEML>")
+  assert.equal(itemLink({ id: 2104, location: 32 }), "<ITEML>0000w1xW&00'00)00)00)00)00</ITEML>")
+})
+
+test("a link reads back to its item, and a code it can't believe is not one", () => {
+  assert.deepEqual(readItemLink(zweihander.slice(7, -8)), { id: 1168, refine: 10, cards: [4140, 4140], location: 34, gear: true })
+  // rAthena's random options after the cards are passed over.
+  assert.deepEqual(readItemLink("0000y1iQ&03'00)00)00)00)00+01,02-03")?.id, 1168)
+  for (const bad of ["", "0000y1", "0000y1iQ%0l", "0000y1iQ)00)00)00)00)00", "0000y1iQ#03", "0000y2iQ"]) assert.equal(readItemLink(bad), undefined, bad)
+  // +21 is past rAthena's MAX_REFINE.
+  assert.equal(readItemLink("0000y1iQ%0l"), undefined)
+  assert.equal(readItemLink("0000y1iQ%0k")?.refine, 20)
+})
+
+test("a message splits at its links, and a code that isn't one stays text", () => {
+  const parts = splitLinks(`It's a ${zweihander} and a <ITEML>nope</ITEML>.`)
+  assert.equal(parts.length, 3)
+  assert.equal(parts[0], "It's a ")
+  assert.equal(typeof parts[1] === "object" && parts[1].item.id, 1168)
+  assert.equal(parts[2], " and a <ITEML>nope</ITEML>.")
+  assert.deepEqual(splitLinks("No links here."), ["No links here."])
+})
+
+// A bot's gear, as his worldView reads it, and the install's names for it.
+const names = {
+  item: (/** @type {number} */ id) => /** @type {Record<number, string>} */ ({
+    1168: "Zweihander", 2104: "Buckler", 2621: "Ring", 2626: "Earring", 2412: "Shoes", 2414: "Variant Shoes", 5019: "Corsair",
+    31000: "Costume Bunny Band", 4140: "Abysmal Knight Card", 4058: "Thara Frog Card", 4044: "Smokie Card",
+  })[id],
+  isCard: (/** @type {number} */ id) => id >= 4000 && id < 5000,
+  job: () => undefined,
+}
+const worn = [
+  { id: 1168, refine: 10, location: 34, cards: [4140, 4140] },
+  { id: 2621, location: 8, cards: [4044] },
+  { id: 2626, location: 128 },
+  { id: 5019, refine: 4, location: 256 },
+  { id: 31000, location: 1024 },
+]
+
+test("a bot's pieces are named as its answers name them; its cards only when the cards are asked", () => {
+  const pieces = gearPieces(worn, names)
+  assert.deepEqual(pieces.map(piece => piece.words), ["+10 Zweihander", "Ring", "Earring", "+4 Corsair", "Bunny Band"])
+  // The bot knows where a piece is worn but not its look's number, which a link carries as 0 then; the reader never uses it.
+  assert.deepEqual(pieces[0].item, { id: 1168, refine: 10, cards: [4140, 4140], location: 34 })
+  assert.deepEqual(gearPieces(worn, names, { cards: true }).slice(5).map(piece => piece.words), ["Abysmal Knight Card", "Smokie Card"])
+  assert.deepEqual(gearPieces(undefined, names), [])
+  assert.deepEqual(gearFilled({ asker: "Ana", "gear.weapon": "a +10 Zweihander", "gear.spot": "on my head", "gear.shield": null }), ["a +10 Zweihander"])
+})
+
+test("each piece a gear slot names becomes its link, in order, while the message has room", () => {
+  const pieces = gearPieces(worn, names)
+  const weapon = "a +10 Zweihander with two Abysmal Knight Cards in it"
+  const text = `It's ${weapon}. I like it.`
+  assert.equal(linkGear(text, { pieces, filled: [weapon], room: 200 }), `It's a ${zweihander.replace("&03", "&00")} with two Abysmal Knight Cards in it. I like it.`)
+  // The line's own words are never linked, only what a slot filled.
+  assert.equal(linkGear("Ring me later. It's a Ring.", { pieces, filled: ["a Ring"], room: 200 }).startsWith("Ring me later. It's a <ITEML>"), true)
+  // "Ring" is not found inside "Earring", and the longest name wins its place.
+  const accessories = "an Earring and a Ring with a Smokie Card in it"
+  const linked = linkGear(accessories, { pieces, filled: [accessories], room: 200 })
+  assert.deepEqual(splitLinks(linked).filter(part => typeof part === "object").map(part => typeof part === "object" && part.item.id), [2626, 2621])
+  // No room: the first piece that fits is linked, the rest stay words, and the message never grows past the room.
+  const tight = linkGear(accessories, { pieces, filled: [accessories], room: accessories.length + 40 })
+  assert.ok(tight.length <= accessories.length + 40)
+  assert.equal(splitLinks(tight).filter(part => typeof part === "object").length, 1)
+  assert.equal(linkGear(accessories, { pieces, filled: [accessories], room: accessories.length }), accessories)
+  // A costume is linked by the words the bot says it with.
+  assert.match(linkGear("It's a costume: a Bunny Band.", { pieces, filled: ["a Bunny Band"], room: 200 }), /^It's a costume: a <ITEML>000gw1840/)
+})
+
+test("the room is what the chat takes: a whisper's 200, else less the bot's name and ' : '", () => {
+  assert.equal(roomFor("whisper", "Ana"), chatBytes)
+  assert.equal(roomFor("public", "Ana"), 200 - 6)
+  assert.equal(roomFor("party", "Twentythree Letters Abc"), 200 - 26)
+})
+
+test("links are on by default, and can be switched off", () => {
+  assert.equal(checkUnderstood(undefined).settings.links, true)
+  assert.equal(checkUnderstood({ links: false }).settings.links, false)
+  assert.deepEqual(checkUnderstood({ links: "no" }).problems, ["understood.links is true or false; using true"])
+})
+
+// The reader, with the install's names as a stand-in for the game's locale.
+const labels = { link: (/** @type {string} */ words) => `[${words}]`, prefix: (/** @type {string} */ channel) => (channel === "party" ? "[Party] " : "") }
+function fakeGame(loaded = [1168, 4140, 2104, 31000]) {
+  const known = new Set(loaded)
+  const lines = /** @type {any[]} */ ([])
+  const asked = /** @type {number[][]} */ ([])
+  /** @type {() => void} */
+  let finish = () => {}
+  const locale = {
+    item: (/** @type {number} */ id) => ({ name: known.has(id) ? names.item(id) ?? `Unknown Item #${id}` : `Unknown Item #${id}` }),
+    prepareItems: (/** @type {number[]} */ ids) => {
+      asked.push(ids)
+      return new Promise(done => { finish = () => { for (const id of ids) known.add(id); done(undefined) } })
+    },
+  }
+  const state = { addChat(/** @type {any} */ entry) { lines.push(entry) } }
+  return { game: { state, locale }, lines, asked, load: () => finish() }
+}
+
+test("a link reads as words, and as a link to the exact piece; a costume without 'Costume '", () => {
+  const { game } = fakeGame()
+  assert.deepEqual(linkPart({ id: 1168, refine: 10, cards: [4140, 4140] }, game.locale, labels), {
+    words: "+10 Zweihander", part: { itemId: 1168, name: "Zweihander", text: "[+10 Zweihander]", item: { refine: 10, cards: [4140, 4140] } },
+  })
+  assert.equal(linkPart({ id: 31000, refine: 0, cards: [] }, game.locale, labels).words, "Bunny Band")
+  // An id this install doesn't know is words, and links nothing.
+  assert.deepEqual(linkPart({ id: 9999, refine: 0, cards: [] }, game.locale, labels), { words: "Unknown Item #9999" })
+  const read = readLinks(`Ana : It's a ${zweihander}.`, game.locale, labels)
+  assert.equal(read?.text, "Ana : It's a +10 Zweihander.")
+  assert.equal(readLinks("Ana : hello", game.locale, labels), undefined)
+})
+
+test("a chat message's codes become words before the game applies it, and its chat line gets the links", () => {
+  const { game, lines } = fakeGame()
+  const reader = createReader(() => game, labels)
+  const event = { type: "chat", id: 5, text: `Ana : It's a ${zweihander}.` }
+  const replayed = /** @type {any[]} */ ([])
+  assert.equal(reader.hold(event, held => replayed.push(held)), false, "names known: the game goes on with it now")
+  assert.equal(event.text, "Ana : It's a +10 Zweihander.", "the words over a head and the chat log read words")
+  game.state.addChat({ channel: "public", text: event.text })
+  assert.deepEqual(lines[0].parts, ["Ana : It's a ", { itemId: 1168, name: "Zweihander", text: "[+10 Zweihander]", item: { refine: 10, cards: [4140, 4140] } }, "."])
+  // A party line carries the owner's prefix itself, since a line of parts is drawn as its parts.
+  const party = { type: "partyChat", text: `Ana : ${zweihander}` }
+  reader.hold(party, () => {})
+  game.state.addChat({ channel: "party", text: party.text })
+  assert.equal(lines[1].parts[0], "[Party] ")
+  // Other events, and chat without links, pass untouched.
+  const walk = { type: "move", text: zweihander }
+  assert.equal(reader.hold(walk, () => {}), false)
+  assert.equal(walk.text, zweihander)
+  game.state.addChat({ channel: "public", text: "Bo : hi" })
+  assert.equal(lines[2].parts, undefined)
+  assert.equal(replayed.length, 0)
+})
+
+test("a message naming an item not loaded waits for its name, and the chat after it waits behind it", async () => {
+  const { game, lines, asked, load } = fakeGame([1168, 4140])
+  const reader = createReader(() => game, labels, { wait: () => new Promise(() => {}) })
+  /** @type {any[]} */
+  const applied = []
+  /** @param {any} event */
+  const onEvent = event => {
+    if (reader.hold(event, onEvent)) return
+    applied.push(event)
+    if (event.type === "chat") game.state.addChat({ channel: "public", text: event.text })
+  }
+  onEvent({ type: "chat", id: 1, text: `Ana : A <ITEML>0000w1xW&00'00)13s)00)00)00</ITEML>.` })
+  onEvent({ type: "chat", id: 2, text: "Bo : after" })
+  onEvent({ type: "move", id: 3 })
+  assert.deepEqual(applied.map(event => event.id), [3], "only the chat waits")
+  assert.deepEqual(asked, [[2104, 4058]])
+  load()
+  await new Promise(done => setTimeout(done, 0))
+  assert.deepEqual(applied.map(event => event.id), [3, 1, 2], "in the order they came")
+  assert.equal(lines[0].text, "Ana : A Buckler.")
+  assert.equal(lines[0].parts[1].text, "[Buckler]")
+  assert.equal(lines[1].parts, undefined)
+})
+
+test("names that never come let the message through as words after the wait", async () => {
+  const { game, lines } = fakeGame([])
+  const reader = createReader(() => game, labels, { wait: () => Promise.resolve() })
+  /** @param {any} event */
+  const onEvent = event => {
+    if (reader.hold(event, onEvent)) return
+    game.state.addChat({ channel: "public", text: event.text })
+  }
+  onEvent({ type: "chat", text: `Ana : ${zweihander}` })
+  await new Promise(done => setTimeout(done, 0))
+  assert.equal(lines[0].text, "Ana : Unknown Item #1168")
+  assert.ok(waitMost <= 5000, "a moment at most")
+})
+
+test("the reader fails open: no game yet, or a broken one, and the event goes on as it came", () => {
+  assert.equal(createReader(() => undefined, labels).hold({ type: "chat", text: zweihander }, () => {}), false)
+  const broken = createReader(() => ({ state: {}, locale: { item() { throw new Error("broken") } } }), labels)
+  const event = { type: "chat", text: `Ana : ${zweihander}` }
+  const warn = console.warn
+  console.warn = () => {}
+  try {
+    assert.equal(broken.hold(event, () => {}), false)
+  } finally {
+    console.warn = warn
+  }
+})

@@ -22,6 +22,7 @@ import { createClaims } from "./claims.mjs"
 import { lexiconFrom, loadUnderstandContent, unitStamp, understandDir } from "./content.mjs"
 import { gameWords, installNames } from "./install.mjs"
 import { createMatcher, youIs } from "./match.mjs"
+import { linkGear, roomFor } from "./links.mjs"
 import { createRoutes } from "./places.mjs"
 import { installNamesOutsideSlots, voiceNames } from "./schema.mjs"
 
@@ -69,7 +70,8 @@ const smithJobs = new Set([10, 4011, 4033])
  * @property {(work: () => void, ms: number) => (() => void)} schedule  runs work later, caught by the caller
  * @property {(message: string) => void} tell  one line to the host's log
  * @property {string} [contentDir]
- * @typedef {{ answer: NonNullable<ReturnType<typeof chooseAnswer>>, self: any, moment: string, username: string, heardAs: Heard }} Handed
+ * @typedef {import("./answer.mjs").Composed["links"]} Links  the gear an answer names, for its links (links.mjs)
+ * @typedef {{ answer: NonNullable<ReturnType<typeof chooseAnswer>>, self: any, moment: string, links?: Links, username: string, heardAs: Heard }} Handed
  *   a crowd answer handed to the next bot, with the asker where they stand now
  */
 
@@ -197,24 +199,25 @@ export function createUnderstanding(deps) {
     if (!scene) return undefined
     const composed = moment ? { moment, facts: {}, slots: { asker: heardAs.from.name } } : reading && composeAnswer(reading, scene)
     if (!composed) return undefined
+    const links = moment ? undefined : /** @type {import("./answer.mjs").Composed} */ (composed).links
     const asked = { voices: self.voices, listener: listenerOf(heardAs.from.name), heard, now: playNow(), window: deps.window(), playUnreviewed: s.playUnreviewed, random }
     const answer = chooseAnswer(playable, { ...composed, ...asked })
     if (!answer) return undefined
     // A question that opens with a compliment ("so cute!! what are you wearing?") is thanked first, in the bot's
     // voice: as a message of its own when the answer has room, else at the start of its first message.
     const thanks = reading?.compliment ? chooseAnswer(playable, { moment: "answer.thanks", facts: {}, slots: composed.slots, ...asked })?.messages[0] : undefined
-    if (thanks && answer.messages.length < 3) return { answer: { ...answer, messages: [thanks, ...answer.messages] }, self, moment: composed.moment }
+    if (thanks && answer.messages.length < 3) return { answer: { ...answer, messages: [thanks, ...answer.messages] }, self, moment: composed.moment, links }
     if (thanks && thanks.length + 1 + answer.messages[0].length <= lineLimit) {
-      return { answer: { ...answer, messages: [`${thanks} ${answer.messages[0]}`, ...answer.messages.slice(1)] }, self, moment: composed.moment }
+      return { answer: { ...answer, messages: [`${thanks} ${answer.messages[0]}`, ...answer.messages.slice(1)] }, self, moment: composed.moment, links }
     }
-    return { answer, self, moment: composed.moment }
+    return { answer, self, moment: composed.moment, links }
   }
 
   /**
    * Says an answer after the typing delay: the line was built at claim time. Before it is said the bot is checked
    * again (signed in, on the same map; for a crowd answer, the asker still in hearing, else the next bot answers).
    * A line that fails to send is followed once by the bot's short fallback line, built now as well.
-   * @param {{ answer: NonNullable<ReturnType<typeof chooseAnswer>>, self: any, moment: string }} built
+   * @param {{ answer: NonNullable<ReturnType<typeof chooseAnswer>>, self: any, moment: string, links?: Links }} built
    * @param {Heard} heardAs
    * @param {string} username
    * @param {{ intent: string, crowd: boolean, next?: () => Handed | undefined }} how
@@ -252,13 +255,15 @@ export function createUnderstanding(deps) {
           return
         }
         const text = line.answer.messages[index]
+        // The gear it names becomes links where the message has room; the record below keeps the words.
+        const said = line.links && settings().links ? linkGear(text, { ...line.links, room: roomFor(heardAs.channel, line.self.name) }) : text
         const before = errors.total
         let sent = false
-        if (heardAs.channel === "whisper") sent = performer.whisper(who, heardAs.from.name, text)
-        else if (heardAs.channel === "party") sent = performer.partySay(who, text)
+        if (heardAs.channel === "whisper") sent = performer.whisper(who, heardAs.from.name, said)
+        else if (heardAs.channel === "party") sent = performer.partySay(who, said)
         else {
           if (index === 0 && heardAs.from.at) performer.face(who, heardAs.from.at)
-          sent = performer.say(who, text)
+          sent = performer.say(who, said)
         }
         if (!sent && errors.total > before && !fellBack && fallback) {
           // His send threw: the short fallback line instead, once (spec 02, "A pending line is always sent").

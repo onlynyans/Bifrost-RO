@@ -148,6 +148,46 @@ function itemPhrase(item, names) {
   return cards ? `${withArticle(name, item.refine ?? 0)} with ${cards} in ${isPlural(name) ? "them" : "it"}` : withArticle(name, item.refine ?? 0)
 }
 
+/**
+ * What the bot wears, each piece with the words its gear phrase names it by ("+10 Zweihander", "Variant Shoes", and a
+ * costume as "Bunny Band", without the install's "Costume "), for its link in the chat (links.mjs). With `cards`, its
+ * cards too, each once, named as a card answer names one alone ("Mantis Card"): asked about cards, the cards are what
+ * is linked; in an answer about a piece, they stay words after it, and the piece's window shows them.
+ * @param {readonly Worn[] | undefined} equipped
+ * @param {NameLookups} names
+ * @param {{ cards?: boolean }} [options]
+ * @returns {import("./links.mjs").Piece[]}
+ */
+export function gearPieces(equipped, names, { cards = false } = {}) {
+  /** @type {import("./links.mjs").Piece[]} */
+  const pieces = []
+  for (const item of equipped ?? []) {
+    const name = names.item(item.id)
+    if (!name) continue
+    const costume = Boolean(item.location & costumeMask)
+    const refine = costume ? 0 : item.refine ?? 0
+    const words = costume ? name.replace(/^Costume\s+/i, "") : refine > 0 ? `+${refine} ${name}` : name
+    pieces.push({ words, item: { id: item.id, refine, cards: (item.cards ?? []).slice(0, 4), location: item.location } })
+  }
+  if (cards) {
+    const seen = new Set()
+    for (const id of (equipped ?? []).flatMap(item => item.cards ?? [])) {
+      const name = names.item(id)
+      if (seen.has(id) || !name || !names.isCard(id)) continue
+      seen.add(id)
+      pieces.push({ words: name, item: { id, gear: false } })
+    }
+  }
+  return pieces
+}
+
+/**
+ * The text a gear answer's slots were filled with, where its pieces' links may go (links.mjs): every `gear.*` slot
+ * but the place on the head it names.
+ * @param {Record<string, string | null | undefined>} slots
+ */
+export const gearFilled = slots => Object.entries(slots).filter(([key, value]) => key.startsWith("gear.") && key !== "gear.spot" && typeof value === "string" && value).map(([, value]) => /** @type {string} */ (value))
+
 /** Costume pieces, upper first, without the install's "Costume ": null for none, undefined for one it doesn't name. @param {readonly Worn[]} worn @param {NameLookups} names */
 function costumePhrase(worn, names) {
   if (!worn.length) return null

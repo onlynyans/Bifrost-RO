@@ -56,8 +56,9 @@ test("the add-ons are the five folders the docs name, each with what it needs", 
   // Two add-ons have a release page today; Atelier's own, the previewer's and the look patches' are owed.
   for (const name of ["population-engine", "zoom-slider"]) assert.ok(existsSync(path.join(addons, name, "release.md")), `${name} has its release page`)
   // A page a browser loads is in web/, the only folder that is served.
-  for (const name of ["item-previewer", "zoom-slider"]) assert.ok(existsSync(path.join(addons, name, "web")), `${name} has a web folder`)
-  for (const name of ["atelier", "look-patches", "population-engine"]) assert.ok(!existsSync(path.join(addons, name, "web")), `${name} serves nothing to browsers`)
+  // Atelier's is the reader of item links in the chat (release-gear-links.md).
+  for (const name of ["atelier", "item-previewer", "zoom-slider"]) assert.ok(existsSync(path.join(addons, name, "web")), `${name} has a web folder`)
+  for (const name of ["look-patches", "population-engine"]) assert.ok(!existsSync(path.join(addons, name, "web")), `${name} serves nothing to browsers`)
 })
 
 test("no add-on leans on another add-on, but for the crossings named here", () => {

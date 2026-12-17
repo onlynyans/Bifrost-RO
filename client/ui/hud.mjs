@@ -316,6 +316,7 @@ export function createHud(root, { state, locale, assets, windows, scene, questTr
       // Clicking a whisper answers it.
       const partner = entry.from ?? entry.to
       node.textContent = `${entry.from ? ui.chat.whisperFrom(entry.from) : ui.chat.whisperTo(entry.to)}: ${entry.text}`
+      if (entry.parts) node.replaceChildren(node.textContent.slice(0, node.textContent.length - entry.text.length), ...lineParts(entry.parts, onItemLink)) // Atelier: gear links, a whisper's item links (addons/atelier/web/gear-links.mjs); a click beside one still answers.
       node.addEventListener("click", () => {
         whisperWith(partner)
         input.focus()

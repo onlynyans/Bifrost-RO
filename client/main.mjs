@@ -972,6 +972,7 @@ async function start() {
         enterMap(event)
         break
       default:
+        if (globalThis.atelierGearLinks?.hold(event, onSessionEvent)) break // Atelier: gear links, a chat message's item links read before the game applies it (addons/atelier/web/gear-links.mjs).
         state.apply(event)
         // What is said in a chat room is the room's, shown in its window and not over heads (client/ui/chatroom.mjs).
         if (!(event.type === "chat" && state.chatRoom)) scene.handle(event)
@@ -1763,7 +1764,7 @@ async function start() {
     onSlash: handleSlashCommand,
     onProgressDone: () => session.progressDone(),
     onTargetClick: id => controls?.selectActor(id),
-    onItemLink: id => cardWindow.open(id),
+    onItemLink: (id, piece) => cardWindow.open(id, piece), // Atelier: gear links, the linked piece's refine and cards shown too.
     onTouchAction: {
       attack: () => controls?.attackNearest(),
       loot: () => controls?.lootNearest(),

@@ -26,7 +26,7 @@ export function lineParts(parts, onOpen) {
     dataset: { item: String(part.itemId) },
     onClick: event => {
       event.stopPropagation()
-      onOpen?.(part.itemId)
+      onOpen?.(part.itemId, part.item) // Atelier: gear links, the piece's refine and cards (addons/atelier/web/gear-links.mjs).
     },
   })))
 }
@@ -55,9 +55,9 @@ export function createCardWindow({ locale, assets }) {
     close()
   }
 
-  async function open(itemId) {
+  async function open(itemId, piece) { // Atelier: gear links, a linked piece's refine and cards.
     const seq = ++opened
-    await locale.prepareItems([itemId]).catch(() => {})
+    await locale.prepareItems([itemId, ...(piece?.cards ?? [])]).catch(() => {}) // Atelier: gear links, its cards' names.
     if (seq !== opened) return
     const info = locale.item(itemId)
     close()
@@ -66,7 +66,7 @@ export function createCardWindow({ locale, assets }) {
       title: ui.cardWindow.close, "aria-label": ui.cardWindow.close, onClick: close,
     })
     const panel = el("section", { class: "tooltip card-window", role: "dialog", "aria-modal": "true", "aria-label": info.name },
-      closeButton, itemTooltip(info, undefined, locale, assets))
+      closeButton, itemTooltip(info, piece, locale, assets)) // Atelier: gear links, shown with its refine and cards.
     // A click, not a press: the whole click lands on the backdrop, so closing the card never also walks the
     // character to where the click was (the game moves on its canvas's click, controls.mjs).
     backdrop = el("div", {

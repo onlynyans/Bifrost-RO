@@ -11,7 +11,7 @@
 // clock and the random function are passed in; it must not reach into bots, read files or read a clock.
 import { lineLimit, messagesMost, variantsFor } from "../lines.mjs"
 import { placeFacts, whereInTown } from "./places.mjs"
-import { gearFacts, goingFacts, headPiece, headPositions, joinAnd, joinOr, keepsWhereaboutsPrivate, levelFacts, partyAnswer } from "./truth.mjs"
+import { gearFacts, gearFilled, gearPieces, goingFacts, headPiece, headPositions, joinAnd, joinOr, keepsWhereaboutsPrivate, levelFacts, partyAnswer } from "./truth.mjs"
 
 /**
  * @typedef {import("./schema.mjs").AnswerCard} AnswerCard
@@ -183,7 +183,8 @@ export function chooseAnswer(byMoment, ask) {
  * @property {import("./content.mjs").Tables} tables
  * @property {ReturnType<typeof import("./places.mjs").createRoutes>} [routes]
  * @property {ReadonlySet<string>} [towns]  the town maps, for "where are you"
- * @typedef {{ moment: string, facts: Ask["facts"], slots: Ask["slots"] }} Composed
+ * @typedef {{ moment: string, facts: Ask["facts"], slots: Ask["slots"], links?: { pieces: import("./links.mjs").Piece[], filled: string[] } }} Composed
+ *   `links`: for a gear answer, what the bot wears and the text its gear slots were filled with, for its links (links.mjs)
  */
 
 /**
@@ -212,7 +213,8 @@ export function composeAnswer(reading, scene) {
       if (Object.hasOwn(headPositions, part) && part !== "head") {
         const piece = headPiece(me.equipped, /** @type {keyof typeof headPositions} */ (part), names)
         if (!piece) return undefined
-        return { moment: "answer.gear", facts: { ...facts, "ask.part": part }, slots: { ...slots, "gear.pieceCostume": piece.costume, "gear.pieceHidden": piece.hidden, "gear.pieceShown": piece.shown, "gear.spot": piece.spot } }
+        const filled = { ...slots, "gear.pieceCostume": piece.costume, "gear.pieceHidden": piece.hidden, "gear.pieceShown": piece.shown, "gear.spot": piece.spot }
+        return { moment: "answer.gear", facts: { ...facts, "ask.part": part }, slots: filled, links: { pieces: gearPieces(me.equipped, names), filled: gearFilled(filled) } }
       }
       const slot = part === "accessory" ? "accessories" : part === "unspecified" || part === "all" ? "weapon" : part
       // A part whose item has no name on this install is passed to his code (spec 02, "Truth").
@@ -221,7 +223,7 @@ export function composeAnswer(reading, scene) {
       // The whole head, split as a position is: which costume shows, which real headgear it hides, which still shows.
       const head = headPiece(me.equipped, "head", names)
       if (head) Object.assign(slots, { "gear.pieceCostume": head.costume, "gear.pieceHidden": head.hidden, "gear.pieceShown": head.shown })
-      return { moment: "answer.gear", facts: { ...facts, "ask.part": part }, slots }
+      return { moment: "answer.gear", facts: { ...facts, "ask.part": part }, slots, links: { pieces: gearPieces(me.equipped, names, { cards: part === "cards" }), filled: gearFilled(slots) } }
     }
     case "level": {
       const level = levelFacts(me, names)

@@ -354,6 +354,7 @@ function drawUnderstood() {
     $("understood-unchecked").checked = saved.playUnreviewed
     $("understood-crowd").checked = saved.crowd
     $("understood-hint").checked = saved.hint
+    $("understood-links").checked = saved.links !== false
   }
 }
 
@@ -361,7 +362,7 @@ async function saveUnderstood(event) {
   event.preventDefault()
   $("understood-status").textContent = "Saving"
   try {
-    await data.saveUnderstood({ on: $("understood-on").checked, playUnreviewed: $("understood-unchecked").checked, crowd: $("understood-crowd").checked, hint: $("understood-hint").checked })
+    await data.saveUnderstood({ on: $("understood-on").checked, playUnreviewed: $("understood-unchecked").checked, crowd: $("understood-crowd").checked, hint: $("understood-hint").checked, links: $("understood-links").checked })
     understoodEdited = false
     $("understood-status").textContent = `Saved at ${clock(Date.now())}. The bots read it within about 5 seconds.`
   } catch (error) {

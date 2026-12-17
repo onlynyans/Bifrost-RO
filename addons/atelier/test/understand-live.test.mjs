@@ -5,7 +5,7 @@
 // and the switch. Bots are fakes with his Bot's public fields; the install's names are the synthetic tables in
 // data/understand-install, copied into a temporary checkout, never a host's .bifrost.
 import assert from "node:assert/strict"
-import { cpSync, mkdirSync, readFileSync } from "node:fs"
+import { cpSync, mkdirSync, readFileSync, readdirSync } from "node:fs"
 import path from "node:path"
 import test from "node:test"
 import { buildTravelGraph } from "../../../server/bots/travel.mjs"
@@ -15,11 +15,21 @@ import { understandDir } from "../server/society/understand/content.mjs"
 import { createUnderstanding } from "../server/society/understand/index.mjs"
 import { understoodDefaults } from "../server/society/understand/settings.mjs"
 import { FakeBot, handClock, tempRoot, writeSettings } from "./society-fakes.mjs"
+import { splitLinks } from "../web/item-link.mjs"
+
+// Gear links: a bot's answer names its gear as item links. These tests read what it said, so its whispers and party
+// lines are kept with the links read back as words (the synthetic install's names); `sent` keeps them as sent.
+const itemsDir = new URL("./data/understand-install/items/", import.meta.url)
+/** @type {Map<number, string>} */
+const itemNames = new Map(readdirSync(itemsDir).filter(file => /^\d+\.json$/.test(file))
+  .flatMap(file => Object.entries(JSON.parse(readFileSync(new URL(file, itemsDir), "utf8"))).map(([id, entry]) => [Number(id), entry.name])))
+const asWords = (/** @type {string} */ text) => splitLinks(text).map(part => (typeof part === "string" ? part : `${part.item.refine ? `+${part.item.refine} ` : ""}${itemNames.get(part.item.id)}`)).join("")
 
 /** A fake bot with what an answer reads: gear, skills, its class, its map's size, and his session's whisper and party speech. */
 class AnswerBot extends FakeBot {
   /** @type {string[]} */ whispers = []
   /** @type {string[]} */ partyLines = []
+  /** @type {string[]} */ sent = []
   inventory = new Map([[1, { id: 1171, equipped: 34, refine: 10, cards: [4140, 4140, 0, 0], count: 1 }], [2, { id: 501, count: 30 }]])
   learnedSkills = new Map([[34, 10], [29, 10], [28, 10]])
   look = { job: 7 }
@@ -34,11 +44,15 @@ class AnswerBot extends FakeBot {
   constructor(...args) {
     super(...args)
     const session = /** @type {any} */ (this.session)
-    session.whisper = (/** @type {string} */ to, /** @type {string} */ text) => void this.whispers.push(`${to}: ${text}`)
+    session.whisper = (/** @type {string} */ to, /** @type {string} */ text) => {
+      this.sent.push(text)
+      this.whispers.push(`${to}: ${asWords(text)}`)
+    }
   }
   /** @param {string} text */
   partySay(text) {
-    this.partyLines.push(text)
+    this.sent.push(text)
+    this.partyLines.push(asWords(text))
   }
   /** The fork's `understand`, which the observer puts on the bot. @returns {(...args: any[]) => boolean} */
   get ask() {
@@ -93,9 +107,12 @@ test("a whispered question is taken, and answered from the bot's real state afte
   assert.equal(bot.ask("whisper", { from: "Other", text: "what are you using" }), true)
   clock.pass(3000)
   assert.match(bot.whispers[1], /^Other: .*a \+10 Zweihander with two Abysmal Knight Cards in it/)
+  // The Zweihander was sent as its link, the exact piece, and the record of what was said keeps the words.
+  assert.deepEqual(splitLinks(bot.sent[1]).filter(part => typeof part !== "string").map(part => typeof part !== "string" && part.item), [{ id: 1171, refine: 10, cards: [4140, 4140], location: 34, gear: true }])
   const record = layer.live().maps.prontera.filter((/** @type {any} */ line) => line.kind === "answer")
   assert.deepEqual(record.map((/** @type {any} */ line) => line.intent), ["level", "gear"])
   for (const line of record) assert.ok(!/Tester|Other/.test(JSON.stringify(line)), "no player's name or words are kept")
+  assert.ok(!JSON.stringify(record).includes("<ITEML>"))
   await layer.stop()
 })
 
