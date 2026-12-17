@@ -2,7 +2,7 @@
 
 Marker: `gear links`
 
-**Status:** on branch `claude/gear-links`, built on `claude/understood-voices`. Not merged or released. Tried in the test world on 2026-12-16: a whispered answer, a public answer of three messages with several pieces and costumes, the item window from a link, a click beside a whisper's link, and rAthena's own `@iteminfo` links. Players' own links, the same day: Shift and a click on a worn Knife, and on a Cotton Shirt in the bag and in storage, sent in public chat and in whispers, and shown as links in the player's own lines. Sharing from the cart is covered by the tests only.
+**Status:** on branch `claude/gear-links`, on `mine` at 915abff9 (the voiced answers are in `mine`). Not merged or released. Tried in the test world on 2026-12-16: a whispered answer, a public answer of three messages with several pieces and costumes, the item window from a link, a click beside a whisper's link, and rAthena's own `@iteminfo` links. Players' own links, the same day: Shift and a click on a worn Knife, and on a Cotton Shirt in the bag and in storage, sent in public chat and in whispers, and shown as links in the player's own lines. Sharing from the cart is covered by the tests only.
 
 When a bot answers a question about its gear ("what weapon is that?"), the gear it names is a link: "It's a [+10 Zweihander] with two Abysmal Knight Cards in it." Clicking it opens the item window that card drops open, showing that exact piece with its refine and cards. It works in public chat, whispers and party chat. In a whisper, a click on the link opens the item, and a click anywhere else on the line still answers.
 
