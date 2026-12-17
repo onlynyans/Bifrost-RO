@@ -226,7 +226,8 @@ test("the gear answers in the voices: every voice has a line on every card, and 
   assert.ok(voiced.length >= 20, `${voiced.length} cards`)
   for (const card of voiced) {
     const say = card.beats[0].say
-    assert.deepEqual(say.map(variant => variant.voices), voices.map(id => [id]), `${card.id}: one line for each voice, in the skill's order`)
+    assert.ok(say.every(variant => variant.voices?.length === 1), `${card.id}: each line belongs to one voice`)
+    assert.deepEqual([...new Set(say.map(variant => variant.voices?.[0]))], [...voices], `${card.id}: a line or more for each voice, in the skill's order`)
     const beside = playing.filter(other => other.file !== card.file && other.moment === card.moment && needsOf(other) === needsOf(card))
     assert.equal(beside.length, 1, `${card.id}: the card a bot falls back to when its own line doesn't fit`)
     const filled = say.map(variant => variant.map(message => message.text).join(" "))

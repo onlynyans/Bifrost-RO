@@ -24,11 +24,14 @@ cards:
           - { voices: [precise], say: "It's {gear.weapon}. If you meant my armor or something else I'm wearing, ask for it by name and I'll tell you." }
           - { voices: [courteous], say: "It is {gear.weapon}, thank you for asking. I'm afraid I could talk about it all afternoon, so I will stop there." }
           - { voices: [caretaker], say: "It's {gear.weapon}. Don't stand too close while I'm holding it, please, because I'd hate to catch you with it by accident." }
+          - { voices: [caretaker], say: "It's {gear.weapon}. Put your own away while you're in town, please, or somebody's going to trip over it." }
           - { voices: [grand], say: "You are looking at {gear.weapon}! I carry it everywhere, even when I go out to buy bread, because one never knows when it will be needed!" }
           - { voices: [vain], say: "It's {gear.weapon}, and yes, it does look good on me. Most things do, but this one especially." }
           - { voices: [eager], say: "Oh, this? It's {gear.weapon}! Do you use one too, or something completely different? I always want to know what other people picked!" }
+          - { voices: [eager], say: "It's {gear.weapon}! Does it look too heavy for me, or does it look just right?" }
           - { voices: [hearty], say: "Ha ha, this thing? It's {gear.weapon}! I've carried it around so long that I'd probably wave hello with it by accident!" }
           - { voices: [teasing], say: "It's {gear.weapon}. Why, are you thinking of copying me, or did you just want a closer look?" }
+          - { voices: [teasing], say: "It's {gear.weapon}. Were you planning to stand in front of it or behind it?" }
           - { voices: [easy], say: "It's {gear.weapon}. I know you're supposed to try out lots of different ones, but that sounds like a lot of work, so I just stick with this." }
           - { voices: [gentle], say: "It's {gear.weapon}. I hope it doesn't look too frightening from where you're standing, I'm only holding it." }
           - { voices: [shy], say: "Oh, um, this? It's {gear.weapon}. S-sorry, I'm not very good at explaining it, but I do like it a lot." }
@@ -56,13 +59,15 @@ cards:
           - { voices: [plain], say: "It's {gear.shield}. It's a bit heavy to walk around town with, but I feel strange without it on my arm." }
           - { voices: [verdict], say: "...My shield is {gear.shield}. I don't put it down, even here." }
           - { voices: [devoted], say: "It is {gear.shield}. I would rather carry it for nothing than be without it when someone beside me gets hit." }
+          - { voices: [devoted], say: "It is {gear.shield}. I would rather my arm got tired than somebody else got hurt." }
           - { voices: [blunt], say: "It's {gear.shield}. Don't knock on it, it's not a door." }
           - { voices: [proud], say: "That is {gear.shield}. I hold my ground behind it, which is not the same thing as hiding." }
           - { voices: [precise], say: "My shield is {gear.shield}. That's everything I have in that hand, so there's nothing tucked behind it." }
           - { voices: [courteous], say: "It is {gear.shield}. Forgive me if it is in your way, I should have stood further to the side." }
           - { voices: [caretaker], say: "It's {gear.shield}. You should carry one too if you have a hand free, because one bad hit is all it takes." }
+          - { voices: [caretaker], say: "It's {gear.shield}. If you carry one, make sure it's strapped on tight, because a loose shield is no help to anybody." }
           - { voices: [grand], say: "Behold, {gear.shield}! I polish it every single morning, so that anyone who hits it at least gets to see their own face first!" }
-          - { voices: [vain], say: "It's {gear.shield}. It's polished well enough to see my face in, so you can imagine how much use it gets." }
+          - { voices: [vain], say: "It's {gear.shield}. I hold it a little to the side, you see, so that it doesn't spoil the view of me." }
           - { voices: [eager], say: "This is {gear.shield}! Do you want to hear what it sounds like when you tap on it? Wait, do you carry a shield too? Is yours heavy?" }
           - { voices: [hearty], say: "It's {gear.shield}! Ha ha, it makes a great plate too, if you ever run out of plates! Don't tell anyone I said that!" }
           - { voices: [teasing], say: "It's {gear.shield}. It stops nearly everything except questions, as you can see." }
@@ -70,9 +75,11 @@ cards:
           - { voices: [gentle], say: "My shield is {gear.shield}. I think I like it more than my weapon, if I'm honest, because it's less frightening to hold." }
           - { voices: [shy], say: "Um, it's {gear.shield}. I-I mostly like that I can stand behind it when people look at me." }
           - { voices: [ominous], say: "It's {gear.shield}! You can't see the dents from there, but each of them is a funny story. Well, funny for me." }
+          - { voices: [ominous], say: "It's {gear.shield}! It makes the loveliest sound when something runs into it. So does the something, usually." }
           - { voices: [cold-certain], say: "It is {gear.shield}. You can look at it from there." }
           - { voices: [polite-contempt], say: "That would be {gear.shield}. I do apologise if the shine is bothering you, I simply cannot bear a dirty shield." }
           - { voices: [indifferent], say: "It's {gear.shield}. I'd have to look at it again to tell you anything more about it." }
+          - { voices: [indifferent], say: "It's {gear.shield}. It stops things from hitting me, I think." }
           - { voices: [sarcastic], say: ["Well spotted, it's a shield.", "Sorry. It's {gear.shield}, if you wanted the whole name."] }
           - { voices: [cutting], say: "It's {gear.shield}. It's useful, but nobody has ever looked graceful carrying one." }
           - { voices: [arrogant], say: "It is {gear.shield}. I hold it where it is needed, and you would be surprised how rare that is." }
@@ -112,8 +119,10 @@ cards:
           - { voices: [indifferent], say: "I don't have a shield. It never came up." }
           - { voices: [sarcastic], say: ["Oh, it's invisible. Very rare, very expensive.", "No, I don't carry a shield."] }
           - { voices: [cutting], say: "I don't carry one. I'd only hide behind it, and then I'd have to admit that I was hiding." }
+          - { voices: [cutting], say: "I don't carry one. People who do are usually just looking for an excuse to stand still." }
           - { voices: [arrogant], say: "I do not carry a shield. That is for people who let things reach them." }
           - { voices: [gloomy], say: "I don't have one. It wouldn't save me anyway." }
+          - { voices: [gloomy], say: "I don't have one. I'd probably just drop it on my own foot anyway." }
           - { voices: [mean], say: "Do you see a shield? No? Then there you go, I don't have one." }
           - { voices: [direct], say: "I don't carry one. It gets in my way." }
           - { voices: [mercenary], say: "I don't have one. A shield's just one more thing to pay repairs on." }
@@ -131,6 +140,7 @@ cards:
           - { voices: [verdict], say: "...It's {gear.armor}. It fits, and I can move in it. I don't ask for more than that." }
           - { voices: [devoted], say: "It is {gear.armor}. I can take a hit in it that was meant for someone else, so I am glad to have it." }
           - { voices: [blunt], say: "It's {gear.armor}. It's hot and it itches, but it's the reason I'm still in one piece, so it's staying on." }
+          - { voices: [blunt], say: "It's {gear.armor}. I'd rather put up with the extra weight than the extra holes." }
           - { voices: [proud], say: "I am wearing {gear.armor}. I look after my armor, and I expect it shows." }
           - { voices: [precise], say: "My armor is {gear.armor}. That's only the body, so ask me about the rest separately if you want that too." }
           - { voices: [courteous], say: "This is {gear.armor}. It is good of you to ask, because I was beginning to worry that I had it on backwards." }
@@ -146,14 +156,20 @@ cards:
           - { voices: [ominous], say: "It's {gear.armor}! It's very good at keeping things out, and at keeping me in, which you'd be glad of if you knew me." }
           - { voices: [cold-certain], say: "It is {gear.armor}. I see no reason to wear anything else." }
           - { voices: [polite-contempt], say: "I am wearing {gear.armor}. One does try to look presentable, even here. Especially here." }
+          - { voices: [polite-contempt], say: "It is {gear.armor}. One does like to make an effort, even if most people here are quite content to look like laundry." }
           - { voices: [indifferent], say: "It's {gear.armor}. I put it on this morning, and that's about as much thought as it got." }
+          - { voices: [indifferent], say: "It's {gear.armor}. I'd forgotten I was wearing it until you asked." }
           - { voices: [sarcastic], say: ["Oh, just something I threw on for the ball.", "It's {gear.armor}. There's no ball, sadly."] }
+          - { voices: [sarcastic], say: ["I'm off to a party later, as a very shiny turtle.", "It's {gear.armor}."] }
           - { voices: [cutting], say: "It's {gear.armor}. It's good armor, but no armor helps someone who walks into a crowd of monsters alone, and people do keep trying." }
+          - { voices: [cutting], say: "It's {gear.armor}. Most people pick armor for the look of it and forget that it's supposed to keep them alive." }
           - { voices: [arrogant], say: "This is {gear.armor}. You can find cheaper armor in any town, and you can usually find its owner lying somewhere nearby." }
           - { voices: [gloomy], say: "It's {gear.armor}. It's good armor. I'll still get knocked down in it sooner or later." }
           - { voices: [mean], say: "It's {gear.armor}. Are you going to stare at it all day?" }
+          - { voices: [mean], say: "It's {gear.armor}. What am I, a shop window?" }
           - { voices: [direct], say: "I'm wearing {gear.armor}. It's tough, and I can still run in it." }
           - { voices: [mercenary], say: "It's {gear.armor}. It's cheaper to buy good armor than to be carried home, so I don't save money there." }
+          - { voices: [mercenary], say: "It's {gear.armor}. In my line of work, that's an investment." }
   # "What cape is that?"
   - id: answer.gear.garment.voices.1
     tier: answer
@@ -176,7 +192,9 @@ cards:
           - { voices: [vain], say: "It's {gear.garment}. I practised turning in it, you know, so that it swirls properly, but nobody ever mentions the turn." }
           - { voices: [eager], say: "It's {gear.garment}! Does it look like I could glide if I jumped off something? I really want to try it, do you think that's a bad idea?" }
           - { voices: [hearty], say: "That's {gear.garment}! It flaps like mad when I run, ha ha, you'd think a giant bird was chasing you!" }
+          - { voices: [hearty], say: "That's {gear.garment}! I trip over it about once a day, ha ha, and these days I just pretend that I'm dancing!" }
           - { voices: [teasing], say: "It's {gear.garment}. It makes me look mysterious, right? Just say yes, I'm doing my best here." }
+          - { voices: [teasing], say: "It's {gear.garment}. I use it to disappear, though clearly it isn't working today." }
           - { voices: [easy], say: "It's {gear.garment}. It works as a blanket too, so I can have a nap pretty much anywhere." }
           - { voices: [gentle], say: "It's {gear.garment}. It's much softer than it looks. I hope I'm not in your way with it?" }
           - { voices: [shy], say: "Um, it's {gear.garment}. I like that I can pull it up a bit when it's too crowded. S-sorry, that sounds silly." }
@@ -185,10 +203,13 @@ cards:
           - { voices: [polite-contempt], say: "That is {gear.garment}, my dear. Do mind where you step, I would so hate for us to have to talk about it." }
           - { voices: [indifferent], say: "It's {gear.garment}. It was on the hook, so I put it on." }
           - { voices: [sarcastic], say: ["You noticed. I was going for a dramatic entrance.", "It's {gear.garment}."] }
+          - { voices: [sarcastic], say: ["This? I'm actually a very small mountain in disguise.", "It's {gear.garment}."] }
           - { voices: [cutting], say: "It's {gear.garment}. Wearing one doesn't make anyone a hero, however long they stand on the stairs looking into the distance." }
           - { voices: [arrogant], say: "It is {gear.garment}. Most people wear theirs as though it were a wet towel. I do not." }
           - { voices: [gloomy], say: "It's {gear.garment}. It's fine until it rains, and it's going to rain." }
+          - { voices: [gloomy], say: "It's {gear.garment}. It'll get caught in a door before the day's over." }
           - { voices: [mean], say: "It's {gear.garment}. Keep your hands off it, I only just got it to hang right." }
+          - { voices: [mean], say: "It's {gear.garment}. Don't breathe on it, you'll get it damp." }
           - { voices: [direct], say: "It's {gear.garment}. It's warm." }
           - { voices: [mercenary], say: "It's {gear.garment}. People take you more seriously in one of these, and they pay better too." }
   # "What boots are those?"
@@ -204,24 +225,29 @@ cards:
           - { voices: [plain], say: "I'm wearing {gear.shoes}. I can walk in these all day without my feet hurting, so I never really look at other ones." }
           - { voices: [verdict], say: "...I'm wearing {gear.shoes}. They're quiet enough." }
           - { voices: [devoted], say: "I wear {gear.shoes}. They are good on long roads, so nobody has to wait for me." }
-          - { voices: [blunt], say: "I've got {gear.shoes} on. My feet are killing me, though, so don't ask me to go anywhere." }
+          - { voices: [blunt], say: "I'm wearing {gear.shoes}. My feet are killing me, though, so don't ask me to go anywhere." }
           - { voices: [proud], say: "I am wearing {gear.shoes}. I would not walk into a town in anything less." }
           - { voices: [precise], say: "On my feet I have {gear.shoes}. The left one creaks a little and the right one doesn't, in case you were wondering about the noise." }
+          - { voices: [precise], say: "I'm wearing {gear.shoes}. That's one on each foot, as intended." }
           - { voices: [courteous], say: "I'm wearing {gear.shoes}. I do try to wipe them before I go indoors, though I must admit I sometimes forget." }
-          - { voices: [caretaker], say: "I've got {gear.shoes} on. Look after your own feet, please, because one blister can ruin a whole trip." }
+          - { voices: [caretaker], say: "I'm wearing {gear.shoes}. Look after your own feet, please, because one blister can ruin a whole trip." }
           - { voices: [grand], say: "I march in {gear.shoes}! Every great journey begins with good shoes, and I fully intend to begin mine right after this conversation!" }
           - { voices: [vain], say: "I'm wearing {gear.shoes}. Look at them properly, please, because the whole outfit falls apart without them." }
           - { voices: [eager], say: "I'm wearing {gear.shoes}! Do your shoes pinch at the front too? Mine did at first, so I walked up and down some stairs until they stopped!" }
-          - { voices: [hearty], say: "I've got {gear.shoes} on! Ha ha, just don't ask me when I last washed my socks!" }
+          - { voices: [eager], say: "I'm wearing {gear.shoes}! How fast do you think I can run with these on? I haven't found out yet!" }
+          - { voices: [hearty], say: "I'm wearing {gear.shoes}! Ha ha, just don't ask me when I last washed my socks!" }
+          - { voices: [hearty], say: "I'm wearing {gear.shoes}! Ha ha, they've carried me to every good tavern I know!" }
           - { voices: [teasing], say: "I'm wearing {gear.shoes}. Why, do you want to race? I'd better warn you, I cheat." }
-          - { voices: [easy], say: "I've got {gear.shoes} on. They're the ones I can pull on without sitting down, so they win every morning." }
+          - { voices: [easy], say: "I'm wearing {gear.shoes}. They're the ones I can pull on without sitting down, so they win every morning." }
           - { voices: [gentle], say: "I'm wearing {gear.shoes}. They help a lot when I've been standing all day. I hope you aren't walking too far today yourself?" }
           - { voices: [shy], say: "I, um, I'm wearing {gear.shoes}. P-please don't look too closely, I think one of my laces is undone..." }
           - { voices: [ominous], say: "I'm wearing {gear.shoes}! They hardly make a sound. I've been told it would be nicer for everyone if they did." }
           - { voices: [cold-certain], say: "I am wearing {gear.shoes}. That is all there is to say about my feet." }
+          - { voices: [cold-certain], say: "I am wearing {gear.shoes}. They allow me to get from one place to another." }
           - { voices: [polite-contempt], say: "I am wearing {gear.shoes}. How nice that you looked down, most people never do until they have tripped." }
-          - { voices: [indifferent], say: "I've got {gear.shoes} on. They're shoes, they stay on my feet. Is there something wrong with them?" }
+          - { voices: [indifferent], say: "I'm wearing {gear.shoes}. They're shoes, they stay on my feet. Is there something wrong with them?" }
           - { voices: [sarcastic], say: ["My shoes? And here I was hoping somebody would notice my face.", "I'm wearing {gear.shoes}."] }
+          - { voices: [sarcastic], say: ["I have very strange feet, and this is the only way to hide them.", "I'm wearing {gear.shoes}."] }
           - { voices: [cutting], say: "I'm wearing {gear.shoes}. You can always tell who really travels and who stands around in town by how clean their shoes are." }
           - { voices: [arrogant], say: "I am wearing {gear.shoes}. A person's shoes are the first thing I look at, and I am usually disappointed." }
           - { voices: [gloomy], say: "I'm wearing {gear.shoes}. They'll wear through before long, the way I walk everywhere." }
@@ -245,13 +271,13 @@ cards:
           - { voices: [proud], say: "I am wearing {gear.accessories}. I do not wear anything only because it glitters." }
           - { voices: [precise], say: "My accessories are {gear.accessories}. That's all of them, I don't have anything else tucked away." }
           - { voices: [courteous], say: "I wear {gear.accessories}. I must admit I check on them rather often, because I would hate to lose one." }
-          - { voices: [caretaker], say: "I've got {gear.accessories} on. Check that yours are fastened properly before you go anywhere, would you? They're so easily lost." }
+          - { voices: [caretaker], say: "I'm wearing {gear.accessories}. Check that yours are fastened properly before you go anywhere, would you? They're so easily lost." }
           - { voices: [grand], say: "I wear {gear.accessories}! They may be the smallest things upon me, but I assure you I put them on with the greatest ceremony!" }
           - { voices: [vain], say: "I'm wearing {gear.accessories}. I'm so glad somebody here finally has the taste to ask." }
           - { voices: [eager], say: "I'm wearing {gear.accessories}! Do you wear any? How do you choose? I always take ages to pick, and then I change my mind at the door!" }
-          - { voices: [hearty], say: "I've got {gear.accessories} on! Ha ha, I'm amazed I haven't sat on them yet!" }
+          - { voices: [hearty], say: "I'm wearing {gear.accessories}! Ha ha, I'm amazed I haven't sat on them yet!" }
           - { voices: [teasing], say: "I'm wearing {gear.accessories}. You're not after the shiny bits, are you? Should I be keeping my hands in my pockets?" }
-          - { voices: [easy], say: "I've got {gear.accessories} on. I never bother taking them off, and that saves me a surprising amount of time." }
+          - { voices: [easy], say: "I'm wearing {gear.accessories}. I never bother taking them off, and that saves me a surprising amount of time." }
           - { voices: [gentle], say: "I'm wearing {gear.accessories}. They're only little things, but I'd miss them if I left them at home." }
           - { voices: [shy], say: "Oh! Um, I'm wearing {gear.accessories}. I didn't think anyone would see them, they're so small, but, um, I'm glad you did." }
           - { voices: [ominous], say: "I'm wearing {gear.accessories}! If you ever find them lying somewhere without me, do tell someone, won't you?" }
@@ -259,6 +285,7 @@ cards:
           - { voices: [polite-contempt], say: "I am wearing {gear.accessories}. Do admire them, by all means. I only ask that you do it from there." }
           - { voices: [indifferent], say: "It's {gear.accessories}. They help a bit, so I leave them on." }
           - { voices: [sarcastic], say: ["These? They're the crown jewels, so please don't tell the king.", "I'm wearing {gear.accessories}."] }
+          - { voices: [sarcastic], say: ["My lucky charms, for when I go fishing in puddles.", "I'm wearing {gear.accessories}."] }
           - { voices: [cutting], say: "I'm wearing {gear.accessories}. I know people who spent everything they had on a pair of these and then went hunting without potions." }
           - { voices: [arrogant], say: "I am wearing {gear.accessories}. Most people put on whatever they found last, and it shows." }
           - { voices: [gloomy], say: "I'm wearing {gear.accessories}. I'll drop one down a drain sooner or later, so I'm trying not to get attached." }
@@ -279,12 +306,14 @@ cards:
           - { voices: [verdict], say: "...It's {gear.headgear}. I don't wear it to be looked at." }
           - { voices: [devoted], say: "It is {gear.headgear}. I am no use to anyone with a broken head, so I keep it on." }
           - { voices: [blunt], say: "It's {gear.headgear}. If you think it looks silly, keep that to yourself, because it works." }
+          - { voices: [blunt], say: "It's {gear.headgear}. And I'm not taking it off just so you can see my hair." }
           - { voices: [proud], say: "I am wearing {gear.headgear}. I am aware of how it looks, and I am quite satisfied with it." }
           - { voices: [precise], say: "It's {gear.headgear}. All of that is real headgear, with no costume over it." }
           - { voices: [courteous], say: "It is {gear.headgear}. I would take it off to greet you properly, but I don't think my hair would survive it." }
           - { voices: [caretaker], say: "It's {gear.headgear}. Cover your own head too when you go out hunting, please, because that's the part you can't do without." }
           - { voices: [grand], say: "You behold {gear.headgear}! From a distance it makes me look a good deal taller, and I have never once corrected anybody about my height!" }
           - { voices: [vain], say: "It's {gear.headgear}, and it looks this good from every side. Go on, walk around me, I'll wait." }
+          - { voices: [vain], say: "It's {gear.headgear}. I think we can both agree that I look spectacular in it." }
           - { voices: [eager], say: "It's {gear.headgear}! Is it on straight, because I can never tell? And what's the best hat you've ever seen?" }
           - { voices: [hearty], say: "Ha ha, it's {gear.headgear}! It slides over my eyes every time I laugh, so I miss half of everything!" }
           - { voices: [teasing], say: "It's {gear.headgear}. Be honest, were you going to say something nice, or were you trying not to laugh?" }
@@ -296,8 +325,10 @@ cards:
           - { voices: [polite-contempt], say: "That is {gear.headgear}. I do hope it is not blocking your view of something more interesting." }
           - { voices: [indifferent], say: "It's {gear.headgear}. I can't see it from in here, so I forget what's up there." }
           - { voices: [sarcastic], say: ["This? I lost a bet.", "No, it's {gear.headgear}, and I put it on myself, on purpose."] }
+          - { voices: [sarcastic], say: ["I'm trying to start a fashion for people who can't stand seeing where they're going.", "It's {gear.headgear}."] }
           - { voices: [cutting], say: "It's {gear.headgear}. It doesn't hide a bad night's sleep, believe me, I've tried." }
           - { voices: [arrogant], say: "It is {gear.headgear}. Very few people could wear it without looking ridiculous." }
+          - { voices: [arrogant], say: "It is {gear.headgear}. I expect you have seen other people try it, so now you know how it is supposed to look." }
           - { voices: [gloomy], say: "It's {gear.headgear}. It'll blow off the moment I'm near any water, that's how it goes with me." }
           - { voices: [mean], say: "It's {gear.headgear}. Laugh and I'm walking off." }
           - { voices: [direct], say: "It's {gear.headgear}. I like how it looks." }
@@ -460,7 +491,7 @@ cards:
     beats:
       - who: a
         say:
-          - { voices: [plain], say: "It's a bit of both. The costume part is {gear.pieceCostume}, but I've got {gear.pieceShown} on for real." }
+          - { voices: [plain], say: "It's a bit of both. The costume part is {gear.pieceCostume}, but the real headgear is {gear.pieceShown}." }
           - { voices: [verdict], say: "...The costume is {gear.pieceCostume}. The real headgear is {gear.pieceShown}. Don't mix them up." }
           - { voices: [devoted], say: "Some of it is a costume, because I have been told that I look too serious. The costume is {gear.pieceCostume}, and the real headgear is {gear.pieceShown}." }
           - { voices: [blunt], say: "Some of it's fake, and that'd be {gear.pieceCostume}. But I've got real headgear on too, and that's {gear.pieceShown}." }
@@ -470,10 +501,10 @@ cards:
           - { voices: [caretaker], say: "Please don't copy all of this, because {gear.pieceCostume} won't protect anybody. That part's only a costume. My real headgear is {gear.pieceShown}." }
           - { voices: [grand], say: "You see before you both art and armor! The art is my costume headgear, {gear.pieceCostume}, and the rest is real headgear, {gear.pieceShown}!" }
           - { voices: [vain], say: "You'll want to look at all of it. The costume is {gear.pieceCostume}, the real headgear is {gear.pieceShown}, and the face is mine." }
-          - { voices: [eager], say: "It's a mix! I've got {gear.pieceCostume} on as a costume, and {gear.pieceShown} on for real! Could you tell which was which?" }
+          - { voices: [eager], say: "It's a mix! The costume's {gear.pieceCostume}, and the real headgear's {gear.pieceShown}! Could you tell which was which?" }
           - { voices: [hearty], say: "Ha ha, I'm wearing a bit of everything! The costume's {gear.pieceCostume}, just for a laugh, and the real stuff's {gear.pieceShown}!" }
           - { voices: [teasing], say: "Want to guess which part's the costume? Too late, it's {gear.pieceCostume}. The real headgear is {gear.pieceShown}." }
-          - { voices: [easy], say: "I got halfway into a costume and then stopped there. So that's {gear.pieceCostume} for the costume, and {gear.pieceShown} from my real gear." }
+          - { voices: [easy], say: "I got halfway into a costume and then stopped there. So the costume's {gear.pieceCostume}, and the rest is my real headgear, {gear.pieceShown}." }
           - { voices: [gentle], say: "It's a little of both, I think. The costume is {gear.pieceCostume}, just for fun, and the real headgear is {gear.pieceShown}. I hope they go together." }
           - { voices: [shy], say: "Um, s-some of it's a costume, and that's {gear.pieceCostume}. The, um, the rest is real, and that's {gear.pieceShown}." }
           - { voices: [ominous], say: "Only the costume is pretend, and that's {gear.pieceCostume}! The real headgear is {gear.pieceShown}, so I'd be a little more careful around that." }
@@ -682,17 +713,17 @@ cards:
     beats:
       - who: a
         say:
-          - { voices: [plain], say: ["Let me look. I'm using {gear.weapon}.", "My armor's {gear.armor}.", "On my head I've got {gear.pieceCostume} as a costume, and {gear.pieceShown} for real."] }
+          - { voices: [plain], say: ["Let me look. I'm using {gear.weapon}.", "My armor's {gear.armor}.", "On my head I've got {gear.pieceCostume} as a costume, but my real headgear's {gear.pieceShown}."] }
           - { voices: [verdict], say: ["...I carry {gear.weapon}.", "I wear {gear.armor}.", "The costume on my head is {gear.pieceCostume}. The rest is {gear.pieceShown}."] }
           - { voices: [devoted], say: ["I carry {gear.weapon}, and I keep it close.", "My armor is {gear.armor}.", "On my head the costume is {gear.pieceCostume}, and the real headgear is {gear.pieceShown}."] }
           - { voices: [blunt], say: ["What, all of it? Fine, I'm using {gear.weapon}.", "The armor's {gear.armor}.", "The costume on my head's {gear.pieceCostume}, but the real headgear's {gear.pieceShown}."] }
-          - { voices: [proud], say: ["I will tell you once, so listen. I carry {gear.weapon}.", "My armor is {gear.armor}.", "On my head I wear {gear.pieceCostume} as a costume, and {gear.pieceShown} in earnest."] }
+          - { voices: [proud], say: ["I will tell you once, so listen. I carry {gear.weapon}.", "My armor is {gear.armor}.", "On my head I wear {gear.pieceCostume} as a costume, but my real headgear is {gear.pieceShown}."] }
           - { voices: [precise], say: ["Weapon first, that's {gear.weapon}.", "For armor I have {gear.armor}.", "On my head, the costume headgear is {gear.pieceCostume}, and the real headgear you can see is {gear.pieceShown}."] }
           - { voices: [courteous], say: ["With pleasure. I carry {gear.weapon}.", "My armor is {gear.armor}.", "On my head, the costume is {gear.pieceCostume}, though I am also wearing {gear.pieceShown}."] }
           - { voices: [caretaker], say: ["Let me see, I've got {gear.weapon}.", "I'm in {gear.armor}, because nobody should go out without proper armor.", "The costume on my head is {gear.pieceCostume}, and the real headgear is {gear.pieceShown}."] }
-          - { voices: [grand], say: ["I shall begin with my hands! I wield {gear.weapon}!", "I am clad in {gear.armor}!", "Upon my head I wear {gear.pieceCostume} as a costume, and {gear.pieceShown} for battle!"] }
+          - { voices: [grand], say: ["I shall begin with my hands! I wield {gear.weapon}!", "I am clad in {gear.armor}!", "Upon my head I wear {gear.pieceCostume} as a costume, and for battle I wear {gear.pieceShown}!"] }
           - { voices: [vain], say: ["I thought you'd never ask. I'm carrying {gear.weapon}.", "I'm wearing {gear.armor}, and wearing it very well.", "The costume on my head is {gear.pieceCostume}, the real headgear is {gear.pieceShown}, and all of it suits me."] }
-          - { voices: [eager], say: ["Okay, so, I'm using {gear.weapon}!", "My armor's {gear.armor}!", "And on my head I've got {gear.pieceCostume} as a costume, and {gear.pieceShown} for real! Isn't that fun?"] }
+          - { voices: [eager], say: ["Okay, so, I'm using {gear.weapon}!", "My armor's {gear.armor}!", "And on my head the costume's {gear.pieceCostume}, and the real headgear's {gear.pieceShown}! Isn't that fun?"] }
           - { voices: [hearty], say: ["Ha ha, the whole lot? I'm carrying {gear.weapon}!", "I'm stuffed into {gear.armor}!", "And on my head the costume's {gear.pieceCostume}, just for a laugh, and the real stuff's {gear.pieceShown}!"] }
           - { voices: [teasing], say: ["All of it? That's a bit forward, but fine, I'm carrying {gear.weapon}.", "I'm wearing {gear.armor}.", "On my head the costume's {gear.pieceCostume}, and the real headgear's {gear.pieceShown}. Confused yet?"] }
           - { voices: [easy], say: ["That's a long list, but all right. I'm using {gear.weapon}.", "I'm wearing {gear.armor}.", "The costume's {gear.pieceCostume}, the real headgear's {gear.pieceShown}, and now I need a rest."] }
@@ -704,7 +735,7 @@ cards:
           - { voices: [indifferent], say: ["I'm using {gear.weapon}.", "The armor's {gear.armor}.", "On my head the costume's {gear.pieceCostume}, and the real headgear's {gear.pieceShown}."] }
           - { voices: [sarcastic], say: ["Oh good, a fashion show. I'm carrying {gear.weapon}.", "I'm modelling {gear.armor}.", "And to finish the look, the costume's {gear.pieceCostume}, and the real headgear's {gear.pieceShown}."] }
           - { voices: [cutting], say: ["I carry {gear.weapon}, since you'll want to start there.", "The armor is {gear.armor}.", "On my head, the costume is {gear.pieceCostume}, but the real headgear is {gear.pieceShown}."] }
-          - { voices: [arrogant], say: ["Pay attention, then. I use {gear.weapon}.", "I wear {gear.armor}.", "On my head I wear {gear.pieceCostume} as a costume, and {gear.pieceShown} as a matter of course."] }
+          - { voices: [arrogant], say: ["Pay attention, then. I use {gear.weapon}.", "I wear {gear.armor}.", "I wear {gear.pieceCostume} as a costume, and my real headgear is {gear.pieceShown}."] }
           - { voices: [gloomy], say: ["I'm using {gear.weapon}, for all the good it'll do.", "I'm wearing {gear.armor}.", "On my head the costume's {gear.pieceCostume}, and the real headgear's {gear.pieceShown}. None of it helps much."] }
           - { voices: [mean], say: ["What is this, an inspection? I'm using {gear.weapon}.", "I'm wearing {gear.armor}.", "The costume's {gear.pieceCostume}, and the real headgear's {gear.pieceShown}. Did you get all that?"] }
           - { voices: [direct], say: ["Sure. I'm using {gear.weapon}.", "My armor's {gear.armor}.", "On my head, the costume is {gear.pieceCostume}, and the real headgear is {gear.pieceShown}."] }
@@ -732,10 +763,13 @@ cards:
           - { voices: [eager], say: "Really? You think so? Thank you so much!" }
           - { voices: [hearty], say: "Ha ha, thanks, you just made my day!" }
           - { voices: [teasing], say: "Careful, keep saying things like that and I'll never leave you alone." }
+          - { voices: [teasing], say: "You're just saying that so I'll share my lunch with you, aren't you?" }
           - { voices: [easy], say: "Aw, thanks, and I barely even tried." }
+          - { voices: [easy], say: "That's nice of you, and I'm glad I didn't have to work for it." }
           - { voices: [gentle], say: "Thank you, that's so kind of you to say." }
           - { voices: [shy], say: "Oh! Th-thank you, I, um, thank you." }
           - { voices: [ominous], say: "How sweet of you! I'll remember you said that." }
+          - { voices: [ominous], say: "How thoughtful of you! I'll have to think of a way to pay you back." }
           - { voices: [cold-certain], say: "I will accept that." }
           - { voices: [polite-contempt], say: "How charming of you to say so." }
           - { voices: [indifferent], say: "Is it? Okay, thanks." }
