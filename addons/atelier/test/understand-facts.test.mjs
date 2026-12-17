@@ -27,6 +27,7 @@ test("names take the article a player would type", () => {
   assert.equal(withArticle("Unicorn Horn", 0), "a Unicorn Horn", "the article goes by the sound")
   assert.equal(withArticle("Ulle's Cap", 0), "an Ulle's Cap")
   assert.equal(withArticle("Honor Gold Ring", 0), "an Honor Gold Ring")
+  for (const one of ["Gladius", "Skin of Ventus", "Nemesis", "Book of Billows", "Kronos"]) assert.equal(withArticle(one, 9), `a +9 ${one}`, "one thing, though it ends in s")
   assert.equal(withArticle("Variant Shoes", 0), "Variant Shoes")
   assert.equal(withArticle("Variant Shoes", 9), "+9 Variant Shoes")
 })

@@ -40,13 +40,22 @@ const partMasks = Object.freeze({
 const numberWords = ["no", "one", "two", "three", "four"]
 
 /**
+ * Whether an item's name is a plural ("Variant Shoes", "Sunglasses"): the thing named ends in a single "s". In "Skin
+ * of Ventus" that is the skin, and a name like Gladius, Damascus, Nemesis or Kronos is one thing. @param {string} name
+ */
+const isPlural = name => {
+  const thing = name.split(" of ")[0]
+  return /[^s]s$/.test(thing) && !/(?:us|is|os)$/.test(thing)
+}
+
+/**
  * A name with its article, the way a player types it out: "a +10 Zweihander", "an Orcish Axe", "+9 Variant Shoes"
- * (a name ending in a single "s" reads as a plural and takes none).
+ * (a plural takes none).
  * @param {string} name
  * @param {number} refine
  */
 export function withArticle(name, refine) {
-  const plural = /[^s]s$/.test(name)
+  const plural = isPlural(name)
   if (refine > 0) return plural ? `+${refine} ${name}` : `a +${refine} ${name}`
   if (plural) return name
   // The article goes by the sound: "a Unicorn Horn", "a Used Mage Coat", "a Europe Baseball Cap", "an Honor Gold Ring".
@@ -136,7 +145,7 @@ function itemPhrase(item, names) {
   const name = names.item(item.id)
   const cards = cardsPhrase(item.cards ?? [], names)
   if (!name || cards === undefined) return undefined
-  return cards ? `${withArticle(name, item.refine ?? 0)} with ${cards} in ${/[^s]s$/.test(name) ? "them" : "it"}` : withArticle(name, item.refine ?? 0)
+  return cards ? `${withArticle(name, item.refine ?? 0)} with ${cards} in ${isPlural(name) ? "them" : "it"}` : withArticle(name, item.refine ?? 0)
 }
 
 /** Costume pieces, upper first, without the install's "Costume ": null for none, undefined for one it doesn't name. @param {readonly Worn[]} worn @param {NameLookups} names */
