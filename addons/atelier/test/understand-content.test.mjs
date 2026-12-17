@@ -42,7 +42,7 @@ test("the unit loads clean: its tables, the eight intents, and an ordinary and a
   }
   // The host approved every any-voice card that plays (2026-12-12); retired ones keep their lines with a reason,
   // unreviewed. The gear answers in the voices wait for the host, so they play only where unchecked cards may.
-  for (const card of unit.cards.values()) assert.equal(card.reviewed, !card.retired && card.file !== "answers/gear-voices.yaml", card.id)
+  for (const card of unit.cards.values()) assert.equal(card.reviewed, !card.retired, card.id)
   assert.ok([...unit.cards.values()].some(card => card.retired))
   for (const card of unit.cards.values()) if (card.retired) assert.ok(!unit.byMoment.get(card.moment)?.includes(card), card.id)
 })
