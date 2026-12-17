@@ -1,6 +1,7 @@
 // @ts-check
 // Atelier (spec 01, "The performer"): the performer, the second of the two modules allowed to
-// touch bots (observe.mjs is the other). It makes a bot face a cell, emote and speak, through the upstream's own
+// touch bots (observe.mjs is the other). It makes a bot face a cell, emote and speak (and, for Being noticed, sit
+// down and stand up with `session.sit`), through the upstream's own
 // public functions: `session.turn` with his `facingDirection`, `session.emote` with his `emotes`, and the `say` the
 // wrapper captured, so nothing the fork says passes through the wrapper again. It holds a cast bot in place for the
 // length of its exchange, and it listens on a cast bot, through his `waiters`, for what must end an exchange.
@@ -125,6 +126,13 @@ export function createPerformer({ actor, names, fault = () => {} }) {
       if (!Object.hasOwn(emotes, emote)) throw new Error(`unknown emote ${emote}`)
       bot.session.emote(/** @type {Record<string, number>} */ (emotes)[emote])
     }),
+    /**
+     * Sits the bot down or stands it up, through his session's `sit`, as his own code does (Being noticed's sitting
+     * together, spec 02 phase 2g).
+     * @param {string} username
+     * @param {boolean} sitting
+     */
+    sit: (username, sitting) => through(username, "sit", bot => void bot.session.sit(sitting)),
     /**
      * Holds the bot in place for `ms`, 12 seconds at most: its town routine waits, while its fighting, errands and
      * party behaviour go on as before.

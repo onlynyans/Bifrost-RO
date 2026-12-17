@@ -38,6 +38,16 @@ export const delayMost = 2200
 export const messageGap = 1400
 /** The record of each player's last class is kept this long after it was last seen, ms. */
 const jobKeptFor = 60 * 60000
+/** Sitting together (phase 2g): a player sitting this close to a bot, cells; the sitting lasts this long at most, ms. */
+export const sitReach = 2
+export const sitMost = 3 * 60000
+/** A sitting ends when the player is this far away, cells, or out of the bot's sight. */
+export const sitLeave = 3
+/** The hold that keeps a seated bot in its place, renewed by the pass when less than `holdRenewAt` is left, ms. */
+export const sitHold = 12000
+export const holdRenewAt = 4000
+/** How often a bot that sits down says something as it does, by chance. */
+export const sitLineShare = 0.5
 
 /**
  * @typedef {import("../observe.mjs").Noticed} Noticed
@@ -129,6 +139,15 @@ export function createNoticing(deps) {
   const noticingMap = map => Boolean(map && deps.towns().has(map) && !isFightMap(map))
 
   /**
+   * Bots sitting with a player (phase 2g), by username: the player, the map, when it began, whether the fork sat the
+   * bot down (only then does it stand it up), and when its hold ends.
+   * @type {Map<string, { player: SeenUnit, map: string, since: number, sat: boolean, holdUntil: number }>}
+   */
+  const sittings = new Map()
+  /** Why sittings ended, and how many began. */
+  const sittingTally = { began: 0, /** @type {Record<string, number>} */ ended: {} }
+
+  /**
    * Why a bot may not react now, or undefined when it may (its plain view from the listener or the observer).
    * @param {{ username: string, busy?: boolean, fighting?: boolean, casting?: boolean }} one
    */
@@ -137,7 +156,7 @@ export function createNoticing(deps) {
     if (one.fighting) return "fighting"
     if (one.casting) return "casting"
     if (stage.speaking(one.username)) return "speaking"
-    if (deps.answering(one.username) || (reacting.get(one.username) ?? 0) > wall()) return "answering"
+    if (deps.answering(one.username) || (reacting.get(one.username) ?? 0) > wall() || sittings.has(one.username)) return "answering"
     return undefined
   }
 
@@ -356,6 +375,99 @@ export function createNoticing(deps) {
     })
   }
 
+  /**
+   * Ends a sitting: the fork stands the bot up if it sat it down, it is still seated, and its rest goal isn't keeping
+   * it seated (spec 02, reaction 3); and it lets go of its hold.
+   * @param {string} username
+   * @param {string} reason
+   * @param {{ sitting: boolean, resting: boolean } | undefined} [view]  the bot as the pass saw it, when it did
+   */
+  function endSitting(username, reason, view) {
+    const sitting = sittings.get(username)
+    if (!sitting) return
+    sittings.delete(username)
+    sittingTally.ended[reason] = (sittingTally.ended[reason] ?? 0) + 1
+    if (sitting.sat && (!view || (view.sitting && !view.resting))) performer.sit(username, false)
+    performer.release(username)
+  }
+
+  /**
+   * A player sat down or stood up (spec 02, reaction 3, phase 2g). Sitting within 2 cells of a settled bot that is
+   * the nearest bot to them: a bot already sitting says a line; a standing one sits down beside them, sometimes with
+   * a line, and stays while they do, 3 minutes at most. Standing up ends a sitting with that player.
+   * @param {Noticed} seen
+   */
+  function onPosture(seen) {
+    const player = /** @type {SeenUnit} */ (seen.unit)
+    if (!seen.sitting) {
+      for (const [username, sitting] of [...sittings]) if (sitting.player.id === player.id) endSitting(username, "playerStood")
+      return
+    }
+    if (!settings().sitting) return
+    if (!limits.claim(`sit|${player.id}|${Math.floor(seen.at / 1000)}`, seen.at)) return
+    if ([...sittings.values()].some(sitting => sitting.player.id === player.id)) return
+    const at = player.at
+    if (!at) return hold("noCell")
+    // The nearest bot to the player, whoever it is: a nearer bot that can't react means nobody does.
+    const nearest = observer.around(seen.noticer.map, at, sitReach).bots
+      .sort((/** @type {any} */ a, /** @type {any} */ b) => Math.hypot(a.at.x - at.x, a.at.y - at.y) - Math.hypot(b.at.x - at.x, b.at.y - at.y))[0]
+    if (!nearest) return
+    const busy = free(nearest) ?? (!nearest.settled ? "unsettled" : !nearest.sitting && !nearest.free ? "walking" : undefined)
+    if (busy) return hold(`sit ${busy}`)
+    const now = wall()
+    if (!limits.pairFree("sit", nearest.username, player.name, now)) return hold("sitPair")
+    const map = seen.noticer.map
+    if (nearest.sitting) {
+      // Sitting already (a sitter on its bench, a bot resting): a word, and nothing to undo afterwards.
+      react(nearest.username, player, map, { kind: "sit", moment: "notice.sit", facts: { "notice.sit": "already" } })
+      return
+    }
+    limits.pairUsed("sit", nearest.username, player.name, now)
+    limits.pairUsed("emote", nearest.username, player.name, now)
+    const line = random() < sitLineShare && limits.lineFree(player.name, now) ? lineFor(nearest.username, "notice.sit", { "notice.sit": "joins" }, { asker: player.name }, player.name) : undefined
+    if (line) limits.lineUsed(player.name, now)
+    sittings.set(nearest.username, { player, map, since: now, sat: true, holdUntil: now + sitHold })
+    sittingTally.began++
+    // It turns to the player and sits at once, held in place; the line comes after, as a person sits and then speaks.
+    performer.face(nearest.username, at)
+    performer.sit(nearest.username, true)
+    performer.hold(nearest.username, sitHold)
+    if (line) act(nearest.username, player, map, { line, moment: "notice.sit" })
+  }
+
+  /**
+   * Every pass: each sitting checked, and its hold renewed. It ends when the player stands or leaves, after 3
+   * minutes, when the bot is taken by something else (an errand, a fight, a party, signing out), when it leaves the
+   * town, or when the bot isn't seated any more.
+   */
+  function keepSittings() {
+    const now = wall()
+    for (const [username, sitting] of [...sittings]) {
+      const view = observer.sittingView(username, sitting.player.id)
+      const reason = !view ? "botGone"
+        : view.map !== sitting.map || !noticingMap(view.map) ? "leftTown"
+          : view.busy ? "busy" : view.fighting ? "fighting"
+            : !view.sitting && now - sitting.since > 3000 ? "botStood"
+              : !view.player ? "playerLeft"
+                : !view.player.sitting ? "playerStood"
+                  : view.at && Math.hypot(view.player.at.x - view.at.x, view.player.at.y - view.at.y) > sitLeave ? "playerLeft"
+                    : now - sitting.since >= sitMost ? "cap" : undefined
+      if (reason) {
+        endSitting(username, reason, view)
+        continue
+      }
+      if (sitting.holdUntil - now < holdRenewAt) {
+        performer.hold(username, sitHold)
+        sitting.holdUntil = now + sitHold
+      }
+    }
+  }
+
+  /** Ends every sitting: the slice stops working or the layer stops. @param {string} reason */
+  function endAllSittings(reason) {
+    for (const username of [...sittings.keys()]) endSitting(username, reason)
+  }
+
   /** One event a listener kept. @param {Noticed} seen */
   function hear(seen) {
     if (!working()) return
@@ -399,6 +511,8 @@ export function createNoticing(deps) {
       }
       case "emote":
         return onEmote(seen)
+      case "posture":
+        return onPosture(seen)
     }
   }
 
@@ -427,17 +541,22 @@ export function createNoticing(deps) {
     look() {
       guarded("its pass", () => {
         if (!working()) {
-          // Switched off or the lock lost: every listener goes, and so does every reaction still to come.
+          // Switched off or the lock lost: every listener goes, and so does every reaction still to come; a bot
+          // sitting with a player stands up.
           cancelAll()
+          endAllSittings("notWorking")
           listeners = observer.ears(undefined, listenReach, hear, fault)
           return
         }
+        if (!settings().sitting) endAllSittings("sittingOff")
+        keepSittings()
         const towns = deps.towns()
         listeners = observer.ears((/** @type {string} */ map) => towns.has(map), listenReach, (/** @type {Noticed} */ seen) => guarded("an event", () => hear(seen)), fault)
       })
     },
     /** Whether a bot is reacting to a player now, for the director. @param {string} username */
     reacting(username) {
+      if (sittings.has(username)) return true
       const until = reacting.get(username)
       if (until === undefined) return false
       if (until > wall()) return true
@@ -497,6 +616,7 @@ export function createNoticing(deps) {
     /** Ends the reactions still to come and takes every listener away: the layer is stopping. */
     stop() {
       cancelAll()
+      guarded("stopping", () => endAllSittings("stopped"))
       guarded("stopping", () => void observer.ears(undefined, listenReach, hear, fault))
       listeners = 0
     },
@@ -516,6 +636,7 @@ export function createNoticing(deps) {
         coverage: (unit?.coverage ?? []).map(problem => `${problem.where}: ${problem.message}`),
       },
       tally: structuredClone(tally), errors: { ...errors, recent: recent.length }, limits: limits.sizes(), reacting: reacting.size,
+      sittings: { now: sittings.size, began: sittingTally.began, ended: { ...sittingTally.ended } },
     }
   }
 }

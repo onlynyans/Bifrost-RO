@@ -1,0 +1,53 @@
+# Being noticed (spec 02, phase 2g): a player sits down beside a bot. A bot that was sitting already says a word; a
+# standing bot sits down beside them, and sometimes says something as it does. Written with the fe-dialogue skill in
+# plain, natural speech. No line says how long the bot has sat (nothing records it, spec 02), and none names a
+# feature of the place (the fountain, a bench), since this plays in every town. Unreviewed until the host reads it.
+schema: 1
+cards:
+  - id: notice.sit.already.1
+    tier: notice
+    moment: notice.sit
+    reviewed: false
+    cast: { a: {} }
+    needs: { notice.sit: { any: [already] } }
+    beats:
+      - who: a
+        say:
+          - "Oh, hello. Sit down if you like, there's plenty of room."
+          - "Good idea, sitting down. My feet were telling me the same thing."
+          - "Hi, {asker}. Taking a break too?"
+          - { neutral: true, say: "There's room here if you want it." }
+          - { voices: [easy], say: "Good call, standing around all day is overrated." }
+          - { voices: [gentle], say: "Oh, hello, {asker}. Please, sit as long as you like. Are you tired?" }
+          - { voices: [teasing], say: "Taking a break next to me, {asker}? I don't mind, it's nicer with company." }
+          - { voices: [hearty], say: "Ha ha, sit, sit! If I had any snacks left I'd share them with you." }
+          - { voices: [caretaker], say: "Good, you should rest, {asker}. Have you eaten anything today?" }
+          - { voices: [eager], say: "Oh, hi! Are you resting too? Where have you been hunting?" }
+          - { voices: [courteous], say: "Good day, {asker}. You're very welcome to share the spot." }
+          - { voices: [blunt], say: "Sit if you want, just don't kick dust on me." }
+          - { voices: [direct], say: "Hi. Sit down, there's room." }
+          - { voices: [indifferent], say: "Oh, you're sitting here too. All right." }
+          - { voices: [sarcastic], say: "Oh good, company. Now I have someone to complain about the crowd with." }
+  - id: notice.sit.joins.1
+    tier: notice
+    moment: notice.sit
+    reviewed: false
+    cast: { a: {} }
+    needs: { notice.sit: { any: [joins] } }
+    beats:
+      - who: a
+        say:
+          - "That looks like a good idea. Mind if I sit down with you for a bit?"
+          - "You know what, I think I'll sit down too. I've been on my feet all day."
+          - { neutral: true, say: "I'll sit for a bit too, if you don't mind." }
+          - { voices: [easy], say: "Oh, sitting down? Don't mind if I do, I was looking for an excuse." }
+          - { voices: [gentle], say: "May I sit with you, {asker}? I could use a little rest too." }
+          - { voices: [teasing], say: "Sitting down already, {asker}? Fine, I'll keep you company, but only for a while." }
+          - { voices: [hearty], say: "Ha ha, a break! Good thinking, {asker}, I'll join you." }
+          - { voices: [caretaker], say: "Good, rest while you can. I'll sit with you a minute." }
+          - { voices: [eager], say: "Oh, can I sit with you? I wanted a rest anyway, and nobody else stopped." }
+          - { voices: [courteous], say: "If you'll allow me, {asker}, I'll rest here a moment as well." }
+          - { voices: [blunt], say: "Fine, I'll sit too. My legs could use it." }
+          - { voices: [direct], say: "I'll sit with you for a bit." }
+          - { voices: [indifferent], say: "I was going to sit down anyway." }
+          - { voices: [sarcastic], say: "Oh sure, make me feel lazy for standing. Fine, I'll sit too." }

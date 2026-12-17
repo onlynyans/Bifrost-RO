@@ -11,6 +11,8 @@ export const caps = Object.freeze({
   /** Per bot and player. */
   thanks: 10 * 60000,
   level: 30 * 60000,
+  /** Sitting together (phase 2g). */
+  sit: 30 * 60000,
   job: 0,
   emote: 2 * 60000,
   /** Per player, from every bot: one noticing line. */
@@ -26,7 +28,7 @@ export const caps = Object.freeze({
 /** The most players the limits keep; past it, the oldest are forgotten first. */
 export const playersMost = 500
 
-/** @typedef {"thanks" | "level" | "job" | "emote"} Kind */
+/** @typedef {"thanks" | "level" | "job" | "emote" | "sit"} Kind */
 
 export function createLimits() {
   /** Claims on events, by key, until when. @type {Map<string, number>} */
@@ -121,7 +123,7 @@ export function createLimits() {
     /** Forgets what is past its time. @param {number} now */
     prune(now) {
       for (const [key, until] of claims) if (until <= now) claims.delete(key)
-      const longest = Math.max(caps.thanks, caps.level, caps.emote)
+      const longest = Math.max(caps.thanks, caps.level, caps.emote, caps.sit)
       for (const [key, at] of pairs) if (now - at >= longest) pairs.delete(key)
       for (const [key, at] of lines) if (now - at >= caps.line) lines.delete(key)
       for (const [key, kept] of emoteKeys) if (kept.until <= now) emoteKeys.delete(key)

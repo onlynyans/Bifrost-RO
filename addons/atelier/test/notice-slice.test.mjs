@@ -26,7 +26,7 @@ const noticer = (name, over = {}) => ({ username: `bot_${name.toLowerCase()}`, n
  */
 async function world({ on = true, near = [], random = () => 0 } = {}) {
   const clock = handClock()
-  const settings = { on }
+  const settings = { on, sitting: true }
   /** Whether this process holds the society's files (the lock). */
   const lock = { held: true }
   /** @type {{ town: ((map: string) => boolean) | undefined, reach: number }[]} */
@@ -44,12 +44,18 @@ async function world({ on = true, near = [], random = () => 0 } = {}) {
   const fighting = new Set()
   /** Where each bot stands now, when not Prontera (it left town). @type {Map<string, string>} */
   const movedTo = new Map()
+  /** What the pass sees of a bot sitting with a player, over the default (seated, the player seated beside it). @type {Map<string, Record<string, unknown>>} */
+  const views = new Map()
   const answering = new Set()
   const observer = {
     ears: (/** @type {any} */ town, /** @type {number} */ reach) => (ears.push({ town, reach }), town ? 7 : 0),
     around: (/** @type {string} */ map, /** @type {{ x: number, y: number }} */ cell, /** @type {number} */ reach) => ({ bots: near.filter(one => Math.hypot(one.at.x - cell.x, one.at.y - cell.y) <= reach), players: [] }),
     stand: (/** @type {string} */ username) => (gone.has(username) ? undefined : { map: movedTo.get(username) ?? "prontera", name: username.slice(4), at: { x: 100, y: 102 }, busy: false }),
     fightingNow: (/** @type {string} */ username) => fighting.has(username),
+    sittingView: (/** @type {string} */ username) => (gone.has(username) ? undefined : {
+      map: movedTo.get(username) ?? "prontera", at: { x: 101, y: 100 }, busy: false, fighting: false, sitting: true, resting: false,
+      player: { at: { x: 100, y: 100 }, sitting: true }, ...views.get(username),
+    }),
     voicesOf: () => undefined,
     within: (/** @type {string} */ username, /** @type {number} */ id, /** @type {number} */ reach) => reach === 9 && !away.has(id),
     earCost: () => ({ calls: 0, kept: 0, sampled: 0, sampledMs: 0, estimatedMs: 0 }),
@@ -58,6 +64,9 @@ async function world({ on = true, near = [], random = () => 0 } = {}) {
     face: (/** @type {string} */ username) => (acts.push(["face", username]), true),
     emote: (/** @type {string} */ username, /** @type {string} */ emote) => (acts.push(["emote", username, emote]), true),
     say: (/** @type {string} */ username, /** @type {string} */ text) => (said.push([username, text]), true),
+    sit: (/** @type {string} */ username, /** @type {boolean} */ sitting) => (acts.push(["sit", username, sitting]), true),
+    hold: (/** @type {string} */ username, /** @type {number} */ ms) => (acts.push(["hold", username, ms]), true),
+    release: (/** @type {string} */ username) => (acts.push(["release", username]), true),
   })
   const noticing = createNoticing({
     observer, performer, stage: { speaking: username => speaking.has(username) }, talk: { note: line => void notes.push(line) },
@@ -69,7 +78,7 @@ async function world({ on = true, near = [], random = () => 0 } = {}) {
   noticing.install({ jobs: new Map([[1, "Swordman"], [7, "Knight"], [13, "Knight"]]) })
   /** Hands an event over as a listener would, stamped now. @param {Omit<Noticed, "at">} seen */
   const hear = seen => noticing.hear(/** @type {Noticed} */ ({ ...seen, at: clock.now() }))
-  return { clock, settings, lock, ears, said, acts, notes, gone, away, fighting, movedTo, speaking, answering, noticing, hear, emotesGiven: () => acts.filter(act => act[0] === "emote") }
+  return { clock, settings, lock, views, ears, said, acts, notes, gone, away, fighting, movedTo, speaking, answering, noticing, hear, emotesGiven: () => acts.filter(act => act[0] === "emote") }
 }
 
 /** A Blessing on a bot from a player. @param {ReturnType<typeof noticer>} who @param {Partial<SeenUnit>} [from] */
@@ -415,4 +424,112 @@ test("review 7: a class change that isn't an advancement is counted under one ke
   const held = noticing.status().tally.held
   assert.equal(held.notAdvance, 2)
   assert.deepEqual(Object.keys(held).filter(key => key.startsWith("notAdvance")), ["notAdvance"])
+})
+
+// Phase 2g: sitting together (spec 02, reaction 3).
+
+/** A bot near a cell, as the observer's `around` gives it. @param {string} name @param {number} x @param {Record<string, unknown>} [over] */
+const nearBot = (name, x, over = {}) => ({ username: `bot_${name.toLowerCase()}`, name, at: { x, y: 100 }, free: true, fighting: false, busy: false, casting: false, sitting: false, settled: true, ...over })
+/** A player sitting down or standing up beside the bots. @param {boolean} sitting @param {Partial<SeenUnit>} [over] */
+const posture = (sitting, over = {}) => /** @type {Omit<Noticed, "at">} */ ({ type: "posture", noticer: noticer("Hugo"), unit: player(over), sitting })
+const sits = (/** @type {any[][]} */ acts) => acts.filter(act => act[0] === "sit").map(act => `${act[1]} ${act[2] ? "sits" : "stands"}`)
+
+test("2g: a player sitting beside a standing bot: it turns, sits down and is held there; when the player stands, it stands", async () => {
+  const { hear, acts, clock, noticing } = await world({ near: [nearBot("Hugo", 101)] })
+  hear(posture(true))
+  assert.deepEqual(acts.slice(0, 3).map(act => act[0]), ["face", "sit", "hold"])
+  assert.deepEqual(sits(acts), ["bot_hugo sits"])
+  assert.equal(noticing.reacting("bot_hugo"), true, "the director and Being understood leave it alone meanwhile")
+  clock.pass(20000)
+  noticing.look()
+  hear(posture(false))
+  assert.deepEqual(sits(acts), ["bot_hugo sits", "bot_hugo stands"])
+  assert.ok(acts.some(act => act[0] === "release" && act[1] === "bot_hugo"))
+  assert.equal(noticing.reacting("bot_hugo"), false)
+  assert.deepEqual(noticing.status().sittings, { now: 0, began: 1, ended: { playerStood: 1 } })
+})
+
+test("2g: a bot sitting already says a word and is left as it is", async () => {
+  const { hear, said, acts, clock } = await world({ near: [nearBot("Hugo", 101, { sitting: true, free: false })] })
+  hear(posture(true))
+  clock.pass(3000)
+  assert.equal(said.length, 1)
+  assert.deepEqual(sits(acts), [], "it was sitting: nothing to sit or stand")
+})
+
+test("2g: only the nearest bot within 2 cells, and only if it is free and settled", async () => {
+  for (const [label, first] of /** @type {const} */ ([["busy", { busy: true }], ["casting", { casting: true }], ["walking", { free: false }], ["away from home", { settled: false }], ["fighting", { fighting: true }]])) {
+    const { hear, acts, said, clock, noticing } = await world({ near: [nearBot("Near", 101, first), nearBot("Next", 102)] })
+    hear(posture(true))
+    clock.pass(3000)
+    assert.deepEqual([sits(acts), said.length], [[], 0], `${label}: a nearer bot that can't react means nobody does`)
+    assert.equal(Object.keys(noticing.status().tally.held).filter(key => key.startsWith("sit ")).length, 1, label)
+  }
+  const { hear, acts } = await world({ near: [nearBot("Far", 103)] })
+  hear(posture(true))
+  assert.deepEqual(sits(acts), [], "3 cells away is not beside it")
+})
+
+test("2g: the pass renews the hold, and ends the sitting at 3 minutes, when the player leaves, or when the bot is taken", async () => {
+  for (const [label, change, reason] of /** @type {const} */ ([
+    ["cap", undefined, "cap"], ["player left", { player: undefined }, "playerLeft"], ["player walked off", { player: { at: { x: 100, y: 105 }, sitting: true } }, "playerLeft"],
+    ["errand", { busy: true }, "busy"], ["fight", { fighting: true }, "fighting"], ["left town", { map: "prt_fild08" }, "leftTown"],
+  ])) {
+    const { hear, acts, clock, views, noticing } = await world({ near: [nearBot("Hugo", 101)] })
+    hear(posture(true))
+    for (let pass = 0; pass < 5; pass++) {
+      clock.pass(2000)
+      noticing.look()
+    }
+    assert.ok(acts.filter(act => act[0] === "hold").length >= 2, `${label}: the hold is renewed while it lasts`)
+    assert.equal(noticing.status().sittings.now, 1, label)
+    if (change) views.set("bot_hugo", change)
+    else clock.pass(3 * 60000)
+    noticing.look()
+    assert.deepEqual(noticing.status().sittings.ended, { [reason]: 1 }, label)
+    assert.equal(sits(acts).at(-1), "bot_hugo stands", `${label}: the fork stands up the bot it sat down`)
+  }
+})
+
+test("2g: a bot its rest goal keeps seated is not stood up, and one that stood by itself is let go", async () => {
+  const one = await world({ near: [nearBot("Hugo", 101)] })
+  one.hear(posture(true))
+  one.views.set("bot_hugo", { resting: true, player: undefined })
+  one.noticing.look()
+  assert.deepEqual(sits(one.acts), ["bot_hugo sits"])
+  const two = await world({ near: [nearBot("Hugo", 101)] })
+  two.hear(posture(true))
+  two.clock.pass(4000)
+  two.views.set("bot_hugo", { sitting: false })
+  two.noticing.look()
+  assert.deepEqual(two.noticing.status().sittings.ended, { botStood: 1 })
+  assert.deepEqual(sits(two.acts), ["bot_hugo sits"], "it stood up already")
+})
+
+test("2g: switching Being noticed or sitting together off stands the bot up; and the same bot sits with the same player once in 30 minutes", async () => {
+  for (const key of /** @type {const} */ (["on", "sitting"])) {
+    const { hear, acts, settings, noticing } = await world({ near: [nearBot("Hugo", 101)] })
+    hear(posture(true))
+    settings[key] = false
+    noticing.look()
+    assert.equal(sits(acts).at(-1), "bot_hugo stands", key)
+    assert.equal(noticing.status().sittings.now, 0, key)
+  }
+  const { hear, acts, clock, noticing } = await world({ near: [nearBot("Hugo", 101)] })
+  hear(posture(true))
+  hear(posture(false))
+  clock.pass(60000)
+  hear(posture(true))
+  assert.deepEqual(sits(acts), ["bot_hugo sits", "bot_hugo stands"])
+  assert.equal(noticing.status().tally.held.sitPair, 1)
+  clock.pass(caps.sit)
+  hear(posture(false))
+  hear(posture(true))
+  assert.equal(sits(acts).at(-1), "bot_hugo sits", "after 30 minutes it may again")
+})
+
+test("2g: nothing happens beside a bot outside a town", async () => {
+  const { hear, acts } = await world({ near: [nearBot("Hugo", 101)] })
+  hear({ ...posture(true), noticer: noticer("Hugo", { map: "prt_fild08" }) })
+  assert.deepEqual(sits(acts), [])
 })

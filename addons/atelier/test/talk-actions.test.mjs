@@ -41,7 +41,7 @@ test("settings: the defaults without a file, a save that changes only what it na
 
   await ask(actions, "save", { settings: { fixedGapSeconds: 0, exchangeShare: 0.5, noRepeatMinutes: 90, playUnreviewed: true, logDays: 3, logMegabytes: 50 } })
   assert.deepEqual(settingsIn(root), { townTalk: true, fixedGapSeconds: 0, exchangeShare: 0.5, noRepeatMinutes: 90, playUnreviewed: true, logDays: 3, logMegabytes: 50, version: 1 })
-  assert.deepEqual((await ask(actions, "live")).saved.settings, { townTalk: true, fixedGapSeconds: 0, shortestGapSeconds: 15, noRepeatMinutes: 90, exchangeShare: 0.5, askedShare: 0.5, castVisitors: true, playUnreviewed: true, logDays: 3, logMegabytes: 50, siegeSchedule: "tuesday 18-21, tuesday 21-23, thursday 18-21, thursday 21-23, saturday 16-18, saturday 21-23", siegeTimeZone: "UTC", understood: { on: false, crowd: true, requestsPer10Minutes: 6, perMinute: 10, perHour: 120, spReserve: 0.25, hint: true, playUnreviewed: false, links: true }, noticed: { on: false } })
+  assert.deepEqual((await ask(actions, "live")).saved.settings, { townTalk: true, fixedGapSeconds: 0, shortestGapSeconds: 15, noRepeatMinutes: 90, exchangeShare: 0.5, askedShare: 0.5, castVisitors: true, playUnreviewed: true, logDays: 3, logMegabytes: 50, siegeSchedule: "tuesday 18-21, tuesday 21-23, thursday 18-21, thursday 21-23, saturday 16-18, saturday 21-23", siegeTimeZone: "UTC", understood: { on: false, crowd: true, requestsPer10Minutes: 6, perMinute: 10, perHour: 120, spReserve: 0.25, hint: true, playUnreviewed: false, links: true }, noticed: { on: false, sitting: true } })
 })
 
 test("settings: bad input is refused with its reason, and the file stays as it was", async () => {
@@ -74,12 +74,13 @@ test("Being noticed's switch is saved by its own action, alone, and a wrong valu
   const actions = createTalkActions(root)
   await ask(actions, "save", { settings: { townTalk: true } })
   const notice = (/** @type {string} */ name, /** @type {Record<string, unknown>} */ input = {}) => /** @type {Promise<any>} */ (actions.run({ ...input, action: `${noticedPrefix}${name}` }))
-  assert.deepEqual(await notice("save", { settings: { on: true } }), { saved: { on: true } })
+  assert.deepEqual(await notice("save", { settings: { on: true } }), { saved: { on: true, sitting: true } })
+  assert.deepEqual(await notice("save", { settings: { sitting: false } }), { saved: { on: true, sitting: false } }, "sitting together has its own switch")
   const saved = (await ask(actions, "live")).saved.settings
   assert.equal(saved.noticed.on, true)
   assert.equal(saved.townTalk, true, "the rest of the file is kept")
   await refused(notice("save", { settings: { on: "yes" } }), 400, /noticed.on is true or false/)
-  await refused(notice("save", { settings: { sitting: true } }), 400, /unknown setting noticed.sitting/)
+  await refused(notice("save", { settings: { remembered: true } }), 400, /unknown setting noticed.remembered/)
   await refused(notice("save", {}), 400, /Being noticed's settings/)
   await refused(notice("forget"), 400, /unknown Being noticed action forget/)
   assert.equal((await ask(actions, "live")).saved.settings.noticed.on, true, "a refused save changes nothing")

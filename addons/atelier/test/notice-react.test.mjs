@@ -136,7 +136,7 @@ test("the content refuses a card that isn't a reaction, a moment 2f doesn't play
   const tables = [{ name: "advances.yaml", text: "schema: 1\nsource: test\nadvances:\n  - { from: 0, to: [1] }\n" }, { name: "emotes.yaml", text: "schema: 1\nsource: test\nemotes:\n  - { id: 18, back: smile }\n" }]
   assert.deepEqual(checkNoticeContent([...tables, { name: "a.yaml", text: card("notice", "notice.thanks") }]).errors, [])
   assert.ok(checkNoticeContent([...tables, { name: "a.yaml", text: card("answer", "answer.gear") }]).errors.some(problem => /tier notice/.test(problem.message)))
-  assert.ok(checkNoticeContent([...tables, { name: "a.yaml", text: card("notice", "notice.sit") }]).errors.some(problem => /phase 2f plays/.test(problem.message)))
+  assert.ok(checkNoticeContent([...tables, { name: "a.yaml", text: card("notice", "notice.remembered") }]).errors.some(problem => /Being noticed plays/.test(problem.message)))
   const missing = checkNoticeContent([tables[0]])
   assert.equal(missing.tables, undefined)
   assert.ok(missing.errors.some(problem => problem.file === "emotes.yaml" && problem.message === "missing"))

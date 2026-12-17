@@ -110,7 +110,7 @@ export function checkNoticeContent(files, context = {}) {
     const found = checkAnswerCards(data.cards, name, context, error)
     for (const card of found) {
       if (card.tier !== "notice") error(`card ${card.id}`, "a card here is a reaction: tier notice")
-      else if (!noticeMoments.includes(card.moment)) error(`card ${card.id}`, `phase 2f plays ${noticeMoments.join(", ")}`)
+      else if (!noticeMoments.includes(card.moment)) error(`card ${card.id}`, `Being noticed plays ${noticeMoments.join(", ")}`)
       const earlier = cards.get(card.id)
       if (earlier && earlier.file !== name) error(`card ${card.id}`, `id already used in ${earlier.file}`)
     }

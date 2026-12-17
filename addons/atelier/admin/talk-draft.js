@@ -380,6 +380,7 @@ function drawNoticed() {
   const facts = []
   if (state) {
     facts.push(`${count(state.listeners, "bot")} listening near players in town`)
+    if (state.sittings) facts.push(`${count(state.sittings.now, "bot")} sitting with a player now, ${state.sittings.began} since the bots started`)
     facts.push(`${count(state.content.cards, "reaction card")}, ${state.content.reviewed} checked by the host`)
     facts.push(`${count(state.tally.lines, "line")} and ${count(state.tally.emotes, "emote")} given, ${state.tally.lost} lost`)
     const held = Object.entries(state.tally.held).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([why, number]) => `${why} ${number}`)
@@ -389,14 +390,17 @@ function drawNoticed() {
     for (const problem of [...state.content.errors, ...state.content.coverage].slice(0, 10)) facts.push(problem)
   }
   list("noticed-facts", facts)
-  if (saved && !noticedEdited) $("noticed-on").checked = saved.on
+  if (saved && !noticedEdited) {
+    $("noticed-on").checked = saved.on
+    $("noticed-sitting").checked = saved.sitting !== false
+  }
 }
 
 async function saveNoticed(event) {
   event.preventDefault()
   $("noticed-status").textContent = "Saving"
   try {
-    await data.saveNoticed({ on: $("noticed-on").checked })
+    await data.saveNoticed({ on: $("noticed-on").checked, sitting: $("noticed-sitting").checked })
     noticedEdited = false
     $("noticed-status").textContent = `Saved at ${clock(Date.now())}. The bots read it within about 5 seconds.`
   } catch (error) {

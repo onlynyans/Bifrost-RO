@@ -168,3 +168,28 @@ test("review 5: the bot's own cast on itself is kept, marked as its own, and a p
   bot.event({ type: "castCancel", id: bot.accountId })
   assert.deepEqual(kept.map(seen => [seen.type, seen.self ?? null, seen.unit?.name ?? null]), [["cast", true, null], ["castCancel", null, "Ann"]])
 })
+
+test("2g: a player's sitting down or standing up is handed over, a roster bot's is not; and the bot's own view for a sitting", () => {
+  const bot = new FakeBot({ name: "Hugo" }, "prontera", 101, 100)
+  const friend = new FakeBot({ name: "Friend" }, "prontera", 102, 100)
+  const ann = bot.sees("Ann", 100, 100)
+  bot.units.set(friend.accountId, { id: friend.accountId, kind: 0, name: "Friend", position: { x: 102, y: 100 } })
+  const observer = watch([bot, friend])
+  /** @type {any[]} */
+  const kept = []
+  observer.ears(town, 14, seen => void kept.push(seen), () => {})
+  bot.event({ type: "posture", id: ann, sitting: true })
+  bot.event({ type: "posture", id: friend.accountId, sitting: true })
+  bot.event({ type: "posture", id: bot.accountId, sitting: true })
+  bot.event({ type: "posture", id: ann, sitting: false })
+  assert.deepEqual(kept.map(seen => [seen.type, seen.unit.name, seen.sitting]), [["posture", "Ann", true], ["posture", "Ann", false]])
+  bot.sitting = true
+  Object.assign(/** @type {any} */ (bot.units.get(ann)), { sitting: true })
+  const near = observer.around("prontera", { x: 100, y: 100 }, 2).bots.find((/** @type {any} */ one) => one.name === "Hugo")
+  assert.deepEqual([near?.sitting, near?.settled], [true, true])
+  assert.deepEqual(observer.sittingView("bot_hugo", ann), { map: "prontera", at: { x: 101, y: 100 }, busy: false, fighting: false, sitting: true, resting: false, player: { at: { x: 100, y: 100 }, sitting: true } })
+  bot.life = /** @type {any} */ ({ goal: "rest" })
+  assert.equal(observer.sittingView("bot_hugo", ann)?.resting, true)
+  bot.units.delete(ann)
+  assert.equal(observer.sittingView("bot_hugo", ann)?.player, undefined, "a player out of its sight")
+})

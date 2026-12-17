@@ -194,3 +194,9 @@ test("his routineRole still sends hunters, and anyone outside a town, to the hun
   assert.match(botClass, /routineRole\(this\.plan\.role, this\.map\)/, "his #soloTick picks the routine with it")
   assert.match(botClass, /const homeZone = this\.worldExplore\?\.zone \?\? this\.plan\.home \?\? /, "and a bot's home is its plan's")
 })
+
+test("Being noticed's sitting together (spec 02, phase 2g): his session still sits and stands, a walk stands a seated bot first, and posture reaches units", () => {
+  assert.match(session, /\n {2}sit\(sitting\) \{ return this\.#act\(\(\) => requestAction\(0, sitting \? act\.sit : act\.stand\)\) \}/, "session.sit(true) sits, session.sit(false) stands")
+  assert.match(botClass, /\n {6}if \(this\.sitting\) \{\n {8}this\.session\.sit\(false\)\n {8}return true\n {6}\}/, "#walkToward stands a seated bot up before it walks, so an errand never leaves one stuck seated")
+  assert.match(botClass, /case "posture":\n {10}if \(event\.id === this\.accountId\) this\.sitting = event\.sitting\n {10}else \{\n {12}const unit = this\.units\.get\(event\.id\)\n {12}if \(unit\) unit\.sitting = event\.sitting/, "his #event keeps the bot's and each unit's sitting, which the pass reads")
+})

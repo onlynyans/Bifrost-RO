@@ -6,11 +6,13 @@ Marker: `Being noticed`
 
 Tried in the test world on 2026-12-17, at 60 and 1,000 bots, with a test character in Prontera: switched off, no bot carried a listener (0 of 1,000) and a level up reached nothing; switched on, 10 to 28 bots near the character carried one. A level up, Novice to Swordman and Swordman to Knight were each congratulated by one bot ("Oh, look at you, a Knight! Congratulations."), with at most one other bot's emote; mounting a Peco Peco sent no class change and nothing was said; Knight to Priest by a command was held as not an advancement. A Blessing was thanked once, and the same Blessing again within 10 minutes was held. Kyrie Eleison was thanked to the character ("Thanks for the Kyrie Eleison, Noticer."), though its effect names the bot as its caster. Five bots blessed within a minute gave no line (one had been said under 2 minutes before) and one thanks emote, the rest dropped as the character had walked out of hearing. A Heal on a bot that was casting was held. An emote facing away from a bot got nothing, and facing it, an emote back. The cost at 1,000 bots: 0.067% of one core with Town talk off and 0.049% with it on, measured by the meter's `noticed` lines over 3 minutes each; at 2,000 bots about 0.13%, inside the 0.2% budget. After the lead's review, again at 1,000 bots: a bot blessed and a question to the crowd straight after ("where is the kafra?") were thanked and answered by two different bots; two level ups 2 minutes apart at the fountain were congratulated by two different bots; Priest to Knight and back by a command were both held under one count; Kyrie Eleison was still thanked ("Thanks for the Kyrie Eleison."), and one on a bot casting something itself was held; on a field no bot listened; and switching off took the 11 listeners to 0 within a pass. With 24 emotes in a minute in the plaza, the listeners spent about 13 ms against 2 ms in a quiet minute (estimated from one call in 16), and emotes past the burst rule got nothing.
 
-Bots in town notice what a player does beside them. A player who casts a buff or a heal on a bot hears it thank them, and it turns to face them. A player who levels up or advances to a new class beside bots hears one of them congratulate them, and sees up to two others show an emote. A player who shows an emote at a bot, standing close and facing it, gets an emote back, or a short line for the thanks and anger emotes. Bots never give a buff back.
+Bots in town notice what a player does beside them. A player who casts a buff or a heal on a bot hears it thank them, and it turns to face them. A player who levels up or advances to a new class beside bots hears one of them congratulate them, and sees up to two others show an emote. A player who shows an emote at a bot, standing close and facing it, gets an emote back, or a short line for the thanks and anger emotes. A player who sits down beside a bot finds it sitting with them for a while (phase 2g, sitting together), or, if it was sitting already, saying a word. Bots never give a buff back.
+
+**Phase 2g (sitting together)** is on branch `claude/noticed-2g`, on top of phase 2f.
 
 ## For hosts
 
-- **Settings:** in the admin page's Town talk page, under "7. Being noticed": "Being noticed on" (`noticed.on` in the society's `settings.json`). Off by default. The reaction lines play only while "Play answers that nobody has checked yet" (under "6. Being understood") is on, until the host has read and approved them. A change reaches the bots within about 5 seconds, without a restart.
+- **Settings:** in the admin page's Town talk page, under "7. Being noticed": "Being noticed on" (`noticed.on` in the society's `settings.json`). Off by default. "Sit down beside a player who sits next to a bot, for up to three minutes" (`noticed.sitting`): on by default, and it does nothing while Being noticed is off; switched off, a bot sitting with a player stands up within 2 seconds. The reaction lines play only while "Play answers that nobody has checked yet" (under "6. Being understood") is on, until the host has read and approved them. A change reaches the bots within about 5 seconds, without a restart.
 - **Turn it off:** untick "Being noticed on". Within 2 seconds no bot listens for any of it, and the page shows 0 bots listening.
 - **Remove it:** untick it, take back the marked lines listed under **Changed**, and delete every file under **Added**. Deleting `addons/` removes it with the rest of Atelier. It adds no line to the owner's files.
 
@@ -25,6 +27,7 @@ Bots in town notice what a player does beside them. A player who casts a buff or
 - **Hearing:** a bot reacts only while the player is still within hearing of it (9 cells on a server with rAthena's usual `area_size`), since a buff reaches 9 cells and either of them may walk on.
 - **Party members:** a bot in a party never reacts (it is busy, and parties are On the road's), and a party member that sees an event first doesn't keep the other bots beside the player from reacting to it.
 - **Limits:** one bot reacts to an event with a line, and up to two others with an emote. For a level up or a new class, the line comes from the nearest bot whose limits allow one; when none may (the player just heard one, or every bot near has its gap), the others still emote. Each player hears at most one such line every 2 minutes from all bots together. Per bot and player: thanks once in 10 minutes, a level up once in 30, an emote back once in 2, a new class always. More than three emotes from a player in 10 seconds get nothing until they stop. A bot that is busy, fighting, casting (a buff someone asked for included), speaking in Town talk or answering a question never reacts.
+- **Sitting together (phase 2g):** a player who sits down within 2 cells of a settled bot (in its town routine on its home map), where that bot is the nearest bot to them and free (not busy, fighting, casting, speaking, answering or reacting). A bot sitting already (a sitter on its spot, a bot resting) says a word. A standing bot turns to the player, sits down, and half the time says something as it does. It is held in place (the same hold Town talk uses, renewed every pass, never longer than 12 seconds at a time), and it sits while the player does, for 3 minutes at most. It ends when the player stands up, walks more than 3 cells off or out of sight, when the bot is taken by an errand, a fight or a party, when it leaves the town, after 3 minutes, or when the switch goes off; then Atelier stands up the bot it sat down, unless its rest goal keeps it seated. Errands can take the bot at any time (the owner's code stands a seated bot up before it walks). Town talk and Being understood leave a bot that sits with a player alone. The same bot sits with the same player once in 30 minutes.
 - **Record:** the lines go into the talk record as kind `notice`, with the player's name taken out.
 - **Faults:** its own count; 20 errors in 10 minutes switch Being noticed off, never Town talk or Being understood.
 - **Cost:** measured by the meter's `noticed` lines (the pass, the reactions, and the listeners' time estimated from one call in 16). The budget is 0.2% of one core at 2,000 bots.
@@ -33,7 +36,7 @@ Bots in town notice what a player does beside them. A player who casts a buff or
 
 - An emote is aimed at a bot only by where the player stands and faces. A bot named in chat just before the emote is not taken as its target (a later possibility, spec 02).
 - A bot in a party with the player stays silent: that is On the road's (its spec).
-- Sitting together (phase 2g) and remembered greetings (2h) are not built.
+- Remembered greetings (2h) are not built.
 
 ## Added
 
@@ -46,6 +49,7 @@ Bots in town notice what a player does beside them. A player who casts a buff or
 - `addons/atelier/server/society/content/understand/notice/level.yaml`: the reaction cards.
 - `addons/atelier/server/society/content/understand/notice/job.yaml`: the reaction cards.
 - `addons/atelier/server/society/content/understand/notice/emote.yaml`: the reaction cards.
+- `addons/atelier/server/society/content/understand/notice/sit.yaml`: the reaction cards for sitting together (phase 2g).
 - `addons/atelier/server/society/content/understand/notice/advances.yaml`: the allow-list of advancements, from rAthena's job table.
 - `addons/atelier/server/society/content/understand/notice/emotes.yaml`: the table of emotes given back, by rAthena's emotion numbers.
 - `addons/atelier/test/notice-react.test.mjs`: its tests.
@@ -59,7 +63,9 @@ Bots in town notice what a player does beside them. A player who casts a buff or
 - `addons/atelier/server/society/index.mjs`: starts the slice with its own performer, runs its pass every 2 seconds, loads its content with Being understood's, and counts its time in the meter; the director leaves a reacting bot alone.
 - `addons/atelier/server/society/settings.mjs`: reads the `noticed` section.
 - `addons/atelier/server/society/log.mjs`: the talk record's `notice` kind.
-- `addons/atelier/server/society/understand/schema.mjs`: the moments phase 2f plays and their facts.
+- `addons/atelier/server/society/understand/schema.mjs`: the moments phases 2f and 2g play and their facts.
+- `addons/atelier/server/society/perform.mjs`: `sit`, which sits a bot down or stands it up through the owner's session (phase 2g).
+- `addons/atelier/test/society-seams.test.mjs`: the owner's `session.sit`, his walk standing a seated bot first, and his posture handling (phase 2g).
 - `addons/atelier/server/society/understand/index.mjs`: a bot that is reacting is left out of a crowd answer.
 - `addons/atelier/test/understand-live.test.mjs`: a reacting bot is left out of a crowd answer.
 - `addons/atelier/admin/talk-actions.mjs`: the `noticed.save` action.

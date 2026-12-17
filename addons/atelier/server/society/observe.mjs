@@ -51,7 +51,8 @@ import { listenerKey } from "./pace.mjs"
  *
  * A bot round a cell, for choosing who answers the crowd, or who notices a player (`busy`: spec 01's busy; `casting`:
  * casting, or with buffs a player asked for still to cast, his `buffOrders`).
- * @typedef {{ username: string, name: string, at: Cell, free: boolean, fighting: boolean, busy?: boolean, casting?: boolean }} Near
+ * @typedef {{ username: string, name: string, at: Cell, free: boolean, fighting: boolean, busy?: boolean, casting?: boolean, sitting?: boolean, settled?: boolean }} Near
+ *   `sitting`, `settled` (in its town routine on its home map): for Being noticed's sitting together (phase 2g)
  *
  * A unit a bot sees, plain (Being noticed): its kind and name as his `units` keep them, where it stands, his
  * `facing` for it, the job its last `entity` packet showed, whether it is in the bot's party, and whether it is a
@@ -62,7 +63,7 @@ import { listenerKey } from "./pace.mjs"
  * caster of a `cast` or `skillEffect` on the bot (none when the effect names the bot as its own caster, `self`), the
  * one who levelled, changed class or showed an emote.
  * @typedef {object} Noticed
- * @property {"cast" | "castCancel" | "skillEffect" | "levelUp" | "look" | "emote"} type
+ * @property {"cast" | "castCancel" | "skillEffect" | "levelUp" | "look" | "emote" | "posture"} type
  * @property {number} at  wall clock, ms
  * @property {{ username: string, name: string, accountId: number, map: string, at: Cell | undefined, busy: boolean, fighting: boolean, casting: boolean, walking: boolean }} noticer
  *   the bot whose listener kept it
@@ -75,6 +76,7 @@ import { listenerKey } from "./pace.mjs"
  * @property {boolean} [jobLevel]  a job level rather than a base level
  * @property {number} [value]  the new class of a `look` part 0
  * @property {number} [emote]
+ * @property {boolean} [sitting]  for a `posture`: whether the player sat down or stood up
  * @property {Cell[]} [others]  for an emote: every other unit within 4 cells of the player; left out when the player
  *   doesn't stand within 3 cells of this bot facing it, so no other bot that saw the emote looks at its units
  *
@@ -525,6 +527,10 @@ export function createObserver({ bots, humanMaps, names, castOf, castVisitors = 
         if (event.part !== 0 || event.id === self) return undefined
         unit = seenUnit(bot, event.id)
         break
+      case "posture":
+        if (event.id === self) return undefined
+        unit = seenUnit(bot, event.id)
+        break
       default:
         return undefined
     }
@@ -546,6 +552,7 @@ export function createObserver({ bots, humanMaps, names, castOf, castVisitors = 
     else if (event.type === "skillEffect") Object.assign(seen, { skill: event.skill, amount: event.amount, ok: event.ok === true, self: event.source === self })
     else if (event.type === "levelUp") seen.jobLevel = event.job === true
     else if (event.type === "look") seen.value = event.value
+    else if (event.type === "posture") seen.sitting = event.sitting === true
     else if (event.type === "emote") {
       seen.emote = event.emote
       // The units round the player, for the slice's question of whom an emote is aimed at: looked at only by a bot
@@ -573,7 +580,7 @@ export function createObserver({ bots, humanMaps, names, castOf, castVisitors = 
       const type = event?.type
       const timed = ++earCost.calls % earSample === 0
       const from = timed ? performance.now() : 0
-      if (type === "cast" || type === "castCancel" || type === "skillEffect" || type === "levelUp" || type === "look" || type === "emote") {
+      if (type === "cast" || type === "castCancel" || type === "skillEffect" || type === "levelUp" || type === "look" || type === "emote" || type === "posture") {
         try {
           const seen = noticedOf(bot, event)
           if (seen) {
@@ -676,6 +683,25 @@ export function createObserver({ bots, humanMaps, names, castOf, castVisitors = 
       for (const bot of [...ears.keys()]) if (!wrapped.has(bot)) deafen(bot)
       return ears.size
     },
+    /**
+     * One bot sitting with a player (Being noticed, phase 2g), as the slice checks it every pass: where it is, whether
+     * it is busy, fighting or sitting, whether its rest goal keeps it seated, and the player as it sees them now
+     * (undefined when it no longer sees them). Undefined when the bot is gone or signed out.
+     * @param {string} username
+     * @param {number} unitId
+     */
+    sittingView(username, unitId) {
+      const bot = byUsername.get(username)
+      if (!bot || bot.session?.idle) return undefined
+      const now = Date.now()
+      const unit = bot.units?.get(unitId)
+      const cell = unit?.position ?? unit?.to
+      return {
+        map: bot.map, at: cellOf(bot, now), busy: busy(bot), fighting: fighting(bot, now), sitting: bot.sitting === true,
+        resting: bot.life?.goal === "rest",
+        player: unit && cell ? { at: { x: cell.x, y: cell.y }, sitting: unit.sitting === true } : undefined,
+      }
+    },
     /** How many bots carry a noticing listener. */
     earCount: () => ears.size,
     /** The listeners' own cost: calls, calls kept, and the sampled ones' time scaled to every call, ms. */
@@ -712,7 +738,7 @@ export function createObserver({ bots, humanMaps, names, castOf, castVisitors = 
         if (bot.map !== map || bot.session?.idle) continue
         const at = cellOf(bot, now)
         if (!at || distance(at, cell) > reach) continue
-        if (!withPlayers(bot)) near.push({ username: bot.plan.username, name: bot.plan.name, at, free: free(bot, now), fighting: fighting(bot, now), busy: busy(bot), casting: (bot.buffOrders?.length ?? 0) > 0 || (bot.castingUntil ?? 0) > now })
+        if (!withPlayers(bot)) near.push({ username: bot.plan.username, name: bot.plan.name, at, free: free(bot, now), fighting: fighting(bot, now), busy: busy(bot), casting: (bot.buffOrders?.length ?? 0) > 0 || (bot.castingUntil ?? 0) > now, sitting: bot.sitting === true, settled: settled(bot) })
         for (const player of playersSeen(bot)) if (distance(player.at, cell) <= reach) players.set(player.key, { name: player.name, at: player.at })
       }
       return { bots: near, players: [...players.values()] }
