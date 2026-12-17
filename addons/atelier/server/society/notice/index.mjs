@@ -53,6 +53,7 @@ const jobKeptFor = 60 * 60000
  * @property {() => number} window  the no-repeat window, ms (Town talk's setting)
  * @property {() => boolean} held  whether this process holds the society's files
  * @property {() => ReadonlySet<string>} towns  the town maps with a fact sheet
+ * @property {() => number} hearing  how far public chat is heard, cells (Town talk's, from the game server's area_size)
  * @property {(username: string) => boolean} answering  whether a bot is answering a player for Being understood
  * @property {() => number} wall
  * @property {() => number} playNow
@@ -168,6 +169,12 @@ export function createNoticing(deps) {
           tally.lost++
           return
         }
+        // The player must still be within hearing: a buff reaches 9 cells, and a bot or a player may have walked on.
+        if (index === 0 && !observer.within(username, player.id, deps.hearing())) {
+          tally.lost++
+          hold("outOfHearing")
+          return
+        }
         if (index === 0) {
           if (player.at) performer.face(username, player.at)
           if (what.emote && performer.emote(username, what.emote)) tally.emotes++
@@ -279,7 +286,7 @@ export function createNoticing(deps) {
   function onAdvance(seen, kind, fill) {
     const player = /** @type {SeenUnit} */ (seen.unit)
     const at = player.at
-    if (!at) return
+    if (!at) return hold("noCell")
     const near = observer.around(seen.noticer.map, at, levelReach).bots
       .filter((/** @type {any} */ one) => !free(one))
       .sort((/** @type {any} */ a, /** @type {any} */ b) => Number(b.free) - Number(a.free) || Math.hypot(a.at.x - at.x, a.at.y - at.y) - Math.hypot(b.at.x - at.x, b.at.y - at.y))
@@ -321,8 +328,8 @@ export function createNoticing(deps) {
         return onEffect(seen)
       case "levelUp": {
         const player = seen.unit
-        if (!isPlayer(player) || player?.party) return
-        // Every bot in view sees it: the first decides for all.
+        if (!isPlayer(player)) return
+        // Every bot in view sees it: the first decides for all, a bot in a party with the player too (see "look").
         if (!limits.claim(`level|${player?.id}|${seen.jobLevel ? "job" : "base"}|${Math.floor(seen.at / 1000)}`, seen.at)) return
         return onAdvance(seen, "level", { facts: { "notice.level": seen.jobLevel ? "job" : "base" }, slots: {} })
       }
@@ -332,7 +339,9 @@ export function createNoticing(deps) {
         const from = lastJob.get(player.id)?.job ?? player.job
         lastJob.delete(player.id)
         lastJob.set(player.id, { job: seen.value, at: seen.at })
-        if (player.party || !unit?.tables || !isAdvance(from, seen.value, unit.tables.advances)) return
+        // Whether the bot that saw it first is in a party with the player doesn't matter: the bot chosen to react
+        // never is (a bot in a party is busy), so a party member seeing it first must not silence the others.
+        if (!unit?.tables || !isAdvance(from, seen.value, unit.tables.advances)) return hold(`notAdvance ${from}>${seen.value}`)
         const name = jobNames.get(seen.value)
         if (!name) return hold("noJobName")
         return onAdvance(seen, "job", { facts: {}, slots: { job: name } })

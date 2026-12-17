@@ -21,10 +21,10 @@ cards:
           - { voices: [caretaker], say: "Congratulations, {asker}. A {job} has a lot to learn, so don't rush out to anywhere dangerous yet." }
           - { voices: [eager], say: "You're a {job} now? Congratulations! What's the first skill you're going to learn?" }
           - { voices: [easy], say: "Oh, a {job} now. Congratulations. That sounds like a lot of new work." }
-          - { voices: [hearty], say: "Ha ha, a {job}! Congratulations, {asker}, that deserves a proper meal." }
+          - { voices: [hearty], say: "Ha ha, look at you, a {job}! Come find me later and I'll buy you a proper meal for that." }
           - { voices: [courteous], say: "My congratulations, {asker}. You'll make a fine {job}, I'm sure." }
-          - { voices: [blunt], say: "A {job}, huh. Good. Now you actually have to learn how to play one." }
-          - { voices: [precise], say: "A {job} now. Congratulations, {asker}. The first few job levels go quickly, at least." }
+          - { voices: [blunt], say: "A {job}, huh? Good for you, just don't let anyone talk you into a silly build." }
+          - { voices: [precise], say: "So you're a {job} now. Congratulations, {asker}, and the first few job levels go quickly, at least." }
           - { voices: [direct], say: "You're a {job} now. Congratulations, {asker}." }
           - { voices: [indifferent], say: "Oh, you changed jobs. Congratulations, I suppose." }
           - { voices: [sarcastic], say: "Oh, a {job}. Now everyone in town will want something from you. Congratulations, really." }

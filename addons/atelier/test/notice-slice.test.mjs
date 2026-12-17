@@ -36,6 +36,8 @@ async function world({ on = true, near = [], random = () => 0 } = {}) {
   /** @type {any[]} */
   const notes = []
   const gone = new Set()
+  /** Players that walked out of the bots' hearing. @type {Set<number>} */
+  const away = new Set()
   const speaking = new Set()
   const answering = new Set()
   const observer = {
@@ -43,6 +45,7 @@ async function world({ on = true, near = [], random = () => 0 } = {}) {
     around: (/** @type {string} */ map, /** @type {{ x: number, y: number }} */ cell, /** @type {number} */ reach) => ({ bots: near.filter(one => Math.hypot(one.at.x - cell.x, one.at.y - cell.y) <= reach), players: [] }),
     stand: (/** @type {string} */ username) => (gone.has(username) ? undefined : { map: "prontera", name: username.slice(4), at: { x: 100, y: 102 }, busy: false }),
     voicesOf: () => undefined,
+    within: (/** @type {string} */ username, /** @type {number} */ id, /** @type {number} */ reach) => reach === 9 && !away.has(id),
     earCost: () => ({ calls: 0, kept: 0, sampled: 0, sampledMs: 0, estimatedMs: 0 }),
   }
   const performer = /** @type {any} */ ({
@@ -53,14 +56,14 @@ async function world({ on = true, near = [], random = () => 0 } = {}) {
   const noticing = createNoticing({
     observer, performer, stage: { speaking: username => speaking.has(username) }, talk: { note: line => void notes.push(line) },
     heard: { heardAt: () => undefined, record: () => {} }, settings: () => settings, playUnreviewed: () => true, window: () => 3600000,
-    held: () => true, towns: () => new Set(["prontera"]), answering: username => answering.has(username),
+    held: () => true, towns: () => new Set(["prontera"]), hearing: () => 9, answering: username => answering.has(username),
     wall: clock.now, playNow: clock.now, random, schedule: clock.schedule, tell: () => {},
   })
   await noticing.load()
   noticing.install({ jobs: new Map([[1, "Swordman"], [7, "Knight"], [13, "Knight"]]) })
   /** Hands an event over as a listener would, stamped now. @param {Omit<Noticed, "at">} seen */
   const hear = seen => noticing.hear(/** @type {Noticed} */ ({ ...seen, at: clock.now() }))
-  return { clock, settings, ears, said, acts, notes, gone, speaking, answering, noticing, hear, emotesGiven: () => acts.filter(act => act[0] === "emote") }
+  return { clock, settings, ears, said, acts, notes, gone, away, speaking, answering, noticing, hear, emotesGiven: () => acts.filter(act => act[0] === "emote") }
 }
 
 /** A Blessing on a bot from a player. @param {ReturnType<typeof noticer>} who @param {Partial<SeenUnit>} [from] */
@@ -213,6 +216,21 @@ test("a class change is congratulated with the class named, from the fork's own 
   assert.equal(said.length, 2, "mounting a Peco Peco and getting down are not advancements")
 })
 
+test("a level up or a class change first seen by a bot in a party with the player is still decided for the bots beside it", async () => {
+  const near = [{ username: "bot_near", name: "Near", at: { x: 101, y: 101 }, free: true, fighting: false, busy: false, casting: false }]
+  const { hear, said, clock } = await world({ near })
+  // A party member's listener hands it over first: in its party, the player's unit says so.
+  hear({ type: "levelUp", noticer: noticer("Member", { busy: true }), unit: player({ party: true }), jobLevel: false })
+  hear({ type: "levelUp", noticer: noticer("Near"), unit: player(), jobLevel: false })
+  clock.pass(3000)
+  assert.deepEqual(said.map(([who]) => who), ["bot_near"])
+  clock.pass(caps.line)
+  hear({ type: "look", noticer: noticer("Member", { busy: true }), unit: player({ party: true, job: 0 }), value: 1 })
+  clock.pass(3000)
+  assert.deepEqual(said.map(([who]) => who), ["bot_near", "bot_near"])
+  assert.match(said[1][1], /Swordman/)
+})
+
 test("an emote aimed at a bot is answered; one facing away, the muted mark, and a burst are not", async () => {
   const { hear, said, clock, emotesGiven } = await world()
   const brynn = noticer("Brynn", { at: { x: 100, y: 102 } })
@@ -259,6 +277,15 @@ test("a bot gone before it reacts says nothing, and the limit it took stays spen
   clock.pass(3000)
   assert.equal(said.length, 0)
   assert.equal(noticing.status().tally.lost, 1)
+})
+
+test("a player who walked out of hearing before the bot reacts is told nothing, and sees nothing", async () => {
+  const { hear, said, clock, away, noticing, emotesGiven } = await world()
+  hear(blessing(noticer("Brynn")))
+  away.add(player().id)
+  clock.pass(3000)
+  assert.deepEqual([said.length, emotesGiven().length], [0, 0])
+  assert.equal(noticing.status().tally.held.outOfHearing, 1)
 })
 
 test("its own faults switch Being noticed off, and nothing else; changing the switch tries again", async () => {

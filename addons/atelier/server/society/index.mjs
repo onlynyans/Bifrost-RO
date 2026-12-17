@@ -249,7 +249,7 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
     observer, performer: createPerformer({ actor: observer.actor, names, fault: noticeFault }), stage, talk, heard,
     settings: () => settings.get().noticed, playUnreviewed: () => settings.get().understood.playUnreviewed,
     window: () => settings.get().noRepeatMinutes * 60000, held: () => store.held(),
-    towns: () => new Set(content.places.towns.keys()), answering: username => understanding.answering(username),
+    towns: () => new Set(content.places.towns.keys()), hearing: () => current.hearing, answering: username => understanding.answering(username),
     wall, playNow, random, tell, contentDir: noticeDir,
     schedule: (work, ms) => (schedule ?? timeout)(() => {
       try {
