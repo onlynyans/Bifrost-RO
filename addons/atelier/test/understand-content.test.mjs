@@ -245,11 +245,12 @@ test("a bot says its own voice's line, and the any-voice line where the voices a
     const unread = unit.cards.get("answer.gear.weapon.voices.1")?.reviewed === false
     if (unread) assert.equal(chooseAnswer(unit.byMoment, ask({ ...composed, voices: new Set([voice]), playUnreviewed: false }))?.card.id, "answer.gear.weapon.plain.1", voice)
   }
+  // The proud line names the weapon inside a long sentence, so a very long name does not fit it; "It's ..." still does.
   const long = { ...composed, slots: { ...composed.slots, "gear.weapon": `a ${"Very Long Name ".repeat(10)}Stick` } }
-  assert.equal(chooseAnswer(unit.byMoment, ask({ ...long, voices: new Set(["grand"]) }))?.card.id, "answer.gear.weapon.plain.1")
+  assert.equal(chooseAnswer(unit.byMoment, ask({ ...long, voices: new Set(["proud"]) }))?.card.id, "answer.gear.weapon.plain.1")
 })
 
-test("asked about its head, a bot in costume headgear names the costume and then its real headgear", () => {
+test("asked about its head, a bot in a costume names the costume and then its real headgear", () => {
   const dressed = scene()
   dressed.self.equipped = [{ id: 1631, refine: 9, location: 2, cards: [4035] }, { id: 2234, refine: 0, location: 256, cards: [] }, { id: 32101, refine: 0, location: 1024, cards: [] }]
   for (const part of ["headgear", "costume"]) {
@@ -272,21 +273,21 @@ test("asked about one position of its head, a bot names only what is there, and 
     if (!composed) throw new assert.AssertionError({ message: `no answer composed for ${part}` })
     return chooseAnswer(unit.byMoment, ask({ ...composed }))?.messages.join(" ") ?? ""
   }
-  assert.match(said("upper"), /costume headgear, a Bunny Band\. .*real (headgear|one) in that spot is a \+4 Tiara/)
-  assert.match(said("middle"), /costume headgear, Glasses/)
+  assert.match(said("upper"), /a costume: a Bunny Band\. .*real (headgear|one) in that spot is a \+4 Tiara/)
+  assert.match(said("middle"), /a costume: Glasses/)
   assert.doesNotMatch(said("middle"), /Tiara|Bunny/)
   assert.match(said("lower"), /anything around my mouth/)
   assert.match(said("face"), /Glasses/)
   // Costume Glasses over the eyes and a real mask showing at the mouth: never "it's all costume".
   dressed.self.equipped = [{ id: 32173, refine: 0, location: 2048, cards: [] }, { id: 2276, refine: 0, location: 1, cards: [] }]
-  assert.match(said("face"), /mix\. The costume headgear is Glasses, and (the|my) real headgear is Angled Glasses/)
+  assert.match(said("face"), /mix\. The costume is Glasses, and (the|my) real headgear is Angled Glasses/)
   assert.match(said("lower"), /Angled Glasses/)
   // The whole head and the whole outfit say which is which too (the test world's Cassia: costume over her upper and
-  // lower headgear, real Sunglasses in plain sight), never "it's just costume headgear".
+  // lower headgear, real Sunglasses in plain sight), never "it's just a costume".
   dressed.self.equipped = [{ id: 1631, refine: 9, location: 2, cards: [4035] }, { id: 2376, refine: 0, location: 16, cards: [] }, { id: 2234, refine: 0, location: 256, cards: [] }, { id: 32101, refine: 0, location: 1024, cards: [] }, { id: 2276, refine: 0, location: 512, cards: [] }]
   for (const part of ["headgear", "costume", "all"]) {
     const line = said(part)
-    assert.match(line, /mix\. The costume headgear is a Bunny Band, and (the|my) real headgear is Angled Glasses/, part)
+    assert.match(line, /mix\. The costume is a Bunny Band, and (the|my) real headgear is Angled Glasses/, part)
     assert.doesNotMatch(line, /just costume/, part)
   }
 })
