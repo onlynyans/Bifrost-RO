@@ -1,0 +1,73 @@
+# Being noticed (spec 02, phases 2f and 2g): the congratulations on a new class in each of the 27 voices. Every card here stands beside the
+# any-voice card of the same moment and needs (job.yaml): a bot says the line of its own voice, and the any-voice
+# card's line only when its own doesn't fit the chat. Written with the fe-dialogue skill (voices.md), with Gemini Flash
+# as a second writer for ideas; every line was chosen, rewritten and checked against the skill. Said to a player, so a
+# sharp voice gives a plain opinion about a thing, the town or itself, never about the player. Unreviewed until the
+# host reads the sample.
+# Nothing is said about how the class was earned (the Job Master changes jobs without the quests). The class name is
+# never written after "a" or "an", which the slot can't fit to the name ("a Acolyte"): "the new {job}" instead.
+schema: 1
+cards:
+  # A real advancement (advances.yaml) beside the bot.
+  - id: notice.job.voices.1
+    tier: notice
+    moment: notice.job
+    reviewed: false
+    cast: { a: {} }
+    beats:
+      - who: a
+        say:
+          - { voices: [plain], say: "Look at the new {job}! Congratulations, {asker}, and I have to say the outfit really suits you." }
+          - { voices: [plain], say: "Oh, congratulations on the job change, {asker}! What do you want to learn first?" }
+          - { voices: [verdict], say: "...So you're the new {job}. Congratulations, {asker}." }
+          - { voices: [verdict], say: "...The new {job}. I'll want to see what you do with it." }
+          - { voices: [devoted], say: "Congratulations, {asker}. The new {job} will have harder fights ahead, so please take care of yourself." }
+          - { voices: [devoted], say: "Congratulations on becoming the new {job}. If you ever need someone to stand beside you, ask me." }
+          - { voices: [blunt], say: "The new {job}, huh? Good. Don't let anyone talk you into a useless build on your first day." }
+          - { voices: [blunt], say: "Congratulations on the job change. Now half the town will be asking you for things." }
+          - { voices: [proud], say: "The new {job}, then. Congratulations, {asker}. I expect you to carry the name well." }
+          - { voices: [proud], say: "Congratulations. I will want to see what kind of {job} you make, so do not disappoint me." }
+          - { voices: [precise], say: "Congratulations, {asker}. You'll want to read through the {job} skills before you spend anything." }
+          - { voices: [precise], say: "Congratulations on the job change. Your job level starts again from the beginning now, so the first ones will come quickly." }
+          - { voices: [courteous], say: "Allow me to congratulate the new {job}. I hope the change suits you as well as it seems to." }
+          - { voices: [courteous], say: "Congratulations, {asker}. I'm afraid I know very little about the {job} skills, so I'll be glad to hear about them one day." }
+          - { voices: [caretaker], say: "Congratulations, {asker}! The new {job} still needs potions, though, so stock up before you go anywhere." }
+          - { voices: [caretaker], say: "Look at you, the new {job}! Now don't go somewhere dangerous on your first day, all right?" }
+          - { voices: [grand], say: "Make way, everyone, for the new {job}! Forgive me, {asker}, I could not help myself, and I do congratulate you!" }
+          - { voices: [grand], say: "Congratulations on becoming the new {job}, {asker}! I shall always remember that I was here on the very day you changed!" }
+          - { voices: [vain], say: "Ooh, the new {job}! Congratulations, {asker}. It's a good look on you, nearly as good as mine." }
+          - { voices: [vain], say: "Congratulations! Do stand next to me for a bit, the new {job} and me together would make quite a picture." }
+          - { voices: [eager], say: "Wait, you're the new {job}? Congratulations! Do you feel any different, and what skill are you getting first?" }
+          - { voices: [eager], say: "Oh wow, congratulations, {asker}! Is the {job} outfit as comfortable as it looks?" }
+          - { voices: [hearty], say: "Ha ha, look at the new {job}! Congratulations, {asker}! We should celebrate with a proper feast!" }
+          - { voices: [hearty], say: "Hey, the new {job}! Good for you! I'd shake your hand, but I've got food all over mine, ha ha!" }
+          - { voices: [teasing], say: "The new {job}, huh? Congratulations, {asker}. Do I have to call you by your title now?" }
+          - { voices: [teasing], say: "Look at you, all dressed up as the new {job}. It suits you, but don't tell anyone I said so." }
+          - { voices: [easy], say: "The new {job}, huh? Congratulations. I'd take a nap before learning anything new, personally." }
+          - { voices: [easy], say: "Congratulations, {asker}. That's a whole new set of skills to learn, so don't rush it, there's no hurry." }
+          - { voices: [gentle], say: "Oh, the new {job}. Congratulations, {asker}. I hope it's everything you wanted it to be." }
+          - { voices: [gentle], say: "Congratulations. Forgive me, I don't know much about the {job} skills, but I'm sure you'll learn them well." }
+          - { voices: [shy], say: "Oh, um, the new {job}! Congratulations, {asker}. I-I think it really suits you." }
+          - { voices: [shy], say: "Congratulations on the job change! I'm sorry, I'm bad at this, but I'm really happy for you." }
+          - { voices: [ominous], say: "Congratulations on becoming the new {job}, {asker}! I can't wait to hear what you do to the first thing that annoys you." }
+          - { voices: [ominous], say: "Congratulations on the job change! The new skills always hurt something the first time, usually not you." }
+          - { voices: [cold-certain], say: "Congratulations on becoming the new {job}. Your job level starts again from the beginning." }
+          - { voices: [cold-certain], say: "Congratulations, {asker}. Learn the {job} skills properly, and you will not need anyone's advice." }
+          - { voices: [polite-contempt], say: "Congratulations, my dear. This town could use a {job} who knows what they are doing, and I have hopes for you." }
+          - { voices: [polite-contempt], say: "The new {job}, how lovely! The outfit is quite becoming on you, which is more than I can say for most." }
+          - { voices: [indifferent], say: "Oh, the new {job}. I see a lot of those around here, but congratulations." }
+          - { voices: [indifferent], say: "So you're the new {job} now? I suppose congratulations are in order, {asker}." }
+          - { voices: [sarcastic], say: "Oh great, another {job} who'll be better at everything than me. Congratulations, {asker}." }
+          - { voices: [sarcastic], say: "The new {job}? I'm shocked, nobody could have seen that coming. But congratulations, I mean it." }
+          - { voices: [cutting], say: "Congratulations. Be ready for everyone in town to tell you how to play the new {job}, because most of them don't know." }
+          - { voices: [cutting], say: "The new {job}. Congratulations, {asker}, and don't believe anyone who says the hard part is over." }
+          - { voices: [arrogant], say: "Congratulations on becoming the new {job}. Come to me if you want to know which skills are worth having." }
+          - { voices: [arrogant], say: "So, the new {job}. A sensible choice, which is more than most people here manage." }
+          - { voices: [gloomy], say: "Congratulations on becoming the new {job}. It'll be hard for a while, but you'll get used to it." }
+          - { voices: [gloomy], say: "Congratulations on the job change. The new skills will go wrong a few times before they work, they always do for me." }
+          - { voices: [mean], say: "So you're the new {job}. Congratulations. Don't expect me to call you anything fancy." }
+          - { voices: [mean], say: "Congratulations. Now everyone will bother you instead of me, which suits me fine." }
+          - { voices: [direct], say: "Congratulations on the job change. Do you like the new outfit?" }
+          - { voices: [direct], say: "The new {job}. Congratulations, {asker}, I'm glad for you." }
+          - { voices: [mercenary], say: "Congratulations on the job change. The new {job} can ask more for help, you know." }
+          - { voices: [mercenary], say: "The new {job}? Congratulations. If you need a hand learning the ropes, my rates are reasonable." }

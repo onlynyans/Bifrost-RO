@@ -10,6 +10,8 @@ Bots in town notice what a player does beside them. A player who casts a buff or
 
 **Phase 2g (sitting together)** is on branch `claude/noticed-2g`, on top of phase 2f. Tried in the test world on 2026-12-17 at 1,000 bots: Ralor sat down beside the character, was still seated 15 seconds later, and stood up as soon as the character did; Taryn sat for the 3-minute cap, stood, and walked back into its routine; Ralis, seated with the character, stood when Being noticed was switched off; Ralyn and Damon, sitting already, each said a word ("Good, you should rest, Noticer. Have you eaten anything today?"); in a field nothing happened and no bot listened. A town Priest never sat. After the lead's review the buffer routine is left out entirely: 16 sits beside three town Priests over about 40 seconds each began nothing (11 held as a town Priest), and Ashar, sat down beside the character, stood as soon as the character did. A bot taken by an errand mid-sitting was not seen live (unit tests only).
 
+**The voices** (2026-12-17): every reaction now has lines of its own in each of the 27 voices of the fe-dialogue skill, 413 of them in the five `*-voices.yaml` files, written with the skill and with Gemini Flash as a second writer for ideas. A bot says its own voice's line wherever it fits the chat, which with the longest names is everywhere: measured over every reaction, every voice and the longest slot fills, 100% of reactions come in the bot's own voice (39.5% before, when 3 to 12 voices had lines of their own on each card) and none is silent. One older line, hearty's "I feel like I could carry a whole cart now" for a heal, is retired in `thanks.yaml` with its reason: it claims the heal changed something. All unreviewed until the host reads the sample.
+
 ## For hosts
 
 - **Settings:** in the admin page's Town talk page, under "7. Being noticed": "Being noticed on" (`noticed.on` in the society's `settings.json`). Off by default. "Sit down beside a player who sits next to a bot, for up to three minutes" (`noticed.sitting`): on by default, and it does nothing while Being noticed is off; switched off, a bot sitting with a player stands up within 2 seconds. The reaction lines play only while "Play answers that nobody has checked yet" (under "6. Being understood") is on, until the host has read and approved them. A change reaches the bots within about 5 seconds, without a restart.
@@ -50,6 +52,11 @@ Bots in town notice what a player does beside them. A player who casts a buff or
 - `addons/atelier/server/society/content/understand/notice/job.yaml`: the reaction cards.
 - `addons/atelier/server/society/content/understand/notice/emote.yaml`: the reaction cards.
 - `addons/atelier/server/society/content/understand/notice/sit.yaml`: the reaction cards for sitting together (phase 2g).
+- `addons/atelier/server/society/content/understand/notice/thanks-voices.yaml`: the reaction cards of thanks.yaml in each of the 27 voices.
+- `addons/atelier/server/society/content/understand/notice/level-voices.yaml`: the reaction cards of level.yaml in each of the 27 voices.
+- `addons/atelier/server/society/content/understand/notice/job-voices.yaml`: the reaction cards of job.yaml in each of the 27 voices.
+- `addons/atelier/server/society/content/understand/notice/emote-voices.yaml`: the reaction cards of emote.yaml in each of the 27 voices.
+- `addons/atelier/server/society/content/understand/notice/sit-voices.yaml`: the reaction cards of sit.yaml in each of the 27 voices.
 - `addons/atelier/server/society/content/understand/notice/advances.yaml`: the allow-list of advancements, from rAthena's job table.
 - `addons/atelier/server/society/content/understand/notice/emotes.yaml`: the table of emotes given back, by rAthena's emotion numbers.
 - `addons/atelier/test/notice-react.test.mjs`: its tests.

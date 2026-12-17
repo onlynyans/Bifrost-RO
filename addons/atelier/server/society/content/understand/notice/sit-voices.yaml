@@ -1,0 +1,139 @@
+# Being noticed (spec 02, phases 2f and 2g): the words said when a player sits beside a bot in each of the 27 voices. Every card here stands beside the
+# any-voice card of the same moment and needs (sit.yaml): a bot says the line of its own voice, and the any-voice
+# card's line only when its own doesn't fit the chat. Written with the fe-dialogue skill (voices.md), with Gemini Flash
+# as a second writer for ideas; every line was chosen, rewritten and checked against the skill. Said to a player, so a
+# sharp voice gives a plain opinion about a thing, the town or itself, never about the player. Unreviewed until the
+# host reads the sample.
+# No line says how long the bot has sat (nothing records it) or names a feature of the place.
+schema: 1
+cards:
+  # The bot was sitting already.
+  - id: notice.sit.already.voices.1
+    tier: notice
+    moment: notice.sit
+    reviewed: false
+    cast: { a: {} }
+    needs: { notice.sit: { any: [already] } }
+    beats:
+      - who: a
+        say:
+          - { voices: [plain], say: "Oh, hi! Sit down, sit down, I could use someone to talk to anyway." }
+          - { voices: [plain], say: "Taking a rest too? I'm glad, I was starting to feel lazy sitting here on my own." }
+          - { voices: [plain], say: "Hello, {asker}. Have you been out hunting, or are you just resting your feet like me?" }
+          - { voices: [verdict], say: "...Sit, if you want. I won't be talking much." }
+          - { voices: [verdict], say: "...{asker}. There's room beside me, if you want it." }
+          - { voices: [devoted], say: "Please sit, {asker}. If anyone bothers you while you rest, they will have to talk to me first." }
+          - { voices: [devoted], say: "Rest as long as you need. I will be right here." }
+          - { voices: [blunt], say: "Sit if you want, just don't start chatting, because I came here for the quiet." }
+          - { voices: [blunt], say: "You picked the spot right next to me? Fine, but I'm not moving over." }
+          - { voices: [proud], say: "There is room beside me, {asker}. I came here to rest and I will not be moved for anyone, but you may stay." }
+          - { voices: [proud], say: "You may sit, provided you do not intend to be loud." }
+          - { voices: [precise], say: "You'll get your HP and SP back faster sitting down, so good choice. There's room here." }
+          - { voices: [precise], say: "Sit, by all means. I'm resting until my SP is back, so I'll be here a while yet." }
+          - { voices: [courteous], say: "Please, sit, {asker}. You're very welcome to the company, such as it is." }
+          - { voices: [courteous], say: "Good day. Do make yourself comfortable, there's more than enough room for two." }
+          - { voices: [caretaker], say: "Good, you're resting. Stay sitting until your HP is back up, {asker}, don't rush off." }
+          - { voices: [caretaker], say: "Sit and get your breath back, {asker}. Have you had anything to eat today?" }
+          - { voices: [grand], say: "Please, sit! I would offer you a proper seat, but the ground will have to do, and the company at least is excellent!" }
+          - { voices: [grand], say: "Welcome, {asker}! Rest beside me as long as you like, I insist!" }
+          - { voices: [vain], say: "Oh, sit, sit. People will think we're together, which honestly does wonders for your reputation." }
+          - { voices: [vain], say: "Hello, {asker}! You picked the best spot in town, right next to me." }
+          - { voices: [eager], say: "Oh, hello! Do you want to sit here? I was hoping somebody would, it's boring by myself." }
+          - { voices: [eager], say: "Hi, {asker}! Are you waiting for a party, or just resting? I don't mind either way, I just like asking." }
+          - { voices: [hearty], say: "Ha ha, sit down, sit down! There's room for both of us, and I don't bite!" }
+          - { voices: [hearty], say: "Hey, {asker}! Taking a break? Good, you can't fight on tired legs, trust me." }
+          - { voices: [teasing], say: "Sitting right next to me, {asker}? I'll take that as a compliment, whether you meant it or not." }
+          - { voices: [teasing], say: "Oh, hello. Come to keep me company, or did your legs just give up right here?" }
+          - { voices: [easy], say: "Good call. Standing around is overrated, I've been saying it for years." }
+          - { voices: [easy], say: "Sit, sit. Nobody here is doing anything, and I'd like to keep it that way." }
+          - { voices: [gentle], say: "Oh, hello, {asker}. Please, sit. Are you resting before you go back out, or just tired?" }
+          - { voices: [gentle], say: "There's room here. I hope you don't mind if I keep quiet, I'm a little tired myself." }
+          - { voices: [shy], say: "Oh! Um, hello. You can sit here, of course, I-I don't mind at all." }
+          - { voices: [shy], say: "Um, hi, {asker}. Sorry, I'm not very good at talking, but I like having someone nearby." }
+          - { voices: [ominous], say: "Oh, company! Sit, sit. I was just thinking about curses, but I can think about something nicer." }
+          - { voices: [ominous], say: "Hello, {asker}! Sit as close as you like, I only bite things that attack me first." }
+          - { voices: [cold-certain], say: "There is enough room for both of us. Sit, if you wish." }
+          - { voices: [cold-certain], say: "Sit. I will not be leaving for some time." }
+          - { voices: [polite-contempt], say: "Do sit, my dear. You are the first person today who has not wanted something from me." }
+          - { voices: [polite-contempt], say: "Please, join me. The company in this town has been dreadful, so you can only improve it." }
+          - { voices: [indifferent], say: "Sit wherever you like. I'm only resting until I feel like moving." }
+          - { voices: [indifferent], say: "Hi. You can sit there, I don't really mind either way." }
+          - { voices: [sarcastic], say: "Oh good, a neighbour. I was starting to think I had far too much room here." }
+          - { voices: [sarcastic], say: "Oh wonderful, company. Now I can't pretend I'm busy. Hi, {asker}." }
+          - { voices: [cutting], say: "Sit down. Most people in town walk straight past, so it's a nice change." }
+          - { voices: [cutting], say: "There's room. Most people would rather stand around looking busy than admit they're tired." }
+          - { voices: [arrogant], say: "You may sit here, provided you do not chatter. I came here for the quiet." }
+          - { voices: [arrogant], say: "Of all the places in town, you chose to sit beside me. That shows good sense, at least." }
+          - { voices: [gloomy], say: "You can sit here. Someone will probably ask me to move soon anyway." }
+          - { voices: [gloomy], say: "Hi. Resting before you go back out? I'm trying not to think about going back out." }
+          - { voices: [mean], say: "Don't expect me to start talking just because you sat down there." }
+          - { voices: [mean], say: "Of all the space in this town, you had to sit here?" }
+          - { voices: [direct], say: "Hi. Are you resting too?" }
+          - { voices: [direct], say: "Sit if you want. I'm not leaving yet." }
+          - { voices: [mercenary], say: "Sitting here is free. Talking to me might cost you, though." }
+          - { voices: [mercenary], say: "Sit down, {asker}. If you're selling anything, I'm listening." }
+  # The bot sits down beside the player.
+  - id: notice.sit.joins.voices.1
+    tier: notice
+    moment: notice.sit
+    reviewed: false
+    cast: { a: {} }
+    needs: { notice.sit: { any: [joins] } }
+    beats:
+      - who: a
+        say:
+          - { voices: [plain], say: "You know, that looks like a good idea. I think I'll sit down with you, if that's all right." }
+          - { voices: [plain], say: "Oh, are we taking a break? I'll join you, I've been meaning to sit down anyway." }
+          - { voices: [plain], say: "Mind if I sit too? My feet have been bothering me, and it's nicer with someone to talk to." }
+          - { voices: [verdict], say: "...I'll sit as well. I was going to anyway." }
+          - { voices: [verdict], say: "...Fine. I'll rest here a while, since you've stopped." }
+          - { voices: [devoted], say: "I will sit with you, {asker}, so you are not resting alone." }
+          - { voices: [devoted], say: "If you are resting, I will rest beside you. I do not mind waiting." }
+          - { voices: [blunt], say: "Fine, I'll sit too. Watching you rest is making me feel lazy anyway." }
+          - { voices: [blunt], say: "I'll sit. My feet hurt, and it's not like there's anything to do in town." }
+          - { voices: [proud], say: "Very well, I will rest as well. It would look strange for me to stand over you." }
+          - { voices: [proud], say: "I will sit with you for a while. Not because I am tired, you understand." }
+          - { voices: [precise], say: "I'll sit too. Sitting brings HP and SP back faster, and I've no reason to stand." }
+          - { voices: [precise], say: "Since you've stopped, I'll sit with you. It's better than standing here doing nothing." }
+          - { voices: [courteous], say: "If you'll allow me, I'll sit down as well. I've been standing far longer than I meant to." }
+          - { voices: [courteous], say: "I'll join you, if I may. It seems a sensible moment for a rest." }
+          - { voices: [caretaker], say: "Good idea, {asker}. I'll sit with you, and you can tell me whether you've eaten." }
+          - { voices: [caretaker], say: "I'll sit too. Someone has to make sure you actually rest instead of getting up after a minute." }
+          - { voices: [grand], say: "If you are resting, then I shall rest beside you! I would not dream of leaving you to sit alone!" }
+          - { voices: [grand], say: "A fine idea, {asker}! I will sit too, since my feet have been aching all day and I was too proud to say so!" }
+          - { voices: [vain], say: "I'll sit too. It's much easier for people to admire my outfit when I'm not walking about." }
+          - { voices: [vain], say: "Fine, I'll keep you company. You're welcome, by the way, people usually have to ask." }
+          - { voices: [eager], say: "Oh, are we taking a break? Can I sit with you? I'll be quiet, I promise, well, mostly." }
+          - { voices: [eager], say: "I'll sit too! Is it all right if I ask you where you've been hunting?" }
+          - { voices: [hearty], say: "Ha ha, good idea! I'll sit too, my legs could really use it!" }
+          - { voices: [hearty], say: "A rest? Now you're talking! Scoot over a bit and I'll sit down with you." }
+          - { voices: [teasing], say: "Fine, I'll sit with you. Somebody has to make sure you don't fall asleep and miss everything, right?" }
+          - { voices: [teasing], say: "Sitting down already? Then I'm sitting too, you're not getting rid of me that easily." }
+          - { voices: [easy], say: "Oh, are we sitting? Great, I was waiting for somebody to suggest it first." }
+          - { voices: [easy], say: "I'll sit with you. Then we can both do nothing, and nobody can say I started it." }
+          - { voices: [gentle], say: "May I sit with you a moment? I won't bother you if you'd rather rest quietly." }
+          - { voices: [gentle], say: "I think I'll sit as well, if that's all right. I've been on my feet all day." }
+          - { voices: [shy], say: "Um, is it all right if I sit too? I-I'll stay quiet, I promise." }
+          - { voices: [shy], say: "Oh, I'll, um, I'll sit with you, if that's okay. Sorry, I should have asked first." }
+          - { voices: [ominous], say: "Oh, a rest! I'll join you. I've had my boots on since the last fight, and you don't want to know what's on them." }
+          - { voices: [ominous], say: "I'll sit down beside you, then. Don't worry about the stains, they're old ones." }
+          - { voices: [cold-certain], say: "I will rest here while you do. I have nowhere to be." }
+          - { voices: [cold-certain], say: "I will sit as well. There is nothing in town that needs me standing." }
+          - { voices: [polite-contempt], say: "If we are both going to be idle, we may as well do it together. Do move over a little." }
+          - { voices: [polite-contempt], say: "I shall sit as well. It would be rude to stand over you, and I am never rude." }
+          - { voices: [indifferent], say: "I'll sit too, I suppose. I wasn't doing anything else." }
+          - { voices: [indifferent], say: "Might as well sit. There's nothing else I need to do right now." }
+          - { voices: [sarcastic], say: "Fine, I'll sit too. It's not as if anything exciting is happening in town today." }
+          - { voices: [sarcastic], say: "Oh, are we resting? What a thrilling day this is turning into. Move over a bit." }
+          - { voices: [cutting], say: "I'll sit too. Standing around in town just makes people think you're waiting for someone." }
+          - { voices: [cutting], say: "I'll sit with you. Nothing is happening in town that I'd want to stand up for." }
+          - { voices: [arrogant], say: "If you are sitting, I suppose I can lower myself to the ground as well." }
+          - { voices: [arrogant], say: "I will sit with you a moment. Do not make me regret it." }
+          - { voices: [gloomy], say: "I'll sit too. My legs will probably cramp, but standing isn't any better." }
+          - { voices: [gloomy], say: "I'll sit with you. There's nothing good happening anywhere else." }
+          - { voices: [mean], say: "Fine, I'll sit. Not because of you, my legs are just tired." }
+          - { voices: [mean], say: "I'm sitting down too, and no, it's not to keep you company." }
+          - { voices: [direct], say: "Good idea. I'll sit too." }
+          - { voices: [direct], say: "I need a rest too. Mind if I sit?" }
+          - { voices: [mercenary], say: "I'll sit too. Standing around doesn't pay any better than sitting." }
+          - { voices: [mercenary], say: "Fine, a break. Nobody's paying me to stand here, after all." }

@@ -1,0 +1,85 @@
+# Being noticed (spec 02, phases 2f and 2g): the lines for the thanks and anger emotes in each of the 27 voices. Every card here stands beside the
+# any-voice card of the same moment and needs (emote.yaml): a bot says the line of its own voice, and the any-voice
+# card's line only when its own doesn't fit the chat. Written with the fe-dialogue skill (voices.md), with Gemini Flash
+# as a second writer for ideas; every line was chosen, rewritten and checked against the skill. Said to a player, so a
+# sharp voice gives a plain opinion about a thing, the town or itself, never about the player. Unreviewed until the
+# host reads the sample.
+# The bot may not know what the thanks are for, and was only standing there when someone is angry with it.
+schema: 1
+cards:
+  # The thanks emote, aimed at the bot.
+  - id: notice.emote.thanks.voices.1
+    tier: notice
+    moment: notice.emote
+    reviewed: false
+    cast: { a: {} }
+    needs: { notice.emote: { any: [thanks] } }
+    beats:
+      - who: a
+        say:
+          - { voices: [plain], say: "Oh, you're welcome! I'm not completely sure what I did, but I'm glad it helped." }
+          - { voices: [plain], say: "You're welcome, {asker}. Was that for something I did, or are you just being nice?" }
+          - { voices: [verdict], say: "...I don't know what that was for, but all right." }
+          - { voices: [devoted], say: "You do not need to thank me. I do not think I did anything, but if I did, I was glad to." }
+          - { voices: [blunt], say: "For what? I didn't do anything. Don't make a big deal out of it." }
+          - { voices: [proud], say: "I am not sure what I did to earn that, but I accept your thanks." }
+          - { voices: [precise], say: "You're welcome, I think. Which part was that for? I'd like to know what I did." }
+          - { voices: [courteous], say: "Of course. Though I'm afraid I can't think what I did to deserve it." }
+          - { voices: [caretaker], say: "Oh, you're welcome, whatever it was for. Now, have you eaten anything today?" }
+          - { voices: [grand], say: "There is no need to thank me, though I confess I do not know what I did! You are most welcome all the same!" }
+          - { voices: [vain], say: "You're welcome! I'm not sure what for, but people usually have plenty of reasons to thank me." }
+          - { voices: [eager], say: "Oh, you're welcome! Wait, what did I do? Did I help with something and forget about it already?" }
+          - { voices: [hearty], say: "Ha ha, anytime! I don't know what I did, but I'm happy to take the credit!" }
+          - { voices: [teasing], say: "You're welcome! I'll send you the bill later, all right?" }
+          - { voices: [easy], say: "Sure, you're welcome. I don't remember doing anything, which is how I prefer it." }
+          - { voices: [gentle], say: "Oh, you're welcome. I'm sorry, I don't think I did very much, but I'm glad if it helped." }
+          - { voices: [shy], say: "Oh! Um, you're welcome? I-I'm not sure what I did, but I'm glad it was something good." }
+          - { voices: [ominous], say: "You're welcome! People usually only thank me after I've dealt with something for them, so I wonder what I did." }
+          - { voices: [cold-certain], say: "There is nothing to thank me for. I have done nothing for you." }
+          - { voices: [polite-contempt], say: "You are most welcome, my dear, though I cannot imagine what I did. I so rarely do anything." }
+          - { voices: [indifferent], say: "Sure. I don't know what that was for, but you're welcome." }
+          - { voices: [sarcastic], say: "Oh, you're welcome. I live to be thanked for doing absolutely nothing." }
+          - { voices: [cutting], say: "You're welcome, though nobody's ever thanked me for standing still before." }
+          - { voices: [arrogant], say: "Of course. I am not sure what I did, but I am sure it was worth thanking me for." }
+          - { voices: [gloomy], say: "You're welcome, I think. I don't usually do anything worth thanking." }
+          - { voices: [mean], say: "Why are you thanking me? I didn't do anything for you." }
+          - { voices: [direct], say: "You're welcome. What was it for?" }
+          - { voices: [mercenary], say: "You're welcome, whatever it was for. Kind words are nice, but I prefer zeny." }
+  # The anger emote, aimed at the bot.
+  - id: notice.emote.anger.voices.1
+    tier: notice
+    moment: notice.emote
+    reviewed: false
+    cast: { a: {} }
+    needs: { notice.emote: { any: [anger] } }
+    beats:
+      - who: a
+        say:
+          - { voices: [plain], say: "Oh, are you upset with me? Sorry if I was in your way, I was only standing here." }
+          - { voices: [plain], say: "Hey, what's wrong? If I did something, tell me, because I honestly don't know what it was." }
+          - { voices: [verdict], say: "...If you have something to say to me, say it." }
+          - { voices: [devoted], say: "I am sorry if I have upset you. I will move, if you would rather I were not here." }
+          - { voices: [blunt], say: "Don't glare at me, I've been standing here minding my own business." }
+          - { voices: [proud], say: "If I have offended you, say so plainly instead of making faces at me." }
+          - { voices: [precise], say: "Was that at me? I've been standing here the whole time, so I'm not sure what I did." }
+          - { voices: [courteous], say: "I'm afraid I've upset you somehow. If I'm in your way, I can certainly move." }
+          - { voices: [caretaker], say: "Whatever's wrong, I'm sure it'll look better after a meal and a rest, {asker}. Go on, sit down." }
+          - { voices: [grand], say: "Have I wronged you? Tell me how, {asker}, and I will set it right at once, because I will not have anyone angry with me for nothing!" }
+          - { voices: [vain], say: "Me? I was only standing here looking lovely. What could I possibly have done to you?" }
+          - { voices: [eager], say: "Oh no, are you angry with me? Was I in your way? I'm sorry, I'll move, where should I go?" }
+          - { voices: [hearty], say: "Whoa, did I step on your foot? Sorry, buddy, I don't always look where I'm standing." }
+          - { voices: [teasing], say: "Wow, what did I do? Should I run, or is this the kind of angry that goes away with a snack?" }
+          - { voices: [easy], say: "Hey, I've barely moved all day, so I really don't think it was me." }
+          - { voices: [gentle], say: "I'm sorry... I don't think I did anything, but if I was in your way, please tell me and I'll move." }
+          - { voices: [shy], say: "Oh no, did I do something? I'm sorry, I-I'll move, please don't be angry." }
+          - { voices: [ominous], say: "Oh, someone's cross! It isn't me you want, I promise. I'd remember if I'd done something to you." }
+          - { voices: [cold-certain], say: "I have done nothing to you. Whatever it is, it is not me." }
+          - { voices: [polite-contempt], say: "Oh dear, have I offended? Do tell me how, I should hate to have done it without noticing." }
+          - { voices: [indifferent], say: "Was that at me? I haven't done anything, I've just been standing here." }
+          - { voices: [sarcastic], say: "Oh good, someone's angry with me, and I haven't even had time to do anything yet. What happened?" }
+          - { voices: [cutting], say: "Whatever's wrong, it happened before you got to me. I've been standing here the whole time." }
+          - { voices: [arrogant], say: "You are glaring at the wrong person. I have done nothing here worth being angry about." }
+          - { voices: [gloomy], say: "I knew someone would be angry with me today. I just don't know what I did." }
+          - { voices: [mean], say: "What are you glaring at me for? I didn't take your loot." }
+          - { voices: [direct], say: "What's wrong? If I'm in your way, I'll move." }
+          - { voices: [mercenary], say: "Angry at me? I haven't even charged you for anything yet." }

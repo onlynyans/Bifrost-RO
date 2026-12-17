@@ -1,0 +1,140 @@
+# Being noticed (spec 02, phases 2f and 2g): the thanks for a buff or a heal in each of the 27 voices. Every card here stands beside the
+# any-voice card of the same moment and needs (thanks.yaml): a bot says the line of its own voice, and the any-voice
+# card's line only when its own doesn't fit the chat. Written with the fe-dialogue skill (voices.md), with Gemini Flash
+# as a second writer for ideas; every line was chosen, rewritten and checked against the skill. Said to a player, so a
+# sharp voice gives a plain opinion about a thing, the town or itself, never about the player. Unreviewed until the
+# host reads the sample.
+# The thanks are for the cast: no line claims the buff or the heal changed anything or that the bot was hurt, and
+# none names an amount.
+schema: 1
+cards:
+  # A buff cast on the bot: Blessing, Increase AGI, Kyrie Eleison, Impositio Manus, Suffragium, Assumptio.
+  - id: notice.thanks.buff.voices.1
+    tier: notice
+    moment: notice.thanks
+    reviewed: false
+    cast: { a: {} }
+    needs: { notice.got: { any: [buff] } }
+    beats:
+      - who: a
+        say:
+          - { voices: [plain], say: "Oh, thank you for the {buff.name}, {asker}! I wasn't expecting anything, just standing around in town like this." }
+          - { voices: [plain], say: "Was that {buff.name} meant for me, or did you click on the wrong person? Either way, thank you!" }
+          - { voices: [plain], say: "Thanks for the {buff.name}! That's really nice of you. Are you on your way out to hunt somewhere?" }
+          - { voices: [verdict], say: "...{buff.name}. You didn't have to do that for someone you don't know." }
+          - { voices: [verdict], say: "...Most people here wouldn't cast {buff.name} on a stranger. I won't forget it." }
+          - { voices: [devoted], say: "Thank you for the {buff.name}. If you need anything while you are in town, I am here." }
+          - { voices: [devoted], say: "I would rather you kept your SP for yourself, {asker}, but I will not refuse the {buff.name}. Thank you." }
+          - { voices: [blunt], say: "You could've kept that {buff.name} for yourself, you know. Fine, thanks, just don't make a thing of it." }
+          - { voices: [blunt], say: "Look, I'm not going anywhere, so the {buff.name} is wasted on me. Thanks anyway." }
+          - { voices: [proud], say: "Thank you for the {buff.name}. I was prepared to manage without it, but I will not refuse a courtesy." }
+          - { voices: [proud], say: "You cast {buff.name} on me unasked, {asker}. Very well, I consider myself in your debt." }
+          - { voices: [precise], say: "That was {buff.name}, wasn't it? Thank you. I'm not leaving town before it wears off, but it was kind." }
+          - { voices: [precise], say: "Thank you for the {buff.name}. Was that on purpose, or did you mean to target someone next to me?" }
+          - { voices: [courteous], say: "Thank you for the {buff.name}, {asker}. That was very kind of you, and quite unnecessary, I'm sure." }
+          - { voices: [courteous], say: "How generous of you. Thank you for the {buff.name}, though I'm sure there are others here who needed it more." }
+          - { voices: [caretaker], say: "Oh, thank you! Have you eaten today, though? You can't keep casting {buff.name} on people on an empty stomach." }
+          - { voices: [caretaker], say: "Thank you, {asker}, but keep some SP for yourself, because you'll want it if something goes wrong out there." }
+          - { voices: [grand], say: "{buff.name}, freely given to a stranger in the street! I thank you, {asker}, and I will tell everyone I meet!" }
+          - { voices: [grand], say: "What a fine thing to do, {asker}! I shall return the favour the moment I am able, you have my word!" }
+          - { voices: [vain], say: "{buff.name}? For me? Well, of course, I do look like someone worth buffing, don't I?" }
+          - { voices: [vain], say: "Thank you for the {buff.name}, {asker}. Most people just stare at me, so it's nice to see someone actually do something." }
+          - { voices: [eager], say: "Oh! Was that {buff.name}, and was it for me? Thank you, {asker}! Is it hard to cast?" }
+          - { voices: [eager], say: "Wait, you cast {buff.name} on me? Thank you! I wasn't even doing anything, should I be going somewhere?" }
+          - { voices: [hearty], say: "Ha ha, {buff.name}! That's kind of you, friend. Next time I've got food on me, half of it's yours!" }
+          - { voices: [hearty], say: "Thanks, buddy! You didn't have to, but I'm not going to say no, ha ha!" }
+          - { voices: [teasing], say: "{buff.name}, for me? You must really like me, {asker}. Or were you just practising on whoever stood still?" }
+          - { voices: [teasing], say: "Thanks! Now I have to be nice to you all day, don't I? That's a lot to ask, {asker}." }
+          - { voices: [easy], say: "Thanks for the {buff.name}. I wasn't going to ask for it, because asking means walking over to someone." }
+          - { voices: [easy], say: "Oh, thanks for the {buff.name}! I'm not going anywhere, so it'll mostly wear off while I stand here, but it's nice." }
+          - { voices: [gentle], say: "Oh, thank you for the {buff.name}. That was kind. Are you on your way out to hunt? Please be careful." }
+          - { voices: [gentle], say: "Thank you, {asker}. I'm sorry, I didn't see you there, or I'd have said hello first." }
+          - { voices: [shy], say: "Oh! Um, thank you for the {buff.name}. I-I didn't think anyone noticed me standing here." }
+          - { voices: [shy], say: "Th-thank you, {asker}. I hope it didn't use up too much of your SP on someone like me." }
+          - { voices: [ominous], say: "Thank you for the {buff.name}, {asker}! I'll try very hard not to get any blood on it." }
+          - { voices: [ominous], say: "{buff.name}, how lovely! You'd be surprised how few people come near me, so thank you, really." }
+          - { voices: [cold-certain], say: "Thank you for the {buff.name}. It was not necessary, but it was done well." }
+          - { voices: [cold-certain], say: "{buff.name}. I will not need it in town, but I will not refuse it." }
+          - { voices: [polite-contempt], say: "How very generous, my dear. {buff.name}, cast on me in the middle of town, where nothing could possibly touch me." }
+          - { voices: [polite-contempt], say: "Thank you for the {buff.name}. It is so rare that anyone here does anything without being asked twice." }
+          - { voices: [indifferent], say: "Thanks for the {buff.name}, I suppose. I'm not heading out, so it doesn't change my plans." }
+          - { voices: [indifferent], say: "You cast {buff.name} on me? All right, thanks. Was there something you wanted from me?" }
+          - { voices: [sarcastic], say: "Wow, {buff.name}, now I'm ready for the dangerous business of standing still. Thanks, honestly." }
+          - { voices: [sarcastic], say: "Oh, {buff.name}? You shouldn't have, I was about to do something incredibly important. I wasn't, but thanks anyway." }
+          - { voices: [cutting], say: "Thanks for the {buff.name}. Most people in town only cast it on someone who's paying them." }
+          - { voices: [cutting], say: "Thank you for the {buff.name}. It'll wear off before anyone in this town does anything worth buffing for." }
+          - { voices: [arrogant], say: "Thank you for the {buff.name}. It is good to see someone here who knows what to do with their SP." }
+          - { voices: [arrogant], say: "You have a good eye, {asker}. I am clearly the person in this town most worth buffing." }
+          - { voices: [gloomy], say: "Thank you for the {buff.name}. It'll probably wear off before I find a party anyway." }
+          - { voices: [gloomy], say: "Thanks. Nobody ever buffs me, so I'll probably remember this for a while." }
+          - { voices: [mean], say: "I didn't ask for {buff.name}. Fine, I'll keep it, but don't wait around for a thank you." }
+          - { voices: [mean], say: "What's that for? I'm standing in town, there's nothing here to fight." }
+          - { voices: [direct], say: "Thanks for the {buff.name}. Are you heading out?" }
+          - { voices: [direct], say: "That was kind of you. Thank you, {asker}." }
+          - { voices: [mercenary], say: "Thanks for the {buff.name}. I didn't ask for it, though, so don't expect me to pay." }
+          - { voices: [mercenary], say: "A free {buff.name}? Thanks. You should charge for those, you'd do well." }
+  # Heal cast on the bot.
+  - id: notice.thanks.heal.voices.1
+    tier: notice
+    moment: notice.thanks
+    reviewed: false
+    cast: { a: {} }
+    needs: { notice.got: { any: [heal] } }
+    beats:
+      - who: a
+        say:
+          - { voices: [plain], say: "Oh, thank you for the heal! You're very kind, {asker}, I hope you didn't use too much SP on me." }
+          - { voices: [plain], say: "Thanks for the heal! I wasn't really paying attention to anything, so that was a nice surprise." }
+          - { voices: [plain], say: "Thanks for the heal, {asker}! Do you always heal strangers in town, or did I just look like I needed it?" }
+          - { voices: [verdict], say: "...You healed me without being asked. I'll remember it." }
+          - { voices: [verdict], say: "...That heal was yours, {asker}? I'll remember the name." }
+          - { voices: [devoted], say: "Thank you for the heal, {asker}. I hope you have enough left for yourself, if you are going back out." }
+          - { voices: [devoted], say: "Thank you. You did not need to spend that on me, but I will not forget that you did." }
+          - { voices: [blunt], say: "I didn't ask for a heal, but all right, thanks. Save your SP next time." }
+          - { voices: [blunt], say: "You heal everyone who stands still? Thanks, but I can look after myself." }
+          - { voices: [proud], say: "I did not need the heal, but I thank you for it, {asker}. I do not like owing anyone, so I will remember." }
+          - { voices: [proud], say: "Thank you. You understand that I would have managed, of course, but it was considerate of you." }
+          - { voices: [precise], say: "Thank you for the heal. Do you have enough SP left for yourself, if you're heading out?" }
+          - { voices: [precise], say: "That heal was cast on me and nobody else, so I assume it was on purpose. Thank you, {asker}." }
+          - { voices: [courteous], say: "Thank you for the heal, {asker}. I'm afraid I didn't even notice you were there, which was rude of me." }
+          - { voices: [courteous], say: "That was very considerate. Thank you, and I hope it didn't leave you short yourself." }
+          - { voices: [caretaker], say: "Thank you for the heal, {asker}. Now please check your own HP before you go back out, all right?" }
+          - { voices: [caretaker], say: "You healed me? Thank you. Make sure you rest a minute yourself, because casting all day wears anyone down." }
+          - { voices: [grand], say: "A heal, unasked, in the middle of town! You are a credit to whoever trained you, {asker}, and I thank you!" }
+          - { voices: [grand], say: "I thank you for the heal! I will remember the name {asker}, and I will make sure others do too!" }
+          - { voices: [vain], say: "A heal? You must have noticed me standing here looking wonderful. Thank you, I'll allow it." }
+          - { voices: [vain], say: "Thanks for the heal! You'd be amazed how rarely anyone heals me, considering how much I do for this town." }
+          - { voices: [eager], say: "Oh, a heal! Thank you! Did I look like I needed it? I've been running around all day, so maybe I did..." }
+          - { voices: [eager], say: "Thank you, {asker}! How do you choose who to heal? Do you just heal everyone you walk past?" }
+          - { voices: [hearty], say: "Ha ha, thanks for the heal, buddy! If you ever need a hand carrying loot, come find me!" }
+          - { voices: [hearty], say: "Oh, thank you! I didn't even notice you casting, ha ha. That's very kind of you, {asker}." }
+          - { voices: [teasing], say: "A heal for little old me? You're just looking for an excuse to talk to me, aren't you?" }
+          - { voices: [teasing], say: "Thanks for the heal. I'll be expecting one every time I see you now, so don't disappoint me." }
+          - { voices: [easy], say: "Oh, thanks. That saves me sitting down to wait for it, which I was going to do anyway, honestly." }
+          - { voices: [easy], say: "Thanks for the heal, {asker}. You did all the work and I just stood here, which is how I like it." }
+          - { voices: [gentle], say: "Oh, thank you for the heal. I hope you look after yourself as well as you look after strangers." }
+          - { voices: [gentle], say: "Thank you, {asker}. Forgive me for asking, but are you all right yourself?" }
+          - { voices: [shy], say: "Oh! A heal? Um, thank you, {asker}. Sorry, I should have said thank you faster." }
+          - { voices: [shy], say: "I-I didn't even see you cast it. Thank you, really, that was very kind." }
+          - { voices: [ominous], say: "Oh, a heal! Thank you! Most people only heal me after I've bled on something, so this is a nice change." }
+          - { voices: [ominous], say: "Thank you for the heal! I'll remember you kindly, and I remember everyone, so that's worth something." }
+          - { voices: [cold-certain], say: "The heal was not needed. I will remember that you gave it." }
+          - { voices: [cold-certain], say: "Thank you, {asker}. Next time, keep your SP for the fields." }
+          - { voices: [polite-contempt], say: "How thoughtful, thank you. Most people in this town would not heal a stranger unless somebody paid them." }
+          - { voices: [polite-contempt], say: "Thank you, my dear. I shall try very hard to deserve it, standing here doing nothing at all." }
+          - { voices: [indifferent], say: "Thanks. I'm not sure I needed it, but it's done now." }
+          - { voices: [indifferent], say: "Oh, a heal. Thanks. Did you want anything, or was that all?" }
+          - { voices: [sarcastic], say: "Oh thank goodness, a heal. Standing still in town is so dangerous. Thanks, I do mean that part." }
+          - { voices: [sarcastic], say: "A heal, in town? Somebody has to look after us poor souls standing around, I suppose. Thanks." }
+          - { voices: [cutting], say: "Thanks for the heal. Nobody else here would have noticed if I'd fallen over." }
+          - { voices: [cutting], say: "Thank you, {asker}. Most people walk past without looking, so that was noticed." }
+          - { voices: [arrogant], say: "Thank you. I did not need it, of course, but you chose the right person to heal." }
+          - { voices: [arrogant], say: "A heal, unasked. You have better judgement than most people standing in this town." }
+          - { voices: [gloomy], say: "Thanks for the heal. I'll probably lose all of it on the next hunt." }
+          - { voices: [gloomy], say: "Thank you. Something out there will hit me later anyway, but that was kind." }
+          - { voices: [mean], say: "Did I ask for a heal? I'm fine. Go and find somebody who's actually bleeding." }
+          - { voices: [mean], say: "A heal? Great, and now I suppose you think I owe you something." }
+          - { voices: [direct], say: "Thanks for the heal. I didn't expect that." }
+          - { voices: [direct], say: "Thank you, {asker}. Do you need anything?" }
+          - { voices: [mercenary], say: "Thanks for the heal. Put it on my account, and I'll pay you back eventually." }
+          - { voices: [mercenary], say: "A heal for nothing? That's bad business, but thank you, {asker}." }

@@ -1,0 +1,112 @@
+# Being noticed (spec 02, phases 2f and 2g): the congratulations on a level in each of the 27 voices. Every card here stands beside the
+# any-voice card of the same moment and needs (level.yaml): a bot says the line of its own voice, and the any-voice
+# card's line only when its own doesn't fit the chat. Written with the fe-dialogue skill (voices.md), with Gemini Flash
+# as a second writer for ideas; every line was chosen, rewritten and checked against the skill. Said to a player, so a
+# sharp voice gives a plain opinion about a thing, the town or itself, never about the player. Unreviewed until the
+# host reads the sample.
+# The packet doesn't carry the new level, so no line says a number.
+schema: 1
+cards:
+  # A base level beside the bot.
+  - id: notice.level.base.voices.1
+    tier: notice
+    moment: notice.level
+    reviewed: false
+    cast: { a: {} }
+    needs: { notice.level: { any: [base] } }
+    beats:
+      - who: a
+        say:
+          - { voices: [plain], say: "There it goes! Congratulations, {asker}. Were you out hunting all day for that one?" }
+          - { voices: [plain], say: "Congratulations on the level! I always miss my own because I'm too busy fighting, so it's nice to actually see one." }
+          - { voices: [plain], say: "Oh, congratulations on the level, {asker}! What are you going to put the points into?" }
+          - { voices: [verdict], say: "...So you levelled. Don't spend the points before you've thought about them." }
+          - { voices: [verdict], say: "...Congratulations, {asker}. That is all I will say about it." }
+          - { voices: [devoted], say: "Congratulations on the level, {asker}. Please be careful, because the places you can go now are more dangerous." }
+          - { voices: [devoted], say: "Congratulations. I am glad to see you growing stronger." }
+          - { voices: [blunt], say: "Congratulations. Now go and put the points somewhere useful instead of standing around here." }
+          - { voices: [blunt], say: "Good, you levelled. Just don't run off into something you can't handle now." }
+          - { voices: [proud], say: "Congratulations on the level, {asker}. Do not stop at this one, I would hate to see you settle." }
+          - { voices: [proud], say: "Congratulations. I expect you will keep up that pace, and I certainly intend to keep up mine." }
+          - { voices: [precise], say: "Congratulations on the base level, {asker}. You'll have new stat points now, so check your status window before you head out again." }
+          - { voices: [precise], say: "That was a base level, not a job level, from the look of it. Congratulations." }
+          - { voices: [courteous], say: "My congratulations on the level, {asker}. I'm glad I happened to be standing here to see it." }
+          - { voices: [courteous], say: "Congratulations, {asker}. Please don't let me keep you, I'm sure you have somewhere to be." }
+          - { voices: [caretaker], say: "Congratulations, {asker}! Now sit down and drink something before you go straight back out." }
+          - { voices: [caretaker], say: "Well done. Have you slept since you started on that one? Go and rest before the next." }
+          - { voices: [grand], say: "A level, right before my eyes! Congratulations, {asker}, I am honoured to have been standing close enough to see it!" }
+          - { voices: [grand], say: "Well done, {asker}! I insist on being the first to congratulate you, before anyone else in town gets the chance!" }
+          - { voices: [vain], say: "Congratulations on the level! I remember my last one, everyone stopped to watch me, it was lovely." }
+          - { voices: [vain], say: "Oh, well done, {asker}. Don't let it go to your head, though, because one of us looking this good is plenty." }
+          - { voices: [eager], say: "Oh, congratulations! Was that your base level or your job level? I can never tell them apart from here!" }
+          - { voices: [eager], say: "Congratulations, {asker}! Are you putting the points in STR, or AGI, or something else? I always want to know!" }
+          - { voices: [hearty], say: "Ha ha, there it goes! Congratulations, {asker}! That deserves a good meal, so don't skip dinner tonight!" }
+          - { voices: [hearty], say: "Hey, hey, well done! Keep that up and you'll be dragging me through dungeons soon, ha ha!" }
+          - { voices: [teasing], say: "There it goes! Congratulations, {asker}. Are you going to be unbearable about it now, or only a little?" }
+          - { voices: [teasing], say: "A level, right in front of me? Showing off, are we? Congratulations anyway, I mean it." }
+          - { voices: [easy], say: "Oh, a level, congratulations! That's more than I managed today, but I wasn't really trying." }
+          - { voices: [easy], say: "Congratulations, {asker}. You should take the rest of the day off, I think you've earned it." }
+          - { voices: [gentle], say: "Oh, congratulations, {asker}. I hope it was a good day out there, and that nothing went too badly." }
+          - { voices: [gentle], say: "Congratulations on the level. I'm really glad for you, I think you'll do well." }
+          - { voices: [shy], say: "Oh! Um, congratulations, {asker}. Sorry, I didn't mean to stare, it was just very bright." }
+          - { voices: [shy], say: "C-congratulations on the level! I always miss it when people near me level, so I'm glad I saw yours." }
+          - { voices: [ominous], say: "Congratulations on the level! You'll be much harder to kill now, which is lovely news for you." }
+          - { voices: [ominous], say: "Oh, well done, {asker}! Things out there are going to have a much worse time with you now, aren't they?" }
+          - { voices: [cold-certain], say: "Congratulations, {asker}. The next level will take longer than this one did." }
+          - { voices: [cold-certain], say: "A level. You will want a harder field soon, or the next one will be slow." }
+          - { voices: [polite-contempt], say: "Congratulations, my dear. Do try not to tell the whole town, they will only be jealous." }
+          - { voices: [polite-contempt], say: "A level, how lovely. It is always pleasant to see someone here actually getting somewhere." }
+          - { voices: [indifferent], say: "Oh, you levelled. Congratulations. I was just waiting here, so I happened to see it." }
+          - { voices: [indifferent], say: "Congratulations on the level. I hope it was worth whatever you were hunting." }
+          - { voices: [sarcastic], say: "Oh no, someone levelling right next to me, how will I ever recover? Congratulations, really." }
+          - { voices: [sarcastic], say: "Wow, a level, and here I've been standing still all day. Congratulations, {asker}." }
+          - { voices: [cutting], say: "Congratulations. Spend the points before someone in town talks you into a build that doesn't work." }
+          - { voices: [cutting], say: "Congratulations on the level. The next one will take longer, which nobody ever mentions." }
+          - { voices: [arrogant], say: "A level. Congratulations, {asker}. I was beginning to think nobody here ever made one." }
+          - { voices: [arrogant], say: "Congratulations. Put the points where they actually belong, and you will not regret them." }
+          - { voices: [gloomy], say: "Congratulations on the level. Mine take forever, but I'm glad for you." }
+          - { voices: [gloomy], say: "Congratulations. I'll probably die a few times before my next one, so enjoy yours." }
+          - { voices: [mean], say: "Yeah, yeah, congratulations on the level. Are you going to stand there glowing all day?" }
+          - { voices: [mean], say: "Congratulations. Now go and level somewhere that isn't right next to me." }
+          - { voices: [direct], say: "Congratulations on the level. Where were you hunting?" }
+          - { voices: [direct], say: "Well done, {asker}. Was that one a long time coming?" }
+          - { voices: [mercenary], say: "Congratulations. A level means better hunting grounds, and better drops to sell." }
+          - { voices: [mercenary], say: "Well done, {asker}. If you ever need someone to carry the loot, I work for a fair share." }
+  # A job level beside the bot.
+  - id: notice.level.job.voices.1
+    tier: notice
+    moment: notice.level
+    reviewed: false
+    cast: { a: {} }
+    needs: { notice.level: { any: [job] } }
+    beats:
+      - who: a
+        say:
+          - { voices: [plain], say: "Oh, a job level! Congratulations, {asker}. Do you already know which skill you want next?" }
+          - { voices: [plain], say: "Congratulations on the job level! I always mean to save my points for something big, and then I never do." }
+          - { voices: [verdict], say: "...A job level. Think before you spend the point, because you can't take it back." }
+          - { voices: [devoted], say: "Congratulations on the job level. I hope the skill you choose keeps you safe out there." }
+          - { voices: [blunt], say: "A job level, huh. Think before you spend that point, because most people waste theirs." }
+          - { voices: [proud], say: "A job level. Choose the skill with care, {asker}, because a poor choice stays with you." }
+          - { voices: [precise], say: "A job level, so one more skill point. Congratulations, {asker}. Check what the next skill needs first." }
+          - { voices: [courteous], say: "Congratulations on the job level, {asker}. I hope it's the skill you've been waiting for." }
+          - { voices: [caretaker], say: "Congratulations on the job level. Read the skill descriptions before you spend that point, {asker}, please." }
+          - { voices: [grand], say: "A job level! Congratulations, {asker}! Spend that point on something worthy of you, I beg you!" }
+          - { voices: [vain], say: "A job level! Congratulations. Pick something that looks impressive, because that's what people actually remember." }
+          - { voices: [eager], say: "Oh, a job level! Which skill are you saving for? Is it a big one? Can I see it when you've got it?" }
+          - { voices: [hearty], say: "Ha ha, a job level! Good work, friend! Train that new skill until you can do it in your sleep!" }
+          - { voices: [teasing], say: "A job level! Go on, tell me which skill, I promise I'll only laugh a little." }
+          - { voices: [easy], say: "A job level? Congratulations. Pick a skill that does the work for you, that's my advice." }
+          - { voices: [gentle], say: "Oh, a job level. Congratulations. Have you decided what to learn, or are you still thinking it over?" }
+          - { voices: [shy], say: "Oh, a job level? Um, congratulations! I-I hope you get the skill you wanted." }
+          - { voices: [ominous], say: "A job level! Congratulations. I hope you pick something that makes a mess, those are always the most fun." }
+          - { voices: [cold-certain], say: "A job level. Spend the point now, before you start doubting it." }
+          - { voices: [polite-contempt], say: "A job level, congratulations. Do choose the skill carefully, most people in this town clearly did not." }
+          - { voices: [indifferent], say: "A job level. Congratulations. I suppose you'll be picking a skill now." }
+          - { voices: [sarcastic], say: "A whole job level, right here in town? I'm shocked. Congratulations, and do spend it on something good." }
+          - { voices: [cutting], say: "A job level, congratulations. That point is for good, which is the part people forget when they spend it." }
+          - { voices: [arrogant], say: "A job level. Choose the skill I would choose, and you will not need to ask anyone else." }
+          - { voices: [gloomy], say: "A job level. Congratulations. I'll probably spend mine on the wrong skill, like always." }
+          - { voices: [mean], say: "A job level. Fine, congratulations. Don't waste the point like everyone else does." }
+          - { voices: [direct], say: "Congratulations on the job level. What are you putting the point in?" }
+          - { voices: [mercenary], say: "Congratulations on the job level. Pick a skill that earns its keep." }

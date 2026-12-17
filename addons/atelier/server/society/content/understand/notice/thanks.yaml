@@ -48,9 +48,21 @@ cards:
           - { voices: [caretaker], say: "Thank you, {asker}. But you should heal yourself first next time, you know." }
           - { voices: [eager], say: "Oh, thank you! Was I hurt? I didn't even notice, I was busy watching everyone." }
           - { voices: [easy], say: "Oh, thanks. Now I won't have to sit down and wait for it, which is nice." }
-          - { voices: [hearty], say: "Ha ha, thank you! I feel like I could carry a whole cart now." }
           - { voices: [courteous], say: "Thank you for the heal, {asker}. That was considerate of you." }
           - { voices: [blunt], say: "I was fine, but thanks for the heal anyway." }
           - { voices: [direct], say: "Thanks for the heal." }
           - { voices: [indifferent], say: "Thanks. I was only waiting here, so it's a bit wasted on me." }
           - { voices: [sarcastic], say: "Oh wonderful, now I'm healthy enough to keep standing here. Thanks, honestly." }
+  # Retired on 2026-12-17 when the voices were written (thanks-voices.yaml has hearty's own heal thanks now), kept word
+  # for word.
+  - id: notice.thanks.heal.retired.1
+    tier: notice
+    moment: notice.thanks
+    reviewed: false
+    retired: "says the heal made the bot feel stronger, and spec 02 says a thanks never claims the buff or the heal changed anything"
+    cast: { a: {} }
+    needs: { notice.got: { any: [heal] } }
+    beats:
+      - who: a
+        say:
+          - { voices: [hearty], say: "Ha ha, thank you! I feel like I could carry a whole cart now." }
