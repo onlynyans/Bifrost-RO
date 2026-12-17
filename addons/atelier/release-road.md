@@ -25,7 +25,8 @@ Atelier's record of what bots see happen on hunting grounds, written to day file
   - 2,000 bots come to about twice that, 0.43%, under the listener's 0.5% budget but not by much.
 - **Known gaps:**
   - A player's hit on a monster before any bot is in the fight isn't counted. The fight is then marked `partial` and its last hit `unclear`; it is never `taken`.
-  - A kill counts as taken only when the side that did most of the work has been quiet for 1.5 seconds before the last hit. So it is rare against bots that keep hitting.
+  - A kill is judged a second after the monster's death. A last hit needs both of these: no other side's hit landed in the 1.5 seconds before it or the half second after it, and the person's side didn't change in the 5 seconds before the death. So a kill counts as taken mostly when the side that did the work had stopped hitting.
+  - A heal on a monster comes as a `skillEffect`, so the "healed" rule never fires yet (the review's item 6, to follow).
 
 ## Added
 
@@ -45,6 +46,7 @@ Atelier's record of what bots see happen on hunting grounds, written to day file
 - `addons/atelier/test/road-review.test.mjs`: tests of the fixes from A1's code review.
 - `addons/atelier/test/road-tally.test.mjs`: tests of the kill judgement, one that fails for each rule.
 - `addons/atelier/test/road-kills.test.mjs`: tests of kills through the whole record.
+- `addons/atelier/test/road-a2-review.test.mjs`: tests of the fixes from the lead's review of A2, each failing on the code reviewed.
 - `addons/atelier/release-road.md`: this file.
 
 ## Changed

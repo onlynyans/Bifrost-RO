@@ -8,6 +8,7 @@ import path from "node:path"
 import test from "node:test"
 import { dayOf, parseLines } from "../server/society/eventlog.mjs"
 import { startRecording } from "../server/society/record.mjs"
+import { judgeAfter } from "../server/society/tally.mjs"
 import { FakeBot, handClock, tempRoot } from "./society-fakes.mjs"
 
 /** A record over the given bots on prt_fild08, with a hand clock. @param {any[]} bots */
@@ -22,6 +23,13 @@ async function recordOver(bots) {
     return existsSync(file) ? parseLines(readFileSync(file, "utf8")) : []
   })
   return { clock, recording, records }
+}
+
+/** A death is judged a second later, on the record's tick; then the day files are written. @param {{ clock: ReturnType<typeof handClock>, recording: any }} run */
+async function judged(run) {
+  run.clock.pass(judgeAfter)
+  await run.recording.run("tick")
+  await run.recording.run("flush")
 }
 
 /** A monster in sight of a bot, and its HP. @param {FakeBot} bot @param {number} id @param {number} job @param {number} hp @param {number} maxHp */
@@ -55,7 +63,7 @@ test("the bot a monster hits is its witness; a ground spell counts to its caster
   wizard.event({ type: "attack", source: 7770001, target: mob, damage: 600, attackMotion: 0 })
   wizard.event({ type: "vanish", id: mob, reason: 1 })
   keeper.event({ type: "vanish", id: mob, reason: 1 })
-  await run.recording.run("flush")
+  await judged(run)
   const kills = run.records().filter(record => record.kind === "kill")
   assert.equal(kills.length, 1, "one record, though both bots saw the death")
   const [kill] = kills
@@ -79,7 +87,7 @@ test("another's homunculus is other, and over a tenth of the damage makes the fi
   run.clock.pass(2000)
   hunter.event({ type: "attack", source: player, target: mob, damage: 300, attackMotion: 0 })
   hunter.event({ type: "vanish", id: mob, reason: 1 })
-  await run.recording.run("flush")
+  await judged(run)
   const [kill] = run.records().filter(record => record.kind === "kill")
   assert.equal(kill.partial, true)
   assert.ok(kill.partialWhy.includes("otherDealt"))
@@ -97,7 +105,7 @@ test("an MVP's kill carries the banner's winner, matched to the boss that dies j
   lord.event({ type: "mvp", id: lord.accountId })
   run.clock.pass(251)
   lord.event({ type: "vanish", id: mob, reason: 1 })
-  await run.recording.run("flush")
+  await judged(run)
   const [kill] = run.records().filter(record => record.kind === "kill")
   assert.deepEqual([kill.boss, kill.mvp, kill.mob.mob], [true, { bot: "bot_lord" }, 1087])
   await run.recording.stop()
@@ -118,7 +126,7 @@ test("a player who was in sight before a bot's listener came is still named, fro
   hunter.event({ type: "attack", source: player, target: mob, damage: 1099, attackMotion: 0 })
   hunter.event({ type: "health", id: mob, hp: 0, maxHp: 5099 })
   hunter.event({ type: "vanish", id: mob, reason: 1 })
-  await run.recording.run("flush")
+  await judged(run)
   const [kill] = run.records().filter(record => record.kind === "kill")
   assert.ok(kill.shares.people.some((/** @type {any} */ entry) => entry.who.player === `${player}/Roadtwo`), JSON.stringify(kill.shares.people))
   await run.recording.stop()

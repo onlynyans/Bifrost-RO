@@ -142,7 +142,7 @@ export async function startRecording({ bots, root, log = () => {}, playNow, held
   const tally = createTally({
     isBoss: job => isMvpMob(job), monsterRef: (map, unit) => registry.monsterRef(map, unit), personOf: accountId => registry.personOf(accountId),
     emit: record => log2.add(record), newId, countsOwn: accountId => witness.countsOwn(accountId),
-    knownHp: (map, unit) => registry.monster(map, unit),
+    knownHp: (map, unit) => registry.monster(map, unit), sideChangedAt: accountId => registry.sideChangedAt(accountId),
   })
   const witness = createWitness({ bots, grounds: { isGround: map => grounds.isGround(map) }, registry, events, tally, play: playNow, areaSize: () => areaSize, fault, wall })
   /** Whether the record was on at the last look, so going off can drop what is open. */

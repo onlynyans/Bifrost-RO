@@ -43,6 +43,25 @@ export function createRegistry() {
   let parties = new Map()
   /** Which known party each member is in. @type {Map<number, string>} */
   let partyOf = new Map()
+  /**
+   * When each person's party last changed, as far as is known: from the party packets bots get the moment someone
+   * joins or leaves (rAthena sends both to the whole party: `clif_party_member_info`, clif.cpp:7805-7843, and
+   * `clif_party_withdraw` from party.cpp:809), or from the look 2 seconds later. @type {Map<number, number>}
+   */
+  const sideChanged = new Map()
+  /** Puts a person in a party, or in none, now. @param {number} accountId @param {string | undefined} party @param {number} wall */
+  const setParty = (accountId, party, wall) => {
+    const was = partyOf.get(accountId)
+    if (was === party) return
+    if (was) parties.get(was)?.delete(accountId)
+    if (party) {
+      partyOf.set(accountId, party)
+      const members = parties.get(party) ?? new Set()
+      members.add(accountId)
+      parties.set(party, members)
+    } else partyOf.delete(accountId)
+    sideChanged.set(accountId, wall)
+  }
 
   const mapOf = (/** @type {string} */ map) => {
     let found = maps.get(map)
@@ -136,8 +155,10 @@ export function createRegistry() {
      * The roster bots and their parties, from the witness's look. A party is known when a roster bot is in it.
      * @param {BotView[]} views
      * @param {Map<string, { accountId: number, name: string }[]>} partyMembers  each known party's members, players included
+     * @param {number} [wall]  now, to note whose party changed since the last look
      */
-    setWorld(views, partyMembers) {
+    setWorld(views, partyMembers, wall) {
+      const before = partyOf
       bots = new Map(views.map(view => [view.accountId, view]))
       parties = new Map([...partyMembers].map(([name, members]) => [name, new Set(members.map(member => member.accountId))]))
       partyOf = new Map()
@@ -147,7 +168,27 @@ export function createRegistry() {
           if (!bots.has(member.accountId) && member.name) names.set(member.accountId, { name: member.name, at: names.get(member.accountId)?.at ?? 0 })
         }
       }
+      if (wall === undefined) return
+      for (const [accountId, party] of partyOf) if (before.get(accountId) !== party) sideChanged.set(accountId, wall)
+      for (const accountId of before.keys()) if (!partyOf.has(accountId)) sideChanged.set(accountId, wall)
     },
+    /**
+     * A party packet a bot got: someone joined (`partyMember`), the whole list (`party`), or someone left
+     * (`partyLeave`). It takes effect at once, so a player who joins a bots' party is never counted as lone for the
+     * 2 seconds until the next look.
+     * @param {{ joined?: { accountId: number, party: string }, list?: { party: string, members: number[] }, left?: number }} change @param {number} wall
+     */
+    partyPacket(change, wall) {
+      if (change.joined) setParty(change.joined.accountId, change.joined.party, wall)
+      if (change.list) {
+        const now = new Set(change.list.members)
+        for (const accountId of now) setParty(accountId, change.list.party, wall)
+        for (const accountId of [...(parties.get(change.list.party) ?? [])]) if (!now.has(accountId)) setParty(accountId, undefined, wall)
+      }
+      if (change.left !== undefined) setParty(change.left, undefined, wall)
+    },
+    /** When a person's party last changed, if it did while the record watched. @param {number} accountId */
+    sideChangedAt: accountId => sideChanged.get(accountId),
     /**
      * How a record names a person, or undefined when nothing is known of them.
      * @param {number} accountId

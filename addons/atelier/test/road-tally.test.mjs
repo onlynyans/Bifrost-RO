@@ -4,7 +4,7 @@
 // version that skips or loosens it.
 import assert from "node:assert/strict"
 import test from "node:test"
-import { createTally } from "../server/society/tally.mjs"
+import { createTally, judgeAfter } from "../server/society/tally.mjs"
 
 const map = "prt_fild08"
 const unit = 9001
@@ -40,7 +40,7 @@ function world({ countsOwn = [], knownHp } = {}) {
     knownHp: () => knownHp,
   })
   /** @param {Who | "other"} who */
-  const sourceOf = who => who === "other" ? /** @type {const} */ ({ kind: "other" }) : { kind: /** @type {const} */ ("person"), ...people[who] }
+  const sourceOf = who => who === "other" ? /** @type {const} */ ({ kind: "other" }) : { kind: /** @type {const} */ ("person"), ...people[who], accountId: people[who].id }
   /** A hit counted by the witness (the knight). @param {Who | "other"} who @param {number} damage @param {number} land @param {number} [observer] */
   const hit = (who, damage, land, observer = people.knight.id) => tally.hit({
     map, unit, observer, sourceId: who === "other" ? homunculus : people[who].id, sourceOf: () => sourceOf(who), damage, wall: land - 200, land,
@@ -49,7 +49,11 @@ function world({ countsOwn = [], knownHp } = {}) {
     tally.engage(map, unit, people.knight.id, 0)
     tally.hp(map, unit, maxHp, maxHp, 1)
   }
-  const die = (/** @type {number} */ wall, /** @type {number} */ mob = job) => tally.died({ map, unit, job: mob, at: { x: 1, y: 1 }, wall, play: wall })
+  // A death is judged `judgeAfter` later, so hits read late through other connections are in.
+  const die = (/** @type {number} */ wall, /** @type {number} */ mob = job) => {
+    tally.died({ map, unit, job: mob, at: { x: 1, y: 1 }, wall, play: wall })
+    return tally.prune(wall + judgeAfter).at(-1)
+  }
   return { tally, records, hit, start, die }
 }
 
@@ -291,10 +295,11 @@ test("kill records: a boss, or a contested fight; a plain kill is only counted",
   boss.hit("knight", 50000, 1000)
   boss.die(1100, mvpJob)
   assert.deepEqual([boss.records.length, boss.records[0].boss, boss.records[0].contested], [1, true, false])
+  // 4% that isn't the last hit is no contest; the same 4% as a clear last hit is the steal item 9 records.
   const slight = world()
   slight.start()
-  slight.hit("knight", 960, 1000)
-  slight.hit("player", 40, 3000)
+  slight.hit("player", 40, 1000)
+  slight.hit("knight", 960, 3000)
   slight.die(3100)
   assert.equal(slight.records.length, 0, "4% isn't a contest")
 })
@@ -303,20 +308,21 @@ test("the MVP banner names the winner of the boss that dies within 10 s after it
   const run = world()
   run.start(50000)
   run.hit("knight", 50000, 1000)
-  run.tally.banner(map, people.solo.id, 1000)
+  run.tally.banner(map, people.knight.id, 1000)
   run.die(1250, mvpJob)
-  assert.deepEqual(run.records[0].mvp, people.solo.person)
+  assert.deepEqual(run.records[0].mvp, people.knight.person)
   const late = world()
   late.start(50000)
   late.hit("knight", 50000, 1000)
-  late.tally.banner(map, people.solo.id, 1000)
+  late.tally.banner(map, people.knight.id, 1000)
   late.die(12000, mvpJob)
   assert.equal(late.records[0].mvp, null, "a banner 11 s before")
   const after = world()
   after.start(50000)
   after.hit("knight", 50000, 1000)
-  after.die(1250, mvpJob)
-  after.tally.banner(map, people.solo.id, 1300)
+  after.tally.died({ map, unit, job: mvpJob, at: { x: 1, y: 1 }, wall: 1250, play: 1250 })
+  after.tally.banner(map, people.knight.id, 1300)
+  after.tally.prune(1250 + judgeAfter)
   assert.equal(after.records[0].mvp, null, "a banner after the death belongs to no kill")
 })
 
