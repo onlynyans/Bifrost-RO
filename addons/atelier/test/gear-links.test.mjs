@@ -7,7 +7,7 @@ import test from "node:test"
 import { createReader, linkPart, readLinks, waitMost } from "../web/chat-links.mjs"
 import { itemLink, readItemLink, splitLinks } from "../web/item-link.mjs"
 import { chatBytes, linkGear, linksAsWords, roomFor } from "../server/society/understand/links.mjs"
-import { createShareClicks, createSharing, insertLabel, ownedAt, roomFor as typedRoom, shareLabel } from "../web/share-links.mjs"
+import { createShareClicks, createSharing, guildBound, insertLabel, ownedAt, roomFor as typedRoom, shareLabel } from "../web/share-links.mjs"
 import { gearFilled, gearPieces } from "../server/society/understand/truth.mjs"
 import { checkUnderstood } from "../server/society/understand/settings.mjs"
 
@@ -399,4 +399,16 @@ test("a hidden server line doesn't wait behind held chat", () => {
   assert.equal(reader.hold({ type: "chat", text: `Ana : a ${buckler2104}` }, () => {}), true)
   assert.equal(reader.hold({ type: "message", text: "BIFROST_VITALS 1 2 3" }, () => {}), false, "applied at once")
   assert.equal(reader.hold({ type: "chat", text: "Bo : after" }, () => {}), true, "chat still keeps its order")
+})
+
+test("in guild chat a player's labels go as words; everywhere else as links", () => {
+  // "$message" goes to the guild, and so does a plain line while the guild channel is chosen (client/ui/hud.mjs).
+  assert.equal(guildBound("$ look at [Knife]", false), true)
+  assert.equal(guildBound("look at [Knife]", true), true)
+  assert.equal(guildBound("look at [Knife]", false), false)
+  for (const line of ["/w Ana [Knife]", "%[Knife]", "#trade S> [Knife]", "/where"]) assert.equal(guildBound(line, true), false, line)
+  const sharing = createSharing()
+  sharing.add("[+7 Buckler]", buckler)
+  assert.equal(sharing.send("$ my [+7 Buckler]", 200, { links: false }), "$ my [+7 Buckler]")
+  assert.match(sharing.send("my [+7 Buckler]", 200), /<ITEML>/)
 })

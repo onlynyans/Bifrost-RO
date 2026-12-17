@@ -115,6 +115,10 @@ export function createReader(game, labels, { wait = ms => new Promise(done => se
     }
   }
 
+  // HOOK-LIMITED: the reader wraps three methods of the owner's state object (addChat, apply, reset) instead of being
+  // called by them, because his code has no hook there: one in addChat to give a chat line its links, and one where he
+  // signs out or changes map to let held chat through. With hooks: those calls would be marked lines in his
+  // client/state.mjs and client/main.mjs, and wrap() goes.
   // The chat line of the message being applied gets its links. A line the game adds itself with a link in it, as a
   // whisper the player sent with an item in it, is read here too. Held chat is let through before a sign-out (the
   // game resets its state) and before a map change or leaving a room. Wrapped on the game's own state object, once.

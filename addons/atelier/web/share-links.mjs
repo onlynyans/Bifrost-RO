@@ -15,6 +15,9 @@ export const chatBytes = 200
  * @typedef {{ id: number, refine?: number, cards?: readonly number[], location?: number, identified?: boolean }} Owned
  */
 
+// HOOK-LIMITED: sharing finds the item under a click by the owner's markup (a window's "win-<name>" class, a slot's
+// data-index, an equipment row's data-slot), because no hook in his windows hands it over. With a hook: his itemSlot
+// and equipment row would call Atelier with the item itself on Shift and a click, and ownedAt and shareFrom go.
 /**
  * Where an item can be shared from, by its window's name (client/ui/window.mjs gives a window the class "win-<name>"):
  * each slot there holds its index in this list of the game's state (client/ui/inventory.mjs `itemSlot`).
@@ -41,6 +44,24 @@ export function ownedAt(target, state, equipSlots) {
   const row = target?.closest?.(".win-equipment .equip-slot[data-slot]")
   const mask = row ? equipSlots[row.dataset.slot] ?? 0 : 0
   return mask ? [...state.items.values()].find(item => item.equipped & mask) : undefined
+}
+
+// HOOK-LIMITED: a player's links are sent as words in guild chat, because the owner's guild handler (#onGuildChat in
+// server/bots.mjs) hands a message straight to his AI and no hook of Atelier's runs before it, so his AI would read the
+// code. With a hook: one marked line there would hand the message to Atelier's reader (observe.mjs understandFor reads
+// links as words for public, party and whisper chat), and guildBound goes.
+/**
+ * Whether a line from the chat box goes to the guild, as client/ui/hud.mjs sendLine decides it: "$message" does, and
+ * so does a line with no prefix of its own while the guild channel is chosen (his channel button then has the class
+ * "guild"). A whisper, a global channel, a party line or a command doesn't.
+ * @param {string} text  the chat box's line
+ * @param {boolean} guildChannel  whether the guild channel is chosen
+ */
+export function guildBound(text, guildChannel) {
+  const line = text.trim()
+  if (line.startsWith("$")) return true
+  if (/^[/#%]/.test(line)) return false
+  return guildChannel
 }
 
 /**
@@ -87,8 +108,10 @@ export function createSharing() {
      * The message as it is sent: each shared label, where it still stands, as its item's link while there is room.
      * @param {string} text
      * @param {number} room
+     * @param {{ links?: boolean }} [options]  `links: false` sends every label as the words it shows (guild chat)
      */
-    send(text, room) {
+    send(text, room, { links = true } = {}) {
+      if (!links) return text
       /** @type {{ at: number, end: number, code: string }[]} */
       const found = []
       for (const { label, item } of shared) {

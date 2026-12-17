@@ -177,6 +177,11 @@ export function createObserver({ bots, humanMaps, names, castOf, castVisitors = 
    * @param {any} bot
    */
   const understandFor = bot => (/** @type {any} */ channel, /** @type {any} */ event, /** @type {any} */ speaker) => {
+    // HOOK-LIMITED: this borrows Being understood's three marked lines (public, party, whisper) to reach the message his
+    // own replies read next, because no hook of gear links' own runs at the top of his bots' event handling. So guild
+    // chat isn't reached (players send words there; share-links.mjs guildBound), and it runs only while Being
+    // understood or his AI is on. With a hook: one marked line at the top of #event in server/bots.mjs would read every
+    // chat event's links as words, for every channel.
     // Gear links: a player's item links are read as the words they show, in the very message his handler goes on with,
     // so his own replies after this line (his AI's among them) read "+7 Buckler", never the code. Only when that
     // matters (asWords.when): with Being understood and his AI both off, the message is not read here at all.

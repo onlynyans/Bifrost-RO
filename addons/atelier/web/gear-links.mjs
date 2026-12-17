@@ -24,7 +24,7 @@
 import { equipSlots } from "/state.mjs"
 import { ui } from "/strings.mjs"
 import { createReader } from "./chat-links.mjs"
-import { createShareClicks, createSharing, roomFor } from "./share-links.mjs"
+import { createShareClicks, createSharing, guildBound, roomFor } from "./share-links.mjs"
 
 /** The owner's words for a line of links (client/ui/hud.mjs and card-window.mjs). */
 const labels = {
@@ -40,6 +40,9 @@ const watching = setInterval(() => reader.watch() && clearInterval(watching), 50
 const sharing = createSharing()
 const chatBox = () => document.querySelector(".chat-form input")
 
+// HOOK-LIMITED: these listeners sit on the page before the game's own, because no hook in the owner's windows or chat
+// box offers Shift and a click, or the line about to be sent. With hooks: his windows would hand Atelier the item on
+// Shift and a click, his chat box would hand it the line in sendLine, and these listeners go.
 // Shift and a click on an item: its label goes into the chat box, and nothing else happens to the click, or to a
 // Shift and a double-click (share-links.mjs createShareClicks). Listened to before the game's own handlers, so only
 // clicks on an item while Shift is held are kept from them.
@@ -59,7 +62,10 @@ addEventListener("submit", event => {
   try {
     const input = event.target?.matches?.(".chat-form") ? chatBox() : undefined
     if (!input || !sharing.count) return
-    input.value = sharing.send(input.value, roomFor(globalThis.bifrost?.state?.self?.name ?? ""))
+    // HOOK-LIMITED: in guild chat the labels go as words (share-links.mjs guildBound says why). The channel is read
+    // from the owner's channel button, whose class names it.
+    const guild = guildBound(input.value, Boolean(event.target.querySelector(".channel")?.classList.contains("guild")))
+    input.value = sharing.send(input.value, roomFor(globalThis.bifrost?.state?.self?.name ?? ""), { links: !guild })
     sharing.clear()
   } catch (error) {
     console.warn(error)

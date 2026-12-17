@@ -31,10 +31,12 @@ The link is the original client's item link, the code rAthena itself writes (`cr
 
 ## Known gaps
 
+Every workaround that is there because Atelier adds no hook in that spot carries the comment `HOOK-LIMITED:` in the code, with what it does instead and the fix a hook would allow. `git grep HOOK-LIMITED` lists them, for a patch to the owner that could swap them for hooks.
+
 - With a card in every piece, about 1 piece in 10 stays words in public chat (about 1 in 50 in a whisper). Without cards, about 1 in 50.
 - A bot doesn't know an item's look number, so its links carry 0 there. The original client uses it for a picture of the item; this client doesn't.
 - A trade window and shops don't share items.
-- In guild chat, the owner's AI replies (when switched on) see a player's link as its code, not its name. Guild chat has no line of Being understood's where Atelier could read it first.
+- **Guild chat has no links from players.** A player's shared items are sent there as the words they show ("[Knife]"), in a line starting with `$` and in the Guild channel alike. The owner's guild handler hands a message straight to his AI, with no line of Atelier's before it, so a link would reach his AI as code. Bots' answers never go to guild chat, and links rAthena writes there are still read.
 
 ## Added
 
