@@ -387,14 +387,22 @@ export function createNoticing(deps) {
     if (!sitting) return
     sittings.delete(username)
     sittingTally.ended[reason] = (sittingTally.ended[reason] ?? 0) + 1
-    if (sitting.sat && (!view || (view.sitting && !view.resting))) performer.sit(username, false)
+    // The ends that come without the pass's view (the player stood, a switch, the layer stopping) look now, so a bot
+    // whose rest goal keeps it seated is left seated. A bot the fork sat down is stood up on any other end, whether or
+    // not the server has told it yet that it sat: a stand that comes too early is harmless, a missing one is not.
+    const now = view ?? observer.sittingView(username, sitting.player.id)
+    if (sitting.sat && reason !== "botStood" && !now?.resting) performer.sit(username, false)
     performer.release(username)
   }
 
   /**
    * A player sat down or stood up (spec 02, reaction 3, phase 2g). Sitting within 2 cells of a settled bot that is
    * the nearest bot to them: a bot already sitting says a line; a standing one sits down beside them, sometimes with
-   * a line, and stays while they do, 3 minutes at most. Standing up ends a sitting with that player.
+   * a line, and stays while they do, 3 minutes at most. Standing up ends a sitting with that player. A town Priest
+   * (his buffer routine) is left out entirely: it keeps buffing (the lead's decision, 2026-12-17), and its queue of
+   * buffs is empty for a second or two after each step, so "casting" alone can't keep it out. A sitter is sat by
+   * nobody but itself: between its walk and its own sitting it waits in a pause and then a seated loop that never
+   * checks the hold (his `#soloTick`), so a sitter already seated only gets a word.
    * @param {Noticed} seen
    */
   function onPosture(seen) {
@@ -412,7 +420,8 @@ export function createNoticing(deps) {
     const nearest = observer.around(seen.noticer.map, at, sitReach).bots
       .sort((/** @type {any} */ a, /** @type {any} */ b) => Math.hypot(a.at.x - at.x, a.at.y - at.y) - Math.hypot(b.at.x - at.x, b.at.y - at.y))[0]
     if (!nearest) return
-    const busy = free(nearest) ?? (!nearest.settled ? "unsettled" : !nearest.sitting && !nearest.free ? "walking" : undefined)
+    const busy = nearest.role === "buffer" ? "buffer" : free(nearest)
+      ?? (!nearest.settled ? "unsettled" : nearest.sitting ? undefined : nearest.role === "sitter" ? "sitter" : !nearest.free ? "walking" : undefined)
     if (busy) return hold(`sit ${busy}`)
     const now = wall()
     if (!limits.pairFree("sit", nearest.username, player.name, now)) return hold("sitPair")

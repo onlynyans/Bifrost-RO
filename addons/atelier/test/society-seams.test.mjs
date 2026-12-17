@@ -200,3 +200,9 @@ test("Being noticed's sitting together (spec 02, phase 2g): his session still si
   assert.match(botClass, /\n {6}if \(this\.sitting\) \{\n {8}this\.session\.sit\(false\)\n {8}return true\n {6}\}/, "#walkToward stands a seated bot up before it walks, so an errand never leaves one stuck seated")
   assert.match(botClass, /case "posture":\n {10}if \(event\.id === this\.accountId\) this\.sitting = event\.sitting\n {10}else \{\n {12}const unit = this\.units\.get\(event\.id\)\n {12}if \(unit\) unit\.sitting = event\.sitting/, "his #event keeps the bot's and each unit's sitting, which the pass reads")
 })
+
+test("Being noticed (phase 2g): his town routine still picks a town Priest and a sitter the way the observer reads them", () => {
+  assert.match(botClass, /const role = this\.life\?\.goal==="help" && this\.job\.archetype==="support" && townZones\.some\(zone=>zone\.map===this\.map\) \? "buffer" : routineRole\(this\.plan\.role, this\.map\)/, "a support bot helping in a town runs the buffer routine")
+  // A sitter waits in a pause after its walk, then sits in a loop that never checks the hold: the add-on never sits one.
+  assert.match(botClass, /this\.session\.sit\(true\)\n {8}const end = Date\.now\(\) \+ between\(2 \* 60000, 6 \* 60000, this\.random\)\n {8}while \(!stopping && !this\.#withParty\(\) && Date\.now\(\) < end && !this\.session\.idle && !this\.buffOrders\.length\) \{/, "a sitter's seated loop")
+})

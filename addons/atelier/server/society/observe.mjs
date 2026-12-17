@@ -25,7 +25,7 @@ import { distance, facingDirection } from "../../../../server/bots/navigation.mj
 import { giverOf, questDone, questFailed } from "../../../../server/bots/quests.mjs"
 import { socialReply } from "../../../../server/bots/social.mjs"
 import { memoryGreeting } from "../../../../server/world/life.mjs"
-import { routineRole } from "../../../../server/bots/world.mjs"
+import { routineRole, townZones } from "../../../../server/bots/world.mjs"
 import { emoteReach } from "./notice/react.mjs"
 import { listenerKey } from "./pace.mjs"
 
@@ -51,8 +51,9 @@ import { listenerKey } from "./pace.mjs"
  *
  * A bot round a cell, for choosing who answers the crowd, or who notices a player (`busy`: spec 01's busy; `casting`:
  * casting, or with buffs a player asked for still to cast, his `buffOrders`).
- * @typedef {{ username: string, name: string, at: Cell, free: boolean, fighting: boolean, busy?: boolean, casting?: boolean, sitting?: boolean, settled?: boolean }} Near
- *   `sitting`, `settled` (in its town routine on its home map): for Being noticed's sitting together (phase 2g)
+ * @typedef {{ username: string, name: string, at: Cell, free: boolean, fighting: boolean, busy?: boolean, casting?: boolean, sitting?: boolean, settled?: boolean, role?: string }} Near
+ *   `sitting`, `settled` (in its town routine on its home map) and `role` (the routine his `#soloTick` runs it in):
+ *   for Being noticed's sitting together (phase 2g)
  *
  * A unit a bot sees, plain (Being noticed): its kind and name as his `units` keep them, where it stands, his
  * `facing` for it, the job its last `entity` packet showed, whether it is in the bot's party, and whether it is a
@@ -282,6 +283,13 @@ export function createObserver({ bots, humanMaps, names, castOf, castVisitors = 
    * @param {any} bot
    */
   const settled = bot => routineRole(bot.plan.role, bot.map) !== "hunter" && (!bot.plan.home?.map || bot.plan.home.map === bot.map)
+
+  /**
+   * The routine his `#soloTick` runs a bot in (server/bots.mjs): a support bot whose life goal is to help, in a town,
+   * is a town Priest ("buffer"); anyone else as his `routineRole` says. A seam test pins his expression.
+   * @param {any} bot
+   */
+  const townRole = bot => (bot.life?.goal === "help" && bot.job?.archetype === "support" && townZones.some(zone => zone.map === bot.map) ? "buffer" : routineRole(bot.plan.role, bot.map))
 
   /**
    * What a bot is doing in the town it stands in: for counting (census.mjs), for the director's reasons a bot wasn't
@@ -738,7 +746,7 @@ export function createObserver({ bots, humanMaps, names, castOf, castVisitors = 
         if (bot.map !== map || bot.session?.idle) continue
         const at = cellOf(bot, now)
         if (!at || distance(at, cell) > reach) continue
-        if (!withPlayers(bot)) near.push({ username: bot.plan.username, name: bot.plan.name, at, free: free(bot, now), fighting: fighting(bot, now), busy: busy(bot), casting: (bot.buffOrders?.length ?? 0) > 0 || (bot.castingUntil ?? 0) > now, sitting: bot.sitting === true, settled: settled(bot) })
+        if (!withPlayers(bot)) near.push({ username: bot.plan.username, name: bot.plan.name, at, free: free(bot, now), fighting: fighting(bot, now), busy: busy(bot), casting: (bot.buffOrders?.length ?? 0) > 0 || (bot.castingUntil ?? 0) > now, sitting: bot.sitting === true, settled: settled(bot), role: townRole(bot) })
         for (const player of playersSeen(bot)) if (distance(player.at, cell) <= reach) players.set(player.key, { name: player.name, at: player.at })
       }
       return { bots: near, players: [...players.values()] }

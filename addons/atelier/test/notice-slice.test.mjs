@@ -533,3 +533,53 @@ test("2g: nothing happens beside a bot outside a town", async () => {
   hear({ ...posture(true), noticer: noticer("Hugo", { map: "prt_fild08" }) })
   assert.deepEqual(sits(acts), [])
 })
+
+// The lead's review of 2g (docs/atelier/notes/noticed-2g-review.md on atelier-docs), each failing on 137d628d.
+
+test("2g review 1: a town Priest is never sat, even in the moment its queue of buffs is empty, and says nothing either", async () => {
+  for (const sitting of [false, true]) {
+    const { hear, acts, said, clock, noticing } = await world({ near: [nearBot("Priest", 101, { role: "buffer", sitting, free: !sitting })] })
+    hear(posture(true))
+    clock.pass(3000)
+    assert.deepEqual([sits(acts), said.length], [[], 0], sitting ? "seated" : "standing, between two buffs")
+    assert.equal(noticing.status().tally.held["sit buffer"], 1)
+  }
+})
+
+test("2g review 2: a sitting that ends without the pass's view still leaves a bot its rest goal keeps seated", async () => {
+  for (const end of /** @type {const} */ (["playerStood", "switch"])) {
+    const { hear, acts, views, settings, noticing } = await world({ near: [nearBot("Hugo", 101)] })
+    hear(posture(true))
+    views.set("bot_hugo", { resting: true })
+    if (end === "playerStood") hear(posture(false))
+    else {
+      settings.on = false
+      noticing.look()
+    }
+    assert.deepEqual(sits(acts), ["bot_hugo sits"], end)
+    assert.equal(noticing.status().sittings.now, 0, end)
+  }
+})
+
+test("2g review 3: a sitter standing between its walk and its own sitting is not sat; one seated already gets a word", async () => {
+  const standing = await world({ near: [nearBot("Sitter", 101, { role: "sitter" })] })
+  standing.hear(posture(true))
+  standing.clock.pass(3000)
+  assert.deepEqual([sits(standing.acts), standing.said.length], [[], 0])
+  assert.equal(standing.noticing.status().tally.held["sit sitter"], 1)
+  const seated = await world({ near: [nearBot("Sitter", 101, { role: "sitter", sitting: true, free: false })] })
+  seated.hear(posture(true))
+  seated.clock.pass(3000)
+  assert.deepEqual([sits(seated.acts), seated.said.length], [[], 1])
+})
+
+test("2g review 4: a sitting that ends before the server says the bot sat still stands it up", async () => {
+  const { hear, acts, views, clock, noticing } = await world({ near: [nearBot("Hugo", 101)] })
+  hear(posture(true))
+  // Within the first 3 seconds the bot's sit hasn't come back from the server, and the player has gone.
+  views.set("bot_hugo", { sitting: false, player: undefined })
+  clock.pass(1000)
+  noticing.look()
+  assert.deepEqual(noticing.status().sittings.ended, { playerLeft: 1 })
+  assert.deepEqual(sits(acts), ["bot_hugo sits", "bot_hugo stands"])
+})

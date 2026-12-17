@@ -193,3 +193,14 @@ test("2g: a player's sitting down or standing up is handed over, a roster bot's 
   bot.units.delete(ann)
   assert.equal(observer.sittingView("bot_hugo", ann)?.player, undefined, "a player out of its sight")
 })
+
+test("2g review 1: the routine a bot near a cell runs in, as his #soloTick picks it: a support bot helping in town is a town Priest", () => {
+  const priest = new FakeBot({ name: "Priest", role: "wanderer" }, "prontera", 101, 100)
+  const sitter = new FakeBot({ name: "Sitter", role: "sitter" }, "prontera", 100, 101)
+  Object.assign(priest, { life: { goal: "help" }, job: { archetype: "support" } })
+  const observer = watch([priest, sitter])
+  const roles = Object.fromEntries(observer.around("prontera", { x: 100, y: 100 }, 2).bots.map((/** @type {any} */ one) => [one.name, one.role]))
+  assert.deepEqual(roles, { Priest: "buffer", Sitter: "sitter" })
+  priest.life = /** @type {any} */ ({ goal: "rest" })
+  assert.equal(observer.around("prontera", { x: 100, y: 100 }, 2).bots.find((/** @type {any} */ one) => one.name === "Priest")?.role, "wanderer")
+})
