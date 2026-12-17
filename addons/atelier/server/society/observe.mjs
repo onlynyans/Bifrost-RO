@@ -622,7 +622,7 @@ export function createObserver({ bots, humanMaps, names, castOf, castVisitors = 
     /**
      * Being noticed's pass (spec 02, phase 2f): a listener on every wrapped bot, signed in, on a map `town` accepts,
      * within `reach` cells of a player it sees, and none on any other bot. With `town` undefined, every listener is
-     * taken away. A bot gone from his list loses its listener too.
+     * taken away.
      * @param {((map: string) => boolean) | undefined} town
      * @param {number} reach
      * @param {(seen: Noticed) => void} hear
@@ -637,21 +637,23 @@ export function createObserver({ bots, humanMaps, names, castOf, castVisitors = 
         return 0
       }
       const now = Date.now()
-      /** @type {Map<string, Cell[]>} */
-      const players = new Map()
-      for (const bot of bots) {
-        if (!bot.map || !humanMaps.has(bot.map) || bot.session?.idle || !town(bot.map)) continue
-        let cells = players.get(bot.map)
-        if (!cells) players.set(bot.map, (cells = []))
-        for (const player of playersSeen(bot)) cells.push(player.at)
-      }
       for (const [bot] of wrapped) {
+        // A bot's own units are everything within its view (rAthena's area_size, 14 cells by default), so the first
+        // player among them within `reach` settles it: one scan of one bot's units, stopping early, and none at all
+        // on a map without a player (his `humanMaps`) or outside a town.
         let wanted = false
-        const cells = !bot.session?.idle && bot.map ? players.get(bot.map) : undefined
-        const at = cells?.length ? cellOf(bot, now) : undefined
-        if (cells && at) for (const cell of cells) if (distance(at, cell) <= reach) {
-          wanted = true
-          break
+        if (!bot.session?.idle && bot.map && humanMaps.has(bot.map) && town(bot.map)) {
+          const at = cellOf(bot, now)
+          if (at) {
+            for (const unit of bot.units.values()) {
+              if (unit.kind !== 0 || unit.id === bot.accountId || !unit.name || names.has(unit.name)) continue
+              const cell = unit.position ?? unit.to
+              if (cell && distance(at, cell) <= reach) {
+                wanted = true
+                break
+              }
+            }
+          }
         }
         if (wanted && !ears.has(bot) && Array.isArray(bot.waiters)) {
           const ear = earFor(bot)
@@ -659,10 +661,8 @@ export function createObserver({ bots, humanMaps, names, castOf, castVisitors = 
           bot.waiters.push(ear)
         } else if (!wanted && ears.has(bot)) deafen(bot)
       }
-      if (ears.size) {
-        const present = new Set(bots)
-        for (const bot of [...ears.keys()]) if (!present.has(bot) || !wrapped.has(bot)) deafen(bot)
-      }
+      // His list only grows (a bot that signs out stays in it, idle), so a listener outside `wrapped` is all to clear.
+      for (const bot of [...ears.keys()]) if (!wrapped.has(bot)) deafen(bot)
       return ears.size
     },
     /** How many bots carry a noticing listener. */
