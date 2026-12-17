@@ -370,6 +370,40 @@ async function saveUnderstood(event) {
   }
 }
 
+/** Block 7, Being noticed (spec 02, phase 2f): its state from the bots, and its switch. */
+let noticedEdited = false
+function drawNoticed() {
+  const state = live?.state?.noticed
+  const saved = live?.saved?.settings?.noticed
+  const words = { on: "On", off: "Off", switchedOff: "Switched itself off" }
+  $("noticed-word").textContent = !live?.process?.running ? "Bots are not running" : state ? words[state.mode] ?? state.mode : "Not running here"
+  const facts = []
+  if (state) {
+    facts.push(`${count(state.listeners, "bot")} listening near players in town`)
+    facts.push(`${count(state.content.cards, "reaction card")}, ${state.content.reviewed} checked by the host`)
+    facts.push(`${count(state.tally.lines, "line")} and ${count(state.tally.emotes, "emote")} given, ${state.tally.lost} lost`)
+    const held = Object.entries(state.tally.held).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([why, number]) => `${why} ${number}`)
+    if (held.length) facts.push(`Held back: ${held.join(", ")}`)
+    if (state.errors.total) facts.push(`${count(state.errors.total, "error")}, the last: ${state.errors.last?.where}: ${state.errors.last?.message}`)
+    if (state.switchedOff) facts.push(`Switched itself off at ${clock(state.switchedOff.at)}: ${state.switchedOff.reason}`)
+    for (const problem of [...state.content.errors, ...state.content.coverage].slice(0, 10)) facts.push(problem)
+  }
+  list("noticed-facts", facts)
+  if (saved && !noticedEdited) $("noticed-on").checked = saved.on
+}
+
+async function saveNoticed(event) {
+  event.preventDefault()
+  $("noticed-status").textContent = "Saving"
+  try {
+    await data.saveNoticed({ on: $("noticed-on").checked })
+    noticedEdited = false
+    $("noticed-status").textContent = `Saved at ${clock(Date.now())}. The bots read it within about 5 seconds.`
+  } catch (error) {
+    $("noticed-status").textContent = error.message
+  }
+}
+
 async function ask() {
   // A page left open in a hidden tab stops asking, so the bots stop writing every map's feed for nobody.
   if (asking || document.hidden) return
@@ -383,6 +417,7 @@ async function ask() {
     drawState()
     drawSettings()
     drawUnderstood()
+    drawNoticed()
     drawMaps()
     if (!paused) drawFeed()
     // What block 5 says of the running bots comes from this answer; its list of cards is drawn again only when it changed.
@@ -397,6 +432,8 @@ async function ask() {
 $("settings").addEventListener("submit", saveSettings)
 $("understood-form").addEventListener("submit", saveUnderstood)
 $("understood-form").addEventListener("input", () => { understoodEdited = true })
+$("noticed-form").addEventListener("submit", saveNoticed)
+$("noticed-form").addEventListener("input", () => { noticedEdited = true })
 $("settings").addEventListener("input", () => live && drawSettings())
 $("settings-undo").addEventListener("click", () => {
   filledFrom = ""

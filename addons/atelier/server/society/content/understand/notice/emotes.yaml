@@ -1,0 +1,29 @@
+# Being noticed (spec 02, phase 2f): what a bot gives back for an emote a player aims at it. `id` is rAthena's emotion
+# number (src/map/clif.hpp, enum emotion_type), which Bifrost's client sends (client/emotions.mjs); `called` is the
+# player's command for it, for reading this file. `back` is the emote the bot shows, by its name in the owner's
+# `emotes` (server/bots/builds.mjs), whose names differ from rAthena's: his `ok` is ET_BEST (/no1, a thumbs up), his
+# `nod` is ET_OK (/ok), his `music` is ET_DELIGHT (/ho), and his `gg` is ET_KIK (/gg, a giggle). `line` says a short
+# line instead (`notice.emote`): thanks, or anger. An emote not listed gets nothing. 34 is the red "..." the server
+# shows over a muted character and is never answered. A heart gets a smile back and never a line: romance is slice
+# 3's. /gg is an evil giggle in RO, not "good game" (docs/atelier/world/player-culture.md), so it gets a puzzled look.
+schema: 1
+source: "rAthena at 1ca3e770: src/map/clif.hpp, enum emotion_type; the owner's emote names in server/bots/builds.mjs"
+emotes:
+  - { id: 0, called: "/!", back: question }
+  - { id: 1, called: "/?", back: think }
+  - { id: 2, called: /ho, back: music }
+  - { id: 3, called: /lv, back: smile }
+  - { id: 4, called: /swt, back: sweat }
+  - { id: 5, called: /ic, back: aha }
+  - { id: 6, called: /an, back: sweat }
+  - { id: 7, called: /ag, line: anger, back: sweat }
+  - { id: 8, called: /$, back: money }
+  - { id: 14, called: /lv2, back: smile }
+  - { id: 15, called: /thx, line: thanks, back: smile }
+  - { id: 17, called: /sry, back: nod }
+  - { id: 18, called: /heh, back: smile }
+  - { id: 21, called: /no1, back: ok }
+  - { id: 27, called: /go, back: ok }
+  - { id: 29, called: /gg, back: question }
+  - { id: 33, called: /ok, back: nod }
+  - { id: 46, called: /grat, back: thanks }

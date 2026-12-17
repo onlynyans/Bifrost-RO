@@ -17,12 +17,12 @@ export const recordVersion = 1
  * What a line can be marked as. The wrapper can't tell a reply from the other lines his code builds in place, so
  * today it marks both "other"; "reply" is for a caller that knows, such as the director (phase 1d).
  */
-export const kinds = Object.freeze(["idle", "card", "errand", "greeting", "reply", "other", "answer"])
+export const kinds = Object.freeze(["idle", "card", "errand", "greeting", "reply", "other", "answer", "notice"])
 /**
  * The kinds whose text is kept: the fork's own lines and the upstream's fixed idle and errand lines. An answer
- * (spec 02) keeps the bot's line with the asker's name taken out, never the player's words.
+ * (spec 02) keeps the bot's line with the asker's name taken out, never the player's words; so does a reaction (Being noticed, kind `notice`).
  */
-const textKinds = new Set(["idle", "card", "errand", "answer"])
+const textKinds = new Set(["idle", "card", "errand", "answer", "notice"])
 
 /**
  * One line a bot said, or was about to say when the layer dropped it.

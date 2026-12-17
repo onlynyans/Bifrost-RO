@@ -34,6 +34,7 @@ import { parseSchedule, siegeAt } from "./siege.mjs"
 import { createSwap, hearingMargin, speechKinds } from "./swap.mjs"
 import { createVoiceBook, isVoiceBook } from "./voices.mjs"
 import { createUnderstanding } from "./understand/index.mjs"
+import { createNoticing } from "./notice/index.mjs"
 
 /** The layer switches itself off after this many errors within this long (spec 01, "Failing safely"). */
 export const faultLimit = 20
@@ -46,7 +47,7 @@ export const faultWindow = 10 * 60000
  * 200 lines within the hour, which makes the full file some 8 MB, rewritten every 3 seconds, for nobody.
  */
 export const watchedFor = 60000
-export const paces = Object.freeze({ bots: 2000, director: tickEvery, live: 3000, settings: 5000, record: 5000, content: 10000, understood: 10000, clock: 30000, heard: 60000, prune: 10 * 60000 })
+export const paces = Object.freeze({ bots: 2000, director: tickEvery, noticed: 2000, live: 3000, settings: 5000, record: 5000, content: 10000, understood: 10000, clock: 30000, heard: 60000, prune: 10 * 60000 })
 
 /**
  * Starts the layer. Never throws: whatever goes wrong at start leaves the bots as the upstream's.
@@ -66,8 +67,9 @@ export const paces = Object.freeze({ bots: 2000, director: tickEvery, live: 3000
  * @param {() => { llm: boolean, warper?: { enabled?: boolean, mode?: string } }} [world.admin]  his AI and Warper settings now: he reassigns
  *   them every few seconds, so the start hook hands over a getter (spec 02)
  * @param {string} [world.understandDir]  for tests: Being understood's content unit
+ * @param {string} [world.noticeDir]  for tests: Being noticed's content
  */
-export async function start({ bots, humanMaps, names, root, log = () => {}, contentDir = liveContent, timers = true, wall = Date.now, lockAs, schedule, random = Math.random, travelGraph, admin = () => ({ llm: false }), understandDir }) {
+export async function start({ bots, humanMaps, names, root, log = () => {}, contentDir = liveContent, timers = true, wall = Date.now, lockAs, schedule, random = Math.random, travelGraph, admin = () => ({ llm: false }), understandDir, noticeDir }) {
   const meter = createMeter()
   const store = createStore(root, lockAs)
   // Each bot's voice, kept for good once given; loaded from voices.json at start, before any bot is looked at.
@@ -239,7 +241,27 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
     when: () => understanding.listening() || admin().llm === true,
     of: text => understanding.wordsOf(text),
   })
-  director = createDirector({ observer, stage, state: () => current, heard, log: talk, fits, playNow, wallNow: wall, hearingMargin, random, answering: username => understanding.answering(username) })
+  // Being noticed (spec 02, phase 2f): its own performer and fault counter too, and its own pass every 2 seconds.
+  /** @type {ReturnType<typeof createNoticing>} */
+  let noticing
+  const noticeFault = (/** @type {string} */ where, /** @type {unknown} */ error) => noticing.fault(where, error)
+  noticing = createNoticing({
+    observer, performer: createPerformer({ actor: observer.actor, names, fault: noticeFault }), stage, talk, heard,
+    settings: () => settings.get().noticed, playUnreviewed: () => settings.get().understood.playUnreviewed,
+    window: () => settings.get().noRepeatMinutes * 60000, held: () => store.held(),
+    towns: () => new Set(content.places.towns.keys()), answering: username => understanding.answering(username),
+    wall, playNow, random, tell, contentDir: noticeDir,
+    schedule: (work, ms) => (schedule ?? timeout)(() => {
+      try {
+        meter.time("noticed", work)
+      } catch (error) {
+        noticeFault("a reaction's timer", error)
+      }
+    }, ms),
+  })
+  /** The listeners' estimated time already counted in the meter, ms: each pass adds what came since. */
+  let earsCounted = 0
+  director = createDirector({ observer, stage, state: () => current, heard, log: talk, fits, playNow, wallNow: wall, hearingMargin, random, answering: username => understanding.answering(username) || noticing.reacting(username) })
   const swap = createSwap({ state: () => current, kindOf, heard, log: talk, fits, playNow, wallNow: wall, random, gapOf: director.gapOf, speaking: stage.speaking, spoke: director.spoke, follow: stage.start })
   /** @type {import("./observe.mjs").Decide} */
   const decide = (text, look) => meter.time("wrapper", () => swap.decide(text, look))
@@ -277,6 +299,7 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
     const tables = await loadInstallTables(root)
     install = namesFrom(tables, { towns: content.places.towns.keys() })
     understanding.install(tables)
+    noticing.install(tables)
     nameWarnings = meter.time("content", () => nameProblems(content, install))
     for (const problem of nameWarnings.slice(0, 20)) tell(`content: ${describe(problem)}`)
     refresh()
@@ -301,6 +324,7 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
       recent = []
     }
     understanding.settingsChanged()
+    noticing.settingsChanged()
     refresh()
   }
 
@@ -328,7 +352,7 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
       players: Object.fromEntries([...players].map(([map, here]) => [map, here.size])),
       // The director's own counts (exchangesCast, solo and the rest) beside the stage's (exchanges, solos, said, holds).
       heard: heard.size(), errors: { ...errors, recent: recent.length }, tally: swap.tally(), director: { ...director.tally(), playing: stage.count(), ...stage.tally() },
-      log: talk.tally(), cpu: meter.report(), understood: understanding.status(),
+      log: talk.tally(), cpu: meter.report(), understood: understanding.status(), noticed: noticing.status(),
       feed: watched ? "every map" : "maps with a player", lines: Object.fromEntries(Object.entries(feed).map(([map, list]) => [map, list.length])),
       maps: watched ? feed : Object.fromEntries(Object.entries(feed).filter(([map]) => players.has(map))),
     })
@@ -432,9 +456,18 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
       await talk.flush(store)
     },
     content: loadContentIfChanged,
+    noticed() {
+      noticing.look()
+      // The listeners run inside his event handler, so their time is estimated from samples and added here.
+      const spent = observer.earCost().estimatedMs
+      if (spent > earsCounted) meter.add("noticed.listeners", spent - earsCounted)
+      earsCounted = spent
+    },
     async understood() {
       await understanding.load()
       understanding.prune()
+      await noticing.load()
+      noticing.prune()
     },
     async clock() {
       if (!store.held()) return
@@ -515,6 +548,7 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
     async stop() {
       clearInterval(timer)
       understanding.stop()
+      noticing.stop()
       stage.endAll()
       await recording?.stop()
       observer.unwrap()

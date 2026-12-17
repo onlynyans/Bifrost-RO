@@ -1,0 +1,61 @@
+# Being noticed (spec 02, phase 2f): which change of class is a real advancement, and so is congratulated. Anything
+# not listed is silent: a Knight or Crusader mounting a Peco Peco, a Baby Knight or Baby Crusader on one, a Star
+# Gladiator in its union form, and the wedding, Christmas, summer, Hanbok and Oktoberfest outfits all change the class
+# the server shows (status_set_viewdata), and none of them is here. A rebirth starts from a second class mounted or
+# not, since a Knight may ride to the Valkyrie. Job ids are rAthena's (src/common/mmo.hpp, enum e_job): Novice 0,
+# Swordman 1, Mage 2, Archer 3, Acolyte 4, Merchant 5, Thief 6, Knight 7, Priest 8, Wizard 9, Blacksmith 10,
+# Hunter 11, Assassin 12, Knight on a Peco 13, Crusader 14, Monk 15, Sage 16, Rogue 17, Alchemist 18, Bard 19,
+# Dancer 20, Crusader on a Peco 21, Super Novice 23, Gunslinger 24, Ninja 25; High Novice 4001, High first classes
+# 4002 to 4007, Lord Knight 4008, High Priest 4009, High Wizard 4010, Whitesmith 4011, Sniper 4012, Assassin Cross
+# 4013, Paladin 4015, Champion 4016, Professor 4017, Stalker 4018, Creator 4019, Clown 4020, Gypsy 4021; Baby 4023,
+# Baby first classes 4024 to 4029, Baby Knight 4030, Baby Priest 4031, Baby Wizard 4032, Baby Blacksmith 4033,
+# Baby Hunter 4034, Baby Assassin 4035, Baby Crusader 4037, Baby Monk 4038, Baby Sage 4039, Baby Rogue 4040,
+# Baby Alchemist 4041, Baby Bard 4042, Baby Dancer 4043, Super Baby 4045; Taekwon 4046, Star Gladiator 4047,
+# Soul Linker 4049. Who may become what follows the Pre-Renewal job tree (the job change NPCs in rAthena's
+# npc/pre-re/jobs/ and npc/jobs/).
+schema: 1
+source: "rAthena at 1ca3e770: src/common/mmo.hpp (enum e_job) for the ids, npc/pre-re/jobs and npc/jobs for the tree"
+advances:
+  # Novice to a first class, or to Super Novice, Gunslinger, Ninja or Taekwon.
+  - { from: 0, to: [1, 2, 3, 4, 5, 6, 23, 24, 25, 4046] }
+  # First classes to their second classes.
+  - { from: 1, to: [7, 14] }
+  - { from: 2, to: [9, 16] }
+  - { from: 3, to: [11, 19, 20] }
+  - { from: 4, to: [8, 15] }
+  - { from: 5, to: [10, 18] }
+  - { from: 6, to: [12, 17] }
+  # Second classes to High Novice (rebirth), mounted or not.
+  - { from: 7, to: [4001] }
+  - { from: 8, to: [4001] }
+  - { from: 9, to: [4001] }
+  - { from: 10, to: [4001] }
+  - { from: 11, to: [4001] }
+  - { from: 12, to: [4001] }
+  - { from: 13, to: [4001] }
+  - { from: 14, to: [4001] }
+  - { from: 15, to: [4001] }
+  - { from: 16, to: [4001] }
+  - { from: 17, to: [4001] }
+  - { from: 18, to: [4001] }
+  - { from: 19, to: [4001] }
+  - { from: 20, to: [4001] }
+  - { from: 21, to: [4001] }
+  # High Novice to a High first class, and those to their transcendent classes.
+  - { from: 4001, to: [4002, 4003, 4004, 4005, 4006, 4007] }
+  - { from: 4002, to: [4008, 4015] }
+  - { from: 4003, to: [4010, 4017] }
+  - { from: 4004, to: [4012, 4020, 4021] }
+  - { from: 4005, to: [4009, 4016] }
+  - { from: 4006, to: [4011, 4019] }
+  - { from: 4007, to: [4013, 4018] }
+  # Baby classes, as the adult ones.
+  - { from: 4023, to: [4024, 4025, 4026, 4027, 4028, 4029, 4045] }
+  - { from: 4024, to: [4030, 4037] }
+  - { from: 4025, to: [4032, 4039] }
+  - { from: 4026, to: [4034, 4042, 4043] }
+  - { from: 4027, to: [4031, 4038] }
+  - { from: 4028, to: [4033, 4041] }
+  - { from: 4029, to: [4035, 4040] }
+  # Taekwon to Star Gladiator or Soul Linker.
+  - { from: 4046, to: [4047, 4049] }

@@ -1,0 +1,56 @@
+# Being noticed (spec 02, phase 2f): a bot thanks a player who cast a buff or a heal on it. Written with the
+# fe-dialogue skill in plain, natural speech: the thanks are for the cast, so a line never claims the buff did
+# anything, and it may name the skill (a slot) but never an amount. One thought, never gushing. Ordinary variants are
+# for every bot of the first voices, the neutral one for the ten newer voices too, and the variants that name voices
+# are those voices' own, in the order of the skill's casting shares. Unreviewed until the host reads the sample.
+schema: 1
+cards:
+  - id: notice.thanks.buff.1
+    tier: notice
+    moment: notice.thanks
+    reviewed: false
+    cast: { a: {} }
+    needs: { notice.got: { any: [buff] } }
+    beats:
+      - who: a
+        say:
+          - "Oh, thanks for the {buff.name}! That was kind of you."
+          - "Thank you for the {buff.name}, {asker}. I didn't even have to ask."
+          - "Oh, that's nice of you, thanks. I always forget to ask anyone for {buff.name}."
+          - { neutral: true, say: "Thanks for the {buff.name}." }
+          - { voices: [gentle], say: "Oh... thank you, {asker}. You didn't have to spend your SP on me, but I'm grateful." }
+          - { voices: [teasing], say: "A free {buff.name} from a stranger? Careful, {asker}, people will start thinking you're nice." }
+          - { voices: [caretaker], say: "Thank you, {asker}. Now make sure you keep enough SP for yourself, all right?" }
+          - { voices: [eager], say: "Oh! Was that for me? Thank you! I was just standing here, I didn't think anyone would notice me." }
+          - { voices: [easy], say: "Oh, nice, thanks. Now I don't have to go and ask anyone for it, which suits me fine." }
+          - { voices: [hearty], say: "Ha ha, thanks, {asker}! If you're ever hungry, come find me and I'll owe you a meal." }
+          - { voices: [courteous], say: "That was very kind of you, {asker}. Thank you for the {buff.name}." }
+          - { voices: [blunt], say: "Didn't ask for it, but fine, thanks. {buff.name} never hurts." }
+          - { voices: [precise], say: "{buff.name}, thank you. I'll be standing here for a while, so it won't go to waste." }
+          - { voices: [direct], say: "Thanks for the {buff.name}, {asker}." }
+          - { voices: [indifferent], say: "Oh, {buff.name}. Thanks, I suppose. I wasn't going anywhere." }
+          - { voices: [sarcastic], say: "Oh good, now I'm buffed for standing around in town. Thanks, though, I mean it." }
+  - id: notice.thanks.heal.1
+    tier: notice
+    moment: notice.thanks
+    reviewed: false
+    cast: { a: {} }
+    needs: { notice.got: { any: [heal] } }
+    beats:
+      - who: a
+        say:
+          - "Oh, thank you for the heal! I didn't even see you there."
+          - "Thanks for the heal, {asker}. That was nice of you."
+          - "Oh, you healed me? Thank you, I hadn't even noticed I needed it."
+          - { neutral: true, say: "Thanks for the heal." }
+          - { voices: [gentle], say: "Thank you for the heal, {asker}. I hope you're keeping well yourself." }
+          - { voices: [teasing], say: "Did I look that bad, {asker}? Thanks for the heal anyway." }
+          - { voices: [caretaker], say: "Thank you, {asker}. But you should heal yourself first next time, you know." }
+          - { voices: [eager], say: "Oh, thank you! Was I hurt? I didn't even notice, I was busy watching everyone." }
+          - { voices: [easy], say: "Oh, thanks. Now I won't have to sit down and wait for it, which is nice." }
+          - { voices: [hearty], say: "Ha ha, thank you! I feel like I could carry a whole cart now." }
+          - { voices: [courteous], say: "Thank you for the heal, {asker}. That was considerate of you." }
+          - { voices: [blunt], say: "I was fine, but thanks for the heal anyway." }
+          - { voices: [direct], say: "Thanks for the heal." }
+          - { voices: [indifferent], say: "Thanks. I was only waiting here, so it's a bit wasted on me." }
+          - { voices: [sarcastic], say: "Oh wonderful, now I'm healthy enough to keep standing here. Thanks, honestly." }

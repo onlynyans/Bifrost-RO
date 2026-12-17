@@ -34,6 +34,11 @@ export const requiredMoments = Object.freeze([
   "answer.party.no", "answer.party.hired", "answer.party.follow", "answer.withSomeone",
   "answer.unknown", "answer.hint", "answer.busy", "answer.toldYou", "answer.fallback", "answer.thanks",
 ])
+/**
+ * The moments Being noticed plays in phase 2f (spec 02): each needs an ordinary variant and a neutral one, as the
+ * answers do, so every bot can react. Sitting together (2g) and the remembered greeting (2h) join when they are built.
+ */
+export const noticeMoments = Object.freeze(["notice.thanks", "notice.level", "notice.job", "notice.emote"])
 
 /**
  * The longest each slot can be filled, for the length check (spec 02, "Content": a slot's longest fill keeps each
@@ -81,6 +86,10 @@ export const answerFacts = Object.freeze({
   "hasBuff.has": "yesno",
   "hasBuff.nobody": "yesno",
   "buff.some": "yesno",
+  // Being noticed (phase 2f): what was cast on the bot, which level went up, and which emote is answered with a line.
+  "notice.got": ["heal", "buff"],
+  "notice.level": ["base", "job"],
+  "notice.emote": ["thanks", "anger"],
 })
 
 const cardKeys = new Set(["id", "tier", "moment", "reviewed", "retired", "cast", "needs", "beats"])

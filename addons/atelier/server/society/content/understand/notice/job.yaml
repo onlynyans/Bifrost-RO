@@ -1,0 +1,30 @@
+# Being noticed (spec 02, phase 2f): a bot congratulates a player who advances to a new class beside it, naming the
+# class. Nothing is said about how the job was earned: on Bifrost the Job Master changes jobs without the job quests,
+# so "that test isn't easy" could be false. Only a real advancement (advances.yaml) gets here, never a mount or an
+# outfit. Unreviewed until the host reads the sample.
+schema: 1
+cards:
+  - id: notice.job.1
+    tier: notice
+    moment: notice.job
+    reviewed: false
+    cast: { a: {} }
+    beats:
+      - who: a
+        say:
+          - "Wait, you're a {job} now? Congratulations, {asker}, that's a big step."
+          - "Oh, look at you, a {job}! Congratulations."
+          - "Congratulations on becoming a {job}, {asker}! How does it feel?"
+          - { neutral: true, say: "A {job} now? Congratulations, {asker}." }
+          - { voices: [gentle], say: "Oh, you're a {job} now. Congratulations, {asker}, I'm really happy for you." }
+          - { voices: [teasing], say: "A {job}, {asker}? Look at you. I suppose I have to be nice to you now." }
+          - { voices: [caretaker], say: "Congratulations, {asker}. A {job} has a lot to learn, so don't rush out to anywhere dangerous yet." }
+          - { voices: [eager], say: "You're a {job} now? Congratulations! What's the first skill you're going to learn?" }
+          - { voices: [easy], say: "Oh, a {job} now. Congratulations. That sounds like a lot of new work." }
+          - { voices: [hearty], say: "Ha ha, a {job}! Congratulations, {asker}, that deserves a proper meal." }
+          - { voices: [courteous], say: "My congratulations, {asker}. You'll make a fine {job}, I'm sure." }
+          - { voices: [blunt], say: "A {job}, huh. Good. Now you actually have to learn how to play one." }
+          - { voices: [precise], say: "A {job} now. Congratulations, {asker}. The first few job levels go quickly, at least." }
+          - { voices: [direct], say: "You're a {job} now. Congratulations, {asker}." }
+          - { voices: [indifferent], say: "Oh, you changed jobs. Congratulations, I suppose." }
+          - { voices: [sarcastic], say: "Oh, a {job}. Now everyone in town will want something from you. Congratulations, really." }

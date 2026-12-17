@@ -9,7 +9,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import os from "node:os"
 import path from "node:path"
 import test from "node:test"
-import { createTalkActions, liveStale, prefix, watchEvery, withTownTalk } from "../admin/talk-actions.mjs"
+import { createTalkActions, liveStale, noticedPrefix, prefix, watchEvery, withTownTalk } from "../admin/talk-actions.mjs"
 import { settingsDefaults } from "../server/society/settings.mjs"
 import { handClock, tempRoot, writeLocale, writeSettings } from "./society-fakes.mjs"
 
@@ -41,7 +41,7 @@ test("settings: the defaults without a file, a save that changes only what it na
 
   await ask(actions, "save", { settings: { fixedGapSeconds: 0, exchangeShare: 0.5, noRepeatMinutes: 90, playUnreviewed: true, logDays: 3, logMegabytes: 50 } })
   assert.deepEqual(settingsIn(root), { townTalk: true, fixedGapSeconds: 0, exchangeShare: 0.5, noRepeatMinutes: 90, playUnreviewed: true, logDays: 3, logMegabytes: 50, version: 1 })
-  assert.deepEqual((await ask(actions, "live")).saved.settings, { townTalk: true, fixedGapSeconds: 0, shortestGapSeconds: 15, noRepeatMinutes: 90, exchangeShare: 0.5, askedShare: 0.5, castVisitors: true, playUnreviewed: true, logDays: 3, logMegabytes: 50, siegeSchedule: "tuesday 18-21, tuesday 21-23, thursday 18-21, thursday 21-23, saturday 16-18, saturday 21-23", siegeTimeZone: "UTC", understood: { on: false, crowd: true, requestsPer10Minutes: 6, perMinute: 10, perHour: 120, spReserve: 0.25, hint: true, playUnreviewed: false, links: true } })
+  assert.deepEqual((await ask(actions, "live")).saved.settings, { townTalk: true, fixedGapSeconds: 0, shortestGapSeconds: 15, noRepeatMinutes: 90, exchangeShare: 0.5, askedShare: 0.5, castVisitors: true, playUnreviewed: true, logDays: 3, logMegabytes: 50, siegeSchedule: "tuesday 18-21, tuesday 21-23, thursday 18-21, thursday 21-23, saturday 16-18, saturday 21-23", siegeTimeZone: "UTC", understood: { on: false, crowd: true, requestsPer10Minutes: 6, perMinute: 10, perHour: 120, spReserve: 0.25, hint: true, playUnreviewed: false, links: true }, noticed: { on: false } })
 })
 
 test("settings: bad input is refused with its reason, and the file stays as it was", async () => {
@@ -63,9 +63,26 @@ test("settings: bad input is refused with its reason, and the file stays as it w
   await refused(ask(actions, "save", { settings: { struck: ["a.card"] } }), 400, /unknown setting struck/)
   // Being understood's section is saved only by its own action, so a Town talk save can't replace it (the review of 2b).
   await refused(ask(actions, "save", { settings: { understood: { on: true } } }), 400, /unknown setting understood/)
+  await refused(ask(actions, "save", { settings: { noticed: { on: true } } }), 400, /unknown setting noticed/)
   await refused(ask(actions, "save", { settings: { version: 2 } }), 400, /unknown setting version/)
   assert.equal(readFileSync(society(root, "settings.json"), "utf8"), before, "one bad value refuses the whole save")
   await refused(ask(actions, "nonsense"), 400, /unknown Town talk action nonsense/)
+})
+
+test("Being noticed's switch is saved by its own action, alone, and a wrong value or an unknown setting is refused", async () => {
+  const root = tempRoot()
+  const actions = createTalkActions(root)
+  await ask(actions, "save", { settings: { townTalk: true } })
+  const notice = (/** @type {string} */ name, /** @type {Record<string, unknown>} */ input = {}) => /** @type {Promise<any>} */ (actions.run({ ...input, action: `${noticedPrefix}${name}` }))
+  assert.deepEqual(await notice("save", { settings: { on: true } }), { saved: { on: true } })
+  const saved = (await ask(actions, "live")).saved.settings
+  assert.equal(saved.noticed.on, true)
+  assert.equal(saved.townTalk, true, "the rest of the file is kept")
+  await refused(notice("save", { settings: { on: "yes" } }), 400, /noticed.on is true or false/)
+  await refused(notice("save", { settings: { sitting: true } }), 400, /unknown setting noticed.sitting/)
+  await refused(notice("save", {}), 400, /Being noticed's settings/)
+  await refused(notice("forget"), 400, /unknown Being noticed action forget/)
+  assert.equal((await ask(actions, "live")).saved.settings.noticed.on, true, "a refused save changes nothing")
 })
 
 test("settings: a file a host edited by hand keeps what the page doesn't know, and one that isn't JSON is never written over", async () => {

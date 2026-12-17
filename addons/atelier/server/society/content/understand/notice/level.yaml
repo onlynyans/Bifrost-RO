@@ -1,0 +1,49 @@
+# Being noticed (spec 02, phase 2f): a bot congratulates a player who levels up beside it. The packet says whether it
+# was a base level or a job level but not the new level, so no line says a number. A plain "well done", never gushing;
+# one bot says it, and up to two others may only show an emote. Unreviewed until the host reads the sample.
+schema: 1
+cards:
+  - id: notice.level.base.1
+    tier: notice
+    moment: notice.level
+    reviewed: false
+    cast: { a: {} }
+    needs: { notice.level: { any: [base] } }
+    beats:
+      - who: a
+        say:
+          - "Nice, congratulations on the level, {asker}!"
+          - "Oh, there it goes! Congratulations, {asker}."
+          - "Congratulations on the level! Were you close for long, or did it sneak up on you?"
+          - { neutral: true, say: "Congratulations on the level, {asker}." }
+          - { voices: [gentle], say: "Oh, congratulations, {asker}. You must have worked hard for that." }
+          - { voices: [teasing], say: "Was that a level, {asker}? Don't let it go to your head, now." }
+          - { voices: [caretaker], say: "Congratulations, {asker}. Now go and put those points somewhere sensible before you forget." }
+          - { voices: [eager], say: "Wait, did you just level up? Congratulations! Where were you hunting?" }
+          - { voices: [easy], say: "Oh, a level. Congratulations, that's one more than I got today." }
+          - { voices: [hearty], say: "Ha ha, there it goes! Well done, {asker}, that calls for something to eat." }
+          - { voices: [courteous], say: "My congratulations, {asker}. That was well earned, I'm sure." }
+          - { voices: [blunt], say: "A level, huh. Good for you, just don't waste the points on something silly." }
+          - { voices: [precise], say: "That was a base level, wasn't it? Congratulations, {asker}." }
+          - { voices: [direct], say: "Congratulations on the level, {asker}." }
+          - { voices: [indifferent], say: "Oh, a level. Congratulations, I suppose." }
+          - { voices: [sarcastic], say: "Oh look, someone's actually getting somewhere today. Congratulations, I mean that." }
+  - id: notice.level.job.1
+    tier: notice
+    moment: notice.level
+    reviewed: false
+    cast: { a: {} }
+    needs: { notice.level: { any: [job] } }
+    beats:
+      - who: a
+        say:
+          - "Oh, a job level! Congratulations, {asker}. Did you get the skill point somewhere good?"
+          - "Nice, that was a job level, wasn't it? Congratulations!"
+          - { neutral: true, say: "Congratulations on the job level, {asker}." }
+          - { voices: [gentle], say: "Congratulations on the job level, {asker}. I hope it's the skill you were waiting for." }
+          - { voices: [teasing], say: "A job level, {asker}? Go on then, which skill are you wasting the point on?" }
+          - { voices: [caretaker], say: "Congratulations, {asker}. Think before you spend that skill point, all right?" }
+          - { voices: [eager], say: "Oh, a job level! Which skill are you getting? I always want to hear what people pick." }
+          - { voices: [hearty], say: "Ha, a job level! Good work, {asker}, keep it up." }
+          - { voices: [blunt], say: "Job level, huh. Spend the point on something useful." }
+          - { voices: [direct], say: "Nice job level, {asker}. Congratulations." }

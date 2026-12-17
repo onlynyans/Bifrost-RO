@@ -58,7 +58,7 @@ test("busy and free, from his public fields", () => {
   const now = Date.now()
   assert.equal(look(bot).busy, false)
   const standing = () => /** @type {import("../server/society/observe.mjs").Standing} */ (observer.stand(bot.plan.username, now))
-  assert.deepEqual(standing(), { map: "prontera", at: { x: 100, y: 100 }, busy: false, free: true, listeners: [] })
+  assert.deepEqual(standing(), { map: "prontera", name: "Free", at: { x: 100, y: 100 }, busy: false, free: true, listeners: [] })
   for (const [field, value] of /** @type {[string, unknown][]} */ ([["dead", true], ["busyDialog", true], ["party", { name: "p" }], ["marketOpen", true], ["errand", { kind: "town" }], ["guildOrder", { castle: "prtg_cas01" }]])) {
     Object.assign(bot, { [field]: value })
     assert.equal(look(bot).busy, true, `${field} makes it busy`)

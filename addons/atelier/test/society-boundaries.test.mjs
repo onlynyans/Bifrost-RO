@@ -1,7 +1,7 @@
 // The fork's living world: how its modules are shaped (CONVENTIONS, "How code is shaped"). Only observe.mjs and
 // perform.mjs may reach into a bot or its session, so the rest of the engine runs on plain data and is testable
 // without a server; and the engine never imports render code (spec 01: weather comes from the fact sheets). The
-// engine is every module under society/, Being understood's understand/ (and Being noticed's notice/, when it comes)
+// engine is every module under society/, Being understood's understand/ and Being noticed's notice/
 // included (spec 02, "The checks"); the harnesses are addons/atelier/scripts's talk-*.mjs and understand-*.mjs.
 import assert from "node:assert/strict"
 import { readdirSync, readFileSync } from "node:fs"
@@ -26,9 +26,12 @@ function modules(directory) {
 const engine = modules(society)
 const harness = readdirSync(path.join(root, "addons", "atelier", "scripts")).filter(name => /^(talk|understand)-.*\.mjs$/.test(name)).map(name => path.join(root, "addons", "atelier", "scripts", name))
 
-test("the engine takes in Being understood's modules and its harness", () => {
+test("the engine takes in Being understood's and Being noticed's modules and its harness", () => {
   for (const name of ["normalize.mjs", "match.mjs", "truth.mjs", "places.mjs", "answer.mjs", "content.mjs", "schema.mjs", "install.mjs"]) {
     assert.ok(engine.some(file => under(file) === `understand/${name}`), `understand/${name}`)
+  }
+  for (const name of ["index.mjs", "react.mjs", "limits.mjs", "content.mjs", "settings.mjs"]) {
+    assert.ok(engine.some(file => under(file) === `notice/${name}`), `notice/${name}`)
   }
   assert.ok(harness.some(file => path.basename(file) === "understand-harness.mjs"))
 })
@@ -54,7 +57,7 @@ test("the engine never imports render code, and every module says what it is for
 })
 
 test("only the store, the content loaders, the install's names and the start-up module touch files", () => {
-  const readers = new Set(["store.mjs", "cards.mjs", "install.mjs", "index.mjs", "understand/content.mjs", "understand/install.mjs", "eventlog.mjs", "record.mjs"])
+  const readers = new Set(["store.mjs", "cards.mjs", "install.mjs", "index.mjs", "understand/content.mjs", "understand/install.mjs", "notice/content.mjs", "eventlog.mjs", "record.mjs"])
   for (const file of engine) {
     if (readers.has(under(file))) continue
     assert.ok(!/from\s+["']node:(fs|fs\/promises|child_process|net)["']/.test(readFileSync(file, "utf8")), `${path.relative(root, file)} reads or writes files`)

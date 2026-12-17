@@ -1,0 +1,65 @@
+# Being noticed
+
+Marker: `Being noticed`
+
+**Status:** on branch `claude/being-noticed-7a9ec7`, cut from `mine` at 69e45b64. Phase 2f of spec 02 (on `atelier-docs`, the note "Being noticed against v0.11.4 (2026-12-17)"). Not merged or released. Its reaction lines are unreviewed: they play only where "Play answers that nobody has checked yet" is on, until the host has read them.
+
+Bots in town notice what a player does beside them. A player who casts a buff or a heal on a bot hears it thank them, and it turns to face them. A player who levels up or advances to a new class beside bots hears one of them congratulate them, and sees up to two others show an emote. A player who shows an emote at a bot, standing close and facing it, gets an emote back, or a short line for the thanks and anger emotes. Bots never give a buff back.
+
+## For hosts
+
+- **Settings:** in the admin page's Town talk page, under "7. Being noticed": "Being noticed on" (`noticed.on` in the society's `settings.json`). Off by default. The reaction lines play only while "Play answers that nobody has checked yet" (under "6. Being understood") is on, until the host has read and approved them. A change reaches the bots within about 5 seconds, without a restart.
+- **Turn it off:** untick "Being noticed on". Within 2 seconds no bot listens for any of it, and the page shows 0 bots listening.
+- **Remove it:** untick it, take back the marked lines listed under **Changed**, and delete every file under **Added**. Deleting `addons/` removes it with the rest of Atelier. It adds no line to the owner's files.
+
+## How it works
+
+- **Where:** only on town maps with a fact sheet, and only bots within 14 cells of a player listen. Every 2 seconds a pass puts one listener in the `waiters` of each such bot (the owner's own way to hear a bot's events) and takes it off every other bot. The listener keeps five kinds of event and returns at once for the rest.
+- **Thanks:** a buff or heal any player may cast on anyone (the owner's list in `server/bots/buffs.mjs`: Heal, Blessing, Increase AGI, Assumptio, Kyrie Eleison, Impositio Manus, Suffragium), cast by a player outside the bot's party, that the server says worked; a heal only when it gave HP. Casts within 6 seconds of each other are one. Kyrie Eleison's effect names the bot as its own caster in rAthena, so its caster is read from the cast before it.
+- **Level ups and new classes:** the server's level-up effect for a player within 5 cells, base or job level (no number is said: the packet has none). A new class counts only when the allow-list `advances.yaml` has it (Novice to a first class, a first class to its second classes, rebirth and transcendence, the baby classes, Taekwon), so mounting a Peco Peco or putting on an outfit is never congratulated. Atelier keeps each player's last class itself.
+- **Emotes:** answered only when the player stands within 3 cells, faces the bot (one step either side), and no one stands nearer in that direction. `emotes.yaml` says what each emote gets back; an emote not listed gets nothing.
+- **Limits:** one bot reacts to an event with a line, and up to two others with an emote. Each player hears at most one such line every 2 minutes from all bots together. Per bot and player: thanks once in 10 minutes, a level up once in 30, an emote back once in 2, a new class always. More than three emotes from a player in 10 seconds get nothing until they stop. A bot that is busy, fighting, casting (a buff someone asked for included), speaking in Town talk or answering a question never reacts.
+- **Record:** the lines go into the talk record as kind `notice`, with the player's name taken out.
+- **Faults:** its own count; 20 errors in 10 minutes switch Being noticed off, never Town talk or Being understood.
+- **Cost:** measured by the meter's `noticed` lines (the pass, the reactions, and the listeners' time estimated from one call in 16). The budget is 0.2% of one core at 2,000 bots.
+
+## Known gaps
+
+- An emote is aimed at a bot only by where the player stands and faces. A bot named in chat just before the emote is not taken as its target (a later possibility, spec 02).
+- A bot in a party with the player stays silent: that is On the road's (its spec).
+- Sitting together (phase 2g) and remembered greetings (2h) are not built.
+
+## Added
+
+- `addons/atelier/server/society/notice/index.mjs`: the slice: the pass, the claims, the reactions, its fault counter and status.
+- `addons/atelier/server/society/notice/react.mjs`: the rules: what is thanked, Kyrie's caster, advancements, an emote's aim, the table of emotes given back.
+- `addons/atelier/server/society/notice/limits.mjs`: the claims and the limits.
+- `addons/atelier/server/society/notice/content.mjs`: loads and checks the reaction cards and the two tables.
+- `addons/atelier/server/society/notice/settings.mjs`: the `noticed` section of the settings.
+- `addons/atelier/server/society/content/understand/notice/thanks.yaml`: the reaction cards.
+- `addons/atelier/server/society/content/understand/notice/level.yaml`: the reaction cards.
+- `addons/atelier/server/society/content/understand/notice/job.yaml`: the reaction cards.
+- `addons/atelier/server/society/content/understand/notice/emote.yaml`: the reaction cards.
+- `addons/atelier/server/society/content/understand/notice/advances.yaml`: the allow-list of advancements, from rAthena's job table.
+- `addons/atelier/server/society/content/understand/notice/emotes.yaml`: the table of emotes given back, by rAthena's emotion numbers.
+- `addons/atelier/test/notice-react.test.mjs`: its tests.
+- `addons/atelier/test/notice-slice.test.mjs`: its tests.
+- `addons/atelier/test/notice-observe.test.mjs`: its tests.
+- `addons/atelier/release-noticed.md`: this file.
+
+## Changed
+
+- `addons/atelier/server/society/observe.mjs`: keeps the noticing listeners in the bots' `waiters` and turns their events into plain data; a bot's voice and name for a reaction; whether a bot near a cell is busy or casting.
+- `addons/atelier/server/society/index.mjs`: starts the slice with its own performer, runs its pass every 2 seconds, loads its content with Being understood's, and counts its time in the meter; the director leaves a reacting bot alone.
+- `addons/atelier/server/society/settings.mjs`: reads the `noticed` section.
+- `addons/atelier/server/society/log.mjs`: the talk record's `notice` kind.
+- `addons/atelier/server/society/understand/schema.mjs`: the moments phase 2f plays and their facts.
+- `addons/atelier/admin/talk-actions.mjs`: the `noticed.save` action.
+- `addons/atelier/admin/talk-data.js`: the `noticed.save` action.
+- `addons/atelier/admin/talk.html`: the "7. Being noticed" block on the Town talk page.
+- `addons/atelier/admin/talk-draft.js`: the "7. Being noticed" block on the Town talk page.
+- `addons/atelier/test/society-boundaries.test.mjs`: the new module folder, setting, page block and action.
+- `addons/atelier/test/society-observe.test.mjs`: the new module folder, setting, page block and action.
+- `addons/atelier/test/society-state.test.mjs`: the new module folder, setting, page block and action.
+- `addons/atelier/test/talk-actions.test.mjs`: the new module folder, setting, page block and action.
+- `addons/atelier/test/talk-page.test.mjs`: the new module folder, setting, page block and action.

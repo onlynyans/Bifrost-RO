@@ -61,6 +61,8 @@ export function createTalkData({ token, fetch = globalThis.fetch.bind(globalThis
     strike: (card, struck) => ask("strike", { card, struck }).then(reply => reply.saved),
     /** Saves the Being understood settings named (spec 02); gives back its section of the file as it is now. */
     saveUnderstood: settings => send("understood.save", { settings }).then(reply => reply.saved),
+    /** Saves the Being noticed settings named (spec 02, phase 2f); gives back its section of the file as it is now. */
+    saveNoticed: settings => send("noticed.save", { settings }).then(reply => reply.saved),
   }
 }
 

@@ -15,6 +15,11 @@
 // lines in his chat handlers call. It turns the chat event into plain data and asks the slice (understand/index.mjs)
 // whether it takes the message; it never throws and answers false on any error, so his reply runs. It gives the
 // slice plain views too: the bots and players round a cell, and one bot as an answer reads it.
+//
+// For Being noticed (spec 02, phase 2f) it keeps one listener in the `waiters` of each bot the slice's pass names
+// (bots in town within reach of a player), turns the five events the slice reads into plain data, and takes every
+// listener away when the slice is off. It decides nothing about them: notice/index.mjs does.
+import { performance } from "node:perf_hooks"
 import { levelOf, wear } from "../../../../server/bots/builds.mjs"
 import { distance } from "../../../../server/bots/navigation.mjs"
 import { giverOf, questDone, questFailed } from "../../../../server/bots/quests.mjs"
@@ -43,8 +48,33 @@ import { listenerKey } from "./pace.mjs"
  * @property {boolean} fighting  a target set, or hit in the last 5 seconds
  * @property {boolean} silent  for a whisper: his code would say nothing to it (no memory greeting, no social reply)
  *
- * A bot round a cell, for choosing who answers the crowd.
- * @typedef {{ username: string, name: string, at: Cell, free: boolean, fighting: boolean }} Near
+ * A bot round a cell, for choosing who answers the crowd, or who notices a player (`busy`: spec 01's busy; `casting`:
+ * casting, or with buffs a player asked for still to cast, his `buffOrders`).
+ * @typedef {{ username: string, name: string, at: Cell, free: boolean, fighting: boolean, busy?: boolean, casting?: boolean }} Near
+ *
+ * A unit a bot sees, plain (Being noticed): its kind and name as his `units` keep them, where it stands, his
+ * `facing` for it, the job its last `entity` packet showed, whether it is in the bot's party, and whether it is a
+ * roster bot (or a server-side shell player, which joins `names` too).
+ * @typedef {{ id: number, kind: number, name: string, at: Cell | undefined, facing: number | undefined, job: number | undefined, party: boolean, bot: boolean }} SeenUnit
+ *
+ * An event a listener kept for Being noticed (spec 02, phase 2f), plain. `unit` is the player it is about: the
+ * caster of a `cast` or `skillEffect` on the bot (none when the effect names the bot as its own caster, `self`), the
+ * one who levelled, changed class or showed an emote.
+ * @typedef {object} Noticed
+ * @property {"cast" | "skillEffect" | "levelUp" | "look" | "emote"} type
+ * @property {number} at  wall clock, ms
+ * @property {{ username: string, name: string, accountId: number, map: string, at: Cell | undefined, busy: boolean, fighting: boolean, casting: boolean, walking: boolean }} noticer
+ *   the bot whose listener kept it
+ * @property {SeenUnit} [unit]
+ * @property {number} [skill]
+ * @property {number} [duration]  a cast's time, ms
+ * @property {number} [amount]  a skill effect's amount (Heal's)
+ * @property {boolean} [ok]
+ * @property {boolean} [self]  the effect names the bot as its own caster
+ * @property {boolean} [jobLevel]  a job level rather than a base level
+ * @property {number} [value]  the new class of a `look` part 0
+ * @property {number} [emote]
+ * @property {Cell[]} [others]  for an emote: every other unit within 4 cells of the player
  *
  * A wrapped bot on a map with a player on it, as the director sees it: plain data, never a bot.
  * @typedef {object} Stand
@@ -63,11 +93,15 @@ import { listenerKey } from "./pace.mjs"
  * One bot now, for the checks before each beat of an exchange.
  * @typedef {object} Standing
  * @property {string} map
+ * @property {string} [name]  its character name
  * @property {Cell | undefined} at
  * @property {boolean} busy
  * @property {boolean} free
  * @property {Player[]} listeners  the players within the reach asked for
  */
+
+/** One listener call in this many is timed, as the witness times its own (witness.mjs). */
+export const earSample = 16
 
 /**
  * The observer of one bot process.
@@ -426,6 +460,139 @@ export function createObserver({ bots, humanMaps, names, castOf, castVisitors = 
     return true
   }
 
+  // Being noticed (spec 02, phase 2f): one listener in the `waiters` of each bot the slice's pass chose, and none
+  // anywhere else. His `#event` hands every event to `waiters` last, with no catch of its own, and a throw there
+  // closes that bot's connection, so the listener catches everything. It keeps five event types and returns at once
+  // for the rest; one call in `earSample` is timed, for the slice's line in the meter.
+  /** The listener on each bot that has one. @type {Map<any, (event: any) => void>} */
+  const ears = new Map()
+  /** Where the listeners send what they keep, and where their errors go. */
+  let earHear = /** @type {(seen: Noticed) => void} */ (() => {})
+  let earFault = /** @type {(where: string, error: unknown) => void} */ (() => {})
+  const earCost = { calls: 0, kept: 0, sampled: 0, sampledMs: 0 }
+
+  /**
+   * A unit a bot sees, as plain data; undefined when it isn't there.
+   * @param {any} bot
+   * @param {number} id
+   * @returns {SeenUnit | undefined}
+   */
+  function seenUnit(bot, id) {
+    const unit = bot.units?.get(id)
+    if (!unit) return undefined
+    const cell = unit.position ?? unit.to
+    const name = typeof unit.name === "string" ? unit.name : ""
+    return {
+      id, kind: unit.kind, name, at: cell ? { x: cell.x, y: cell.y } : undefined, facing: unit.facing, job: unit.job,
+      party: Boolean(bot.party?.members?.has?.(id)), bot: names.has(name),
+    }
+  }
+
+  /**
+   * One of the five events as plain data for the slice, or undefined when it can't be about this bot noticing a
+   * player: the cheap checks of who it names come first.
+   * @param {any} bot
+   * @param {any} event
+   * @returns {Noticed | undefined}
+   */
+  function noticedOf(bot, event) {
+    const self = bot.accountId
+    /** @type {SeenUnit | undefined} */
+    let unit
+    switch (event.type) {
+      case "cast":
+        if (event.target !== self || event.source === self) return undefined
+        unit = seenUnit(bot, event.source)
+        break
+      case "skillEffect":
+        if (event.target !== self) return undefined
+        // Kyrie Eleison names its target as its own caster (rAthena kyrieeleison.cpp): then there is no other unit.
+        if (event.source !== self) unit = seenUnit(bot, event.source)
+        break
+      case "levelUp":
+      case "emote":
+        if (event.id === self) return undefined
+        unit = seenUnit(bot, event.id)
+        break
+      case "look":
+        if (event.part !== 0 || event.id === self) return undefined
+        unit = seenUnit(bot, event.id)
+        break
+      default:
+        return undefined
+    }
+    // Only a player's acts are noticed: a pet's emotion and a monster's level up come with their own ids.
+    if (event.type !== "skillEffect" && (!unit || unit.kind !== 0 || !unit.name || unit.bot)) return undefined
+    const now = Date.now()
+    /** @type {Noticed} */
+    const seen = {
+      type: event.type, at: now,
+      noticer: {
+        username: bot.plan.username, name: bot.plan.name, accountId: self, map: bot.map, at: cellOf(bot, now),
+        busy: busy(bot), fighting: fighting(bot, now), casting: (bot.buffOrders?.length ?? 0) > 0 || (bot.castingUntil ?? 0) > now,
+        walking: now < (bot.walkEnd ?? 0),
+      },
+      unit,
+    }
+    if (event.type === "cast") Object.assign(seen, { skill: event.skill, duration: event.duration ?? 0 })
+    else if (event.type === "skillEffect") Object.assign(seen, { skill: event.skill, amount: event.amount, ok: event.ok === true, self: event.source === self })
+    else if (event.type === "levelUp") seen.jobLevel = event.job === true
+    else if (event.type === "look") seen.value = event.value
+    else if (event.type === "emote") {
+      seen.emote = event.emote
+      // The units round the player, for the slice's question of whom an emote is aimed at.
+      /** @type {Cell[]} */
+      const others = []
+      const at = unit?.at
+      if (at) {
+        for (const other of bot.units.values()) {
+          if (other.id === event.id) continue
+          const cell = other.position ?? other.to
+          if (cell && Math.abs(cell.x - at.x) <= 4 && Math.abs(cell.y - at.y) <= 4) others.push({ x: cell.x, y: cell.y })
+        }
+      }
+      seen.others = others
+    }
+    return seen
+  }
+
+  /** @param {any} bot */
+  function earFor(bot) {
+    return (/** @type {any} */ event) => {
+      const type = event?.type
+      const timed = ++earCost.calls % earSample === 0
+      const from = timed ? performance.now() : 0
+      if (type === "cast" || type === "skillEffect" || type === "levelUp" || type === "look" || type === "emote") {
+        try {
+          const seen = noticedOf(bot, event)
+          if (seen) {
+            earCost.kept++
+            earHear(seen)
+          }
+        } catch (error) {
+          try {
+            earFault("a noticing listener", error)
+          } catch {}
+        }
+      }
+      if (timed) {
+        earCost.sampled++
+        earCost.sampledMs += performance.now() - from
+      }
+    }
+  }
+
+  /** Takes one bot's listener away. @param {any} bot */
+  function deafen(bot) {
+    const ear = ears.get(bot)
+    if (!ear) return
+    ears.delete(bot)
+    try {
+      // His `until` replaces the list instead of changing it, so the listener is taken off the same way.
+      if (Array.isArray(bot.waiters)) bot.waiters = bot.waiters.filter((/** @type {unknown} */ item) => item !== ear)
+    } catch {}
+  }
+
   return {
     /**
      * Wraps the bots that joined since the last look: they sign in over several minutes with no event to say so.
@@ -441,6 +608,7 @@ export function createObserver({ bots, humanMaps, names, castOf, castVisitors = 
     },
     /** Gives every bot its own `say` back. */
     unwrap() {
+      for (const bot of [...ears.keys()]) deafen(bot)
       for (const [bot, notes] of wrapped) {
         if (bot.say === notes.wrapper) delete bot.say
         if (bot.understand === notes.understand) delete bot.understand
@@ -451,6 +619,56 @@ export function createObserver({ bots, humanMaps, names, castOf, castVisitors = 
     },
     /** How many bots are wrapped. */
     count: () => wrapped.size,
+    /**
+     * Being noticed's pass (spec 02, phase 2f): a listener on every wrapped bot, signed in, on a map `town` accepts,
+     * within `reach` cells of a player it sees, and none on any other bot. With `town` undefined, every listener is
+     * taken away. A bot gone from his list loses its listener too.
+     * @param {((map: string) => boolean) | undefined} town
+     * @param {number} reach
+     * @param {(seen: Noticed) => void} hear
+     * @param {(where: string, error: unknown) => void} fault
+     * @returns {number} how many bots carry a listener now
+     */
+    ears(town, reach, hear, fault) {
+      earHear = hear
+      earFault = fault
+      if (!town) {
+        for (const bot of [...ears.keys()]) deafen(bot)
+        return 0
+      }
+      const now = Date.now()
+      /** @type {Map<string, Cell[]>} */
+      const players = new Map()
+      for (const bot of bots) {
+        if (!bot.map || !humanMaps.has(bot.map) || bot.session?.idle || !town(bot.map)) continue
+        let cells = players.get(bot.map)
+        if (!cells) players.set(bot.map, (cells = []))
+        for (const player of playersSeen(bot)) cells.push(player.at)
+      }
+      for (const [bot] of wrapped) {
+        let wanted = false
+        const cells = !bot.session?.idle && bot.map ? players.get(bot.map) : undefined
+        const at = cells?.length ? cellOf(bot, now) : undefined
+        if (cells && at) for (const cell of cells) if (distance(at, cell) <= reach) {
+          wanted = true
+          break
+        }
+        if (wanted && !ears.has(bot) && Array.isArray(bot.waiters)) {
+          const ear = earFor(bot)
+          ears.set(bot, ear)
+          bot.waiters.push(ear)
+        } else if (!wanted && ears.has(bot)) deafen(bot)
+      }
+      if (ears.size) {
+        const present = new Set(bots)
+        for (const bot of [...ears.keys()]) if (!present.has(bot) || !wrapped.has(bot)) deafen(bot)
+      }
+      return ears.size
+    },
+    /** How many bots carry a noticing listener. */
+    earCount: () => ears.size,
+    /** The listeners' own cost: calls, calls kept, and the sampled ones' time scaled to every call, ms. */
+    earCost: () => ({ ...earCost, estimatedMs: earCost.sampled ? (earCost.sampledMs / earCost.sampled) * earCost.calls : 0 }),
     /**
      * Gives Being understood its ear (spec 02): what the `understand` property of every wrapped bot asks.
      * @param {(heard: Heard) => boolean} ear
@@ -483,7 +701,7 @@ export function createObserver({ bots, humanMaps, names, castOf, castVisitors = 
         if (bot.map !== map || bot.session?.idle) continue
         const at = cellOf(bot, now)
         if (!at || distance(at, cell) > reach) continue
-        if (!withPlayers(bot)) near.push({ username: bot.plan.username, name: bot.plan.name, at, free: free(bot, now), fighting: fighting(bot, now) })
+        if (!withPlayers(bot)) near.push({ username: bot.plan.username, name: bot.plan.name, at, free: free(bot, now), fighting: fighting(bot, now), busy: busy(bot), casting: (bot.buffOrders?.length ?? 0) > 0 || (bot.castingUntil ?? 0) > now })
         for (const player of playersSeen(bot)) if (distance(player.at, cell) <= reach) players.set(player.key, { name: player.name, at: player.at })
       }
       return { bots: near, players: [...players.values()] }
@@ -678,7 +896,19 @@ export function createObserver({ bots, humanMaps, names, castOf, castVisitors = 
       const bot = byUsername.get(username)
       if (!bot) return undefined
       const at = cellOf(bot, now)
-      return { map: bot.map, at, busy: busy(bot), free: free(bot, now, castVisitors()), listeners: reach > 0 && at ? playersSeen(bot, at, reach) : [] }
+      return { map: bot.map, name: bot.plan.name, at, busy: busy(bot), free: free(bot, now, castVisitors()), listeners: reach > 0 && at ? playersSeen(bot, at, reach) : [] }
+    },
+    /**
+     * A wrapped bot's voice and leaning, for choosing its line (Being noticed), without building its whole view; undefined
+     * when it is gone or has no voice yet.
+     * @param {string} username
+     * @returns {Set<string> | undefined}
+     */
+    voicesOf(username) {
+      const bot = byUsername.get(username)
+      if (!bot) return undefined
+      const cast = castOf?.({ username: bot.plan.username, job: bot.plan.job, temperament: bot.life?.temperament, aspiration: bot.life?.aspiration })
+      return cast ? new Set([cast.voice, ...(cast.leaning ? [cast.leaning] : [])]) : undefined
     },
     /** One wrapped bot's plain view for its speaker facts, or undefined when it is gone. @param {string} username */
     view(username) {

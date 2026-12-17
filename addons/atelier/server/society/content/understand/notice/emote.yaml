@@ -1,0 +1,37 @@
+# Being noticed (spec 02, phase 2f): the two emotes a bot answers with a line instead of an emote (emotes.yaml says
+# which): the thanks emote, and the anger emote. Everything else aimed at a bot gets an emote back. The heart never
+# gets a line: romance is slice 3's. Unreviewed until the host reads the sample.
+schema: 1
+cards:
+  - id: notice.emote.thanks.1
+    tier: notice
+    moment: notice.emote
+    reviewed: false
+    cast: { a: {} }
+    needs: { notice.emote: { any: [thanks] } }
+    beats:
+      - who: a
+        say:
+          - "Anytime."
+          - "Oh, you're welcome, {asker}."
+          - { neutral: true, say: "You're welcome." }
+          - { voices: [teasing], say: "You're welcome, though I'm not sure what for." }
+          - { voices: [hearty], say: "Ha ha, anytime, {asker}!" }
+          - { voices: [indifferent], say: "I'm not sure what for, but you're welcome." }
+  - id: notice.emote.anger.1
+    tier: notice
+    moment: notice.emote
+    reviewed: false
+    cast: { a: {} }
+    needs: { notice.emote: { any: [anger] } }
+    beats:
+      - who: a
+        say:
+          - "What did I do?"
+          - "Hey, what was that for? I was only standing here."
+          - { neutral: true, say: "What did I do to you?" }
+          - { voices: [gentle], say: "Oh... did I do something wrong? I'm sorry if I did." }
+          - { voices: [teasing], say: "Wow, what did I do to deserve that? Bad day, {asker}?" }
+          - { voices: [blunt], say: "Don't look at me like that, I didn't do anything." }
+          - { voices: [sarcastic], say: "Oh great, someone's angry at me and I've only been standing here. What did I do?" }
+          - { voices: [direct], say: "What's wrong? Did I do something?" }
