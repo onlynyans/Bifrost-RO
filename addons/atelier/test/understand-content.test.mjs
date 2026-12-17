@@ -18,6 +18,7 @@ import { checkAnswerCards, installNamesOutsideSlots, requiredMoments } from "../
 import { buildTravelGraph } from "../../../server/bots/travel.mjs"
 import { createRoutes } from "../server/society/understand/places.mjs"
 import { lineLimit } from "../server/society/lines.mjs"
+import { voices } from "../server/society/voices.mjs"
 
 const unit = await loadUnderstandContent()
 const tables = /** @type {import("../server/society/understand/content.mjs").Tables} */ (unit.tables)
@@ -39,8 +40,9 @@ test("the unit loads clean: its tables, the eight intents, and an ordinary and a
     assert.ok(variants.some(variant => !variant.voices), `${moment}: an ordinary variant`)
     assert.ok(variants.some(variant => variant.neutral), `${moment}: a neutral variant, for the newer voices`)
   }
-  // The host approved every card that plays (2026-12-12); retired ones keep their lines with a reason, unreviewed.
-  for (const card of unit.cards.values()) assert.equal(card.reviewed, !card.retired, card.id)
+  // The host approved every any-voice card that plays (2026-12-12); retired ones keep their lines with a reason,
+  // unreviewed. The gear answers in the voices wait for the host, so they play only where unchecked cards may.
+  for (const card of unit.cards.values()) assert.equal(card.reviewed, !card.retired && card.file !== "answers/gear-voices.yaml", card.id)
   assert.ok([...unit.cards.values()].some(card => card.retired))
   for (const card of unit.cards.values()) if (card.retired) assert.ok(!unit.byMoment.get(card.moment)?.includes(card), card.id)
 })
@@ -215,6 +217,35 @@ test("a route asked from another town says from there, never from here", () => {
   const said = chooseAnswer(unit.byMoment, ask({ ...composed }))?.messages.join(" ") ?? ""
   assert.ok(said && !/\bhere\b/i.test(said), said)
   assert.match(said, /From there/)
+})
+
+test("the gear answers in the voices: every voice has a line on every card, and each card stands beside an any-voice card with the same needs", () => {
+  const needsOf = (/** @type {import("../server/society/understand/schema.mjs").AnswerCard} */ card) => JSON.stringify(card.needs)
+  const playing = [...unit.cards.values()].filter(card => !card.retired)
+  const voiced = playing.filter(card => card.file === "answers/gear-voices.yaml")
+  assert.ok(voiced.length >= 20, `${voiced.length} cards`)
+  for (const card of voiced) {
+    const say = card.beats[0].say
+    assert.deepEqual(say.map(variant => variant.voices), voices.map(id => [id]), `${card.id}: one line for each voice, in the skill's order`)
+    const beside = playing.filter(other => other.file !== card.file && other.moment === card.moment && needsOf(other) === needsOf(card))
+    assert.equal(beside.length, 1, `${card.id}: the card a bot falls back to when its own line doesn't fit`)
+    const filled = say.map(variant => variant.map(message => message.text).join(" "))
+    assert.equal(new Set(filled).size, filled.length, `${card.id}: no two voices say the same`)
+  }
+})
+
+test("a bot says its own voice's line, and the any-voice line where the voices are not reviewed yet or its line is too long", () => {
+  const composed = composeAnswer(reading({ intent: "gear", ask: "weapon" }), scene())
+  if (!composed) throw new assert.AssertionError({ message: "no answer composed" })
+  for (const voice of voices) {
+    const own = chooseAnswer(unit.byMoment, ask({ ...composed, voices: new Set([voice]) }))
+    assert.equal(own?.card.id, "answer.gear.weapon.voices.1", voice)
+    assert.match(own?.messages.join(" ") ?? "", /a \+9 Holy Stick with a Hydra Card in it/, voice)
+    const unread = unit.cards.get("answer.gear.weapon.voices.1")?.reviewed === false
+    if (unread) assert.equal(chooseAnswer(unit.byMoment, ask({ ...composed, voices: new Set([voice]), playUnreviewed: false }))?.card.id, "answer.gear.weapon.plain.1", voice)
+  }
+  const long = { ...composed, slots: { ...composed.slots, "gear.weapon": `a ${"Very Long Name ".repeat(10)}Stick` } }
+  assert.equal(chooseAnswer(unit.byMoment, ask({ ...long, voices: new Set(["grand"]) }))?.card.id, "answer.gear.weapon.plain.1")
 })
 
 test("asked about its head, a bot in costume headgear names the costume and then its real headgear", () => {
