@@ -8,7 +8,7 @@ Tried in the test world on 2026-12-17, at 60 and 1,000 bots, with a test charact
 
 Bots in town notice what a player does beside them. A player who casts a buff or a heal on a bot hears it thank them, and it turns to face them. A player who levels up or advances to a new class beside bots hears one of them congratulate them, and sees up to two others show an emote. A player who shows an emote at a bot, standing close and facing it, gets an emote back, or a short line for the thanks and anger emotes. A player who sits down beside a bot finds it sitting with them for a while (phase 2g, sitting together), or, if it was sitting already, saying a word. Bots never give a buff back.
 
-**Phase 2g (sitting together)** is on branch `claude/noticed-2g`, on top of phase 2f.
+**Phase 2g (sitting together)** is on branch `claude/noticed-2g`, on top of phase 2f. Tried in the test world on 2026-12-17 at 1,000 bots: Ralor sat down beside the character, was still seated 15 seconds later, and stood up as soon as the character did; Taryn sat for the 3-minute cap, stood, and walked back into its routine; Ralis, seated with the character, stood when Being noticed was switched off; Ralyn and Damon, sitting already, each said a word ("Good, you should rest, Noticer. Have you eaten anything today?"); in a field nothing happened and no bot listened. A town Priest never sat: with a player beside it, it always has buffs queued for the players round it, so it counts as casting, and a casting bot never reacts. A bot taken by an errand mid-sitting was not seen live (unit tests only).
 
 ## For hosts
 
