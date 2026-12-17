@@ -18,14 +18,20 @@ Atelier's record of what bots see happen on hunting grounds, written to day file
 - **Status:** `.bifrost/world/society/record-live.json` holds:
   - what is open and the day's counts;
   - the listener's cost;
-  - the kill counts (`kills`) and the last eight kill judgements (`kills.latest`). In `kills`, `capped` counts kill records held back by the hourly cap of 2,000, not killing hits capped at the HP left.
+  - the kill counts (`kills`) and the last eight kill judgements (`kills.latest`, with `lastWhy`: the rule a last hit failed);
+  - the event loop's stalls of 200 ms or more (`stalls`), which the kill judgement reads. In `kills`, `capped` counts kill records held back by the hourly cap of 2,000, not killing hits capped at the HP left.
 - **Costs** (the listener, in the bot process):
   - A1: about 0.12% to 0.19% of one core at 1,000 bots.
   - With A2's kill counts: 0.216% at 1,000 bots on 2026-12-17, with the owner's v0.11 bots.
   - 2,000 bots come to about twice that, 0.43%, under the listener's 0.5% budget but not by much.
 - **Known gaps:**
   - A player's hit on a monster before any bot is in the fight isn't counted. The fight is then marked `partial` and its last hit `unclear`; it is never `taken`.
-  - A kill is judged a second after the monster's death. A last hit needs both of these: no other side's hit landed in the 1.5 seconds before it or the half second after it, and the person's side didn't change in the 5 seconds before the death. So a kill counts as taken mostly when the side that did the work had stopped hitting.
+  - A kill is judged a second after the monster's death. A last hit needs all of these:
+    - no other side's hit landed in the 1.5 seconds before it, or between it and the death;
+    - the person's side didn't change in the 5 seconds before the death;
+    - the bot process's event loop didn't stall in the fight's last 2.5 seconds.
+
+    So a kill counts as taken mostly when the side that did the work had stopped hitting. All damage by players outside the bots' sides counts together for the taker's share, since bots can't see a party with no bot in it.
   - A heal on a monster comes as a `skillEffect`, so the "healed" rule never fires yet (the review's item 6, to follow).
 
 ## Added

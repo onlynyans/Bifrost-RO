@@ -64,6 +64,13 @@ export const killsAnHour = 2000
  * costs what a short fight does (the lead's review of A2, item 8).
  */
 export const hitsKept = 512
+/** A last hit needs no stall of the bot process's event loop from this long before the death to its judgement, ms. */
+export const stallLook = 2500
+/**
+ * Hits estimated to land up to this long after the death may still be before it on the server; no other side's hit
+ * may land between the last hit and the death plus this, ms.
+ */
+export const deathSlack = landSlack2
 
 /**
  * @typedef {import("./registry.mjs").Person} Person
@@ -105,8 +112,9 @@ export const hitsKept = 512
  * @param {(accountId: number) => boolean} deps.countsOwn  whether a bot with a listener of its own counts its hits itself
  * @param {(map: string, unit: number) => { hp: number | undefined, maxHp: number | undefined, unhurtAt?: number } | undefined} [deps.knownHp]  what the registry knew of its HP before the fight
  * @param {(accountId: number) => number | undefined} [deps.sideChangedAt]  when a person's side last changed, as far as is known
+ * @param {(from: number, to: number) => boolean} [deps.stalled]  whether the bot process's event loop stalled between two times
  */
-export function createTally({ isBoss, monsterRef, personOf, emit, newId, countsOwn, knownHp = () => undefined, sideChangedAt = () => undefined }) {
+export function createTally({ isBoss, monsterRef, personOf, emit, newId, countsOwn, knownHp = () => undefined, sideChangedAt = () => undefined, stalled = () => false }) {
   /**
    * Fights by the monster's id. rAthena gives every monster its id from one counter for the whole map server and skips
    * ids still in use (`npc_get_new_npc_id`, mob.cpp:469, npc.cpp:73-85), so the id alone names a live monster; the map is
@@ -115,6 +123,12 @@ export function createTally({ isBoss, monsterRef, personOf, emit, newId, countsO
    * @type {Map<number, Fight>}
    */
   const fights = new Map()
+  /**
+   * Fights whose monster died and whose id came back (a respawn, at least a second after the death: `mob_delayspawn`,
+   * mob.cpp:1092) before they were judged: closed to further hits, waiting for their judgement.
+   * @type {Fight[]}
+   */
+  let closed = []
   /** Banners by map: the winner and when, one for each winner and moment however many bots saw it. @type {Map<string, { winner: number, at: number }[]>} */
   const banners = new Map()
   const tally = { fights: 0, kills: 0, plain: 0, bosses: 0, contested: 0, steals: 0, taken: 0, partial: 0, capped: 0, hits: 0 }
@@ -247,6 +261,17 @@ export function createTally({ isBoss, monsterRef, personOf, emit, newId, countsO
       fight.hpLog.push({ hp, wall, checked: false, first: fight.hpLog.length === 0 })
       while (fight.hpLog.length > 16 && fight.hpLog[0].checked) fight.hpLog.shift()
     },
+    /**
+     * A monster's `entity` packet. One for an id whose monster died is its respawn: the dead monster's fight is
+     * closed to further hits, and the new monster gets a fight of its own.
+     * @param {string} map @param {number} unit
+     */
+    seen(map, unit) {
+      const fight = fightAt(map, unit)
+      if (!fight || !fight.death) return
+      fights.delete(unit)
+      closed.push(fight)
+    },
     /** A monster left its witness's sight (it walked off, teleported, or the witness did). @param {string} map @param {number} unit @param {number} observer */
     lost(map, unit, observer, reason = "lost") {
       const fight = fightAt(map, unit)
@@ -293,6 +318,12 @@ export function createTally({ isBoss, monsterRef, personOf, emit, newId, countsO
      */
     prune(wall) {
       const judged = []
+      const due = closed.filter(fight => wall - /** @type {NonNullable<Fight["death"]>} */ (fight.death).wall >= judgeAfter)
+      closed = closed.filter(fight => !due.includes(fight))
+      for (const fight of due) {
+        const result = finish(fight)
+        if (result) judged.push(result)
+      }
       for (const [key, fight] of fights) {
         if (fight.death) {
           if (wall - fight.death.wall < judgeAfter) continue
@@ -327,11 +358,12 @@ export function createTally({ isBoss, monsterRef, personOf, emit, newId, countsO
     /** Drops everything, as on a restart or when the record goes off. */
     clear() {
       fights.clear()
+      closed = []
       banners.clear()
     },
     /** @param {string} map @param {number} unit */
     fight: (map, unit) => fightAt(map, unit),
-    tally: () => ({ ...tally, open: fights.size, latest: [...latest] }),
+    tally: () => ({ ...tally, open: fights.size + closed.length, latest: [...latest] }),
   }
 
   /**
@@ -426,6 +458,9 @@ export function createTally({ isBoss, monsterRef, personOf, emit, newId, countsO
       const healed = fight.healLog.reduce((sum, heal) => sum + (heal.wall <= entry.wall + landSlack2 ? heal.amount : 0), 0)
       const deficit = fight.maxHp - entry.hp + healed - landed
       // The first packet allows nothing: damage before the counting began means it was already hurt (2026-12-17).
+      // Hits let go of the window after this packet's time are counted as landed though they may not have been,
+      // which would hide missed damage: the check can't be made (the second round of A2's review, item 4).
+      if (fight.dropped.until > entry.wall + landSlack2) fight.why.add("capped")
       if (entry.first && deficit > 0) fight.why.add("alreadyHurt")
       else if (!entry.first && deficit > missedShare * fight.maxHp) fight.why.add("hitsMissed")
     }
@@ -524,7 +559,11 @@ export function createTally({ isBoss, monsterRef, personOf, emit, newId, countsO
         // No other side's hit landed close before it, or close after it: the order of two lethal hits read through
         // different connections is a guess within that margin (item 2).
         ["othersBefore", !hits.some(other => other !== hit && other.sideKey !== hit.sideKey && other.land <= hit.land && hit.land - other.land <= othersQuietFor)],
-        ["othersAfter", !hits.some(other => other !== hit && other.sideKey !== hit.sideKey && other.land > hit.land && other.land - hit.land <= othersQuietAfter)],
+        // ...nor anywhere between it and the death: a stall can put a hit's packet behind the HP packet it caused, so
+        // the blow that really killed may land later than it seems (the second round of A2's review, item 1).
+        ["othersAfter", !hits.some(other => other !== hit && other.sideKey !== hit.sideKey && other.land > hit.land && other.land <= Math.max(hit.land + othersQuietAfter, death + deathSlack))],
+        // No stall of the event loop near the end: packets read in one go after a stall can't be put in order.
+        ["stalled", !stalled(death - stallLook, death + judgeAfter)],
         // The window must reach back over the quiet time, or an older hit of another side may hide there.
         ["windowShort", fight.dropped.until < hit.land - othersQuietFor],
         ["notPerson", source?.kind === "person"],
@@ -545,12 +584,15 @@ export function createTally({ isBoss, monsterRef, personOf, emit, newId, countsO
     // and was never among D's members in this fight (a player who left a party and finished the monster is not one
     // who took it from that party).
     const shareOf = (/** @type {string} */ key) => sideShares.find(entry => entry.key === key)?.share ?? 0
+    // Bots can't see a party with no bot in it, so for the taker's share every player outside the bots' sides counts
+    // together: one may have been in the same party as another (the lead's decision, second round of A2's review).
+    const takerShareOf = (/** @type {string} */ key) => key.startsWith("lone:") ? sideShares.filter(entry => entry.key.startsWith("lone:")).reduce((sum, entry) => sum + entry.share, 0) : shareOf(key)
     const work = topSideKey ? sideOf(topSideKey) : "other"
     const workRecent = topSideKey !== undefined && hits.some(hit => hit.sideKey === topSideKey && hit.land <= death && death - hit.land <= workRecentFor)
     const taken = Boolean(
       !partial && last && last !== "unclear" && lastSide && topSideKey && topSideKey !== lastSide && topSideKey !== "other"
       && typeof work === "object" && ("party" in work || "bot" in work)
-      && shareOf(topSideKey) >= workShare && shareOf(lastSide) < takerShare
+      && shareOf(topSideKey) >= workShare && takerShareOf(lastSide) < takerShare
       && workRecent
       && !fight.personSides.get(lastPerson)?.has(topSideKey),
     )

@@ -137,6 +137,8 @@ export function createWitness({ bots, grounds, registry, events, tally, play, ar
       case "entity": {
         const at = event.to ?? event.from
         if (event.kind === 5) {
+          // An id whose monster died, seen again, is its respawn: the dead monster's fight takes no more hits.
+          tally?.seen(map, event.id)
           registry.seeMonster(map, event.id, event.job, at, event.hp, event.maxHp, now, play)
           if (tally && event.maxHp > 0) tally.hp(map, event.id, event.hp, event.maxHp, now)
         }

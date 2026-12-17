@@ -26,15 +26,16 @@ const people = {
   priest: { id: 2000001, person: { bot: "botbrynn" }, side: { party: "Hunters" }, sideKey: "party:Hunters", personKey: "bot:botbrynn" },
   player: { id: 2002003, person: { player: "2002003/Heimdall" }, side: { lone: "2002003/Heimdall" }, sideKey: "lone:2002003/Heimdall", personKey: "player:2002003/Heimdall" },
   solo: { id: 2000007, person: { bot: "bothestia" }, side: { bot: "bothestia" }, sideKey: "bot:bothestia", personKey: "bot:bothestia" },
+  rider: { id: 2002009, person: { player: "2002009/Rider" }, side: { lone: "2002009/Rider" }, sideKey: "lone:2002009/Rider", personKey: "player:2002009/Rider" },
 }
 /** @typedef {keyof typeof people} Who */
 const byId = new Map(Object.values(people).map(entry => [entry.id, entry]))
 
 /**
  * A tally whose witness is the knight. Times are given in full: when a packet came and when its hit lands.
- * @param {{ knownHp?: any, changedAt?: Record<number, number> }} [options]
+ * @param {{ knownHp?: any, changedAt?: Record<number, number>, stalls?: [number, number][] }} [options]  stalls: [from, to]
  */
-function world({ knownHp, changedAt = {} } = {}) {
+function world({ knownHp, changedAt = {}, stalls = [] } = {}) {
   /** @type {Record<string, any>[]} */
   const records = []
   let next = 0
@@ -46,7 +47,10 @@ function world({ knownHp, changedAt = {} } = {}) {
     newId: () => `k${next++}`,
     countsOwn: id => id === people.solo.id,
     knownHp: () => knownHp,
-    ...{ sideChangedAt: (/** @type {number} */ id) => changedAt[id] },
+    ...{
+      sideChangedAt: (/** @type {number} */ id) => changedAt[id],
+      stalled: (/** @type {number} */ from, /** @type {number} */ to) => stalls.some(([start, end]) => end >= from && start <= to),
+    },
   })
   /** @param {Who} who */
   const sourceOf = who => ({ kind: /** @type {const} */ ("person"), ...people[who], accountId: people[who].id })
@@ -367,4 +371,137 @@ test("4: a hit seen after the witness left, before another bot takes over, is th
   run.tally.observerLeft(people.knight.id, "died")
   run.tally.counts(map, unit, people.priest.id, people.player.id, 1200, 40)
   assert.deepEqual([...(run.tally.fight(map, unit)?.why ?? [])], ["witnessChanged"])
+})
+
+// The second round of the review (re-review of 65221986): each case fails on that commit.
+
+test("second round 1: a stall puts the HP packet a swing caused ahead of the swing; the bot's real killing blow, later, keeps it unclear", () => {
+  // The re-review's probe: the party did 9,300 of 10,000. After a stall longer than the player's attackMotion, the HP
+  // packet from the player's own swing (300 left) is read 2 ms before the swing's attack packet; the priest's real
+  // killing blow lands 578 ms after the swing's estimated landing, past the half second.
+  for (const withHpZero of [true, false]) {
+    const run = world()
+    run.start(10000)
+    run.hit("knight", 9300, -3500, -3000)
+    run.tally.hp(map, unit, 700, 10000, -3000)
+    run.tally.hp(map, unit, 300, 10000, 520)
+    run.hit("player", 400, 522, 1022)
+    run.hit("priest", 1000, 1100, 1600)
+    if (withHpZero) run.tally.hp(map, unit, 0, 10000, 1600)
+    run.die(1600)
+    const kill = run.records[0]
+    assert.notEqual(kill?.taken, true, `with the HP-0 packet: ${withHpZero}`)
+    assert.equal(kill?.last ?? "unclear", "unclear")
+  }
+})
+
+test("second round 1: no certain last hit with a stall of the event loop in the fight's last seconds", () => {
+  // Every other condition of a taken kill holds; the event loop was held from 9.2 s to 9.6 s.
+  const run = world({ stalls: [[9200, 9600]] })
+  run.start()
+  run.hit("knight", 900, 4800, 5000)
+  run.tally.hp(map, unit, 100, 1000, 5050)
+  run.hit("player", 5000, 9700, 9900)
+  run.die(10000)
+  assert.deepEqual([run.records[0].last, run.records[0].taken], ["unclear", false])
+  // The same with the stall long before: taken.
+  const calm = world({ stalls: [[1000, 1400]] })
+  calm.start()
+  calm.hit("knight", 900, 4800, 5000)
+  calm.tally.hp(map, unit, 100, 1000, 5050)
+  calm.hit("player", 5000, 9700, 9900)
+  calm.die(10000)
+  assert.equal(calm.records[0].taken, true)
+})
+
+test("second round 1: the record watches the event loop and reports a stall", async () => {
+  const folder = tempRoot()
+  mkdirSync(path.join(folder, ".bifrost", "world", "society"), { recursive: true })
+  writeFileSync(path.join(folder, ".bifrost", "world", "society", "road.json"), JSON.stringify({ record: true }))
+  const recording = await startRecording({ bots: [], root: folder, playNow: () => Date.now(), held: () => true, timers: true, groundData: { spots: [{ map: "prt_fild08" }] } })
+  await new Promise(done => setTimeout(done, 250))
+  const until = performance.now() + 450
+  while (performance.now() < until) { /* hold the event loop */ }
+  await new Promise(done => setTimeout(done, 250))
+  const stalls = /** @type {any} */ (recording.status()).stalls
+  await recording.stop()
+  assert.ok(stalls?.count >= 1 && stalls.longest >= 300, JSON.stringify(stalls))
+})
+
+test("second round 2: every player outside the bots' sides counts together for the taker's share", () => {
+  // A lone bot did 55%; two players, possibly in one party bots can't see, did 35% and 10%; the 10% took the last hit.
+  const run = world()
+  run.start()
+  run.hit("solo", 550, 4800, 5000)
+  run.hit("rider", 350, 5800, 6000)
+  run.tally.hp(map, unit, 100, 1000, 6050)
+  run.hit("player", 100, 9300, 9500)
+  run.die(10000)
+  const kill = run.records[0]
+  assert.deepEqual(kill?.last, people.player.person, "the last hit is clear; only the share test decides")
+  assert.equal(kill?.taken, false, "the players together had 45%")
+})
+
+test("second round 3: a respawn under the same id closes the dead monster's fight to the new one's hits", () => {
+  const run = world()
+  run.start()
+  run.hit("knight", 900, 4800, 5000)
+  run.tally.hp(map, unit, 100, 1000, 5050)
+  run.hit("player", 5000, 9700, 9900)
+  run.tally.died({ map, unit, job, at: { x: 1, y: 1 }, wall: 10000, play: 10000 })
+  // The monster respawns 1 s after its death, under its id, and the priest hits the new one before the judgement.
+  const respawned = /** @type {any} */ (run.tally)
+  respawned.seen?.(map, unit)
+  run.tally.engage(map, unit, people.knight.id, 10850)
+  run.hit("priest", 700, 10900, 11000)
+  run.tally.prune(10000 + judgeAfter)
+  const kill = run.records[0]
+  assert.deepEqual(kill.shares.sides.map((/** @type {any} */ entry) => entry.share), [0.9, 0.1], "the new monster's hit isn't in the dead one's shares")
+  assert.equal(kill.taken, true)
+  assert.equal(run.tally.fight(map, unit)?.counted, 700, "the respawn has a fight of its own")
+})
+
+test("second round 4: hits let go of the window while an HP packet waits make the fight partial (capped)", () => {
+  // 10,000 of 100,000 dealt by the HP packet, only 4,000 counted: 6,000 missed. 600 hits that land after the packet
+  // push 88 out of the window, and counted as landed they would hide the missed damage.
+  const run = world()
+  run.start(100000)
+  run.hit("knight", 4000, 800, 1000)
+  run.tally.hp(map, unit, 90000, 100000, 1100)
+  for (let index = 0; index < 600; index++) run.hit("priest", 100, 1110 + index, 1500 + index)
+  run.tally.prune(2500)
+  assert.ok(run.tally.fight(map, unit)?.why.has("capped"), `why: ${[...(run.tally.fight(map, unit)?.why ?? [])]}`)
+})
+
+test("second round 3: through the whole record, a respawn's entity packet closes the dead monster's fight", async () => {
+  const hunter = new FakeBot({ name: "Hunter" }, "prt_fild08", 150, 150)
+  const run = await recordOver([hunter])
+  await run.recording.run("look")
+  const mob = 110000014
+  hunter.units.set(mob, { id: mob, kind: 5, job, position: { x: 151, y: 150 } })
+  hunter.event({ type: "entity", kind: 5, id: mob, job, to: { x: 151, y: 150 }, hp: -1, maxHp: -1 })
+  hunter.event({ type: "attack", source: hunter.accountId, target: mob, damage: 1000, attackMotion: 0 })
+  hunter.event({ type: "vanish", id: mob, reason: 1 })
+  // A second later it respawns under its id, and the hunter hits the new one before the judgement.
+  run.clock.pass(judgeAfter - 1)
+  hunter.event({ type: "entity", kind: 5, id: mob, job, to: { x: 160, y: 150 }, hp: -1, maxHp: -1 })
+  hunter.event({ type: "attack", source: hunter.accountId, target: mob, damage: 250, attackMotion: 0 })
+  const fight = run.recording.parts.tally.fight(map, mob)
+  assert.equal(fight?.death, undefined, "the new monster's fight")
+  assert.equal(fight?.counted, 250)
+  await run.recording.stop()
+})
+
+test("second round 2: a bot's last hit on a monster a lone player did most of is no kill taken: D must be a known party or bot", () => {
+  // With the players' shares pooled, a player taking from a player can't pass the share test; a bot taking from one
+  // still could, and only the rule on D stops it.
+  const run = world()
+  run.start()
+  run.hit("player", 900, 4800, 5000)
+  run.tally.hp(map, unit, 100, 1000, 5050)
+  run.hit("solo", 5000, 9700, 9900)
+  run.die(10000)
+  const kill = run.records[0]
+  assert.deepEqual(kill.last, people.solo.person)
+  assert.equal(kill.taken, false)
 })

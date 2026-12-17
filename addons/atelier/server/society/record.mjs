@@ -30,6 +30,13 @@ export const faultLimit = 20
 export const faultWindow = 10 * 60000
 /** How often each job runs, ms. */
 export const paces = Object.freeze({ look: 2000, tick: 1000, flush: 5000, settings: 5000, live: 15000, prune: 10 * 60000 })
+/**
+ * The event loop is checked this often for stalls, ms; one that comes back this much later than due was held up. The
+ * kill judgement gives no certain last hit near a stall: packets read in one go after it can't be put in order
+ * (the second round of A2's review, item 1).
+ */
+export const stallEvery = 100
+export const stallMs = 200
 
 /**
  * The record's own settings file, checked: unknown keys and values out of range are named and left out.
@@ -139,10 +146,13 @@ export async function startRecording({ bots, root, log = () => {}, playNow, held
   const registry = createRegistry()
   const events = createEvents({ registry, emit: record => log2.add(record), newId, areaSize: () => areaSize })
   // Kills: MVPs are the only bosses, by their job alone (spec 07, "Boss"); a bot that carries a listener counts its own hits.
+  /** The event loop's recent stalls: when it came back (wall time) and how long it was held, ms. */
+  const stalls = { list: /** @type {{ at: number, ms: number }[]} */ ([]), count: 0, longest: 0 }
   const tally = createTally({
     isBoss: job => isMvpMob(job), monsterRef: (map, unit) => registry.monsterRef(map, unit), personOf: accountId => registry.personOf(accountId),
     emit: record => log2.add(record), newId, countsOwn: accountId => witness.countsOwn(accountId),
     knownHp: (map, unit) => registry.monster(map, unit), sideChangedAt: accountId => registry.sideChangedAt(accountId),
+    stalled: (from, to) => stalls.list.some(stall => stall.at >= from && stall.at - stall.ms <= to),
   })
   const witness = createWitness({ bots, grounds: { isGround: map => grounds.isGround(map) }, registry, events, tally, play: playNow, areaSize: () => areaSize, fault, wall })
   /** Whether the record was on at the last look, so going off can drop what is open. */
@@ -225,6 +235,7 @@ export async function startRecording({ bots, root, log = () => {}, playNow, held
     version: 1, at: wall(), play: Math.round(playNow()), on: on(), switchedOff: switchedOff ?? null, areaSize,
     grounds: grounds.maps.size, listening: witness.count(), errors: { ...errors, recent: recent.length },
     events: events.tally(), kills: tally.tally(), log: log2.tally(), registry: registry.size(), cost: witness.cost(),
+    stalls: { count: stalls.count, longest: stalls.longest, last: stalls.list.at(-1) ?? null },
   })
   /** Runs one job, with every error caught: a throw in a timer would end the bot process. @param {keyof typeof paces} name */
   async function run(name) {
@@ -257,6 +268,18 @@ export async function startRecording({ bots, root, log = () => {}, playNow, held
     }
   }, 500) : undefined
   if (timer) /** @type {any} */ (timer).unref?.()
+  let stallDue = performance.now() + stallEvery
+  const stallTimer = timers ? setInterval(() => {
+    const now = performance.now()
+    const late = now - stallDue
+    stallDue = now + stallEvery
+    if (late < stallMs) return
+    stalls.list.push({ at: wall(), ms: Math.round(late) })
+    while (stalls.list.length > 64) stalls.list.shift()
+    stalls.count++
+    stalls.longest = Math.max(stalls.longest, Math.round(late))
+  }, stallEvery) : undefined
+  if (stallTimer) /** @type {any} */ (stallTimer).unref?.()
 
   return {
     /** Runs one job now; for tests. */
@@ -268,6 +291,7 @@ export async function startRecording({ bots, root, log = () => {}, playNow, held
     /** Takes every listener away and writes what waits. */
     async stop() {
       clearInterval(timer)
+      clearInterval(stallTimer)
       witness.stop()
       await run("flush")
     },
