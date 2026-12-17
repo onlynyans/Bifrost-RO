@@ -49,7 +49,9 @@ export function withArticle(name, refine) {
   const plural = /[^s]s$/.test(name)
   if (refine > 0) return plural ? `+${refine} ${name}` : `a +${refine} ${name}`
   if (plural) return name
-  return `${/^[AEIOU]/i.test(name) ? "an" : "a"} ${name}`
+  // The article goes by the sound: "a Unicorn Horn", "a Used Mage Coat", "a Europe Baseball Cap", "an Honor Gold Ring".
+  const vowel = /^(?:hono|hour)/i.test(name) || (/^[aeiou]/i.test(name) && !/^(?:uni[^mn]|use|eu|one\b)/i.test(name))
+  return `${vowel ? "an" : "a"} ${name}`
 }
 
 /**
