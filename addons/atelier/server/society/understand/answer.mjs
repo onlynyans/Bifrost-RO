@@ -9,7 +9,7 @@
 // if every fitting card was heard recently, the least recently heard is said, because an answer must come. A filled
 // message longer than the chat allows is split at a sentence end, into at most three messages. Facts, slots, the
 // clock and the random function are passed in; it must not reach into bots, read files or read a clock.
-import { lineLimit, messagesMost, variantsFor } from "../lines.mjs"
+import { articleOf, lineLimit, messagesMost, variantsFor } from "../lines.mjs"
 import { placeFacts, whereInTown } from "./places.mjs"
 import { gearFacts, gearFilled, gearPieces, goingFacts, headPiece, headPositions, joinAnd, joinOr, keepsWhereaboutsPrivate, levelFacts, partyAnswer } from "./truth.mjs"
 
@@ -48,8 +48,13 @@ function needsHold(card, ask) {
   return true
 }
 
+/** An article written right before a slot: "a {job}", "An {place.name}". */
+const articleBefore = /(^|[^A-Za-z'])(a|an|A|An) $/
+
 /**
- * A message filled, or undefined when a slot can't be.
+ * A message filled, or undefined when a slot can't be. An "a" or "an" written right before a slot becomes the article
+ * the filled name takes, by Town talk's own rule (../lines.mjs `articleOf`): "a {job}" says "an Acolyte" and "a
+ * Knight", "a {place.name}" says "an Inn". Capitalised when the line wrote "A".
  * @param {import("./schema.mjs").Message} message
  * @param {Record<string, string | null | undefined>} slots
  */
@@ -62,6 +67,11 @@ function fillMessage(message, slots) {
     }
     const value = slots[part.slot]
     if (value === undefined || value === null || value === "") return undefined
+    const written = articleBefore.exec(text)
+    if (written) {
+      const an = articleOf(value)
+      text = `${text.slice(0, text.length - written[2].length - 1)}${written[2].startsWith("A") ? an[0].toUpperCase() + an.slice(1) : an} `
+    }
     text += value
   }
   return text

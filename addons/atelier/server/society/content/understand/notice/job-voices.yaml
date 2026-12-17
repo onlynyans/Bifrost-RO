@@ -4,8 +4,8 @@
 # as a second writer for ideas; every line was chosen, rewritten and checked against the skill. Said to a player, so a
 # sharp voice gives a plain opinion about a thing, the town or itself, never about the player. Unreviewed until the
 # host reads the sample.
-# Nothing is said about how the class was earned (the Job Master changes jobs without the quests). The class name is
-# never written after "a" or "an", which the slot can't fit to the name ("a Acolyte"): "the new {job}" instead.
+# Nothing is said about how the class was earned (the Job Master changes jobs without the quests). "a {job}" is said
+# with the article the class takes ("an Acolyte", "a Knight"): the answer unit fits it when it fills the slot.
 schema: 1
 cards:
   # A real advancement (advances.yaml) beside the bot.

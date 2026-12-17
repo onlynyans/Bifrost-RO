@@ -11,7 +11,8 @@ import { caps, createLimits } from "../server/society/notice/limits.mjs"
 import {
   aimedAt, castSlack, casterOf, emoteReply, isAdvance, isFightMap, kyrieSkill, mutedEmote, readAdvances, readEmoteTable, thankedSkills, thanksFor,
 } from "../server/society/notice/react.mjs"
-import { installNamesOutsideSlots, noticeMoments } from "../server/society/understand/schema.mjs"
+import { fillVariant } from "../server/society/understand/answer.mjs"
+import { checkAnswerLine, installNamesOutsideSlots, noticeMoments } from "../server/society/understand/schema.mjs"
 
 /** @typedef {import("../server/society/observe.mjs").Noticed} Noticed */
 /** @typedef {import("../server/society/observe.mjs").SeenUnit} SeenUnit */
@@ -129,6 +130,32 @@ test("the reaction cards load clean, cover every 2f moment for both kinds of voi
   assert.ok([...unit.cards.values()].every(card => card.tier === "notice" && !card.reviewed), "every card waits for the host")
   // No skill, job or item name is written out: they come through slots (spec 02, "How a line can't go beyond its facts").
   assert.deepEqual(installNamesOutsideSlots([...unit.cards.values()], ["Blessing", "Increase AGI", "Heal", "Kyrie Eleison", "Knight", "Wizard", "Swordman", "Priest"]), [])
+})
+
+test("a class name takes the article it is said with: \"a {job}\" says an Acolyte and a Knight, in every job line", async () => {
+  const unit = await loadNoticeContent()
+  const variants = (unit.byMoment.get("notice.job") ?? []).flatMap(card => card.beats[0].say)
+  const articled = variants.filter(variant => variant.some(message => /(^|[^A-Za-z'])(a|an|A|An) \{job\}/.test(message.text)))
+  // The older any-voice card writes "a {job}" (job.yaml), and so does one voiced line.
+  assert.ok(articled.length >= 10, `${articled.length} lines write "a {job}"`)
+  for (const job of ["Acolyte", "Archer", "Assassin", "Alchemist", "Assassin Cross"]) {
+    for (const variant of articled) {
+      const said = /** @type {string[]} */ (fillVariant(variant, { asker: "Ann", job })).join(" | ")
+      assert.match(said, new RegExp(`(^|[^A-Za-z])(an|An) ${job}`), said)
+      assert.doesNotMatch(said, new RegExp(`(^|[^A-Za-z])(a|A) ${job}`), said)
+    }
+  }
+  for (const variant of articled) {
+    const said = /** @type {string[]} */ (fillVariant(variant, { asker: "Ann", job: "Knight" })).join(" | ")
+    assert.match(said, /(^|[^A-Za-z])(a|A) Knight/, said)
+    assert.doesNotMatch(said, /(^|[^A-Za-z])(an|An) Knight/, said)
+  }
+  // The capital the line wrote stays: "A {job} now?" says "An Acolyte now?"; and a slot with no article before it is left alone.
+  const line = (/** @type {string} */ text) => [checkAnswerLine(text, "test", () => assert.fail(text))]
+  assert.deepEqual(fillVariant(line("A {job} now? Congratulations."), { job: "Acolyte" }), ["An Acolyte now? Congratulations."])
+  assert.deepEqual(fillVariant(line("An {job} now? Congratulations."), { job: "Knight" }), ["A Knight now? Congratulations."])
+  assert.deepEqual(fillVariant(line("Look at the new {job}!"), { job: "Acolyte" }), ["Look at the new Acolyte!"])
+  assert.deepEqual(fillVariant(line("Thanks for the {buff.name}, {asker}."), { "buff.name": "Increase AGI", asker: "Ann" }), ["Thanks for the Increase AGI, Ann."])
 })
 
 test("the content refuses a card that isn't a reaction, a moment 2f doesn't play, and a missing table", () => {
