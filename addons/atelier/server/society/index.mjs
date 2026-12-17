@@ -214,6 +214,8 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
   // Being understood (spec 02): its own performer, so its faults are counted apart and never switch Town talk off.
   /** @type {ReturnType<typeof createUnderstanding>} */
   let understanding
+  /** Being noticed, made below: Being understood asks it which bots are reacting, and is made first. */
+  let noticing = /** @type {ReturnType<typeof createNoticing>} */ (/** @type {unknown} */ (undefined))
   const understandFault = (/** @type {string} */ where, /** @type {unknown} */ error) => understanding.fault(where, error)
   understanding = createUnderstanding({
     observer, performer: createPerformer({ actor: observer.actor, names, fault: understandFault }), stage, talk, heard,
@@ -233,7 +235,7 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
         understandFault("an answer's timer", error)
       }
     }, ms),
-    tell, contentDir: understandDir,
+    tell, contentDir: understandDir, reacting: username => noticing?.reacting(username) ?? false,
   })
   // The switch is read before a chat event becomes data, so with Being understood off his chat handlers pay one call.
   observer.listen(heardAs => meter.time("understood", () => understanding.hear(heardAs)), understandFault, understanding.listening, {
@@ -242,9 +244,7 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
     of: text => understanding.wordsOf(text),
   })
   // Being noticed (spec 02, phase 2f): its own performer and fault counter too, and its own pass every 2 seconds.
-  /** @type {ReturnType<typeof createNoticing>} */
-  let noticing
-  const noticeFault = (/** @type {string} */ where, /** @type {unknown} */ error) => noticing.fault(where, error)
+  const noticeFault = (/** @type {string} */ where, /** @type {unknown} */ error) => noticing?.fault(where, error)
   noticing = createNoticing({
     observer, performer: createPerformer({ actor: observer.actor, names, fault: noticeFault }), stage, talk, heard,
     settings: () => settings.get().noticed, playUnreviewed: () => settings.get().understood.playUnreviewed,

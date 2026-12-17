@@ -135,6 +135,33 @@ test("a crowd of thirty bots near the fountain gives one answer, and every bot s
   await layer.stop()
 })
 
+test("a bot reacting for Being noticed is left out of a crowd answer, so it never answers and reacts at once (the lead's review of 2f, item 6)", async () => {
+  const near = new AnswerBot({ name: "Nearest" }, "prontera", 151, 180)
+  const other = new AnswerBot({ name: "Other" }, "prontera", 154, 180)
+  const root = tempRoot()
+  cpSync(installFixture, path.join(root, ".bifrost", "locale", "en"), { recursive: true })
+  writeSettings(root, { understood: { on: true, playUnreviewed: true }, noticed: { on: true } })
+  const clock = handClock()
+  const layer = await start({
+    bots: [near, other], humanMaps: new Set(["prontera"]), names: new Set(["Nearest", "Other"]), root,
+    timers: false, wall: clock.now, schedule: clock.schedule, travelGraph: buildTravelGraph(warps), admin: () => ({ llm: false, warper: { enabled: true, mode: "all" } }),
+  })
+  // One player, one unit id, as the game gives it to every bot that sees them.
+  const id = near.sees("Tester", 150, 180)
+  other.units.set(id, { id, kind: 0, name: "Tester", position: { x: 150, y: 180 } })
+  const ids = [id, id]
+  await layer.run("noticed")
+  // A Blessing from the player on the nearest bot: it is about to thank them.
+  near.event({ type: "skillEffect", skill: 34, amount: 10, target: near.accountId, source: ids[0], ok: true })
+  const answers = [near, other].map((bot, index) => bot.ask("public", { id: ids[index], text: "Tester : where is the kafra?" }, bot.units.get(ids[index])))
+  assert.deepEqual(answers, [true, true])
+  clock.pass(6000)
+  assert.ok(other.spoken.some(line => /Kafra/.test(line)), "the other bot answers")
+  assert.ok(!near.spoken.some(line => /Kafra/.test(line)), "the reacting bot doesn't")
+  assert.ok(near.spoken.length >= 1, "it thanked the player")
+  await layer.stop()
+})
+
 test("a public question addressed to one bot is answered by that bot; a you-question to the crowd needs one bot near", async () => {
   const mira = new AnswerBot({ name: "Mira" }, "prontera", 150, 180)
   const galen = new AnswerBot({ name: "Galen" }, "prontera", 152, 180)

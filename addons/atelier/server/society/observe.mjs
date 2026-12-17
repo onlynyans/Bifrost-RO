@@ -21,11 +21,12 @@
 // listener away when the slice is off. It decides nothing about them: notice/index.mjs does.
 import { performance } from "node:perf_hooks"
 import { levelOf, wear } from "../../../../server/bots/builds.mjs"
-import { distance } from "../../../../server/bots/navigation.mjs"
+import { distance, facingDirection } from "../../../../server/bots/navigation.mjs"
 import { giverOf, questDone, questFailed } from "../../../../server/bots/quests.mjs"
 import { socialReply } from "../../../../server/bots/social.mjs"
 import { memoryGreeting } from "../../../../server/world/life.mjs"
 import { routineRole } from "../../../../server/bots/world.mjs"
+import { emoteReach } from "./notice/react.mjs"
 import { listenerKey } from "./pace.mjs"
 
 /**
@@ -61,7 +62,7 @@ import { listenerKey } from "./pace.mjs"
  * caster of a `cast` or `skillEffect` on the bot (none when the effect names the bot as its own caster, `self`), the
  * one who levelled, changed class or showed an emote.
  * @typedef {object} Noticed
- * @property {"cast" | "skillEffect" | "levelUp" | "look" | "emote"} type
+ * @property {"cast" | "castCancel" | "skillEffect" | "levelUp" | "look" | "emote"} type
  * @property {number} at  wall clock, ms
  * @property {{ username: string, name: string, accountId: number, map: string, at: Cell | undefined, busy: boolean, fighting: boolean, casting: boolean, walking: boolean }} noticer
  *   the bot whose listener kept it
@@ -70,11 +71,12 @@ import { listenerKey } from "./pace.mjs"
  * @property {number} [duration]  a cast's time, ms
  * @property {number} [amount]  a skill effect's amount (Heal's)
  * @property {boolean} [ok]
- * @property {boolean} [self]  the effect names the bot as its own caster
+ * @property {boolean} [self]  the effect names the bot as its own caster, or the cast is the bot's own
  * @property {boolean} [jobLevel]  a job level rather than a base level
  * @property {number} [value]  the new class of a `look` part 0
  * @property {number} [emote]
- * @property {Cell[]} [others]  for an emote: every other unit within 4 cells of the player
+ * @property {Cell[]} [others]  for an emote: every other unit within 4 cells of the player; left out when the player
+ *   doesn't stand within 3 cells of this bot facing it, so no other bot that saw the emote looks at its units
  *
  * A wrapped bot on a map with a player on it, as the director sees it: plain data, never a bot.
  * @typedef {object} Stand
@@ -501,8 +503,13 @@ export function createObserver({ bots, humanMaps, names, castOf, castVisitors = 
     let unit
     switch (event.type) {
       case "cast":
-        if (event.target !== self || event.source === self) return undefined
-        unit = seenUnit(bot, event.source)
+        if (event.target !== self) return undefined
+        // The bot's own cast on itself is kept too: it clears what a player's earlier cast of that skill left.
+        if (event.source !== self) unit = seenUnit(bot, event.source)
+        break
+      case "castCancel":
+        if (event.id === self) return undefined
+        unit = seenUnit(bot, event.id)
         break
       case "skillEffect":
         if (event.target !== self) return undefined
@@ -522,7 +529,8 @@ export function createObserver({ bots, humanMaps, names, castOf, castVisitors = 
         return undefined
     }
     // Only a player's acts are noticed: a pet's emotion and a monster's level up come with their own ids.
-    if (event.type !== "skillEffect" && (!unit || unit.kind !== 0 || !unit.name || unit.bot)) return undefined
+    const own = event.type === "skillEffect" || (event.type === "cast" && event.source === self)
+    if (!own && (!unit || unit.kind !== 0 || !unit.name || unit.bot)) return undefined
     const now = Date.now()
     /** @type {Noticed} */
     const seen = {
@@ -534,24 +542,27 @@ export function createObserver({ bots, humanMaps, names, castOf, castVisitors = 
       },
       unit,
     }
-    if (event.type === "cast") Object.assign(seen, { skill: event.skill, duration: event.duration ?? 0 })
+    if (event.type === "cast") Object.assign(seen, { skill: event.skill, duration: event.duration ?? 0, self: event.source === self })
     else if (event.type === "skillEffect") Object.assign(seen, { skill: event.skill, amount: event.amount, ok: event.ok === true, self: event.source === self })
     else if (event.type === "levelUp") seen.jobLevel = event.job === true
     else if (event.type === "look") seen.value = event.value
     else if (event.type === "emote") {
       seen.emote = event.emote
-      // The units round the player, for the slice's question of whom an emote is aimed at.
-      /** @type {Cell[]} */
-      const others = []
+      // The units round the player, for the slice's question of whom an emote is aimed at: looked at only by a bot
+      // the player stands close to and faces (one step either side), since a crowd of bots sees every emote.
       const at = unit?.at
-      if (at) {
+      const me = seen.noticer.at
+      const facing = unit?.facing
+      if (at && me && facing !== undefined && distance(at, me) <= emoteReach && [0, 1, 7].includes((facingDirection(at, me) - facing + 8) % 8)) {
+        /** @type {Cell[]} */
+        const others = []
         for (const other of bot.units.values()) {
           if (other.id === event.id) continue
           const cell = other.position ?? other.to
           if (cell && Math.abs(cell.x - at.x) <= 4 && Math.abs(cell.y - at.y) <= 4) others.push({ x: cell.x, y: cell.y })
         }
+        seen.others = others
       }
-      seen.others = others
     }
     return seen
   }
@@ -562,7 +573,7 @@ export function createObserver({ bots, humanMaps, names, castOf, castVisitors = 
       const type = event?.type
       const timed = ++earCost.calls % earSample === 0
       const from = timed ? performance.now() : 0
-      if (type === "cast" || type === "skillEffect" || type === "levelUp" || type === "look" || type === "emote") {
+      if (type === "cast" || type === "castCancel" || type === "skillEffect" || type === "levelUp" || type === "look" || type === "emote") {
         try {
           const seen = noticedOf(bot, event)
           if (seen) {

@@ -139,3 +139,32 @@ test("unwrapping the bots takes the listeners away too", () => {
   observer.unwrap()
   assert.equal(ours(bot), 0)
 })
+
+test("review 3: an emote's units round the player are looked at only by a bot the player stands close to and faces", () => {
+  const near = new FakeBot({ name: "Near" }, "prontera", 100, 102)
+  const far = new FakeBot({ name: "Far" }, "prontera", 100, 106)
+  const behind = new FakeBot({ name: "Behind" }, "prontera", 100, 98)
+  const bots = [near, far, behind]
+  const ids = bots.map(bot => bot.sees("Ann", 100, 100))
+  bots.forEach((bot, index) => Object.assign(/** @type {any} */ (bot.units.get(ids[index])), { facing: 0 }))
+  const observer = watch(bots)
+  /** @type {any[]} */
+  const kept = []
+  observer.ears(town, 14, seen => void kept.push(seen), () => {})
+  bots.forEach((bot, index) => bot.event({ type: "emote", id: ids[index], emote: 18 }))
+  assert.deepEqual(kept.map(seen => [seen.noticer.name, Array.isArray(seen.others)]), [["Near", true], ["Far", false], ["Behind", false]],
+    "every bot still hands the emote over, for the burst count; only the one faced 3 cells away builds the list")
+})
+
+test("review 5: the bot's own cast on itself is kept, marked as its own, and a player's cancelled cast is handed over", () => {
+  const bot = new FakeBot({ name: "Brynn" }, "prontera", 100, 102)
+  const ann = bot.sees("Ann", 100, 100)
+  const observer = watch([bot])
+  /** @type {any[]} */
+  const kept = []
+  observer.ears(town, 14, seen => void kept.push(seen), () => {})
+  bot.event({ type: "cast", source: bot.accountId, target: bot.accountId, skill: 73, duration: 2000 })
+  bot.event({ type: "castCancel", id: ann })
+  bot.event({ type: "castCancel", id: bot.accountId })
+  assert.deepEqual(kept.map(seen => [seen.type, seen.self ?? null, seen.unit?.name ?? null]), [["cast", true, null], ["castCancel", null, "Ann"]])
+})

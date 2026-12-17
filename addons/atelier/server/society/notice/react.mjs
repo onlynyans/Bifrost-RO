@@ -11,8 +11,10 @@
 // rAthena's emotion number (clif.hpp `emotion_type`) and gives back a name in his `emotes`, since his names and
 // rAthena's differ (his `ok` is ET_BEST, his `nod` ET_OK). It reads no clock and reaches into no bot.
 import { emotes } from "../../../../../server/bots/builds.mjs"
+import { isBattlegroundMap } from "../../../../../server/bots/battle.mjs"
 import { supportBuffs } from "../../../../../server/bots/buffs.mjs"
 import { distance, facingDirection } from "../../../../../server/bots/navigation.mjs"
+import { isCastleMap } from "../../../../../server/bots/siege.mjs"
 
 /**
  * @typedef {import("../observe.mjs").Noticed} Noticed
@@ -39,6 +41,14 @@ export const emoteReach = 3
 /** rAthena's ET_CHAT_PROHIBIT: the red "..." the server shows over a muted character. Never answered. */
 export const mutedEmote = 34
 
+/**
+ * A map where nothing is noticed (spec 02): a castle and a battleground, by his own tests (bots/siege.mjs,
+ * bots/battle.mjs), and rAthena's PvP rooms (npc/custom/pvp: maps named pvp_...). A town never is one, so this guards
+ * a bot that left town between the listener pass and an event, or between deciding and reacting.
+ * @param {string} map
+ */
+export const isFightMap = map => isCastleMap(map) || isBattlegroundMap(map) || /^pvp_/i.test(map)
+
 /** A player's unit: a character on the map, named, not a roster bot or a shell. @param {SeenUnit | undefined} unit */
 export const isPlayer = unit => Boolean(unit && unit.kind === 0 && unit.name && !unit.bot)
 
@@ -53,6 +63,8 @@ export function casterOf(seen, cast) {
   if (!seen.self) return isPlayer(seen.unit) && !seen.unit?.party ? seen.unit : undefined
   if (seen.skill !== kyrieSkill || !cast) return undefined
   if (seen.at - cast.at > cast.duration + castSlack || seen.at < cast.at) return undefined
+  // A cast by the bot itself is its own Kyrie, never a player's.
+  if (cast.unit.id === seen.noticer.accountId) return undefined
   return isPlayer(cast.unit) && !cast.unit.party ? cast.unit : undefined
 }
 

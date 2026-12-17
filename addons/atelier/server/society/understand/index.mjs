@@ -69,6 +69,8 @@ const smithJobs = new Set([10, 4011, 4033])
  * @property {(work: () => void, ms: number) => (() => void)} schedule  runs work later, caught by the caller
  * @property {(message: string) => void} tell  one line to the host's log
  * @property {string} [contentDir]
+ * @property {(username: string) => boolean} [reacting]  whether Being noticed has a bot reacting to a player now: such a
+ *   bot is left out of a crowd answer, so it doesn't answer and react at once
  * @typedef {import("./answer.mjs").Composed["links"]} Links  the gear an answer names, for its links (links.mjs)
  * @typedef {{ answer: NonNullable<ReturnType<typeof chooseAnswer>>, self: any, moment: string, links?: Links, username: string, heardAs: Heard }} Handed
  *   a crowd answer handed to the next bot, with the asker where they stand now
@@ -386,7 +388,7 @@ export function createUnderstanding(deps) {
       const near = hearers()
       const away = (/** @type {any} */ one) => Math.hypot(one.at.x - at.x, one.at.y - at.y)
       // The crowd: one bot answers, the nearest that is free and not in the middle of a script.
-      const crowdOf = () => near.bots.filter((/** @type {any} */ one) => !stage.speaking(one.username)).sort((a, b) => Number(b.free) - Number(a.free) || away(a) - away(b))
+      const crowdOf = () => near.bots.filter((/** @type {any} */ one) => !stage.speaking(one.username) && !deps.reacting?.(one.username)).sort((a, b) => Number(b.free) - Number(a.free) || away(a) - away(b))
       /** @type {any[]} */
       let candidates
       if (reading.addressedTo) candidates = near.bots.filter((/** @type {any} */ one) => one.name === reading.addressedTo)
@@ -412,7 +414,7 @@ export function createUnderstanding(deps) {
       const next = () => {
         if (heardAs.from.id === undefined) return undefined
         for (let candidate = rest.shift(); candidate; candidate = rest.shift()) {
-          if (stage.speaking(candidate.username) || observer.fightingNow(candidate.username) || answeringNow(candidate.username)) continue
+          if (stage.speaking(candidate.username) || observer.fightingNow(candidate.username) || answeringNow(candidate.username) || deps.reacting?.(candidate.username)) continue
           if (!observer.within(candidate.username, heardAs.from.id, hearingReach)) continue
           const cell = observer.cellOfUnit(candidate.username, heardAs.from.id)
           if (!cell) continue

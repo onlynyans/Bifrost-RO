@@ -9,7 +9,7 @@ import { emotes, skills } from "../../../server/bots/builds.mjs"
 import { checkNoticeContent, loadNoticeContent } from "../server/society/notice/content.mjs"
 import { caps, createLimits } from "../server/society/notice/limits.mjs"
 import {
-  aimedAt, castSlack, casterOf, emoteReply, isAdvance, kyrieSkill, mutedEmote, readAdvances, readEmoteTable, thankedSkills, thanksFor,
+  aimedAt, castSlack, casterOf, emoteReply, isAdvance, isFightMap, kyrieSkill, mutedEmote, readAdvances, readEmoteTable, thankedSkills, thanksFor,
 } from "../server/society/notice/react.mjs"
 import { installNamesOutsideSlots, noticeMoments } from "../server/society/understand/schema.mjs"
 
@@ -61,6 +61,8 @@ test("Kyrie Eleison names the bot as its own caster, so its caster is the player
   assert.equal(casterOf({ ...own, skill: skills.blessing }, { ...cast }), undefined, "only Kyrie names the bot as its caster")
   assert.equal(casterOf(own, { ...cast, unit: player({ bot: true }) }), undefined, "a roster bot's Kyrie")
   assert.equal(casterOf(effect({ unit: player({ name: "Real" }) }), cast)?.name, "Real", "an effect that names its caster ignores the cast")
+  // The lead's review of 2f, item 5: the bot's own cast is never a player's.
+  assert.equal(casterOf(own, { ...cast, unit: player({ id: noticer.accountId, name: "Brynn" }) }), undefined, "the bot's own Kyrie")
 })
 
 test("the allow-list of advancements: the job tree counts, and mounts and outfits never do", async () => {
@@ -176,4 +178,9 @@ test("an emote burst is counted once per emote, however many bots saw it, and a 
   assert.equal(limits.inBurst("bot_a", "Ann", t + 2 * caps.burst), false)
   limits.prune(t + 10 * 60 * 60000)
   assert.deepEqual(limits.sizes(), { claims: 0, pairs: 0, lines: 0, emotes: 0, casts: 0 }, "everything is forgotten in time")
+})
+
+test("review 4: castles, battlegrounds and PvP rooms are fight maps, and towns are not", () => {
+  for (const map of ["prtg_cas01", "payg_cas03", "bat_a01", "bat_c02", "pvp_y_1-1", "pvp_n_8-5"]) assert.ok(isFightMap(map), map)
+  for (const map of ["prontera", "payon", "geffen", "prt_fild08"]) assert.ok(!isFightMap(map), map)
 })

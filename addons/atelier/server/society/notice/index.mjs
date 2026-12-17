@@ -20,7 +20,7 @@ import { chooseAnswer } from "../understand/answer.mjs"
 import { voiceNames } from "../understand/schema.mjs"
 import { loadNoticeContent, noticeDir, noticeStamp } from "./content.mjs"
 import { caps, createLimits } from "./limits.mjs"
-import { aimedAt, emoteReply, isAdvance, isPlayer, levelReach, thanksFor } from "./react.mjs"
+import { aimedAt, emoteReply, isAdvance, isFightMap, isPlayer, kyrieSkill, levelReach, thanksFor } from "./react.mjs"
 
 /** The slice switches itself off after this many errors within this long. */
 export const faultLimit = 20
@@ -95,13 +95,19 @@ export function createNoticing(deps) {
     recent = [...recent.filter(at => now - at <= faultWindow), now]
     if (switchedOff || recent.length < faultLimit) return
     switchedOff = { at: now, reason: `${faultLimit} errors in ${faultWindow / 60000} minutes, the last in ${where}: ${message}`, on: settings().on }
+    cancelAll()
     tell(`Being noticed switched itself off after ${switchedOff.reason}. Change its switch in the settings to try again.`)
   }
 
   /** Bots reacting, until when (wall clock). @type {Map<string, number>} */
   const reacting = new Map()
-  /** Timers of reactions still to come, so a stop can end them. @type {Set<() => void>} */
+  /** Timers of reactions still to come, so a stop or a switch going off can end them. @type {Set<() => void>} */
   const timers = new Set()
+  /** Ends every reaction still to come. */
+  function cancelAll() {
+    for (const cancel of timers) cancel()
+    timers.clear()
+  }
   const tally = {
     /** Events kept by the listeners, by type. @type {Record<string, number>} */
     seen: {},
@@ -119,6 +125,8 @@ export function createNoticing(deps) {
 
   /** Whether the slice works now: on, not switched off by its faults, holding the files, and loaded. */
   const working = () => Boolean(settings().on && !switchedOff && held() && unit?.tables)
+  /** Whether a bot on this map may notice anything: a town with a fact sheet, never a castle, battleground or PvP map. @param {string | undefined} map */
+  const noticingMap = map => Boolean(map && deps.towns().has(map) && !isFightMap(map))
 
   /**
    * Why a bot may not react now, or undefined when it may (its plain view from the listener or the observer).
@@ -151,12 +159,14 @@ export function createNoticing(deps) {
 
   /**
    * Acts after a short delay: the bot faces the player, then shows its emote and says its line, if it is still
-   * there and still free. Every limit was taken when the reaction was decided, so a reaction lost here stays spent.
+   * there, on the same town map, and still free. Every limit was taken when the reaction was decided, so a reaction
+   * lost here stays spent.
    * @param {string} username
    * @param {SeenUnit} player
+   * @param {string} map  where it was decided
    * @param {{ emote?: string, line?: NonNullable<ReturnType<typeof chooseAnswer>>, moment?: string }} what
    */
-  function act(username, player, what) {
+  function act(username, player, map, what) {
     const delay = delayLeast + Math.floor(random() * (delayMost - delayLeast))
     reacting.set(username, wall() + delay + reactingFor + (what.line ? what.line.messages.length * messageGap : 0))
     /** @param {number} index */
@@ -164,9 +174,27 @@ export function createNoticing(deps) {
       let cancel = () => {}
       cancel = schedule(() => {
         timers.delete(cancel)
-        const here = observer.stand(username, wall())
-        if (!here || here.busy || !here.at) {
+        // Switched off, or the lock lost, since it was decided: nothing more is said.
+        if (!working()) {
           tally.lost++
+          hold("notWorking")
+          return
+        }
+        const here = observer.stand(username, wall())
+        if (!here || !here.at) {
+          tally.lost++
+          return
+        }
+        if (here.map !== map || !noticingMap(here.map)) {
+          tally.lost++
+          hold("leftTown")
+          return
+        }
+        // What may have changed since it was decided: a fight, a Town talk exchange, an answer to a player.
+        const busy = here.busy ? "busy" : observer.fightingNow(username) ? "fighting" : stage.speaking(username) ? "speaking" : deps.answering(username) ? "answering" : undefined
+        if (busy) {
+          tally.lost++
+          hold(`${busy}Later`)
           return
         }
         // The player must still be within hearing: a buff reaches 9 cells, and a bot or a player may have walked on.
@@ -211,10 +239,11 @@ export function createNoticing(deps) {
    * so a bot never answers twice in a row. The limits are taken here, when it is decided.
    * @param {string} username
    * @param {SeenUnit} player
+   * @param {string} map
    * @param {{ kind: import("./limits.mjs").Kind, moment?: string, facts?: Record<string, string | boolean | undefined>, slots?: Record<string, string | null | undefined>, withLine?: string, alone?: string }} how
    * @returns {boolean} whether it reacts
    */
-  function react(username, player, how) {
+  function react(username, player, map, how) {
     const now = wall()
     if (!limits.pairFree(how.kind, username, player.name, now)) {
       hold(`${how.kind}Pair`)
@@ -227,7 +256,7 @@ export function createNoticing(deps) {
       limits.lineUsed(player.name, now)
       limits.pairUsed(how.kind, username, player.name, now)
       limits.pairUsed("emote", username, player.name, now)
-      act(username, player, { line, moment: how.moment, emote: how.withLine })
+      act(username, player, map, { line, moment: how.moment, emote: how.withLine })
       return true
     }
     if (!how.alone) return false
@@ -236,7 +265,7 @@ export function createNoticing(deps) {
       return false
     }
     limits.pairUsed("emote", username, player.name, now)
-    act(username, player, { emote: how.alone })
+    act(username, player, map, { emote: how.alone })
     return true
   }
 
@@ -244,41 +273,46 @@ export function createNoticing(deps) {
    * Up to two other bots near the player answer with an emote alone, each half the time, within their own limits.
    * @param {string} map
    * @param {SeenUnit} player
-   * @param {string} first  the bot that reacted
+   * @param {readonly any[]} near  the free bots near the player, nearest first
+   * @param {string | undefined} first  the bot that said the line, if one did
    * @param {string} emote
    */
-  function others(map, player, first, emote) {
-    if (!player.at) return
+  function others(map, player, near, first, emote) {
     let given = 0
-    for (const near of observer.around(map, player.at, levelReach).bots) {
+    for (const one of near) {
       if (given >= othersMost) break
-      if (near.username === first || free(near) || random() >= 0.5) continue
+      if (one.username === first || random() >= 0.5) continue
       const now = wall()
-      if (!limits.pairFree("emote", near.username, player.name, now)) continue
-      limits.pairUsed("emote", near.username, player.name, now)
-      act(near.username, player, { emote })
+      if (!limits.pairFree("emote", one.username, player.name, now)) continue
+      limits.pairUsed("emote", one.username, player.name, now)
+      act(one.username, player, map, { emote })
       given++
     }
   }
 
   /** A buff or a heal on the bot (spec 02, reaction 1). @param {Noticed} seen */
   function onEffect(seen) {
-    const cast = casts.get(`${seen.noticer.accountId}|${seen.skill}`)
+    const key = `${seen.noticer.accountId}|${seen.skill}`
+    const cast = casts.get(key)
+    // A cast record is used once: the effect it led to consumes it, whether it is thanked or not.
+    if (seen.skill === kyrieSkill && seen.self) casts.delete(key)
     const thanks = thanksFor(seen, cast)
     if (!thanks) return
     const player = thanks.player
     if (limits.inBurst(seen.noticer.username, player.name, seen.at)) return hold("burst")
     const busy = free(seen.noticer)
     if (busy) return hold(busy)
-    react(seen.noticer.username, player, {
+    react(seen.noticer.username, player, seen.noticer.map, {
       kind: "thanks", moment: "notice.thanks", facts: { "notice.got": thanks.heal ? "heal" : "buff" }, slots: { "buff.name": thanks.name },
       withLine: random() < 0.4 ? "thanks" : undefined, alone: "thanks",
     })
   }
 
   /**
-   * A level up or a class change beside bots (spec 02, reaction 2): the nearest free bot within 5 cells says it,
-   * and up to two others may emote.
+   * A level up or a class change beside bots (spec 02, reaction 2): the nearest free bot within 5 cells whose limits
+   * allow a line says it, and up to two others may emote. When no bot may say it (the player heard a noticing line in
+   * the last 2 minutes, or every bot near has its gap for this player), the emotes still come: one congratulation,
+   * then emotes.
    * @param {Noticed} seen
    * @param {"level" | "job"} kind
    * @param {{ facts: Record<string, string>, slots: Record<string, string | undefined> }} fill
@@ -290,10 +324,14 @@ export function createNoticing(deps) {
     const near = observer.around(seen.noticer.map, at, levelReach).bots
       .filter((/** @type {any} */ one) => !free(one))
       .sort((/** @type {any} */ a, /** @type {any} */ b) => Number(b.free) - Number(a.free) || Math.hypot(a.at.x - at.x, a.at.y - at.y) - Math.hypot(b.at.x - at.x, b.at.y - at.y))
-    const first = near[0]
-    if (!first) return hold("nobodyFree")
+    if (!near.length) return hold("nobodyFree")
+    const now = wall()
+    const map = seen.noticer.map
+    const first = limits.lineFree(player.name, now) ? near.find((/** @type {any} */ one) => limits.pairFree(kind, one.username, player.name, now)) : undefined
     const moment = kind === "level" ? "notice.level" : "notice.job"
-    if (react(first.username, player, { kind, moment, facts: fill.facts, slots: fill.slots, alone: "ok" })) others(seen.noticer.map, player, first.username, "ok")
+    if (first && react(first.username, player, map, { kind, moment, facts: fill.facts, slots: fill.slots, alone: "ok" })) return others(map, player, near, first.username, "ok")
+    hold(first ? "noLine" : limits.lineFree(player.name, now) ? `${kind}Pair` : "playerLine")
+    others(map, player, near, undefined, "ok")
   }
 
   /** A player's emote, answered only by the bot it is aimed at (spec 02, reaction 4). @param {Noticed} seen */
@@ -301,7 +339,9 @@ export function createNoticing(deps) {
     const player = /** @type {SeenUnit} */ (seen.unit)
     // Every bot in view sees the emote: it is counted towards a burst once, whichever bot it is aimed at.
     const bursting = limits.emoteSeen(player.name, `${player.id}|${seen.emote}|${Math.floor(seen.at / 1000)}`, seen.at)
-    if (!aimedAt(player, seen.noticer.at, seen.others ?? [])) return
+    // The listener builds `others` only for a player close enough and facing this bot (observe.mjs): every other bot
+    // that saw the emote stops here.
+    if (!seen.others || !aimedAt(player, seen.noticer.at, seen.others)) return
     // Two bots the same distance away in the same direction would both pass: one answers.
     if (!limits.claim(`emote|${player.id}|${seen.emote}|${Math.floor(seen.at / 1000)}`, seen.at)) return
     if (bursting) return hold("emoteBurst")
@@ -311,7 +351,7 @@ export function createNoticing(deps) {
     if (!reply) return hold("emoteUnanswered")
     const busy = free(seen.noticer)
     if (busy) return hold(busy)
-    react(seen.noticer.username, player, {
+    react(seen.noticer.username, player, seen.noticer.map, {
       kind: "emote", moment: reply.line ? "notice.emote" : undefined, facts: reply.line ? { "notice.emote": reply.line } : {}, alone: reply.back,
     })
   }
@@ -319,10 +359,21 @@ export function createNoticing(deps) {
   /** One event a listener kept. @param {Noticed} seen */
   function hear(seen) {
     if (!working()) return
+    // A bot that left town between the pass and this event notices nothing (a castle, a battleground, a field).
+    if (!noticingMap(seen.noticer.map)) return
     tally.seen[seen.type] = (tally.seen[seen.type] ?? 0) + 1
     switch (seen.type) {
-      case "cast":
-        if (seen.unit && seen.skill !== undefined) casts.set(`${seen.noticer.accountId}|${seen.skill}`, { unit: seen.unit, at: seen.at, duration: seen.duration ?? 0 })
+      case "cast": {
+        if (seen.skill === undefined) return
+        const key = `${seen.noticer.accountId}|${seen.skill}`
+        // A cast by the bot itself (its own Kyrie) is never a player's: it clears what a player's earlier cast left.
+        if (seen.self || !seen.unit) casts.delete(key)
+        else casts.set(key, { unit: seen.unit, at: seen.at, duration: seen.duration ?? 0 })
+        return
+      }
+      case "castCancel":
+        // A cast that was broken never lands: its record goes, so a later effect is not credited to it.
+        for (const [key, cast] of casts) if (cast.unit.id === seen.unit?.id) casts.delete(key)
         return
       case "skillEffect":
         return onEffect(seen)
@@ -341,7 +392,7 @@ export function createNoticing(deps) {
         lastJob.set(player.id, { job: seen.value, at: seen.at })
         // Whether the bot that saw it first is in a party with the player doesn't matter: the bot chosen to react
         // never is (a bot in a party is busy), so a party member seeing it first must not silence the others.
-        if (!unit?.tables || !isAdvance(from, seen.value, unit.tables.advances)) return hold(`notAdvance ${from}>${seen.value}`)
+        if (!unit?.tables || !isAdvance(from, seen.value, unit.tables.advances)) return hold("notAdvance")
         const name = jobNames.get(seen.value)
         if (!name) return hold("noJobName")
         return onAdvance(seen, "job", { facts: {}, slots: { job: name } })
@@ -376,6 +427,8 @@ export function createNoticing(deps) {
     look() {
       guarded("its pass", () => {
         if (!working()) {
+          // Switched off or the lock lost: every listener goes, and so does every reaction still to come.
+          cancelAll()
           listeners = observer.ears(undefined, listenReach, hear, fault)
           return
         }
@@ -443,8 +496,7 @@ export function createNoticing(deps) {
     fault,
     /** Ends the reactions still to come and takes every listener away: the layer is stopping. */
     stop() {
-      for (const cancel of timers) cancel()
-      timers.clear()
+      cancelAll()
       guarded("stopping", () => void observer.ears(undefined, listenReach, hear, fault))
       listeners = 0
     },
