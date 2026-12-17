@@ -576,16 +576,17 @@ export class Effects {
     return this.readyTex.get(key)
   }
 
-  // One run through the first action of an effect sprite, standing where `origin` is (a character's feet: the
-  // sprite's own offsets lift it onto the body). A sprite the game lacks ends the effect after a while.
+  // One run through an action of an effect sprite ("sprite:<name>", or "sprite:<name>:<action>" for another action
+  // than the first), standing where `origin` is (a character's feet: the sprite's own offsets lift it onto the
+  // body). A sprite the game lacks ends the effect after a while.
   #spriteOnce(effect, origin, camera, age, quads) {
-    const name = effect.name.slice("sprite:".length)
-    const act = this.effectSprites.get(`data/sprite/\uC774\uD329\uD2B8/${name}`)?.act.actions[0]
+    const [name, action = 0] = effect.name.slice("sprite:".length).split(":")
+    const act = this.effectSprites.get(`data/sprite/\uC774\uD329\uD2B8/${name}`)?.act.actions[action]
     if (act ? age >= act.frames.length * (act.interval || 100) : age > 3000) {
       effect.done = true
       return
     }
-    this.#emitEffectSprite(quads, name, origin, camera, age, 1, [1, 1, 1, 1])
+    this.#emitEffectSprite(quads, name, origin, camera, age, 1, [1, 1, 1, 1], { action: Number(action) })
   }
 
   // An emotion over a head (client/emotions.mjs): one run through action N of the game's emotion sprite, drawn
@@ -605,8 +606,8 @@ export class Effects {
   // "status:<sprite>" loops the first action of one of the game's effect sprites (status-stun, status-sleep,
   // status-curse), and "status:emotion:<action>" plays an emotion once and holds its fullest frame, before it would
   // fade (the "..." fills in three dots, then fades out over its last frames). Plain colours, like
-  // an emotion; the reaper of a curse is half see-through, as in the footage below. It ends when the scene stops it,
-  // and is not drawn while `seen` says its wearer can't be seen.
+  // an emotion, as see-through as `appearance.alpha` says. It ends when the scene stops it, and is not drawn while
+  // `seen` says its wearer can't be seen.
   #statusLoop(effect, origin, camera, age, quads) {
     if (effect.seen && !effect.seen()) return
     const [name, action = 0] = effect.name.slice("status:".length).split(":")
@@ -616,7 +617,7 @@ export class Effects {
       return ink(frame) >= ink(frames[best]) ? index : best
     }, 0))
     const shown = act ? Math.min(age, (act.held + 0.5) * (act.interval || 100)) : age
-    const alpha = name === "status-curse" ? 0.5 : 1
+    const alpha = effect.appearance?.alpha ?? 1
     this.#emitEffectSprite(quads, name, origin, camera, shown, 1, [1, 1, 1, alpha], { action: Number(action), normal: true, glow: false })
   }
 

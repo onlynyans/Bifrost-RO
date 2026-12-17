@@ -151,6 +151,16 @@ test("an ailment shows the original client's picture over the head while it last
   assert.equal(scene.floaters.length, 0)
 })
 
+test("someone frozen stands in the install's ice, which breaks with its sound when the freeze ends", t => {
+  const { scene, sounds } = skillScene(t)
+  scene.actors.get(2).sheets = { body: { act: { actions: [], events: [] } } }
+  const playing = () => scene.effects.playing.filter(effect => !effect.done).map(effect => effect.name)
+  scene.handle({ type: "stateChange", id: 2, opt1: 2, opt2: 0, option: 0 }, 1000)
+  assert.deepEqual([playing(), sounds], [["status:\uC5BC\uC74C\uB561"], []])
+  scene.handle({ type: "stateChange", id: 2, opt1: 0, opt2: 0, option: 0 }, 2000)
+  assert.deepEqual([playing(), sounds], [["sprite:\uC5BC\uC74C\uB561:1"], ["_frozen_explosion.wav"]])
+})
+
 test("the picture of an ailment hides with the one who has it", t => {
   const { scene } = skillScene(t)
   scene.handle({ type: "stateChange", id: 2, opt1: 3, opt2: 0, option: 0 }, 1000)
