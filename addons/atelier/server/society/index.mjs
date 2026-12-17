@@ -234,7 +234,11 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
     tell, contentDir: understandDir,
   })
   // The switch is read before a chat event becomes data, so with Being understood off his chat handlers pay one call.
-  observer.listen(heardAs => meter.time("understood", () => understanding.hear(heardAs)), understandFault, understanding.listening)
+  observer.listen(heardAs => meter.time("understood", () => understanding.hear(heardAs)), understandFault, understanding.listening, {
+    // Gear links: a player's item links reach his own replies as words, while Being understood or his AI is on.
+    when: () => understanding.listening() || admin().llm === true,
+    of: text => understanding.wordsOf(text),
+  })
   director = createDirector({ observer, stage, state: () => current, heard, log: talk, fits, playNow, wallNow: wall, hearingMargin, random, answering: username => understanding.answering(username) })
   const swap = createSwap({ state: () => current, kindOf, heard, log: talk, fits, playNow, wallNow: wall, random, gapOf: director.gapOf, speaking: stage.speaking, spoke: director.spoke, follow: stage.start })
   /** @type {import("./observe.mjs").Decide} */

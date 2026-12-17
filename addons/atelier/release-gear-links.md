@@ -26,6 +26,7 @@ The link is the original client's item link, the code rAthena itself writes (`cr
 - **A player's link:** Shift and a click on an item in the bag, the equipment window, storage (a guild's too) or the cart puts its label in the chat box, at the cursor, if the box has room (150 characters). The click does nothing else. An item not identified can't be shared. On sending, each label put there this way becomes the item's link while the message has room (200 characters less "name : "). A label with no room, or one the player changed or typed by hand, is sent as words. The player's own line in the chat, a sent whisper included, shows the links.
 - **No hooks for sharing:** a player's own links add no line to the owner's files. The page's script (loaded by the script tag that reading needs anyway) listens for Shift and a click and for the chat box's sending, before the game's own handlers.
 - **Bots and players' links:** Being understood reads a player's links as the words they show before it understands a message ("is +7 Buckler good?").
+- **The owner's own bot replies:** in public chat, party chat and whispers, a player's links reach his replies (his AI's among them) as the words they show. Being understood's three marked lines in his chat handlers hand Atelier the same message his code reads next, and Atelier turns the codes into words in it. No new hook does this. It happens while Being understood or his AI is switched on. With both off, the message isn't read at all, as before.
 - A code naming an item the install doesn't know shows as "Unknown Item #id" and opens nothing. A code with an impossible refine (above +20) is left as it came.
 
 ## Known gaps
@@ -33,7 +34,7 @@ The link is the original client's item link, the code rAthena itself writes (`cr
 - With a card in every piece, about 1 piece in 10 stays words in public chat (about 1 in 50 in a whisper). Without cards, about 1 in 50.
 - A bot doesn't know an item's look number, so its links carry 0 there. The original client uses it for a picture of the item; this client doesn't.
 - A trade window and shops don't share items.
-- When Being understood doesn't take a message, the owner's own replies to it (his AI replies, when switched on) see the link's code, not its name. His bot code has no place to read it first without a hook in it.
+- In guild chat, the owner's AI replies (when switched on) see a player's link as its code, not its name. Guild chat has no line of Being understood's where Atelier could read it first.
 
 ## Added
 
@@ -54,6 +55,7 @@ The link is the original client's item link, the code rAthena itself writes (`cr
 - `addons/atelier/server/society/understand/truth.mjs`: `gearPieces` and `gearFilled`, the pieces a bot wears and the text its gear slots were filled with.
 - `addons/atelier/server/society/understand/answer.mjs`: a gear answer carries them.
 - `addons/atelier/server/society/understand/index.mjs`: an answer's gear becomes links as it is said, and a player's links are read as words before a message is understood.
+- `addons/atelier/server/society/observe.mjs`, `addons/atelier/server/society/index.mjs`: a player's links read as words in the message the owner's code goes on with, while Being understood or his AI is on.
 - `addons/atelier/server/society/understand/settings.mjs`: the `links` setting.
 - `addons/atelier/admin/talk.html`, `addons/atelier/admin/talk-draft.js`: its switch on the Town talk page.
 - `addons/atelier/test/addons.test.mjs`, `addons/atelier/test/society-state.test.mjs`, `addons/atelier/test/talk-actions.test.mjs`: Atelier has a web folder now, and the new setting.

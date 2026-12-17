@@ -90,6 +90,11 @@ export function createObserver({ bots, humanMaps, names, castOf, castVisitors = 
   /** Whether the slice listens now: read before a chat event is turned into data, so a switch that is off costs nothing. */
   let listening = () => false
   /**
+   * Gear links: when to read a message's item links as words, and how. Asked before the message is read, so with
+   * nothing to protect the hook still costs nothing. @type {{ when: () => boolean, of: (text: string) => string }}
+   */
+  let asWords = { when: () => false, of: text => text }
+  /**
    * NPC sightings by map and shown names, kept 10 seconds: NPCs stand still, and an answer asks on every reply
    * (spec 02, "the small per-map sightings list"). @type {Map<string, { at: number, cells: Cell[] }>}
    */
@@ -172,6 +177,15 @@ export function createObserver({ bots, humanMaps, names, castOf, castVisitors = 
    * @param {any} bot
    */
   const understandFor = bot => (/** @type {any} */ channel, /** @type {any} */ event, /** @type {any} */ speaker) => {
+    // Gear links: a player's item links are read as the words they show, in the very message his handler goes on with,
+    // so his own replies after this line (his AI's among them) read "+7 Buckler", never the code. Only when that
+    // matters (asWords.when): with Being understood and his AI both off, the message is not read here at all.
+    try {
+      if (asWords.when() && typeof event?.text === "string") {
+        const words = asWords.of(event.text)
+        if (words !== event.text) event.text = words
+      }
+    } catch {}
     try {
       if (!hear || !listening()) return false
       return hear(heardOf(bot, channel, event, speaker)) === true
@@ -437,11 +451,14 @@ export function createObserver({ bots, humanMaps, names, castOf, castVisitors = 
      * @param {(heard: Heard) => boolean} ear
      * @param {(where: string, error: unknown) => void} fault  the slice's own fault counter
      * @param {() => boolean} [on]  whether the slice listens now, asked before anything else
+     * @param {{ when: () => boolean, of: (text: string) => string }} [words]  gear links: when to read a message's item
+     *   links as words, and how; done in the message the hook hands over, whether the slice listens or not
      */
-    listen(ear, fault, on = () => true) {
+    listen(ear, fault, on = () => true, words) {
       hear = ear
       hearFault = fault
       listening = on
+      if (words) asWords = words
     },
     /**
      * The wrapped bots on a map within `reach` cells of a cell, by his Euclidean `distance`, that reach his public

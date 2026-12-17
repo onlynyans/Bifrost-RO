@@ -538,6 +538,18 @@ export function createUnderstanding(deps) {
       answering.delete(username)
       return false
     },
+    /**
+     * Gear links: a player's item links in a message as the words they show, with the install's names; the text as it
+     * was before the names are read. Never throws. @param {string} text
+     */
+    wordsOf(text) {
+      try {
+        return installed ? linksAsWords(text, installed) : text
+      } catch (error) {
+        fault("reading item links", error)
+        return text
+      }
+    },
     /** Takes the install's tables the layer read. @param {import("./install.mjs").Tables} read */
     install(read) {
       tables = read

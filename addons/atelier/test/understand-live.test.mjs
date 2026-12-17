@@ -62,7 +62,7 @@ class AnswerBot extends FakeBot {
 
 const warps = JSON.parse(readFileSync(path.join(installFixture, "warps.json"), "utf8"))
 /** @param {AnswerBot[]} bots @param {Record<string, unknown>} [understood] */
-async function world(bots, understood = {}) {
+async function world(bots, understood = {}, llm = false) {
   const root = tempRoot()
   cpSync(installFixture, path.join(root, ".bifrost", "locale", "en"), { recursive: true })
   writeSettings(root, { understood: { on: true, playUnreviewed: true, ...understood } })
@@ -71,7 +71,7 @@ async function world(bots, understood = {}) {
   const logged = []
   const layer = await start({
     bots, humanMaps: new Set(["prontera"]), names: new Set(bots.map(bot => bot.plan.name)), root, log: message => logged.push(message),
-    timers: false, wall: clock.now, schedule: clock.schedule, travelGraph: buildTravelGraph(warps), admin: () => ({ llm: false, warper: { enabled: true, mode: "all" } }),
+    timers: false, wall: clock.now, schedule: clock.schedule, travelGraph: buildTravelGraph(warps), admin: () => ({ llm, warper: { enabled: true, mode: "all" } }),
   })
   return { root, clock, layer, logged }
 }
@@ -447,4 +447,21 @@ test("a gear question that opens with a compliment is thanked first; with no arm
   clock.pass(8000)
   assert.match(mira.whispers.join(" | "), /^Tester: (Thanks|Aw, thank you|Oh, thank you|Thanks, that's really sweet).*Zweihander/)
   await layer.stop()
+})
+
+test("his own replies read a player's item links as words while Being understood or his AI is on", async () => {
+  // Gear links: his handlers go on with the same message after the hook, so his AI and social replies get the words.
+  // With both off the message is not read at all (review 7), and keeps its code.
+  const code = "<ITEML>0000y1iT%0a&00'00)00)00)00)00</ITEML>"
+  for (const [on, llm] of [[false, true], [true, false], [false, false]]) {
+    const bot = new AnswerBot({ name: "Mira", level: 92 }, "prontera", 150, 180)
+    const { layer } = await world([bot], { on }, llm)
+    const event = { from: "Tester", text: `hello, look at my ${code}!` }
+    assert.equal(bot.ask("whisper", event), false, "not a question: left to his reply")
+    assert.equal(event.text, on || llm ? "hello, look at my +10 Zweihander!" : `hello, look at my ${code}!`)
+    const plain = { from: "Tester", text: "hello there" }
+    bot.ask("whisper", plain)
+    assert.equal(plain.text, "hello there")
+    await layer.stop()
+  }
 })
