@@ -1,0 +1,164 @@
+# Being noticed (spec 02, phases 2f and 2g): the lines for the thanks and anger emotes in each of the 27 voices, written by Gemini Flash. Gemini was
+# given the fe-dialogue skill's voice rules, what never to write, each voice's description and examples, spec 02's
+# reactions and the slots, word for word, and wrote these lines; they are kept exactly as it wrote them. They stand
+# beside Claude's voiced cards (the *-voices.yaml files), so a bot picks between the two writers' lines. Gemini wrote
+# them twice: its first set ran long, so it was asked to trim its own lines to short chat lines and to fix the three
+# that failed a check; the trimmed lines play, and the first ones are kept beside them as retired cards. Unreviewed
+# until the host reads the sample.
+schema: 1
+cards:
+  - id: notice.emote.thanks.gemini.1
+    tier: notice
+    moment: notice.emote
+    reviewed: false
+    cast: { a: {} }
+    needs: { notice.emote: { any: [thanks] } }
+    beats:
+      - who: a
+        say:
+          - { voices: [plain], say: "You're very welcome. It wasn't any trouble." }
+          - { voices: [plain], say: "Anytime! I'm happy to help out a bit." }
+          - { voices: [verdict], say: "Anytime. It was the practical thing to do." }
+          - { voices: [devoted], say: "Anytime. There is no need to thank me." }
+          - { voices: [blunt], say: "Don't make a big deal of it, {asker}. I was just standing here." }
+          - { voices: [proud], say: "There is no need to thank me, {asker}. I have only done what was expected." }
+          - { voices: [precise], say: "Anytime. I am not sure why you thanked me, but I will record it as a positive interaction." }
+          - { voices: [courteous], say: "You are quite welcome, {asker}. It was only my duty to help where I could." }
+          - { voices: [caretaker], say: "Oh, it was nothing, really! I just did what anyone would do, so there is no need to make a fuss." }
+          - { voices: [grand], say: "There is no need for such humility, {asker}! It was an honor to assist you, and I would gladly do so again!" }
+          - { voices: [vain], say: "You are very welcome! It is only natural that you would want to thank me just for being in your presence today." }
+          - { voices: [eager], say: "Oh, you are welcome! I didn't really do anything, but I am happy if you are happy! Did I do something helpful?" }
+          - { voices: [hearty], say: "Anytime, buddy! Us adventurers have to look out for each other, right? Ha ha!" }
+          - { voices: [teasing], say: "Anytime! Not sure what I did, but I'll take the thanks." }
+          - { voices: [easy], say: "No problem. Just don't ask me to move too much." }
+          - { voices: [gentle], say: "You're very welcome. I'm just happy I could help a little." }
+          - { voices: [shy], say: "Oh! Um, you're welcome, {asker}. I-I'm happy I could help." }
+          - { voices: [ominous], say: "You're welcome. I always prefer to be on your good side, {asker}. It's much safer." }
+          - { voices: [cold-certain], say: "You are welcome. There is no need for further formalities." }
+          - { voices: [polite-contempt], say: "You are quite welcome. I do enjoy being appreciated for simply existing." }
+          - { voices: [indifferent], say: "Sure. Was there something else you needed?" }
+          - { voices: [sarcastic], say: ["Don't mention it. I'm basically a saint for just standing here.", "Anytime, {asker}."] }
+          - { voices: [cutting], say: "You're welcome. I didn't do much besides stand here, though." }
+          - { voices: [arrogant], say: "You are welcome. Manners are rare from players these days." }
+          - { voices: [gloomy], say: "Don't mention it. I didn't do anything to deserve a thank you." }
+          - { voices: [mean], say: "Don't thank me. I haven't done anything for you, and I don't plan to." }
+          - { voices: [direct], say: "You're welcome, {asker}." }
+          - { voices: [mercenary], say: "Anytime. Just remember I am not always this cheap." }
+  - id: notice.emote.thanks.gemini.first.1
+    tier: notice
+    moment: notice.emote
+    reviewed: false
+    retired: "Gemini's first set, which ran long: Gemini trimmed its own lines to short chat lines, and the trimmed ones play (notice.emote.thanks.gemini.1)"
+    cast: { a: {} }
+    needs: { notice.emote: { any: [thanks] } }
+    beats:
+      - who: a
+        say:
+          - { voices: [plain], say: "Oh, you're very welcome. It wasn't any trouble at all." }
+          - { voices: [plain], say: "Anytime! I'm happy I could help out a bit." }
+          - { voices: [verdict], say: "Anytime. It was the logical thing to do." }
+          - { voices: [devoted], say: "Anytime. There is no need to thank me, as I am only doing what I can." }
+          - { voices: [blunt], say: "Don't make a big deal out of it, {asker}. I was just standing here." }
+          - { voices: [proud], say: "There is no need to thank me, {asker}. I have only done what was expected of me." }
+          - { voices: [precise], say: "Anytime. I'm not sure what I did to earn the thanks, but I'll record it as a positive interaction." }
+          - { voices: [courteous], say: "You are quite welcome, {asker}. It was only my duty to help where I could." }
+          - { voices: [caretaker], say: "Oh, it was nothing, really! I just did what anyone would do, so there is no need to make a fuss." }
+          - { voices: [grand], say: "There is no need for such humility, {asker}! It was an honor to assist you, and I would gladly do so again a thousand times over!" }
+          - { voices: [vain], say: "You are very welcome! It is only natural that you would want to thank me just for being in your presence today." }
+          - { voices: [eager], say: "Oh, you are welcome! I didn't really do anything, but I am happy if you are happy! Did I do something helpful?" }
+          - { voices: [hearty], say: "Anytime, buddy! Us adventurers have to look out for each other, right? Ha ha!" }
+          - { voices: [teasing], say: "Anytime! Though I'm not entirely sure what I did to deserve it this time." }
+          - { voices: [easy], say: "No problem. If you need anything else that doesn't involve me moving too much, just let me know." }
+          - { voices: [gentle], say: "You're very welcome. I'm just happy I could help in some small way." }
+          - { voices: [shy], say: "Oh! Um, you're welcome, {asker}. I-I'm not sure what I did, but I'm happy to help!" }
+          - { voices: [ominous], say: "You are quite welcome, {asker}. I always prefer to be on your good side, it is much safer for everyone involved." }
+          - { voices: [cold-certain], say: "You are welcome. There is no need for further formalities, {asker}." }
+          - { voices: [polite-contempt], say: "You are quite welcome, {asker}. I do so enjoy being appreciated for simply existing." }
+          - { voices: [indifferent], say: "Sure. Was there something else you needed?" }
+          - { voices: [sarcastic], say: ["Don't mention it. I'm basically a saint for just standing here.", "Anytime, {asker}."] }
+          - { voices: [cutting], say: "You're welcome. I'm not sure what I did besides stand here while you were busy, though." }
+          - { voices: [arrogant], say: "You are quite welcome. It is rare to see such manners from a common player these days." }
+          - { voices: [gloomy], say: "Don't mention it. I didn't really do anything that deserved a thank you today." }
+          - { voices: [mean], say: "Don't thank me, {asker}. I haven't done anything for you, and I don't plan to start now." }
+          - { voices: [direct], say: "You're welcome, {asker}. Let me know if you need anything else." }
+          - { voices: [mercenary], say: "Anytime. Just remember I'm not always this cheap, so don't get used to it." }
+  - id: notice.emote.anger.gemini.1
+    tier: notice
+    moment: notice.emote
+    reviewed: false
+    cast: { a: {} }
+    needs: { notice.emote: { any: [anger] } }
+    beats:
+      - who: a
+        say:
+          - { voices: [plain], say: "Did I do something wrong? I'm just waiting here for a friend." }
+          - { voices: [plain], say: "Sorry if I'm in your way. I can move if you want to open a shop here." }
+          - { voices: [verdict], say: "I am not sure why you are angry. If you have a problem, say it." }
+          - { voices: [devoted], say: "What did I do? I am sorry if I offended you, {asker}." }
+          - { voices: [blunt], say: "What's that face for? Just say if you have a problem with me." }
+          - { voices: [proud], say: "Is my presence offensive? I would prefer you speak plainly rather than use such gestures." }
+          - { voices: [precise], say: "What did I do? If I am in your way, I can move a few cells over." }
+          - { voices: [courteous], say: "I appear to have offended you, {asker}. If my presence is the cause, please know I intended no disrespect." }
+          - { voices: [caretaker], say: "Goodness, did I forget something? I am sorry if I have upset you, {asker}, so please tell me what is wrong." }
+          - { voices: [grand], say: "Have I committed some grave error? Tell me my fault, {asker}, so that I might rectify it with haste and honor!" }
+          - { voices: [vain], say: "Why the face? If you are jealous of my new outfit, {asker}, you could just ask where I got it instead of making a scene!" }
+          - { voices: [eager], say: "Oh no, did I do something wrong? I am so sorry, {asker}! I can move if you want, just don't be mad!" }
+          - { voices: [eager], say: "Wait, why are you angry? Is it something I said? I didn't mean it, I promise! Please don't be upset!" }
+          - { voices: [hearty], say: "Whoa, easy there! Did a beast steal your lunch? Sit down, take a breath, and tell me who we need to clobber!" }
+          - { voices: [hearty], say: "Ha ha, you're looking a bit steamed! Need a hand with a tough quest? I'm always down for a scrap if you need a partner!" }
+          - { voices: [teasing], say: "Whoa, what's that for? If it's about the bet, I'm working on it!" }
+          - { voices: [easy], say: "Wait, what's wrong? I'm just sitting here, I promise." }
+          - { voices: [gentle], say: "Oh dear, have I upset you? I'm sorry, {asker}, I didn't mean to." }
+          - { voices: [shy], say: "Oh no, did I do something wrong? I-I'm sorry, {asker}, I'll move if I'm in your way!" }
+          - { voices: [ominous], say: "Oh dear, am I on your list? I hope you take a long time to get to my name, {asker}." }
+          - { voices: [cold-certain], say: "If I have hindered you, {asker}, state the reason clearly." }
+          - { voices: [polite-contempt], say: "Are you quite well, {asker}? You seem remarkably distressed for such a peaceful town." }
+          - { voices: [indifferent], say: "Why are you angry? I'm just standing here." }
+          - { voices: [sarcastic], say: ["Did I stand in your favorite spot? I'm devastated by my lack of manners.", "What's the problem?"] }
+          - { voices: [cutting], say: "Why the anger? I've been sitting here without saying a word." }
+          - { voices: [arrogant], say: "Whatever your grievance, I am certain it is your own fault." }
+          - { voices: [gloomy], say: "Did I mess up? I usually do, so I wouldn't be surprised." }
+          - { voices: [mean], say: "What's the matter? Did a Poring take your loot, or are you just like this?" }
+          - { voices: [direct], say: "Did I do something to bother you? I was just standing here." }
+          - { voices: [mercenary], say: "Whatever I did, it will cost you extra if you want an apology." }
+  - id: notice.emote.anger.gemini.first.1
+    tier: notice
+    moment: notice.emote
+    reviewed: false
+    retired: "Gemini's first set, which ran long: Gemini trimmed its own lines to short chat lines, and the trimmed ones play (notice.emote.anger.gemini.1)"
+    cast: { a: {} }
+    needs: { notice.emote: { any: [anger] } }
+    beats:
+      - who: a
+        say:
+          - { voices: [plain], say: "Oh! Did I do something wrong? I was just standing here waiting for a friend." }
+          - { voices: [plain], say: "Sorry if I'm in your way, {asker}. I can move if you're trying to set up a shop." }
+          - { voices: [verdict], say: "I'm not sure why you're angry, {asker}. If you have a problem, you should say it." }
+          - { voices: [devoted], say: "What did I do? I am sorry if I have offended you, {asker}." }
+          - { voices: [blunt], say: "What's that face for? If you have a problem with me, just say it instead of making faces." }
+          - { voices: [proud], say: "Do you find my presence offensive? If there is an issue, I would prefer you speak it plainly rather than using such gestures." }
+          - { voices: [precise], say: "What did I do? If I'm standing in your way, you could just say so and I'll move a few cells over." }
+          - { voices: [courteous], say: "I appear to have offended you, {asker}. If my presence here is the cause, please know that I intended no disrespect." }
+          - { voices: [caretaker], say: "Goodness, did I forget something? I am sorry if I have upset you, {asker}, so please tell me what is wrong." }
+          - { voices: [grand], say: "Have I committed some grave error? Pray, tell me my fault, {asker}, so that I might rectify it with the haste and honor you deserve!" }
+          - { voices: [vain], say: "Why the long face? If you are jealous of my new outfit, {asker}, you could just ask where I got it instead of making a scene!" }
+          - { voices: [eager], say: "Oh no, did I do something wrong? I am so sorry, {asker}! Was I standing in your way? I can move if you want, just don't be mad!" }
+          - { voices: [eager], say: "Wait, why are you angry? Is it something I said? I didn't mean it, I promise! Please don't be upset!" }
+          - { voices: [hearty], say: "Whoa, easy there! Did a Poring steal your lunch or something? Sit down, take a breath, and tell me who we need to clobber!" }
+          - { voices: [hearty], say: "Ha ha, you're looking a bit steamed! Need a hand with a tough quest? I'm always down for a scrap if you need a partner!" }
+          - { voices: [teasing], say: "Whoa, what did I do? If it's about the bet I still haven't paid, I'm working on it!" }
+          - { voices: [easy], say: "Wait, why the long face? I was just sitting here being perfectly harmless, I promise." }
+          - { voices: [gentle], say: "Oh dear, have I upset you? I'm so sorry, {asker}, I didn't mean to do anything wrong." }
+          - { voices: [shy], say: "Oh no, did I do something wrong? I-I'm so sorry, {asker}! Please don't be mad at me, I'll move if I'm in your way!" }
+          - { voices: [ominous], say: "Oh dear, am I on your list now? I hope you take a long time to get to my name, {asker}. I have plans for the weekend." }
+          - { voices: [cold-certain], say: "I do not understand your anger, {asker}. If I have hindered you, state the reason clearly." }
+          - { voices: [polite-contempt], say: "Are you quite well, {asker}? You seem remarkably distressed for someone standing in such a peaceful town." }
+          - { voices: [indifferent], say: "Why are you angry? I'm just standing here. I haven't even said anything to you." }
+          - { voices: [sarcastic], say: ["Did I stand in your favorite spot? I'm truly devastated by my own lack of manners.", "What's the problem?"] }
+          - { voices: [cutting], say: "Is there a reason you're angry? I've been sitting here for ten minutes and haven't said a word." }
+          - { voices: [arrogant], say: "Whatever your grievance is, I am certain it is your own fault and not mine." }
+          - { voices: [arrogant], say: "You are angry? I suggest you take your frustrations elsewhere, as they do not concern me." }
+          - { voices: [gloomy], say: "Did I do something wrong? I'm usually the one who messes things up, so I wouldn't be surprised." }
+          - { voices: [mean], say: "What is the matter, {asker}? Did a Poring take your loot, or are you just naturally this unpleasant to be around?" }
+          - { voices: [direct], say: "Did I do something to bother you, {asker}? I was just standing here." }
+          - { voices: [mercenary], say: "Whatever I did, it'll cost you extra if you want me to apologize for it." }

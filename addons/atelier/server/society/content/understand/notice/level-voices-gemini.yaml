@@ -1,0 +1,213 @@
+# Being noticed (spec 02, phases 2f and 2g): the congratulations on a level in each of the 27 voices, written by Gemini Flash. Gemini was
+# given the fe-dialogue skill's voice rules, what never to write, each voice's description and examples, spec 02's
+# reactions and the slots, word for word, and wrote these lines; they are kept exactly as it wrote them. They stand
+# beside Claude's voiced cards (the *-voices.yaml files), so a bot picks between the two writers' lines. Gemini wrote
+# them twice: its first set ran long, so it was asked to trim its own lines to short chat lines and to fix the three
+# that failed a check; the trimmed lines play, and the first ones are kept beside them as retired cards. Unreviewed
+# until the host reads the sample.
+schema: 1
+cards:
+  - id: notice.level.base.gemini.1
+    tier: notice
+    moment: notice.level
+    reviewed: false
+    cast: { a: {} }
+    needs: { notice.level: { any: [base] } }
+    beats:
+      - who: a
+        say:
+          - { voices: [plain], say: "Nice, congrats on the level! Are you heading back to the fields now?" }
+          - { voices: [plain], say: "Well done on the level! It feels like it takes forever once you get higher up." }
+          - { voices: [plain], say: "Congrats on the level! I'm still a long way from my next one, I think." }
+          - { voices: [verdict], say: "Congratulations on the level. You have been working hard lately." }
+          - { voices: [verdict], say: "Well done on the level. You have definitely improved since I saw you earlier." }
+          - { voices: [devoted], say: "Congratulations on the level, {asker}. I am glad you are getting stronger." }
+          - { voices: [devoted], say: "Well done on your level. It is good to see your effort rewarded." }
+          - { voices: [blunt], say: "Finally making progress, {asker}. Don't let the next mob take it all back." }
+          - { voices: [blunt], say: "Nice work on the level. Maybe you'll actually hit something now." }
+          - { voices: [proud], say: "Congratulations, {asker}. I trust you will use this strength to uphold our standards." }
+          - { voices: [proud], say: "You have grown stronger. I see that your training is beginning to show results." }
+          - { voices: [precise], say: "Nice work, {asker}. That level gives you more health for the next dungeon trip." }
+          - { voices: [precise], say: "You leveled up right here. I suppose your experience hit the limit at just the right time." }
+          - { voices: [courteous], say: "A fine achievement, {asker}. I hope the path to this level was as rewarding as the result seems to be." }
+          - { voices: [courteous], say: "Congratulations on the level, {asker}. Your persistence is clearly paying off, and I am glad to witness it." }
+          - { voices: [caretaker], say: "Look at you! Congratulations on the level, {asker}. You have been working so hard lately that I was sure you would reach it." }
+          - { voices: [caretaker], say: "Well done! Just remember that a higher level means tougher monsters, so keep your gear repaired." }
+          - { voices: [grand], say: "Witness this moment! {asker} has attained a new level! Such dedication is a credit to your name and an inspiration to us all!" }
+          - { voices: [grand], say: "Huzzah! A level well-earned, {asker}! I shall ensure that your progress is celebrated by everyone we meet!" }
+          - { voices: [vain], say: "Oh, did you level up, {asker}? That is nice for you, but I hope you realize that flash of light was almost as bright as my own natural aura." }
+          - { voices: [vain], say: "Well done on the level, but do not get too ahead of yourself. It takes more than a few levels to reach my level of sophistication!" }
+          - { voices: [eager], say: "Wait, did you just level up? Congratulations, {asker}! Was it a hard fight? Where were you hunting?" }
+          - { voices: [eager], say: "Oh, wow! That level up light is so cool! Do you feel any stronger already? How many more do you need until the next one?" }
+          - { voices: [hearty], say: "Ha! There it is! Well done on the level, {asker}! We should go grab something to eat to celebrate! You earned it!" }
+          - { voices: [hearty], say: "Nice work on the level! You are looking tougher already! Keep that up and you'll be running the guild in no time, ha ha!" }
+          - { voices: [teasing], say: "Nice one, {asker}! Another level closer to being scary, right?" }
+          - { voices: [teasing], say: "Nice! Does that mean you're buying the snacks to celebrate?" }
+          - { voices: [easy], say: "Nice one. Does that mean you can carry more of the loot now?" }
+          - { voices: [easy], say: "Well done. I'd celebrate, but standing up is a lot of effort." }
+          - { voices: [gentle], say: "Congratulations on the level! You've been working so hard lately, {asker}." }
+          - { voices: [gentle], say: "Well done! I'm happy to see you're doing well. Are you feeling alright?" }
+          - { voices: [shy], say: "Oh, {asker}! Well done on the level. I-I'm sure you worked really hard for it!" }
+          - { voices: [shy], say: "W-well done, {asker}. You look a bit stronger already. I hope your next hunt goes well!" }
+          - { voices: [ominous], say: "Well done on the level! You're getting much harder to kill, {asker}." }
+          - { voices: [ominous], say: ["Congrats! You look like you'd survive much more today.", "I hope no one tests that theory too soon, {asker}."] }
+          - { voices: [cold-certain], say: "Congratulations on the level. You are becoming a more capable ally, {asker}." }
+          - { voices: [cold-certain], say: "You have reached a new level. Do not let this progress lead to overconfidence, {asker}." }
+          - { voices: [polite-contempt], say: "Congratulations on the level, {asker}. One step closer to competence, I should think." }
+          - { voices: [polite-contempt], say: "Well done, my dear. I do hope your new strength is put to better use than the old was." }
+          - { voices: [indifferent], say: "Nice. Congratulations on the level, {asker}. Are you going back to the fields now?" }
+          - { voices: [indifferent], say: "You leveled up? Good for you. I'm just staying here until it gets dark." }
+          - { voices: [sarcastic], say: ["Another level for {asker}? Look out, world, a hero is in the making.", "Well done."] }
+          - { voices: [sarcastic], say: ["Oh good, you leveled up. I'm sure the local pests are shivering.", "Congrats on the progress."] }
+          - { voices: [cutting], say: "Nice level, {asker}. It's about time, seeing how long you've been at it." }
+          - { voices: [cutting], say: "Nice level. Maybe you'll reach the next floor by next week at this rate." }
+          - { voices: [arrogant], say: "A level up? I suppose even basic effort yields results eventually." }
+          - { voices: [arrogant], say: "A new level. Do not let it go to your head." }
+          - { voices: [gloomy], say: "Nice level. I'll probably stay here forever, but good job." }
+          - { voices: [gloomy], say: "Good level, {asker}. I hope you have better luck than I did." }
+          - { voices: [mean], say: "Finally. I thought {asker} was going to stay at that level forever." }
+          - { voices: [mean], say: "Look at that, a level. Don't let it go to your head, you've still got a lot of walking to do." }
+          - { voices: [direct], say: "Congrats on the level, {asker}. You've been working hard." }
+          - { voices: [direct], say: "Well done. Your training is paying off." }
+          - { voices: [mercenary], say: "Congrats on the level. I hope the loot is worth the effort." }
+          - { voices: [mercenary], say: "Well done. Higher levels mean more zeny, so keep at it." }
+  - id: notice.level.base.gemini.first.1
+    tier: notice
+    moment: notice.level
+    reviewed: false
+    retired: "Gemini's first set, which ran long: Gemini trimmed its own lines to short chat lines, and the trimmed ones play (notice.level.base.gemini.1)"
+    cast: { a: {} }
+    needs: { notice.level: { any: [base] } }
+    beats:
+      - who: a
+        say:
+          - { voices: [plain], say: "Nice, congratulations on the level, {asker}! Are you heading back to the fields now?" }
+          - { voices: [plain], say: "Hey, well done on the level! It feels like it takes forever once you get higher up, doesn't it?" }
+          - { voices: [plain], say: "Congratulations on the level! I think I'm still a long way from my next one." }
+          - { voices: [verdict], say: "Congratulations on the level. You've been working hard in the fields lately." }
+          - { voices: [verdict], say: "Well done on the level, {asker}. I saw you fighting earlier and you've definitely improved." }
+          - { voices: [devoted], say: "Congratulations on the level, {asker}. I am glad to see you getting stronger." }
+          - { voices: [devoted], say: "Well done on your new level. It is good to see your efforts being rewarded." }
+          - { voices: [blunt], say: "You're finally making progress, {asker}. Try not to let the next swarm of monsters take it all back." }
+          - { voices: [blunt], say: "Nice work on the level. Now maybe you can actually hit the things you're swinging at." }
+          - { voices: [proud], say: "Congratulations on the level, {asker}. I trust you will use your increased strength to uphold our standards." }
+          - { voices: [proud], say: "You have grown stronger. It is a slow process, but I can see that your training is beginning to show results." }
+          - { voices: [precise], say: "Nice work, {asker}. That level up should give you a bit more health, which you'll need if we go back to the dungeon." }
+          - { voices: [precise], say: "You leveled up right beside me. I suppose that means your experience count hit the limit at just the right time." }
+          - { voices: [courteous], say: "A fine achievement, {asker}. I hope the path to this level was as rewarding as the result seems to be." }
+          - { voices: [courteous], say: "Congratulations on the level, {asker}. It is clear that your persistence is paying off, and I am glad to witness it." }
+          - { voices: [caretaker], say: "Look at you! Congratulations on the level, {asker}. You have been working so hard lately that I was sure you would reach it soon." }
+          - { voices: [caretaker], say: "Well done, {asker}! Just remember that a higher level means you will be facing tougher monsters, so keep your gear repaired." }
+          - { voices: [grand], say: "Witness this moment, for {asker} has attained a new level! Such dedication is a credit to your name and an inspiration to us all!" }
+          - { voices: [grand], say: "Huzzah! A level well-earned, {asker}! I shall make it my personal mission to ensure that your progress is celebrated by everyone we meet!" }
+          - { voices: [vain], say: "Oh, did you level up, {asker}? That is nice for you, but I hope you realize that flash of light was almost as bright as my own natural aura." }
+          - { voices: [vain], say: "Well done on the level, but don't get too ahead of yourself. It takes more than a few levels to reach my level of sophistication!" }
+          - { voices: [eager], say: "Wait, did you just level up? Congratulations, {asker}! Was it a hard fight? Where were you hunting? Can I go there too?" }
+          - { voices: [eager], say: "Oh, wow! That level up light is so cool! Do you feel any stronger already? How many more do you need until the next one?" }
+          - { voices: [hearty], say: "Ha! There it is! Well done on the level, {asker}! We should go grab a drink or some meat to celebrate! You earned it!" }
+          - { voices: [hearty], say: "Nice work on the level! You're looking tougher already! Keep that up and you'll be running the guild in no time, ha ha!" }
+          - { voices: [teasing], say: "Look at you go, {asker}! Another level closer to actually being scary, right?" }
+          - { voices: [teasing], say: "Hey, nice one! Does that mean you're buying the next round of treats to celebrate?" }
+          - { voices: [easy], say: "Nice one, {asker}. Does that mean you can carry more of the loot now? Just a thought." }
+          - { voices: [easy], say: "Well done on the level. I'd celebrate, but standing up seems like a lot of effort right now." }
+          - { voices: [gentle], say: "Congratulations on the level, {asker}! I've seen how hard you've been working lately, so it's well deserved." }
+          - { voices: [gentle], say: "Oh, well done! I'm very happy to see your progress. Are you feeling alright after all that fighting?" }
+          - { voices: [shy], say: "Oh, {asker}! Well done on the level! Um, I-I'm sure you worked really hard for that, congratulations!" }
+          - { voices: [shy], say: "W-well done, {asker}! You look much stronger now. I-I hope your next hunt goes just as well!" }
+          - { voices: [ominous], say: "Well done on the level, {asker}! You are getting much harder to kill, which is always a good thing in this town." }
+          - { voices: [ominous], say: ["Oh, congratulations! You look like you could survive a lot more than you did yesterday.", "I hope no one tests that theory too soon, {asker}."] }
+          - { voices: [cold-certain], say: "Congratulations on your level, {asker}. You are becoming a more capable ally." }
+          - { voices: [cold-certain], say: "You have reached a new level. Well done, {asker}. Do not let this progress lead to overconfidence." }
+          - { voices: [polite-contempt], say: "Congratulations on the level, {asker}. One step closer to competence, I should think." }
+          - { voices: [polite-contempt], say: "Well done, my dear. I do hope your new-found strength is put to better use than your old strength was." }
+          - { voices: [indifferent], say: "Nice. Congratulations on the level, {asker}. Are you going back to the fields now?" }
+          - { voices: [indifferent], say: "You leveled up? Good for you. I'm just staying here until it gets dark." }
+          - { voices: [sarcastic], say: ["Another level for {asker}? Look out, world, a hero is in the making.", "Well done, seriously."] }
+          - { voices: [sarcastic], say: ["Oh good, you leveled up. I'm sure the local pests are already shivering in their boots.", "Congrats on the progress."] }
+          - { voices: [cutting], say: "Congratulations on the level, {asker}. You've been at those skeletons since noon, so it is about time." }
+          - { voices: [cutting], say: "Nice level, {asker}. If you keep that pace up, you might reach the second floor next week." }
+          - { voices: [arrogant], say: "You leveled up, {asker}? I suppose even the most basic effort yields results eventually." }
+          - { voices: [arrogant], say: "A new level. Do not let it go to your head; you still have much to learn." }
+          - { voices: [gloomy], say: "Nice level. I'll probably stay here forever, but I'm glad you're moving up." }
+          - { voices: [gloomy], say: "Good job on the level, {asker}. I hope you have better luck with the next one than I did." }
+          - { voices: [mean], say: "Finally? I was starting to think {asker} was going to stay at that level until the next server reset." }
+          - { voices: [mean], say: "Look at that, {asker} actually finished a hunt. Don't let the shine go to your head, you still have a lot of walking to do." }
+          - { voices: [direct], say: "Congratulations on the level, {asker}. You've been working hard." }
+          - { voices: [direct], say: "Well done. It looks like your training is paying off." }
+          - { voices: [mercenary], say: "Congratulations on the level. I hope the loot you're getting now is worth the effort." }
+          - { voices: [mercenary], say: "Well done, {asker}. Higher levels usually mean more zeny, so keep at it." }
+  - id: notice.level.job.gemini.1
+    tier: notice
+    moment: notice.level
+    reviewed: false
+    cast: { a: {} }
+    needs: { notice.level: { any: [job] } }
+    beats:
+      - who: a
+        say:
+          - { voices: [plain], say: "Nice work on the job level! Getting skill points is the best part of the grind." }
+          - { voices: [plain], say: "Congrats on the job level. Are you saving up for a specific skill now?" }
+          - { voices: [verdict], say: "A job level is a good step forward. Congratulations." }
+          - { voices: [devoted], say: "Congratulations on the job level. Each skill will help keep you safe." }
+          - { voices: [blunt], say: "About time for a skill point. Don't waste it on something flashy." }
+          - { voices: [proud], say: "A job level well earned. I hope your new skill complements your tactics." }
+          - { voices: [precise], say: "A job level? I count mine too, and each point makes a difference in combat speed." }
+          - { voices: [courteous], say: "Well done, {asker}. A new job level is a significant milestone in mastering one's craft." }
+          - { voices: [caretaker], say: "A job level already? That is wonderful, {asker}, but do not forget to actually spend the point on something useful." }
+          - { voices: [grand], say: "Magnificent! A new job level signifies mastery, and I am immensely impressed by your progress!" }
+          - { voices: [vain], say: "A job level? I remember when I was still learning the basics, but it feels like a lifetime ago now that I have mastered being myself." }
+          - { voices: [eager], say: "A job level! That is so exciting! Are you going to get a new skill now? Which one are you picking? Can I see it when it is ready?" }
+          - { voices: [hearty], say: "A job level? Fantastic! More skills mean more ways to bash monsters, right? That's the spirit, buddy!" }
+          - { voices: [teasing], say: "A job level? What's the new trick, then?" }
+          - { voices: [easy], say: "A job level! Hope you're getting something that makes the hunt shorter." }
+          - { voices: [gentle], say: "A job level? That's wonderful. I'm sure the new skills will be helpful." }
+          - { voices: [shy], say: "Oh, a job level! Um, congratulations, {asker}. I hope you find a good skill to learn." }
+          - { voices: [ominous], say: "A job level! Pick the right skill, {asker}, and you might even survive the next dungeon." }
+          - { voices: [cold-certain], say: "That job level is an important step. Choose your next skill with care." }
+          - { voices: [polite-contempt], say: "A job level? How industrious. I trust you will find a skill that suits your particular style." }
+          - { voices: [indifferent], say: "A job level? Cool. I'm still working on my own skills." }
+          - { voices: [sarcastic], say: ["A job level? How exciting. I'm sure that one skill point changes everything.", "Nice work."] }
+          - { voices: [cutting], say: "A job level? I thought you would have mastered that skill by now." }
+          - { voices: [arrogant], say: "A job level is a small step. Use the point wisely." }
+          - { voices: [gloomy], say: "A job level? I hope it helps you stay alive longer than most." }
+          - { voices: [mean], say: "That skill point won't fix a bad build, but congrats on the job level." }
+          - { voices: [direct], say: "Congratulations. Which skill are you going to take next?" }
+          - { voices: [mercenary], say: "Nice work. Better skills mean better pay on contracts." }
+  - id: notice.level.job.gemini.first.1
+    tier: notice
+    moment: notice.level
+    reviewed: false
+    retired: "Gemini's first set, which ran long: Gemini trimmed its own lines to short chat lines, and the trimmed ones play (notice.level.job.gemini.1)"
+    cast: { a: {} }
+    needs: { notice.level: { any: [job] } }
+    beats:
+      - who: a
+        say:
+          - { voices: [plain], say: "Nice work on the job level! Getting those skill points is always the best part of the grind." }
+          - { voices: [plain], say: "Congratulations on the job level. Are you saving up for a specific skill or just filling out the basics?" }
+          - { voices: [verdict], say: "A job level is always a good step forward. Congratulations." }
+          - { voices: [devoted], say: "Congratulations on the job level. Each skill you learn will help keep you safe out there." }
+          - { voices: [blunt], say: "About time you got a skill point. Don't waste it on something useless just because it looks flashy." }
+          - { voices: [proud], say: "A job level well earned. I hope the new skill you choose is one that complements your tactical needs." }
+          - { voices: [precise], say: "A job level? I've been counting mine as well, and each point makes a measurable difference in combat speed." }
+          - { voices: [courteous], say: "Well done, {asker}. A new job level is always a significant milestone when one is mastering their craft." }
+          - { voices: [caretaker], say: "A job level already? That is wonderful, {asker}, but do not forget to actually spend the point on something useful." }
+          - { voices: [grand], say: "Magnificent! A new job level signifies a mastery of skill that few can claim, and I, for one, am immensely impressed by your progress!" }
+          - { voices: [vain], say: "A job level? I remember when I was still learning the basics, but it feels like a lifetime ago now that I have mastered being myself." }
+          - { voices: [eager], say: "A job level! That is so exciting! Are you going to get a new skill now? Which one are you picking? Can I see it when it is ready?" }
+          - { voices: [hearty], say: "A job level? Fantastic! More skills mean more ways to bash monsters, right? That's the spirit, buddy!" }
+          - { voices: [teasing], say: "A job level? Getting fancy with the skills now, I see. What's the new trick?" }
+          - { voices: [easy], say: "A job level! More points to spend. I hope you're putting them into something that makes the hunt shorter." }
+          - { voices: [gentle], say: "A job level? That's wonderful news. I'm sure you'll find a very good use for your new skills." }
+          - { voices: [shy], say: "Oh, a job level! Congratulations, {asker}. Um, I-I hope you find a really useful skill to learn with it." }
+          - { voices: [ominous], say: "A job level! Very nice. If you pick the right skill, {asker}, you might even survive your next trip to the dungeon." }
+          - { voices: [cold-certain], say: "That job level is an important step. Choose your next skill with care, {asker}." }
+          - { voices: [polite-contempt], say: "A job level already? How industrious of you. I trust you will find a skill that suits your particular style." }
+          - { voices: [indifferent], say: "A job level? Cool. I'm still working on my own skills, so I know how that goes." }
+          - { voices: [sarcastic], say: ["A job level? How exciting. I'm sure that one extra skill point will change everything.", "Nice work."] }
+          - { voices: [cutting], say: "A job level? I thought you would have mastered that skill after three days in the dungeon." }
+          - { voices: [arrogant], say: "A job level is only a small step. I expect you will use the skill point wisely." }
+          - { voices: [gloomy], say: "A job level? I hope it helps you stay alive longer than the last guy I saw." }
+          - { voices: [mean], say: "One skill point won't fix a bad build, but congratulations on the job level, {asker}." }
+          - { voices: [direct], say: "Congratulations on the job level. Which skill are you going to take next?" }
+          - { voices: [mercenary], say: "Nice work on the job level. Better skills mean better pay on the harder contracts." }

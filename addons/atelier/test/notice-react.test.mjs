@@ -129,7 +129,9 @@ test("the reaction cards load clean, cover every 2f moment for both kinds of voi
   for (const moment of noticeMoments) assert.ok((unit.byMoment.get(moment) ?? []).length, moment)
   assert.ok([...unit.cards.values()].every(card => card.tier === "notice" && !card.reviewed), "every card waits for the host")
   // No skill, job or item name is written out: they come through slots (spec 02, "How a line can't go beyond its facts").
-  assert.deepEqual(installNamesOutsideSlots([...unit.cards.values()], ["Blessing", "Increase AGI", "Heal", "Kyrie Eleison", "Knight", "Wizard", "Swordman", "Priest"]), [])
+  // Only cards that play are read: a retired card keeps a writer's old words word for word (Gemini's first, untrimmed
+  // set among them), and they are never said.
+  assert.deepEqual(installNamesOutsideSlots([...unit.cards.values()].filter(card => !card.retired), ["Blessing", "Increase AGI", "Heal", "Kyrie Eleison", "Knight", "Wizard", "Swordman", "Priest"]), [])
 })
 
 test("a class name takes the article it is said with: \"a {job}\" says an Acolyte and a Knight, in every job line", async () => {

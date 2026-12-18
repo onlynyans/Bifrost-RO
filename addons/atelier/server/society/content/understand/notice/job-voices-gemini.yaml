@@ -1,0 +1,134 @@
+# Being noticed (spec 02, phases 2f and 2g): the congratulations on a new class in each of the 27 voices, written by Gemini Flash. Gemini was
+# given the fe-dialogue skill's voice rules, what never to write, each voice's description and examples, spec 02's
+# reactions and the slots, word for word, and wrote these lines; they are kept exactly as it wrote them. They stand
+# beside Claude's voiced cards (the *-voices.yaml files), so a bot picks between the two writers' lines. Gemini wrote
+# them twice: its first set ran long, so it was asked to trim its own lines to short chat lines and to fix the three
+# that failed a check; the trimmed lines play, and the first ones are kept beside them as retired cards. Unreviewed
+# until the host reads the sample.
+schema: 1
+cards:
+  - id: notice.job.gemini.1
+    tier: notice
+    moment: notice.job
+    reviewed: false
+    cast: { a: {} }
+    beats:
+      - who: a
+        say:
+          - { voices: [plain], say: "Wait, you're a {job} now? Congratulations, {asker}, that's a big step." }
+          - { voices: [plain], say: "Nice, a {job}! It looks like a lot of work but the skills are worth it." }
+          - { voices: [verdict], say: "So you are a {job} now. It is a difficult path, but you seem ready." }
+          - { voices: [verdict], say: "A {job} now. You should learn your new skills before you return to the dungeon." }
+          - { voices: [devoted], say: "A {job}! Congratulations. I will do my best to support your new role." }
+          - { voices: [devoted], say: "You are a {job} now. That is a proud achievement." }
+          - { voices: [blunt], say: "So you're a {job} now? People expect more from that class, so I hope you've practiced." }
+          - { voices: [blunt], say: "You're a {job} now. That's just the start, but now you have to actually learn to play it." }
+          - { voices: [proud], say: "It is an honor to see you become a {job}. Represent the name with dignity." }
+          - { voices: [proud], say: "So, you are a {job} now. It is an achievement, but the title is only the beginning." }
+          - { voices: [precise], say: "You are a {job} now. The stat bonuses for that class are high once you reach mid-levels." }
+          - { voices: [precise], say: "Congratulations on becoming a {job}. The skill tree for that class seems very efficient." }
+          - { voices: [courteous], say: "It is an honor to see you become a {job}, {asker}. I have always respected that path for the discipline it requires." }
+          - { voices: [courteous], say: "Congratulations on becoming a {job}. I am sure your guild will be pleased to have you among their ranks." }
+          - { voices: [caretaker], say: ["A {job}! Oh, {asker}, I am so proud of you.", "Pack enough supplies for the trip, because that is a lot of responsibility."] }
+          - { voices: [caretaker], say: "Congratulations on becoming a {job}! You earned it, but please do not let the new title keep you from getting enough sleep." }
+          - { voices: [grand], say: "Behold the new {job}! You have ascended to a grand calling, {asker}, and your deeds shall be spoken of for years to come!" }
+          - { voices: [grand], say: "A {job} at last! This is a glorious day, {asker}, and I expect to see great things from you on the field of battle!" }
+          - { voices: [vain], say: "Wait, you are a {job} now? It is a bit of a step down from my own style, but I suppose someone has to do the dirty work while I look perfect." }
+          - { voices: [vain], say: "A {job}, really? I hope the uniform is more flattering than your last one, {asker}, because first impressions are everything." }
+          - { voices: [eager], say: "Oh my gosh, you are a {job} now! That is amazing, {asker}! I heard being one is super difficult! Do you feel any stronger?" }
+          - { voices: [eager], say: "A {job}! You look so different! Do you like the new skills? I bet you are going to be the best one ever!" }
+          - { voices: [hearty], say: "Whoa, look at you! A {job}! That's a huge step up, {asker}! We definitely need to get some food now to celebrate!" }
+          - { voices: [hearty], say: "Ha ha! You look great as a {job}! I knew you had it in you! When's the first big hunt? I want to see you in action!" }
+          - { voices: [teasing], say: "Wait, you're a {job} now? Hope you're ready for the extra work, {asker}." }
+          - { voices: [teasing], say: "Congrats on the {job}! Does the title come with a raise, or just more things to hit?" }
+          - { voices: [easy], say: "You're a {job} now? Sounds like a lot of responsibility. Better you than me." }
+          - { voices: [easy], say: "Congrats! Hope being a {job} means more time sitting in town for you." }
+          - { voices: [gentle], say: "A {job} now? That's a big step. I hope you're happy with the choice." }
+          - { voices: [gentle], say: "A {job}! Congratulations. I'm sure you'll be good at it, but please be careful." }
+          - { voices: [shy], say: "Um, you're a {job} now? That's amazing! I-I'm sorry, I'm just very impressed." }
+          - { voices: [shy], say: "Wow, a {job}! Congratulations, {asker}. I-I've always thought they looked so brave." }
+          - { voices: [ominous], say: "A {job} now? How exciting! I hear they have a much higher survival rate, {asker}." }
+          - { voices: [ominous], say: "A {job}! That is a lot of new ways to make people disappear. I look forward to seeing you at work." }
+          - { voices: [cold-certain], say: "You are now a {job}. This role carries new responsibilities, {asker}." }
+          - { voices: [cold-certain], say: "You have become a {job}. We will see how you handle the change in the next fight, {asker}." }
+          - { voices: [polite-contempt], say: "A {job}, {asker}? A bold choice. It will look striking on you, until you are forced to fight." }
+          - { voices: [polite-contempt], say: "Congratulations on becoming a {job}. I do hope the responsibilities do not weigh too heavily upon you." }
+          - { voices: [indifferent], say: "You're a {job} now? Okay. I think I saw another one heading out earlier." }
+          - { voices: [indifferent], say: "Congrats on becoming a {job}. Does that mean you're leaving town soon?" }
+          - { voices: [sarcastic], say: ["A {job}? I'm sure you'll be the finest one this town has ever seen.", "Congratulations, {asker}."] }
+          - { voices: [sarcastic], say: ["Wait, you're a {job} now? I'll have to start being more respectful.", "Good job on the change."] }
+          - { voices: [cutting], say: "A {job} now, {asker}? You will need better gear than that shirt." }
+          - { voices: [cutting], say: "A {job} finally. It took longer than most, but you're there." }
+          - { voices: [arrogant], say: "A {job} now? Try not to embarrass the class with your performance." }
+          - { voices: [arrogant], say: "A {job}, {asker}? I would have handled the transition much faster." }
+          - { voices: [gloomy], say: "A {job} now? I hope you're ready for things to go wrong." }
+          - { voices: [gloomy], say: "Congrats on the {job}. I didn't last long at that guild." }
+          - { voices: [mean], say: "A {job} now? Hope you're better at it than you were as a Novice." }
+          - { voices: [mean], say: "A {job}, huh? Let's see if the new outfit comes with some talent for once." }
+          - { voices: [direct], say: "Congrats on becoming a {job}. It is a good class." }
+          - { voices: [direct], say: "So you're a {job} now. Are you heading to the fields or staying here?" }
+          - { voices: [mercenary], say: "A {job}? That is a profitable choice if you know where to hunt." }
+          - { voices: [mercenary], say: ["Congrats on the new job.", "I hope the guild pays you more now."] }
+  - id: notice.job.gemini.first.1
+    tier: notice
+    moment: notice.job
+    reviewed: false
+    retired: "Gemini's first set, which ran long: Gemini trimmed its own lines to short chat lines, and the trimmed ones play (notice.job.gemini.1)"
+    cast: { a: {} }
+    beats:
+      - who: a
+        say:
+          - { voices: [plain], say: "Wait, you're a {job} now? That's a huge step, congratulations {asker}!" }
+          - { voices: [plain], say: "Oh, nice! Being a {job} looks like a lot of work, but I bet it's worth it for the new skills." }
+          - { voices: [verdict], say: "So you've become a {job}. It's a difficult path, but you seem ready for it." }
+          - { voices: [verdict], say: "A {job} now. You should focus on your new skills before you head back to the dungeon." }
+          - { voices: [devoted], say: "A {job}! Congratulations, {asker}. I will do my best to support you in your new role." }
+          - { voices: [devoted], say: "You have become a {job}. That is a proud achievement, and I'm happy for you." }
+          - { voices: [blunt], say: "So you're a {job} now? I hope you've been practicing, because people expect more from that class." }
+          - { voices: [blunt], say: "You finally became a {job}. It's a start, but the real work is actually learning how to play it." }
+          - { voices: [proud], say: "It is an honor to see you become a {job}. Ensure that you represent the name with the dignity it deserves." }
+          - { voices: [proud], say: "So, you are now a {job}. It is a significant achievement, but remember that the title is only the beginning of your journey." }
+          - { voices: [precise], say: "You are a {job} now. I've read that the stat bonuses for that class are quite high once you reach the mid-levels." }
+          - { voices: [precise], say: "Congratulations on becoming a {job}. I was looking at the skill tree for that class earlier and it seems very efficient." }
+          - { voices: [courteous], say: "It is an honor to see you become a {job}, {asker}. I have always respected that path for the discipline it requires." }
+          - { voices: [courteous], say: "Congratulations on your advancement to {job}. I am sure your guild will be pleased to have someone of your caliber among their ranks." }
+          - { voices: [caretaker], say: ["A {job}! Oh, {asker}, I am so proud of you.", "That is a lot of responsibility, so make sure you have packed enough supplies for the trip."] }
+          - { voices: [caretaker], say: "Congratulations on becoming a {job}! You have certainly earned it, but please do not let the new title keep you from getting enough sleep." }
+          - { voices: [grand], say: "Behold the new {job}! {asker}, you have ascended to a grand calling, and I am certain your deeds shall be spoken of for years to come!" }
+          - { voices: [grand], say: "A {job} at last! This is a glorious day for all of us, {asker}, and I expect to see great things from you on the field of battle!" }
+          - { voices: [vain], say: "Wait, you are a {job} now? It is a bit of a step down from my own style, but I suppose someone has to do the dirty work while I look perfect." }
+          - { voices: [vain], say: "A {job}, really? I hope the uniform is more flattering than your last one, {asker}, because first impressions are everything." }
+          - { voices: [eager], say: "Oh my gosh, you are a {job} now! That is amazing, {asker}! Was the test really scary? I heard some of them are super difficult!" }
+          - { voices: [eager], say: "A {job}! You look so different! Do you like the new skills? Is it better than your last job? I bet you are going to be the best one ever!" }
+          - { voices: [hearty], say: "Whoa, look at you! A {job}! That's a huge step up, {asker}! We definitely need to get some food now to celebrate your promotion!" }
+          - { voices: [hearty], say: "Ha ha! You look great as a {job}! I knew you had it in you! When's the first big hunt? I want to see you in action!" }
+          - { voices: [teasing], say: "Wait, {asker}, you're a {job} now? I hope you're ready for the extra work that comes with it." }
+          - { voices: [teasing], say: "Congratulations on becoming a {job}! Does the new title come with a raise, or just more things to hit?" }
+          - { voices: [easy], say: "You're a {job} now? That sounds like a lot more responsibility, {asker}. Better you than me, I suppose." }
+          - { voices: [easy], say: "Congratulations! I hope being a {job} means you get to spend more time sitting in town while others do the fighting." }
+          - { voices: [gentle], say: "You've become a {job}? That's a big step, {asker}. I hope the new path brings you a lot of happiness." }
+          - { voices: [gentle], say: "A {job}! Congratulations. I believe you'll be very good at it, though I hope you'll still be careful." }
+          - { voices: [shy], say: "Um, {asker}? You're a {job} now! That's... that's amazing! I-I'm sorry, I'm just so impressed, congratulations!" }
+          - { voices: [shy], say: "Wow, a {job}! Congratulations, {asker}! Um, I-I've always thought they looked so brave, you'll be great!" }
+          - { voices: [ominous], say: "So you are a {job} now? How exciting! I hear they have a much higher survival rate than most, {asker}. Congratulations." }
+          - { voices: [ominous], say: "A {job}! Well done. That is a lot of new ways to make people disappear, isn't it? I look forward to seeing you at work, {asker}." }
+          - { voices: [cold-certain], say: "You are now a {job}. This role carries new responsibilities. I expect you will perform them well, {asker}." }
+          - { voices: [cold-certain], say: "I see you have become a {job}. Congratulations, {asker}. We will see how you handle the change in the next fight." }
+          - { voices: [polite-contempt], say: "A {job}, {asker}? A bold choice. It will look quite striking on you, at least until the first time you are forced to fight." }
+          - { voices: [polite-contempt], say: "Congratulations on becoming a {job}. I do hope the responsibilities of the office do not weigh too heavily upon you." }
+          - { voices: [indifferent], say: "You're a {job} now? Okay. I think I saw another {job} heading toward the exit earlier." }
+          - { voices: [indifferent], say: "Congrats on the {job} change. Does that mean you're leaving town now?" }
+          - { voices: [sarcastic], say: ["A {job}? I'm sure you'll be the finest one this town has ever seen.", "Congratulations, {asker}, that's a big change."] }
+          - { voices: [sarcastic], say: ["Wait, you're a {job} now? I'll have to start being more respectful.", "Good job getting through the change."] }
+          - { voices: [cutting], say: "A {job} now, {asker}? I hope you plan to buy better gear than that filthy novice shirt." }
+          - { voices: [cutting], say: "So you are a {job} finally. It took you longer than most, but the result is the same." }
+          - { voices: [arrogant], say: "So you are a {job} now. Try not to embarrass the rest of the class with your performance." }
+          - { voices: [arrogant], say: "A {job}, {asker}? It is a respectable choice, though I would have handled the transition much faster." }
+          - { voices: [gloomy], say: "A {job} now, huh? It's a tough class, so I hope you're ready for things to go wrong." }
+          - { voices: [gloomy], say: "Congrats on becoming a {job}. I tried that once, but I didn't last very long at the guild." }
+          - { voices: [mean], say: "You're a {job} now? I hope you're better at it than you were at being a Novice." }
+          - { voices: [mean], say: "So {asker} is a {job} today. Let's see if the new outfit comes with some actual talent for once." }
+          - { voices: [direct], say: "{asker}, congratulations on becoming a {job}. It's a good class for this area." }
+          - { voices: [direct], say: "So you're a {job} now. Are you going to head to the fields or stay in town for a bit?" }
+          - { voices: [mercenary], say: "A {job}? That's a profitable choice if you know where to hunt. Congratulations." }
+          - { voices: [mercenary], say: ["Congratulations on the new job, {asker}.", "I hope the guild is paying you more now that you've advanced."] }

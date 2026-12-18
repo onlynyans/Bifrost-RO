@@ -1,0 +1,267 @@
+# Being noticed (spec 02, phases 2f and 2g): the thanks for a buff or a heal in each of the 27 voices, written by Gemini Flash. Gemini was
+# given the fe-dialogue skill's voice rules, what never to write, each voice's description and examples, spec 02's
+# reactions and the slots, word for word, and wrote these lines; they are kept exactly as it wrote them. They stand
+# beside Claude's voiced cards (the *-voices.yaml files), so a bot picks between the two writers' lines. Gemini wrote
+# them twice: its first set ran long, so it was asked to trim its own lines to short chat lines and to fix the three
+# that failed a check; the trimmed lines play, and the first ones are kept beside them as retired cards. Unreviewed
+# until the host reads the sample.
+schema: 1
+cards:
+  - id: notice.thanks.buff.gemini.1
+    tier: notice
+    moment: notice.thanks
+    reviewed: false
+    cast: { a: {} }
+    needs: { notice.got: { any: [buff] } }
+    beats:
+      - who: a
+        say:
+          - { voices: [plain], say: "Thanks for {buff.name}! I'm just about to head out, so that really helps." }
+          - { voices: [plain], say: "Thanks for {buff.name}, {asker}. It's nice to get a bit of help while I'm standing here." }
+          - { voices: [plain], say: "Thanks for {buff.name}. I should probably get moving now that I have it." }
+          - { voices: [verdict], say: "Thank you for {buff.name}. It is a useful skill." }
+          - { voices: [verdict], say: "The {buff.name} is appreciated. Most people walk past without a word." }
+          - { voices: [devoted], say: "Thank you for {buff.name}. I will put it to good use." }
+          - { voices: [devoted], say: "Thank you for the {buff.name}, {asker}. I appreciate the help." }
+          - { voices: [blunt], say: "I didn't ask for {buff.name}, but it saves me finding someone else to do it." }
+          - { voices: [blunt], say: "Thanks for {buff.name}. It makes the next trip faster, but I'm still not carrying your loot." }
+          - { voices: [proud], say: "{asker}, I appreciate the {buff.name}. I did not require help, but it is a welcome gesture." }
+          - { voices: [proud], say: "Thank you for the {buff.name}. It is better to be prepared, even if I was managing well enough." }
+          - { voices: [precise], say: "Thank you for {buff.name}. My success rate is higher with it active, so I will use it." }
+          - { voices: [precise], say: "Thanks for {buff.name}. It lasts for several minutes, and I was just about to leave town." }
+          - { voices: [courteous], say: "That is very kind of you, {asker}. My companions often say I rely too much on {buff.name}, but I am grateful nonetheless." }
+          - { voices: [courteous], say: "Thank you for {buff.name}, {asker}. My own strength was beginning to flag, so your help is very well timed." }
+          - { voices: [caretaker], say: "Oh, {buff.name}! Thank you, {asker}, but be careful not to use up your energy on me when you might need it later." }
+          - { voices: [caretaker], say: "That was kind of you, {asker}. I will make good use of it, so make sure you are looking after your own needs too." }
+          - { voices: [grand], say: "I am Maximilian Thorne, and I thank you for {buff.name}! With this power, I shall surely overcome any foe today!" }
+          - { voices: [grand], say: "What a magnificent {buff.name}! You have my gratitude, {asker}, for such a gesture marks the beginning of a legendary day!" }
+          - { voices: [vain], say: "Oh, {buff.name}? It is about time someone noticed I needed a little extra shine. You are welcome for the view, {asker}!" }
+          - { voices: [vain], say: "I usually pay people to cast {buff.name} on me, but I will let you do it for free just this once since you are clearly a fan. Don't expect a tip!" }
+          - { voices: [eager], say: "Oh! Thank you for {buff.name}, {asker}! Is it hard to cast that? Do you think I could learn it someday if I study really hard?" }
+          - { voices: [eager], say: "Wow, {buff.name}! I feel faster already, or maybe that is just because I am excited! Did you mean to cast it on me?" }
+          - { voices: [hearty], say: "Ha ha! Thanks for {buff.name}, buddy! I feel like I could punch a hole through a wall now! You're a real pal, {asker}." }
+          - { voices: [hearty], say: "Now that's what I'm talking about! {buff.name} is just what I needed for a second wind. Much appreciated, {asker}!" }
+          - { voices: [teasing], say: "Hey, did I look like I was struggling? Thanks for the {buff.name}, {asker}." }
+          - { voices: [teasing], say: "A {buff.name}? You must want me to go do something dangerous for you, right?" }
+          - { voices: [easy], say: "Mm, thanks for the {buff.name}. I might actually walk to the gate now." }
+          - { voices: [easy], say: "Oh, a {buff.name}. Saves me the trouble of finding one, honestly." }
+          - { voices: [gentle], say: "Thank you for the {buff.name}, {asker}. That was very kind of you." }
+          - { voices: [gentle], say: "That was very thoughtful. I'll try to use this {buff.name} to help someone else." }
+          - { voices: [shy], say: "Um, thank you for {buff.name}, {asker}. I-I'll try to make it count." }
+          - { voices: [shy], say: "Oh! Um, thank you for {buff.name}. I-I didn't see you there, {asker}." }
+          - { voices: [ominous], say: "Thanks for {buff.name}, {asker}! I'll try not to get any blood on it while it lasts." }
+          - { voices: [ominous], say: "Thanks for {buff.name}, {asker}. It should keep my head on my shoulders for another hour, ha ha!" }
+          - { voices: [cold-certain], say: "I acknowledge the {buff.name}. I will ensure the duration is not wasted, {asker}." }
+          - { voices: [cold-certain], say: "Thank you for {buff.name}. I will proceed with my tasks now." }
+          - { voices: [polite-contempt], say: "Thank you for the {buff.name}, {asker}. I do hope it makes you feel more useful than you actually are." }
+          - { voices: [polite-contempt], say: "A {buff.name}? How thoughtful. I suppose the thought must count when the effort is so small." }
+          - { voices: [indifferent], say: "Thanks for the {buff.name}. I wasn't really looking for one, but it's fine." }
+          - { voices: [indifferent], say: "Oh, a {buff.name}. I'm just waiting here, so I don't really need it, but thanks." }
+          - { voices: [sarcastic], say: ["Oh wonderful, a {buff.name}. I was worried I might have to survive on my own merits.", "Thanks, {asker}."] }
+          - { voices: [sarcastic], say: ["A {buff.name}? You're too kind.", "I'll try not to waste it while I'm just standing here."] }
+          - { voices: [cutting], say: "I'm not moving, so your {buff.name} was a waste of SP." }
+          - { voices: [cutting], say: "Thanks for the {buff.name}, but you should focus on your own health." }
+          - { voices: [arrogant], say: "I did not ask for {buff.name}, yet it is better than nothing." }
+          - { voices: [arrogant], say: "Of course you cast {buff.name}. It is natural to want to help me." }
+          - { voices: [gloomy], say: "Thanks for the {buff.name}. It'll probably wear off before the fight." }
+          - { voices: [gloomy], say: "Thanks for {buff.name}. I'm not sure it'll help my luck, though." }
+          - { voices: [mean], say: "I didn't ask for {buff.name}, but I guess it saves me the SP." }
+          - { voices: [mean], say: "Is {buff.name} supposed to help? Worry about your own damage, {asker}." }
+          - { voices: [direct], say: "Thanks for the {buff.name}, {asker}. It helps." }
+          - { voices: [direct], say: "Thanks for the buff. It will help with my SP." }
+          - { voices: [mercenary], say: "I'll count that {buff.name} as a tip. I usually charge for my company." }
+          - { voices: [mercenary], say: "Thanks for the {buff.name}. I'll remember that when you need a favor." }
+  - id: notice.thanks.buff.gemini.first.1
+    tier: notice
+    moment: notice.thanks
+    reviewed: false
+    retired: "Gemini's first set, which ran long: Gemini trimmed its own lines to short chat lines, and the trimmed ones play (notice.thanks.buff.gemini.1)"
+    cast: { a: {} }
+    needs: { notice.got: { any: [buff] } }
+    beats:
+      - who: a
+        say:
+          - { voices: [plain], say: "Oh, thanks for {buff.name}! I was just about to head out, so that really helps." }
+          - { voices: [plain], say: "Thank you for {buff.name}, {asker}. It's nice to have a bit of help while I'm just standing around." }
+          - { voices: [plain], say: "Thanks for the {buff.name}. I should probably get moving now that I'm all powered up." }
+          - { voices: [verdict], say: "Thank you for the {buff.name}. It's a useful skill." }
+          - { voices: [verdict], say: "The {buff.name} is appreciated, {asker}. Most people just walk past without a word." }
+          - { voices: [devoted], say: "Thank you for {buff.name}. I will make sure I put it to good use." }
+          - { voices: [devoted], say: "It was kind of you to cast {buff.name} on me, {asker}. I appreciate the help." }
+          - { voices: [blunt], say: "Look, I didn't ask for {buff.name}, but I guess it saves me the trouble of finding someone to cast it." }
+          - { voices: [blunt], say: "Fine, thanks for {buff.name}. It doesn't mean I'm going to carry your loot, but it'll make this next trip a little faster." }
+          - { voices: [proud], say: "{asker}, I appreciate the {buff.name}. I did not require the assistance, but it is a welcome gesture nonetheless." }
+          - { voices: [proud], say: "Thank you for the {buff.name}. It is always better to be prepared before heading into the field, even if I was managing well enough." }
+          - { voices: [precise], say: "Thank you for {buff.name}. I've noticed my success rate is much higher with it active, so I'll put it to good use." }
+          - { voices: [precise], say: "That's {buff.name}, right? I appreciate it, since it lasts for several minutes and I was just about to leave town." }
+          - { voices: [courteous], say: "That is very kind of you, {asker}. {buff.name} is a welcome sight, though I suspect my usual companions would say I have grown too reliant on it." }
+          - { voices: [courteous], say: "Thank you for {buff.name}, {asker}. It is much appreciated, as my own strength was beginning to flag from the journey." }
+          - { voices: [caretaker], say: "Oh, {buff.name}! Thank you, {asker}, but you should be careful not to use up all your energy on me when you might need it for yourself later." }
+          - { voices: [caretaker], say: "That was kind of you, {asker}. I will make good use of the {buff.name}, so make sure you are looking after your own needs as well." }
+          - { voices: [grand], say: "I am Maximilian Thorne, of the Thorne family, and I thank you for {buff.name}! With this power, I shall surely overcome any foe today!" }
+          - { voices: [grand], say: "What a magnificent {buff.name}! You have my deepest gratitude, {asker}, for such a gesture surely marks the beginning of a legendary day!" }
+          - { voices: [vain], say: ["Oh, {buff.name}? It is about time someone noticed I needed a little extra shine, though you really should have asked before touching my hair.", "Still, I suppose I look even more radiant now, so you are welcome for the view, {asker}!"] }
+          - { voices: [vain], say: "I usually pay people to cast {buff.name} on me, but I will let you do it for free just this once since you are so clearly a fan. Don't expect a tip!" }
+          - { voices: [eager], say: "Oh! Thank you so much for {buff.name}, {asker}! Is it hard to cast that? Do you think I could learn it someday if I study really hard?" }
+          - { voices: [eager], say: "Wow, {buff.name}! I feel so much faster already, or maybe that is just because I am excited! Did you mean to cast it on me, or was it a mistake?" }
+          - { voices: [hearty], say: "Ha ha! Thanks for {buff.name}, buddy! I feel like I could punch a Golem through a wall now! You're a real pal, {asker}." }
+          - { voices: [hearty], say: "Now that's what I'm talking about! {buff.name} is just what I needed to get my second wind. Much appreciated, {asker}!" }
+          - { voices: [teasing], say: "Hey, {asker}, did I look like I was struggling that much? Thanks for the {buff.name}, though, I'll put it to good use." }
+          - { voices: [teasing], say: "A {buff.name} for little old me? You must be expecting me to go do something dangerous now, aren't you?" }
+          - { voices: [easy], say: "Mm, {buff.name}? Thanks, {asker}. I might actually walk to the gate now that I've got this." }
+          - { voices: [easy], say: "Oh, a {buff.name}. That's much better than me having to find someone to cast it for me, honestly." }
+          - { voices: [gentle], say: "Oh, thank you so much for the {buff.name}. I wasn't expecting it, but I appreciate your kindness, {asker}." }
+          - { voices: [gentle], say: "{asker}, that was very thoughtful of you. I'll be sure to use this {buff.name} to help someone else if I can." }
+          - { voices: [shy], say: "Um, {asker}? Oh! Thank you so much for {buff.name}, I-I really appreciate it, I'll try to put it to good use!" }
+          - { voices: [shy], say: "Oh! I-I didn't see you there, {asker}. Um, thank you for {buff.name}, that was very kind of you." }
+          - { voices: [ominous], say: "Oh, {buff.name}! That is very kind of you, {asker}. I will try not to get any blood on it while the duration lasts." }
+          - { voices: [ominous], say: "{asker}, thank you for {buff.name}. It should help me keep my head on my shoulders for at least another hour, ha ha!" }
+          - { voices: [cold-certain], say: "Thank you for {buff.name}, {asker}. I will make sure the duration is not wasted." }
+          - { voices: [cold-certain], say: "I acknowledge the {buff.name}. It is appreciated, {asker}. I will proceed with my tasks now." }
+          - { voices: [polite-contempt], say: "Thank you for the {buff.name}, {asker}. I do hope it makes you feel as though you are contributing something useful to our little gathering." }
+          - { voices: [polite-contempt], say: "A {buff.name}? How very thoughtful of you, {asker}. I suppose it is the thought that counts when one lacks everything else." }
+          - { voices: [indifferent], say: "Thanks for the {buff.name}. I wasn't really looking for one, but it's fine." }
+          - { voices: [indifferent], say: "Oh, a {buff.name}. I'm just waiting for someone, so I don't really need it, but thanks anyway." }
+          - { voices: [sarcastic], say: ["Oh wonderful, a {buff.name}. I was worried I might have to survive on my own merits for a second there.", "Thanks for the help, {asker}."] }
+          - { voices: [sarcastic], say: ["A {buff.name}? You're too kind, really.", "I'll try not to waste it while I'm just standing here."] }
+          - { voices: [cutting], say: "You cast {buff.name} on me? You spent your SP on someone who isn't even moving." }
+          - { voices: [cutting], say: "I appreciate the {buff.name}, but you're still missing half your health and have no potions." }
+          - { voices: [arrogant], say: "I did not ask for {buff.name}, yet it is better than nothing. You may go now." }
+          - { voices: [arrogant], say: "Of course you cast {buff.name}. It is only natural that you would want to help my standing." }
+          - { voices: [gloomy], say: "Thanks for the {buff.name}. It'll probably wear off before I get into a real fight anyway." }
+          - { voices: [gloomy], say: "You gave me {buff.name}, but I'm not sure it'll help much with my luck today." }
+          - { voices: [mean], say: "I didn't ask for {buff.name}, but I guess it saves me the SP. Try to keep up, {asker}." }
+          - { voices: [mean], say: "Oh, is {buff.name} supposed to help me? I think {asker} should worry more about their own lack of damage." }
+          - { voices: [direct], say: "Thanks for the {buff.name}, {asker}. I can use that on my next hunt." }
+          - { voices: [direct], say: "{asker}, thanks for the buff. It will help with my SP regen." }
+          - { voices: [mercenary], say: "I'll count that {buff.name} as a tip, {asker}. I usually charge for my company anyway." }
+          - { voices: [mercenary], say: "Thanks for the {buff.name}. I'll remember that next time you need a favor that costs zeny." }
+  - id: notice.thanks.heal.gemini.1
+    tier: notice
+    moment: notice.thanks
+    reviewed: false
+    cast: { a: {} }
+    needs: { notice.got: { any: [heal] } }
+    beats:
+      - who: a
+        say:
+          - { voices: [plain], say: "Oh, thanks for the heal! I wasn't even looking at my health bar." }
+          - { voices: [plain], say: "Thanks for the heal. I'm trying to save zeny for gear, so I've been being cheap with potions." }
+          - { voices: [plain], say: "Thanks for the heal, {asker}. I've been sitting here for ages trying to recover." }
+          - { voices: [verdict], say: "Thank you for the heal. I was not in danger, but I appreciate it." }
+          - { voices: [verdict], say: "The heal was unnecessary, but it saves me some time. Thank you." }
+          - { voices: [devoted], say: "Thank you for the heal. I should have been more careful." }
+          - { voices: [devoted], say: "The heal is appreciated. I will try to be more useful now." }
+          - { voices: [blunt], say: "I have potions left, but thanks for the heal. Saves me the zeny." }
+          - { voices: [blunt], say: "I would've made it back to town on my own, but thanks for the heal anyway." }
+          - { voices: [proud], say: "I am grateful for the heal. My health was low, though I would have survived regardless." }
+          - { voices: [proud], say: "Your timing is precise. I do not often accept charity, but that heal was helpful." }
+          - { voices: [precise], say: "I was at half health, so that heal saves me several restorative items." }
+          - { voices: [precise], say: "Thank you for the heal. I am seeing how long I can go without resting, and this helps." }
+          - { voices: [courteous], say: "My thanks for the heal, {asker}. I appear to have let my guard down, but your timing was quite fast." }
+          - { voices: [courteous], say: "Thank you. I have a habit of forgetting my own supplies, so it is a relief to see a friendly face." }
+          - { voices: [caretaker], say: "Thank you for the heal, {asker}. I suppose I looked a bit peaked, but please do not fret over me too much." }
+          - { voices: [caretaker], say: "Oh! You did not have to, but thank you. I will be fine now, so please focus on getting some rest yourself." }
+          - { voices: [grand], say: "A heal! My spirits are bolstered, {asker}, and I shall tell everyone of your timely intervention!" }
+          - { voices: [grand], say: "I thank you from the bottom of my heart! That heal was exactly what I needed to continue my vigil here!" }
+          - { voices: [vain], say: "My skin was looking a bit pale, so the heal is appreciated, but try to be more careful with the sparkles next time." }
+          - { voices: [vain], say: "Finally, some service! I was starting to think everyone was blind to my suffering. Thank you for the heal, {asker}." }
+          - { voices: [eager], say: "Thank you for the heal! Was I looking tired? I have been trying to stay awake but sometimes I just zone out..." }
+          - { voices: [eager], say: "Thank you, {asker}! That felt really warm and nice! How long did it take you to learn how to do that? Is it a hard skill to master?" }
+          - { voices: [hearty], say: "Ha ha, thanks for the heal! I didn't even notice I was scratched up, but I feel great now. Steady hand, {asker}!" }
+          - { voices: [hearty], say: "Whew! That heal hit the spot! It's almost as good as a hot bowl of soup after a long hunt. Thanks, buddy!" }
+          - { voices: [teasing], say: "Thanks for the heal! I wasn't actually dying, but I'll take the free service." }
+          - { voices: [teasing], say: "You're just trying to keep me out here instead of the inn, aren't you, {asker}?" }
+          - { voices: [easy], say: "Aw, thanks. I was going to nap until I felt better, but this is faster." }
+          - { voices: [easy], say: "Thanks, {asker}. Now I don't have to use up my own supplies." }
+          - { voices: [gentle], say: "Thank you for the heal. I hope you aren't pushing yourself too hard." }
+          - { voices: [gentle], say: "Oh, that feels better, thank you. You're always so mindful of others." }
+          - { voices: [shy], say: "Um, thank you for the heal! I-I'm sorry I was so messy, I'll try to be more careful." }
+          - { voices: [shy], say: "T-thank you, {asker}. I was just resting, but the heal really helped. I'm sorry for the trouble." }
+          - { voices: [ominous], say: "Neat, a heal! Thanks, {asker}. I'm terrible at sewing up my own wounds anyway." }
+          - { voices: [ominous], say: "Thanks for the heal! I'll use it for something interesting, like not dying in a ditch today." }
+          - { voices: [cold-certain], say: "That heal was timely. I will continue my preparations now, {asker}." }
+          - { voices: [cold-certain], say: "I have received the heal. It was necessary for my next objective." }
+          - { voices: [polite-contempt], say: "Thank you for the heal, {asker}. It is comforting to know you are watching me, as I clearly cannot be bothered." }
+          - { voices: [polite-contempt], say: "I am most grateful. It must be a relief to finally find a target that stands still for you." }
+          - { voices: [indifferent], say: "Thanks for the heal. I was at full health, but it doesn't hurt to be sure." }
+          - { voices: [indifferent], say: "I didn't ask for the heal, but thanks anyway. Was that meant for me?" }
+          - { voices: [sarcastic], say: ["Wow, a heal. I'm shocked you could see me in this crowd.", "Thanks, I actually needed that."] }
+          - { voices: [sarcastic], say: ["Oh no, was I looking that pale? I appreciate the concern.", "Thanks for the heal."] }
+          - { voices: [cutting], say: "I didn't ask for it, but thanks for the heal." }
+          - { voices: [cutting], say: "Thanks for the heal. You clearly have more SP to spare than the others here." }
+          - { voices: [arrogant], say: "Your heal was adequate, {asker}. At least you follow instructions." }
+          - { voices: [arrogant], say: "It is about time someone noticed. You are more observant than the others." }
+          - { voices: [gloomy], say: "Thanks for the heal. I'd have ended up at the Kafra without it." }
+          - { voices: [gloomy], say: "Thanks for the heal. I'll probably lose it again in minutes." }
+          - { voices: [mean], say: "I wasn't dying, but thanks. Use the next one on someone who actually needs it." }
+          - { voices: [mean], say: "Don't expect a tip. You probably misclicked while looking for the Kafra anyway." }
+          - { voices: [direct], say: "Thanks for the heal. I was going to use a potion, but this is better." }
+          - { voices: [direct], say: "I appreciate the heal, {asker}. Thank you." }
+          - { voices: [mercenary], say: "A heal for free? You'll put the potion sellers out of business." }
+          - { voices: [mercenary], say: "Thanks. I'll write that off against the next time I help you out of a mess." }
+  - id: notice.thanks.heal.gemini.first.1
+    tier: notice
+    moment: notice.thanks
+    reviewed: false
+    retired: "Gemini's first set, which ran long: Gemini trimmed its own lines to short chat lines, and the trimmed ones play (notice.thanks.heal.gemini.1)"
+    cast: { a: {} }
+    needs: { notice.got: { any: [heal] } }
+    beats:
+      - who: a
+        say:
+          - { voices: [plain], say: "Oh! Thank you for the heal, {asker}. I wasn't even looking at my health bar." }
+          - { voices: [plain], say: "Thanks for the heal. I probably should have used some supplies, but I'm trying to save zeny for new gear." }
+          - { voices: [plain], say: "That was kind of you, thanks for the heal! I've been sitting here for a while trying to recover." }
+          - { voices: [verdict], say: "Thank you for the heal. I wasn't in danger, but I appreciate the thought." }
+          - { voices: [verdict], say: "The heal was unnecessary, but thank you. It saves me a bit of time." }
+          - { voices: [devoted], say: "Thank you for the heal. I should have been more careful with my own health." }
+          - { voices: [devoted], say: "The heal is very much appreciated. I will try to be more useful now." }
+          - { voices: [blunt], say: "I had a few supplies left, but thanks for the heal anyway. Saves me the zeny." }
+          - { voices: [blunt], say: "Was I looking that rough? Thanks for the heal, I suppose, but I would have made it back to town on my own." }
+          - { voices: [proud], say: "I am grateful for the heal. My health was lower than I care to admit, though I would have found a way to survive." }
+          - { voices: [proud], say: "Your timing is precise. I do not often accept charity, but that heal was quite helpful." }
+          - { voices: [precise], say: "I was down to about half my health, so that heal saves me from using a few restorative items." }
+          - { voices: [precise], say: "Thank you for the heal. I've been trying to see how long I can go without resting, and this helps the tally." }
+          - { voices: [courteous], say: "My thanks for the heal, {asker}. I appear to have let my guard down for a moment, but your timing was impeccable." }
+          - { voices: [courteous], say: "Thank you. It is always a relief to see a friendly face with a heal ready, especially since I have a habit of forgetting my own supplies." }
+          - { voices: [caretaker], say: "Thank you for the heal, {asker}. I suppose I did look a bit peaked, but please do not fret over me too much." }
+          - { voices: [caretaker], say: "Oh! You did not have to do that, but thank you. I will be fine now, so please focus on getting some rest yourself." }
+          - { voices: [grand], say: "A heal! My spirits are bolstered and my wounds are vanished, {asker}, and I shall tell everyone of your timely intervention!" }
+          - { voices: [grand], say: "I thank you from the bottom of my heart! That heal was exactly what I needed to continue my vigil here in the name of my family!" }
+          - { voices: [vain], say: "My skin was looking a bit pale from all this standing around, so the heal is appreciated, but try to be more careful with the sparkles next time." }
+          - { voices: [vain], say: "Finally, some service! I was starting to think everyone in this town was blind to my suffering, so thank you for the heal, {asker}." }
+          - { voices: [eager], say: "Oh, thank you for the heal! Was I looking tired? I have been trying to stay awake but sometimes I just zone out... was I zoning out again?" }
+          - { voices: [eager], say: "Thank you, {asker}! That felt really warm and nice! Are you a Priest? Or an Acolyte? How long did it take you to learn how to do that?" }
+          - { voices: [hearty], say: "Ha ha, thanks for the heal! I didn't even notice I was scratched up, but I feel great now! You've got a steady hand, {asker}." }
+          - { voices: [hearty], say: "Whew! That heal hit the spot! It's almost as good as a hot bowl of soup after a long hunt. Thanks, buddy!" }
+          - { voices: [teasing], say: "Oh, thanks for the heal! I wasn't actually dying, but I guess I'll take the free service." }
+          - { voices: [teasing], say: "You're just trying to make sure I don't have an excuse to go back to the inn, aren't you, {asker}?" }
+          - { voices: [easy], say: "Aw, thanks for the heal. I was thinking about just napping until I felt better, but this is faster." }
+          - { voices: [easy], say: "Thanks, {asker}. Now I don't have to spend zeny on all those supplies I've been carrying around." }
+          - { voices: [gentle], say: "Thank you for the heal, {asker}. I hope you haven't been pushing yourself too hard out today." }
+          - { voices: [gentle], say: "Oh, that feels much better, thank you. You're always so mindful of others, aren't you?" }
+          - { voices: [shy], say: "Oh! Um, I-I'm okay now, thank you for the heal! I-I'm sorry I looked like I needed one, I should have been more careful." }
+          - { voices: [shy], say: "Thank you, {asker}! Um, I-I was just resting, but the heal really helped. I-I'm sorry for the trouble!" }
+          - { voices: [ominous], say: "Neat, a heal! Thank you, {asker}. I was starting to think I would have to sew that wound up myself, and I am terrible at embroidery." }
+          - { voices: [ominous], say: "Thanks for the heal, {asker}! I promise to use this extra health for something interesting, like not dying in a ditch." }
+          - { voices: [cold-certain], say: "That heal was timely. Thank you, {asker}. I will continue my preparations." }
+          - { voices: [cold-certain], say: "You have my thanks for the heal. It was necessary for my next objective, {asker}." }
+          - { voices: [polite-contempt], say: "My dear {asker}, thank you for the heal. It is comforting to know you are watching me, since I clearly cannot be bothered to watch myself." }
+          - { voices: [polite-contempt], say: "I am most grateful for the heal. It must be a relief to finally find a target that actually stands still for you." }
+          - { voices: [indifferent], say: "Thanks for the heal. I was at full health, but I guess it doesn't hurt to be sure." }
+          - { voices: [indifferent], say: "I didn't ask for the heal, but thanks. Did you mean to cast that on me or someone else?" }
+          - { voices: [sarcastic], say: ["Wow, a heal. I'm shocked you could see me through all this crowd.", "Thanks, {asker}, I actually needed that."] }
+          - { voices: [sarcastic], say: ["Oh no, was I looking that pale? I appreciate the concern.", "Thanks for the heal, it helps."] }
+          - { voices: [cutting], say: "I didn't ask for the heal, but it beats standing here with half my health missing." }
+          - { voices: [cutting], say: "Thank you for the heal. You clearly have more SP to spare than the Priest I saw earlier." }
+          - { voices: [arrogant], say: "Your heal was adequate, {asker}. I shall remember that you know how to follow basic instructions." }
+          - { voices: [arrogant], say: "It is about time someone noticed my health. You are more observant than the other Acolytes here." }
+          - { voices: [gloomy], say: "Thanks for the heal. I'd probably have ended up back at the Kafra without it." }
+          - { voices: [gloomy], say: "I didn't see you there, but thanks. I'll probably lose that health again in five minutes." }
+          - { voices: [mean], say: "I wasn't dying, but thanks for the heal. Maybe next time {asker} can use it on someone who actually needs the help." }
+          - { voices: [mean], say: "Don't expect a tip for that heal. You probably just misclicked while looking for the Kafra anyway." }
+          - { voices: [direct], say: "Thanks for the heal. I was planning to use a potion, but this is better." }
+          - { voices: [direct], say: "I appreciate the heal, {asker}. Thank you." }
+          - { voices: [mercenary], say: "A heal for free? You're going to put the potion sellers out of business if you keep that up." }
+          - { voices: [mercenary], say: "Thanks, {asker}. I'll write that off against the next time I have to help you out of a mess." }

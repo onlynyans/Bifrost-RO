@@ -1,0 +1,267 @@
+# Being noticed (spec 02, phases 2f and 2g): the words said when a player sits beside a bot in each of the 27 voices, written by Gemini Flash. Gemini was
+# given the fe-dialogue skill's voice rules, what never to write, each voice's description and examples, spec 02's
+# reactions and the slots, word for word, and wrote these lines; they are kept exactly as it wrote them. They stand
+# beside Claude's voiced cards (the *-voices.yaml files), so a bot picks between the two writers' lines. Gemini wrote
+# them twice: its first set ran long, so it was asked to trim its own lines to short chat lines and to fix the three
+# that failed a check; the trimmed lines play, and the first ones are kept beside them as retired cards. Unreviewed
+# until the host reads the sample.
+schema: 1
+cards:
+  - id: notice.sit.already.gemini.1
+    tier: notice
+    moment: notice.sit
+    reviewed: false
+    cast: { a: {} }
+    needs: { notice.sit: { any: [already] } }
+    beats:
+      - who: a
+        say:
+          - { voices: [plain], say: "Good call. Standing around all day is overrated." }
+          - { voices: [plain], say: "It's nice to take a break. The town is so busy today." }
+          - { voices: [plain], say: "I've been sitting here a while and I still don't feel like moving." }
+          - { voices: [verdict], say: "It is a good place to watch the crowd. One sees strange things here." }
+          - { voices: [verdict], say: "Resting is important if you plan to return to the dungeon soon." }
+          - { voices: [devoted], say: "I do not mind the silence. It is good to rest for a moment." }
+          - { voices: [devoted], say: "I will stay here until you are ready to move again." }
+          - { voices: [blunt], say: "Good call. My boots are killing me and I'm not moving for a while." }
+          - { voices: [blunt], say: "Sit if you want, but I'm busy doing nothing and I'm not talking." }
+          - { voices: [proud], say: "It is a good time for a rest. We have both earned a moment of quiet." }
+          - { voices: [proud], say: "You may join me. Reflection is necessary before I return to the hunt." }
+          - { voices: [precise], say: "I am sitting here to recover energy. It is much faster than standing." }
+          - { voices: [precise], say: "Resting is a good use of time. My weight limit is nearly full, so I need to stop moving." }
+          - { voices: [courteous], say: "Please, make yourself comfortable. This spot is as good as any for a moment of rest, wouldn't you agree?" }
+          - { voices: [courteous], say: "It is a good time for a break, {asker}. Even the most dedicated must stop eventually." }
+          - { voices: [caretaker], say: "That is it, {asker}, sit down for a bit. You have been on your feet all day and you will wear yourself out." }
+          - { voices: [caretaker], say: "I am glad you are resting. My knees were starting to ache, and you look like you need a break too." }
+          - { voices: [grand], say: "Join me, {asker}, for even heroes must pause to contemplate victory! This spot shall be our war room!" }
+          - { voices: [grand], say: "A wise choice! By sitting, we signal to all that we are masters of our own time and destiny, wouldn't you agree?" }
+          - { voices: [vain], say: "Careful where you sit, {asker}! I have claimed this spot for the lighting, but I suppose you can stay if you are quiet." }
+          - { voices: [vain], say: "I was just thinking how lonely it is being the most attractive person on this bench, so I guess I do not mind the company." }
+          - { voices: [eager], say: "Oh, hi! Are you tired too? I have been sitting here watching the people go by. Do you want to watch with me?" }
+          - { voices: [eager], say: "Nice spot, right? Have you been adventuring all day? You must be exhausted!" }
+          - { voices: [hearty], say: "Good call, {asker}! My boots were starting to pinch anyway. There's nothing like a good sit after training, ha ha!" }
+          - { voices: [hearty], say: "Take a load off, buddy! This is the best spot in town for a rest. Want some jerky? I think I have still got a bit left in my pack." }
+          - { voices: [teasing], say: "Good call. My feet were starting to hurt just watching you, {asker}." }
+          - { voices: [teasing], say: "Taking a break? I thought you were trying to set a walking record." }
+          - { voices: [easy], say: ["Found the best spot, eh?", "Maybe the monsters will just come to us."] }
+          - { voices: [easy], say: "Smart move. The floor is much nicer than walking, {asker}." }
+          - { voices: [gentle], say: "It's nice to have company. How was your day? I hope it wasn't too tiring." }
+          - { voices: [gentle], say: "Please, make yourself comfortable. It's a lovely day to just sit for a bit." }
+          - { voices: [shy], say: "Oh, hello. Um, I-I'm just resting here for a second, {asker}." }
+          - { voices: [shy], say: "It's nice to just sit for a while, isn't it? Um, I hope you're having a good day, {asker}." }
+          - { voices: [ominous], say: "Good choice. This spot is safer than the road, and nobody has tried to curse me here yet." }
+          - { voices: [ominous], say: "Do sit down, {asker}. It's easier to watch for trouble when you aren't worrying about your feet." }
+          - { voices: [cold-certain], say: "It is time to rest. We will stay here until we are recovered." }
+          - { voices: [cold-certain], say: "This is a quiet spot. I will remain here until the next patrol, {asker}." }
+          - { voices: [polite-contempt], say: "Please, do make yourself comfortable. There is plenty of room to do absolutely nothing together." }
+          - { voices: [polite-contempt], say: "An excellent choice. Sitting is one of the few things people manage without making a mistake." }
+          - { voices: [indifferent], say: "It's a good spot to sit. I'm not moving for a while anyway." }
+          - { voices: [indifferent], say: "Hey. You can sit there if you want. I'm just checking my inventory." }
+          - { voices: [sarcastic], say: ["Oh good, you're sitting too. We can compete to see who can do less work.", "It's a nice day for it."] }
+          - { voices: [sarcastic], say: ["Looking for a place to hide from the sun? This is a good spot.", "Pull up a chair."] }
+          - { voices: [cutting], say: "Sit down, {asker}. You look exhausted from running in circles." }
+          - { voices: [cutting], say: "The floor is free. It's the only thing here that doesn't cost zeny." }
+          - { voices: [arrogant], say: "You may sit, {asker}. Do not start a conversation I did not invite." }
+          - { voices: [arrogant], say: "The ground is sufficient. I trust you will not become a nuisance." }
+          - { voices: [gloomy], say: "Good call. I've been sitting here and nothing good has happened." }
+          - { voices: [gloomy], say: "I'll stay here. It's safer than getting into trouble elsewhere." }
+          - { voices: [mean], say: "Find your own spot. There is plenty of ground that isn't right under my feet." }
+          - { voices: [mean], say: "Are you sitting because you're tired, or is {asker} just waiting for a carry?" }
+          - { voices: [direct], say: "It's a good time for a break. I've been sitting for a while." }
+          - { voices: [direct], say: "Hello, {asker}. Are you waiting for a party?" }
+          - { voices: [mercenary], say: "If you want a deal, my consultation fees start when I'm sitting." }
+          - { voices: [mercenary], say: "Resting is free, but my advice isn't. What's on your mind?" }
+  - id: notice.sit.already.gemini.first.1
+    tier: notice
+    moment: notice.sit
+    reviewed: false
+    retired: "Gemini's first set, which ran long: Gemini trimmed its own lines to short chat lines, and the trimmed ones play (notice.sit.already.gemini.1)"
+    cast: { a: {} }
+    needs: { notice.sit: { any: [already] } }
+    beats:
+      - who: a
+        say:
+          - { voices: [plain], say: "Good call. Standing around the town all day is overrated anyway." }
+          - { voices: [plain], say: "It's nice to just take a break sometimes, isn't it? The town is so busy today." }
+          - { voices: [plain], say: "Welcome to the break club. I've been sitting here for a while and I still don't feel like moving." }
+          - { voices: [verdict], say: "It's a good place to watch the crowd. You see a lot of strange things in town." }
+          - { voices: [verdict], say: "Resting is important if you're planning on heading back to the dungeon soon." }
+          - { voices: [devoted], say: "I do not mind the silence. It is good to rest for a moment before we continue." }
+          - { voices: [devoted], say: "I will stay right here until you are ready to move again." }
+          - { voices: [blunt], say: "Good call. My boots were killing me and I'm not moving until my energy is back." }
+          - { voices: [blunt], say: "Sit if you want, but don't expect me to start a conversation. I'm busy doing nothing." }
+          - { voices: [proud], say: "It is a good time for a rest. We have both worked hard enough to earn a moment of quiet." }
+          - { voices: [proud], say: "You may join me. I find that a brief period of reflection is necessary before returning to the hunt." }
+          - { voices: [precise], say: "I've been sitting here to recover my energy. It's much faster than standing, by about double the rate." }
+          - { voices: [precise], say: "Resting is a good use of time. My weight limit is nearly full, so I'm glad for the chance to stop moving for a bit." }
+          - { voices: [courteous], say: "Please, make yourself comfortable. This spot is as good as any for a moment of rest, wouldn't you agree?" }
+          - { voices: [courteous], say: "It is a good time for a break, {asker}. Even the most dedicated adventurers must stop to catch their breath eventually." }
+          - { voices: [caretaker], say: "That is it, {asker}, sit down for a bit. You have been on your feet all day and you will wear yourself out if you do not rest." }
+          - { voices: [caretaker], say: "I am glad you are taking a break. I have been sitting here for a while because my knees were starting to ache, and you look like you need it too." }
+          - { voices: [grand], say: "Join me, {asker}, for even the greatest heroes must pause to contemplate their next glorious victory! This spot shall be our war room!" }
+          - { voices: [grand], say: "A wise choice! By sitting here together, we signal to all that we are masters of our own time and destiny, wouldn't you agree?" }
+          - { voices: [vain], say: "Careful where you sit, {asker}! I have claimed this specific spot because the lighting is perfect for my profile, but I suppose you can stay if you are quiet." }
+          - { voices: [vain], say: "I was just thinking how lonely it is being the most attractive person on this bench, so I guess I don't mind the company." }
+          - { voices: [eager], say: "Oh, hi! Are you tired too? I have been sitting here watching the people go by and it is really fun! Do you want to watch with me?" }
+          - { voices: [eager], say: "Nice spot, right? I like sitting here because you can see everything! Have you been adventuring all day? You must be exhausted!" }
+          - { voices: [hearty], say: "Good call, {asker}! My boots were starting to pinch anyway. There's nothing like a good sit after a long day of training, ha ha!" }
+          - { voices: [hearty], say: "Take a load off, buddy! This is the best spot in town for a rest. Want some jerky? I think I've still got a bit left in my pack." }
+          - { voices: [teasing], say: "Good idea, {asker}. My feet were starting to hurt just watching you run around." }
+          - { voices: [teasing], say: "Finally taking a break? I was starting to think you were trying to set a record for most steps in a day." }
+          - { voices: [easy], say: ["Ah, you found the best spot.", "If we stay here long enough, maybe the monsters will just come to us."] }
+          - { voices: [easy], say: "Smart move, {asker}. I've been here for a while and I can tell you, the floor is much nicer than walking." }
+          - { voices: [gentle], say: "It's nice to have some company. How has your day been so far? I hope it hasn't been too tiring." }
+          - { voices: [gentle], say: "Please, make yourself comfortable. It's a lovely day to just sit and talk for a moment, isn't it?" }
+          - { voices: [shy], say: "Oh, hello {asker}. Um, do you mind if I sit here for a bit too? I-I'm just resting for a second." }
+          - { voices: [shy], say: "It's nice to just... um, sit for a while, isn't it? I-I hope you're having a good day, {asker}." }
+          - { voices: [ominous], say: "Good choice, {asker}. This spot is much safer than the open road, and nobody has tried to curse me here yet today." }
+          - { voices: [ominous], say: "Do sit down. It is much easier to watch for trouble when you are not worrying about your feet." }
+          - { voices: [cold-certain], say: "It is a logical time to rest. We will stay here until we are recovered, {asker}." }
+          - { voices: [cold-certain], say: "You have chosen a quiet spot. I will remain here until the next patrol begins." }
+          - { voices: [polite-contempt], say: "Please, do make yourself comfortable. There is plenty of room for both of us to do absolutely nothing together." }
+          - { voices: [polite-contempt], say: "An excellent choice, {asker}. Sitting is one of the few things most people manage to do without making a mistake." }
+          - { voices: [indifferent], say: "It's a good spot to sit. I'm not planning on moving for a while." }
+          - { voices: [indifferent], say: "Hey. You can sit there if you want. I'm just checking my inventory." }
+          - { voices: [sarcastic], say: ["Oh good, you're sitting too. We can compete to see who can do the least amount of work.", "It's a nice day for it."] }
+          - { voices: [sarcastic], say: ["Looking for a place to hide from the sun? This is as good a spot as any.", "Pull up a chair."] }
+          - { voices: [cutting], say: "You might as well sit down. You've been running in circles for twenty minutes and look exhausted." }
+          - { voices: [cutting], say: "The floor is free, {asker}. It's probably the only thing in this town that doesn't cost zeny." }
+          - { voices: [arrogant], say: "You may sit here, {asker}. Just ensure that you do not start a conversation I did not invite." }
+          - { voices: [arrogant], say: "The ground is sufficient for resting. I trust you will not be staying long enough to become a nuisance." }
+          - { voices: [gloomy], say: "Good call. I've been sitting here for a while and nothing good has happened yet anyway." }
+          - { voices: [gloomy], say: "I'll stay here for a bit. It's safer than walking around and getting into trouble." }
+          - { voices: [mean], say: "Find your own spot, {asker}. There is plenty of ground in town that isn't right under my feet." }
+          - { voices: [mean], say: "Are you sitting because you're tired, or is {asker} just waiting for someone to carry them to the next map?" }
+          - { voices: [direct], say: "It is a good time for a break. I have been sitting here for a while myself." }
+          - { voices: [direct], say: "Hello, {asker}. Are you waiting for a party, or just resting?" }
+          - { voices: [mercenary], say: "If you're looking for a deal, {asker}, you should know that my consultation fees start when I'm sitting." }
+          - { voices: [mercenary], say: "Resting is free, but my advice on where to hunt isn't. What's on your mind?" }
+  - id: notice.sit.joins.gemini.1
+    tier: notice
+    moment: notice.sit
+    reviewed: false
+    cast: { a: {} }
+    needs: { notice.sit: { any: [joins] } }
+    beats:
+      - who: a
+        say:
+          - { voices: [plain], say: "That looks like a good idea. I'll join you before I go back to storage." }
+          - { voices: [plain], say: "You have the right idea. I think I'll sit down too for a bit." }
+          - { voices: [plain], say: "I've been running to the Kafra all day, so I'll sit here for a second." }
+          - { voices: [verdict], say: "I will join you. My gear is heavier than it looks." }
+          - { voices: [verdict], say: "A moment of rest will not hurt. I will sit for a while." }
+          - { voices: [devoted], say: "I will sit with you for a while. It is safer if we stay together." }
+          - { voices: [devoted], say: "Rest is necessary. I will sit down as well." }
+          - { voices: [blunt], say: "Move over. I've been on my feet all day and I'm not standing a second longer." }
+          - { voices: [blunt], say: "Fine, I'll take a break too. My gear is heavy and you look like you need the company." }
+          - { voices: [proud], say: "I shall join you. Standing is a poor use of energy when there is no threat." }
+          - { voices: [proud], say: "Very well, I will rest too. It is wise to recover strength before the next task." }
+          - { voices: [precise], say: "I will join you. I have walked a long way today and my stamina is dropping." }
+          - { voices: [precise], say: "That looks like a good idea. I will sit, since it takes time to get back to full strength." }
+          - { voices: [courteous], say: "Very well, I shall join you. I find the road feels shorter when one takes the time to sit and reflect." }
+          - { voices: [courteous], say: "That is a sensible idea. My boots have seen better days, and my feet are inclined to agree." }
+          - { voices: [caretaker], say: "I will join you, then. My pack is getting heavy and I think we both could use a few minutes to just breathe." }
+          - { voices: [caretaker], say: "Moving over! I will sit too, since it is much easier to check our supplies when we are not standing in the road." }
+          - { voices: [grand], say: "If you are sitting, then I shall sit as well! We shall occupy this space with such dignity that none shall doubt our resolve!" }
+          - { voices: [grand], say: "I shall descend to your level! It is a grand day for a rest, {asker}, and sitting gives a better view of the clouds!" }
+          - { voices: [vain], say: "Are we taking a break? My feet were killing me anyway, so I will join you. Just don't expect me to share my snacks." }
+          - { voices: [vain], say: "You look like you have had a long day, so I will sit and let you admire me for a while. It is the least I can do for a fan!" }
+          - { voices: [eager], say: "Oh, are we sitting? Okay! I was getting a bit dizzy from standing anyway! Is something cool about to happen?" }
+          - { voices: [eager], say: "I will sit with you! My legs were starting to feel like jelly! Are we waiting for someone or just taking a breather?" }
+          - { voices: [hearty], say: "Ha! You read my mind! I was just thinking about sitting down before my knees gave out. What is the plan for the next hunt?" }
+          - { voices: [hearty], say: "I'm with you, {asker}! Standing around is harder work than fighting sometimes, ha ha! Let's just rest up for a bit." }
+          - { voices: [teasing], say: ["You look like you're about to collapse.", "Comfortable, isn't it?"] }
+          - { voices: [teasing], say: "If you're sitting, so am I. We can watch the world go by, right?" }
+          - { voices: [easy], say: "Right idea. I'll join you before someone thinks I'm looking for a party." }
+          - { voices: [easy], say: "If you're taking a break, I am too. I've done enough for one day." }
+          - { voices: [gentle], say: "I'll sit with you for a while. You look like you could use a quiet moment." }
+          - { voices: [gentle], say: ["Let me join you.", "Everything feels better when you just take a second to breathe."] }
+          - { voices: [shy], say: "Oh, are we resting? I-I'll join you. Sitting down sounds like a good idea, {asker}." }
+          - { voices: [shy], say: "Um, excuse me, {asker}. I'll sit here too. My legs were starting to feel like jelly anyway." }
+          - { voices: [ominous], say: "I'll join you. It's better to have two sets of eyes on the shadows while we rest." }
+          - { voices: [ominous], say: "Sitting? Good idea. I've seen too many people collapse to think standing is a virtue, {asker}." }
+          - { voices: [cold-certain], say: "I will sit as well. Recovery is more efficient while seated." }
+          - { voices: [cold-certain], say: "We will rest here. Standing without a purpose is a waste of energy, {asker}." }
+          - { voices: [polite-contempt], say: "Since you are resting, I shall join you. It would be rude to leave you to your own thoughts." }
+          - { voices: [polite-contempt], say: "I suppose a brief pause is in order. Do try not to take up too much space, my dear." }
+          - { voices: [indifferent], say: "I might as well sit down too. My legs were starting to get tired." }
+          - { voices: [indifferent], say: "I'll sit for a bit. I'm waiting for a party, so I've got time." }
+          - { voices: [sarcastic], say: ["I'll sit down too, before I accidentally do something productive.", "Let me know when we're moving."] }
+          - { voices: [sarcastic], say: ["If you're sitting, I'm sitting. I wouldn't want you to be lazy alone.", "It's a good time for a break."] }
+          - { voices: [cutting], say: "I'll join you. Standing won't make the leader show up any faster." }
+          - { voices: [cutting], say: "Good idea. My feet were starting to hurt from waiting anyway." }
+          - { voices: [arrogant], say: "I shall sit. There is no reason to stand when you are idle." }
+          - { voices: [arrogant], say: "It is practical. Even I require rest before the dungeon." }
+          - { voices: [gloomy], say: "I'll sit too. I'm already tired and we haven't even left town." }
+          - { voices: [gloomy], say: "Might as well sit. The next hunt will be a long one, I think." }
+          - { voices: [mean], say: ["Fine, I'll sit.", "Don't think this means I want to hear about your day."] }
+          - { voices: [mean], say: "You look like you're about to collapse. I'll sit so the guards don't think I tripped you." }
+          - { voices: [direct], say: "I'll join you. My legs were starting to ache." }
+          - { voices: [direct], say: "Good idea. I'll sit for a minute before I head out." }
+          - { voices: [mercenary], say: "I'll sit, but only because my boots were expensive and I don't want to wear them out." }
+          - { voices: [mercenary], say: "Fine, I will take a break. Standing for nothing is a waste of time." }
+  - id: notice.sit.joins.gemini.first.1
+    tier: notice
+    moment: notice.sit
+    reviewed: false
+    retired: "Gemini's first set, which ran long: Gemini trimmed its own lines to short chat lines, and the trimmed ones play (notice.sit.joins.gemini.1)"
+    cast: { a: {} }
+    needs: { notice.sit: { any: [joins] } }
+    beats:
+      - who: a
+        say:
+          - { voices: [plain], say: "That looks like a good idea, actually. I think I'll join you for a minute before I go back to storage." }
+          - { voices: [plain], say: "You have the right idea. I'll sit down too for a bit." }
+          - { voices: [plain], say: "Mind if I sit here for a second? I've been running back and forth to the Kafra all day and my feet are killing me." }
+          - { voices: [verdict], say: "I think I'll join you. My gear is heavier than it looks." }
+          - { voices: [verdict], say: "A moment of rest won't hurt. I'll sit here for a while." }
+          - { voices: [devoted], say: "I will sit with you for a while. It is safer if we stay together." }
+          - { voices: [devoted], say: "Rest is necessary. I will sit down as well." }
+          - { voices: [blunt], say: "Move over. I've been on my feet since sunrise and I'm not standing a second longer." }
+          - { voices: [blunt], say: "Fine, I'll take a break too. My gear is getting heavy and you look like you could use the company." }
+          - { voices: [proud], say: "I believe I shall join you. Constant standing is a poor use of one's energy when there is no immediate threat." }
+          - { voices: [proud], say: "Very well, I will rest as well. It is wise to recover our strength before the next task begins." }
+          - { voices: [precise], say: "I'll join you. I've walked a few thousand cells today and my stamina is starting to drop, I think." }
+          - { voices: [precise], say: "That looks like a good idea. I'll sit for a moment too, since it takes about three minutes to get back to full strength." }
+          - { voices: [courteous], say: "Very well, I shall join you. I find that the road feels much shorter when one takes the time to sit and reflect." }
+          - { voices: [courteous], say: "That is a sensible idea. I will sit for a moment as well, since my boots have seen better days and my feet are inclined to agree." }
+          - { voices: [caretaker], say: "I will join you, then. My pack is getting heavy and I think we both could use a few minutes to just breathe, do you not?" }
+          - { voices: [caretaker], say: "Moving over! I will sit down too, since it is much easier to check over our supplies when we are not standing in the middle of the road." }
+          - { voices: [grand], say: "If you are sitting, then I shall sit as well! We shall occupy this space with such dignity that none shall doubt our resolve to rest!" }
+          - { voices: [grand], say: "I shall descend to your level! It is a grand day for a rest, {asker}, and I find that sitting gives one a much better view of the clouds!" }
+          - { voices: [vain], say: "Oh, are we taking a break? My feet were killing me in these shoes anyway, so I will join you. Just don't expect me to share my snacks." }
+          - { voices: [vain], say: "You look like you have had a long day, so I will sit down and let you admire me for a while. It is the least I can do for a fan!" }
+          - { voices: [eager], say: "Oh, are we sitting? Okay! I was getting a bit dizzy from standing anyway! What are we looking at? Is something cool about to happen?" }
+          - { voices: [eager], say: "I'll sit with you! My legs were starting to feel like jelly! Are we waiting for someone? Or just taking a breather?" }
+          - { voices: [hearty], say: "Ha! You read my mind! I was just thinking about sitting down before my knees gave out. What's the plan for the next hunt?" }
+          - { voices: [hearty], say: "I'm with you, {asker}! Standing around is harder work than fighting sometimes, ha ha! Let's just rest up for a bit." }
+          - { voices: [teasing], say: ["You look like you're about to collapse, so I might as well join you.", "Comfortable, isn't it?"] }
+          - { voices: [teasing], say: "If you're sitting, then I'm definitely sitting. We can both watch the world go by for a bit, right?" }
+          - { voices: [easy], say: "You've got the right idea. I'll join you before someone thinks I'm actually looking for a party." }
+          - { voices: [easy], say: "If you're taking a break, I am too. I've done enough for one day, don't you think?" }
+          - { voices: [gentle], say: "I think I'll sit with you for a while, if that's alright. You look like you could use a quiet moment." }
+          - { voices: [gentle], say: ["Let me join you.", "I find that everything feels a bit better when you take a second to just breathe, don't you?"] }
+          - { voices: [shy], say: "Oh, are we resting? I-I'll join you then, {asker}. Um, sitting down for a minute sounds like a very good idea." }
+          - { voices: [shy], say: "Um, excuse me, {asker}, I-I'll just sit here beside you for a moment. My legs were starting to feel a bit like jelly anyway." }
+          - { voices: [ominous], say: "I will join you, {asker}. It is always better to have two sets of eyes on the shadows while we rest our legs." }
+          - { voices: [ominous], say: "Sitting down? Good idea. I have seen too many people collapse from exhaustion to think standing is a virtue." }
+          - { voices: [cold-certain], say: "I will sit as well. Recovery is more efficient when one is seated, {asker}." }
+          - { voices: [cold-certain], say: "We will rest here for a short time. Standing without a purpose is a waste of energy." }
+          - { voices: [polite-contempt], say: "Since you have decided to rest, I shall join you. It would be dreadfully rude to leave you to your own thoughts." }
+          - { voices: [polite-contempt], say: "I suppose a brief pause is in order. Do try not to take up too much space, my dear." }
+          - { voices: [indifferent], say: "I might as well sit down too. My legs were starting to get tired anyway." }
+          - { voices: [indifferent], say: "I'll sit for a bit. I'm waiting for a party member, so I've got time." }
+          - { voices: [sarcastic], say: ["I'll sit down too, before I accidentally do something productive.", "Let me know when we're moving."] }
+          - { voices: [sarcastic], say: ["If you're sitting, I'm sitting. I wouldn't want you to be lazy all by yourself.", "It's a good time for a break."] }
+          - { voices: [cutting], say: "I'll join you. Standing here will not make the party leader show up any faster, after all." }
+          - { voices: [cutting], say: "Good idea. We've both been waiting so long that my feet were starting to hurt anyway." }
+          - { voices: [arrogant], say: "I shall sit as well. There is no reason to stand when the person beside me is idle." }
+          - { voices: [arrogant], say: "It is a practical choice. Even I require a moment of rest before I return to the dungeon." }
+          - { voices: [gloomy], say: "I'll sit down too. I'm already tired and we haven't even left the town yet." }
+          - { voices: [gloomy], say: "Might as well sit. I've got a feeling the next hunt is going to be a long one." }
+          - { voices: [mean], say: ["Fine, I will sit for a minute.", "Don't think this means I want to hear about your day, because I really do not."] }
+          - { voices: [mean], say: "You look like you're about to collapse. I'll sit here just so the guards don't think I tripped you." }
+          - { voices: [direct], say: "I'll join you. My legs were starting to ache from standing around the Kafra." }
+          - { voices: [direct], say: "That is a good idea. I will sit for a minute before I head out to the next map." }
+          - { voices: [mercenary], say: "I'll sit, but only because my boots were expensive and I don't want to wear out the soles." }
+          - { voices: [mercenary], say: "Fine, I will take a break too. Standing around for nothing is a waste of perfectly good time." }
