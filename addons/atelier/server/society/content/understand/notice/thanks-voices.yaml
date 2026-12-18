@@ -2,8 +2,8 @@
 # any-voice card of the same moment and needs (thanks.yaml): a bot says the line of its own voice, and the any-voice
 # card's line only when its own doesn't fit the chat. Written with the fe-dialogue skill (voices.md), with Gemini Flash
 # as a second writer for ideas; every line was chosen, rewritten and checked against the skill. Said to a player, so a
-# sharp voice gives a plain opinion about a thing, the town or itself, never about the player. Unreviewed until the
-# host reads the sample.
+# sharp voice gives a plain opinion about a thing, the town or itself, never about the player. The host approved
+# them on 2026-12-18 ("Both, approved", on the sample of the two sets side by side).
 # The thanks are for the cast: no line claims the buff or the heal changed anything or that the bot was hurt, and
 # none names an amount.
 schema: 1
@@ -12,7 +12,7 @@ cards:
   - id: notice.thanks.buff.voices.1
     tier: notice
     moment: notice.thanks
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { notice.got: { any: [buff] } }
     beats:
@@ -77,7 +77,7 @@ cards:
   - id: notice.thanks.heal.voices.1
     tier: notice
     moment: notice.thanks
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { notice.got: { any: [heal] } }
     beats:

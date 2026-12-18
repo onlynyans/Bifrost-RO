@@ -2,8 +2,8 @@
 # any-voice card of the same moment and needs (level.yaml): a bot says the line of its own voice, and the any-voice
 # card's line only when its own doesn't fit the chat. Written with the fe-dialogue skill (voices.md), with Gemini Flash
 # as a second writer for ideas; every line was chosen, rewritten and checked against the skill. Said to a player, so a
-# sharp voice gives a plain opinion about a thing, the town or itself, never about the player. Unreviewed until the
-# host reads the sample.
+# sharp voice gives a plain opinion about a thing, the town or itself, never about the player. The host approved
+# them on 2026-12-18 ("Both, approved", on the sample of the two sets side by side).
 # The packet doesn't carry the new level, so no line says a number.
 schema: 1
 cards:
@@ -11,7 +11,7 @@ cards:
   - id: notice.level.base.voices.1
     tier: notice
     moment: notice.level
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { notice.level: { any: [base] } }
     beats:
@@ -76,7 +76,7 @@ cards:
   - id: notice.level.job.voices.1
     tier: notice
     moment: notice.level
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { notice.level: { any: [job] } }
     beats:

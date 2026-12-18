@@ -3,14 +3,14 @@
 # reactions and the slots, word for word, and wrote these lines; they are kept exactly as it wrote them. They stand
 # beside Claude's voiced cards (the *-voices.yaml files), so a bot picks between the two writers' lines. Gemini wrote
 # them twice: its first set ran long, so it was asked to trim its own lines to short chat lines and to fix the three
-# that failed a check; the trimmed lines play, and the first ones are kept beside them as retired cards. Unreviewed
-# until the host reads the sample.
+# that failed a check; the trimmed lines play, and the first ones are kept beside them as retired cards. The host approved
+# the trimmed lines on 2026-12-18 ("Both, approved"); the retired first set stays unreviewed.
 schema: 1
 cards:
   - id: notice.level.base.gemini.1
     tier: notice
     moment: notice.level
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { notice.level: { any: [base] } }
     beats:
@@ -139,7 +139,7 @@ cards:
   - id: notice.level.job.gemini.1
     tier: notice
     moment: notice.level
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { notice.level: { any: [job] } }
     beats:
