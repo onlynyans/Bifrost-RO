@@ -1,13 +1,14 @@
 # Being noticed (spec 02, phase 2g): a player sits down beside a bot. A bot that was sitting already says a word; a
 # standing bot sits down beside them, and sometimes says something as it does. Written with the fe-dialogue skill in
 # plain, natural speech. No line says how long the bot has sat (nothing records it, spec 02), and none names a
-# feature of the place (the fountain, a bench), since this plays in every town. Unreviewed until the host reads it.
+# feature of the place (the fountain, a bench), since this plays in every town.
+# The host approved them on 2026-12-18 ("Approve them").
 schema: 1
 cards:
   - id: notice.sit.already.1
     tier: notice
     moment: notice.sit
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { notice.sit: { any: [already] } }
     beats:
@@ -31,7 +32,7 @@ cards:
   - id: notice.sit.joins.1
     tier: notice
     moment: notice.sit
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { notice.sit: { any: [joins] } }
     beats:

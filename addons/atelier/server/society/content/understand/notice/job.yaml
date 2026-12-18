@@ -1,13 +1,13 @@
 # Being noticed (spec 02, phase 2f): a bot congratulates a player who advances to a new class beside it, naming the
 # class. Nothing is said about how the job was earned: on Bifrost the Job Master changes jobs without the job quests,
 # so "that test isn't easy" could be false. Only a real advancement (advances.yaml) gets here, never a mount or an
-# outfit. Unreviewed until the host reads the sample.
+# outfit. The host approved them on 2026-12-18 ("Approve them").
 schema: 1
 cards:
   - id: notice.job.1
     tier: notice
     moment: notice.job
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     beats:
       - who: a

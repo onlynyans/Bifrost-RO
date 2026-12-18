@@ -122,17 +122,18 @@ test("the table of emotes given back: every emote is his, the muted mark is neve
   assert.ok(problems.some(problem => /listed twice/.test(problem)))
 })
 
-test("the reaction cards load clean, cover every 2f moment for both kinds of voice, and only the voice sets the host approved are reviewed", async () => {
+test("the reaction cards load clean, cover every 2f moment for both kinds of voice, and every playing card is approved and no retired one", async () => {
   const unit = await loadNoticeContent()
   assert.deepEqual(unit.errors, [])
   assert.deepEqual(unit.coverage, [])
   for (const moment of noticeMoments) assert.ok((unit.byMoment.get(moment) ?? []).length, moment)
   assert.ok([...unit.cards.values()].every(card => card.tier === "notice"))
-  // The host approved the two voice sets on 2026-12-18 ("Both, approved"): the playing cards of Claude's and Gemini's
-  // voices are reviewed. Retired cards and the first any-voice cards of 2f and 2g still wait for the host.
-  const approved = (/** @type {{ id: string, file?: string, retired?: string }} */ card) => !card.retired && /^notice\..+\.(voices|gemini)\.1$/.test(card.id)
-  for (const card of unit.cards.values()) assert.equal(card.reviewed, approved(card), card.id)
-  assert.equal([...unit.cards.values()].filter(approved).length, 18)
+  // The host approved the two voice sets on 2026-12-18 ("Both, approved") and the first any-voice cards of 2f and 2g the
+  // same day ("Approve them"): every playing card is reviewed, and no retired card is (Gemini's first set, the retired
+  // heal line), since a retired card's words are never said.
+  for (const card of unit.cards.values()) assert.equal(card.reviewed, !card.retired, card.id)
+  assert.equal([...unit.cards.values()].filter(card => !card.retired).length, 27)
+  assert.ok([...unit.cards.values()].some(card => card.retired))
   // No skill, job or item name is written out: they come through slots (spec 02, "How a line can't go beyond its facts").
   // Only cards that play are read: a retired card keeps a writer's old words word for word (Gemini's first, untrimmed
   // set among them), and they are never said.

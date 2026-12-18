@@ -1,12 +1,12 @@
 # Being noticed (spec 02, phase 2f): a bot congratulates a player who levels up beside it. The packet says whether it
 # was a base level or a job level but not the new level, so no line says a number. A plain "well done", never gushing;
-# one bot says it, and up to two others may only show an emote. Unreviewed until the host reads the sample.
+# one bot says it, and up to two others may only show an emote. The host approved them on 2026-12-18 ("Approve them").
 schema: 1
 cards:
   - id: notice.level.base.1
     tier: notice
     moment: notice.level
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { notice.level: { any: [base] } }
     beats:
@@ -31,7 +31,7 @@ cards:
   - id: notice.level.job.1
     tier: notice
     moment: notice.level
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { notice.level: { any: [job] } }
     beats:

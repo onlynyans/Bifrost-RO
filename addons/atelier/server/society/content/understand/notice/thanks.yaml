@@ -2,13 +2,14 @@
 # fe-dialogue skill in plain, natural speech: the thanks are for the cast, so a line never claims the buff did
 # anything, and it may name the skill (a slot) but never an amount. One thought, never gushing. Ordinary variants are
 # for every bot of the first voices, the neutral one for the ten newer voices too, and the variants that name voices
-# are those voices' own, in the order of the skill's casting shares. Unreviewed until the host reads the sample.
+# are those voices' own, in the order of the skill's casting shares.
+# The host approved them on 2026-12-18 ("Approve them").
 schema: 1
 cards:
   - id: notice.thanks.buff.1
     tier: notice
     moment: notice.thanks
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { notice.got: { any: [buff] } }
     beats:
@@ -33,7 +34,7 @@ cards:
   - id: notice.thanks.heal.1
     tier: notice
     moment: notice.thanks
-    reviewed: false
+    reviewed: true
     cast: { a: {} }
     needs: { notice.got: { any: [heal] } }
     beats:
