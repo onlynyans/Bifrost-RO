@@ -495,7 +495,10 @@ test("his own replies read a player's item links as words while Being understood
 
 // Atelier's greetings (the host's request of 2026-12-18), Atelier's change to Bifrost's behaviour: a greeting is
 // answered by the bot it names, or the nearest bot that can, in public, party chat and whispers.
-const greetingLine = /^(?:Hi|Hey|Hello|Oh, hi)/
+// A bot answers in its own voice (greeting-voices.yaml and greeting-voices-gemini.yaml), so the tests read which moment
+// answered from the talk log the layer keeps, never the line's opening words.
+/** The moments of the answers said so far, from the layer's record. @param {any} layer */
+const moments = layer => layer.live().maps.prontera.filter((/** @type {any} */ line) => line.kind === "answer").map((/** @type {any} */ line) => line.moment)
 
 test("greetings: the shapes players type, and what only looks like one", () => {
   const roster = rosterOf(["Noel", "Marco"])
@@ -523,7 +526,7 @@ test("greetings in public: the nearest bot answers one naming nobody, and every 
   }
   clock.pass(3000)
   assert.deepEqual(bots.map(bot => bot.spoken.length), [0, 1, 0], "the nearest, alone")
-  assert.match(bots[1].spoken[0], greetingLine)
+  assert.deepEqual(moments(layer), ["answer.greeting"])
   await layer.stop()
 })
 
@@ -554,7 +557,7 @@ test("greetings in public: a bot in a party with a player answers a greeting, an
   const id = bot.sees("Tester", 150, 180)
   assert.equal(bot.ask("public", { id, text: "Tester : hello" }, bot.units.get(id)), true)
   clock.pass(3000)
-  assert.match(bot.spoken[0], greetingLine)
+  assert.deepEqual(moments(layer), ["answer.greeting"])
   // A question still stops at his party check, as in his code: Being understood leaves it, and so does he.
   assert.equal(bot.ask("public", { id, text: "Tester : where is the kafra?" }, bot.units.get(id)), false)
   clock.pass(3000)
@@ -577,7 +580,7 @@ test("greetings: one answer per bot and player in 30 seconds, then the 'again' l
   assert.equal(hi(), true)
   clock.pass(3000)
   assert.equal(bot.spoken.length, 2)
-  assert.match(bot.spoken[1], /again|running into each other/i)
+  assert.deepEqual(moments(layer), ["answer.greeting", "answer.greeting.again"])
   await layer.stop()
 })
 
@@ -587,7 +590,8 @@ test("greetings in party chat: the bot it names, else the one that heard it, ans
   const { clock, layer } = await world([bot])
   assert.equal(bot.ask("party", { accountId: 1, text: "Tester : hey all" }), true)
   clock.pass(3000)
-  assert.match(bot.partyLines[0], greetingLine)
+  assert.equal(bot.partyLines.length, 1)
+  assert.deepEqual(moments(layer), ["answer.greeting"])
   await layer.stop()
 })
 
@@ -612,7 +616,8 @@ test("greetings in whispers: a remembered player gets the memory once, as a gree
   assert.equal(bot.whispers.length, before + 1, "the hint once, then nothing")
   clock.pass(60000)
   assert.equal(whisper("hello"), true)
-  assert.match(bot.whispers.at(-1) ?? "", /^Tester: (?:Hi|Hey|Hello)/, "an ordinary greeting: the memory waits four hours")
+  assert.equal(moments(layer).at(-1), "answer.greeting.again", "an ordinary greeting, its 'again' lines a minute after the first: the memory waits four hours")
+  assert.doesNotMatch(bot.whispers.at(-1) ?? "", /travel together/)
   await layer.stop()
 })
 
@@ -628,8 +633,19 @@ test("greetings in whispers: never the memory line while the player is in the bo
   await layer.stop()
 })
 
-test("greetings: off, or with no greeting card the host has read, his code answers as before", async () => {
-  for (const understood of [{ greetings: false }, { playUnreviewed: false }]) {
+test("greetings: off, his code answers as before; on, the voiced cards the host approved play in a world that plays only reviewed cards", async () => {
+  {
+    // A bot's voice comes from its life (voices.mjs castVoice), which his world worker gives every bot at its first pulse.
+    const bot = new AnswerBot({ name: "Mira" }, "prontera", 151, 180)
+    bot.life = createLife("Mira")
+    const { clock, layer } = await world([bot], { playUnreviewed: false })
+    const id = bot.sees("Tester", 150, 180)
+    assert.equal(bot.ask("public", { id, text: "Tester : hi" }, bot.units.get(id)), true)
+    clock.pass(3000)
+    assert.deepEqual(moments(layer), ["answer.greeting"])
+    await layer.stop()
+  }
+  for (const understood of [{ greetings: false }]) {
     const bot = new AnswerBot({ name: "Mira" }, "prontera", 151, 180)
     bot.life = createLife("Mira")
     remember(bot.life, { kind: "party", who: "Tester", map: "prontera" }, 1)

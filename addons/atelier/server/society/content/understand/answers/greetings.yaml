@@ -1,8 +1,10 @@
 # Atelier's greetings (the host's request of 2026-12-18), Atelier's change to Bifrost's behaviour: the answer to a
 # player's greeting, from the bot it names or the nearest bot that can answer (understand/greet.mjs, index.mjs), in
-# public, party chat or a whisper. Plain, natural speech any bot can say, with a neutral variant for the newer voices;
-# voice variants come in a second step. A greeting answer is one short message and never asks a question the bot
-# can't follow up. Every greeting card starts unreviewed: none plays in the host's world until the host has read it.
+# public, party chat or a whisper. Plain, natural speech any bot can say, with a neutral variant for the newer voices.
+# Each voice's own lines, which the host approved on 2026-12-19, are in greeting-voices.yaml (Claude's) and
+# greeting-voices-gemini.yaml (Gemini's); a bot says these any-voice lines only where its own don't fit. The two
+# any-voice greeting cards here are the first draft, which the host hasn't read, so they stay unreviewed and play only
+# where unchecked cards may.
 schema: 1
 cards:
   # The first answer to a player's greeting.

@@ -1,0 +1,161 @@
+# Atelier's greetings (the host's request of 2026-12-18): the answer to a player's greeting in each of the 27 voices,
+# written by Claude with the fe-dialogue skill. Every card here stands beside the any-voice card of the same moment
+# (greetings.yaml): a bot says the line of its own voice, and the any-voice card's line only when its own doesn't fit
+# the chat. The host marked them on 2026-12-19 and approved them again after the audit, the same day
+# (archive/talk/greetings/marks-2026-12-19.md and audit/audit-2026-12-19.md on the docs branch); the lines are the
+# approved set word for word (approved-lines.json), so the cards are reviewed.
+schema: 1
+cards:
+  # The first answer to a player's greeting.
+  - id: answer.greeting.voices.1
+    tier: answer
+    moment: answer.greeting
+    reviewed: true
+    cast: { a: {} }
+    beats:
+      - who: a
+        say:
+          - { voices: [plain], say: "Hi, {asker}! Good to see you." }
+          - { voices: [plain], say: "Oh, hey there. I was just standing around, so it's nice to have someone say hello." }
+          - { voices: [plain], say: "Hi!" }
+          - { voices: [verdict], say: "{asker}." }
+          - { voices: [verdict], say: "You said hello. Fine, hello." }
+          - { voices: [verdict], say: "I heard you. Hello." }
+          - { voices: [devoted], say: "Hello, {asker}. If you need anything while you are here, I will help." }
+          - { voices: [devoted], say: "Good to see you safe, {asker}." }
+          - { voices: [devoted], say: "Hello." }
+          - { voices: [blunt], say: "Yeah, hi. I'm in the middle of something, so make it quick." }
+          - { voices: [blunt], say: "Hi. Don't expect a speech, I'm not good at those." }
+          - { voices: [blunt], say: "Hey." }
+          - { voices: [proud], say: "Good day to you, {asker}." }
+          - { voices: [proud], say: "Hello, {asker}." }
+          - { voices: [proud], say: "Hello, there." }
+          - { voices: [precise], say: "Hello, {asker}. I'll count that as a proper greeting." }
+          - { voices: [precise], say: "Two words from you, so two from me: hello, {asker}." }
+          - { voices: [precise], say: "Hello." }
+          - { voices: [courteous], say: "Good to see you, {asker}. I hope everything is going well for you." }
+          - { voices: [courteous], say: "Hello, and thank you for saying it first." }
+          - { voices: [courteous], say: "Hello, {asker}." }
+          - { voices: [caretaker], say: "Hi, {asker}. Make sure you eat something soon, all right?" }
+          - { voices: [caretaker], say: "Hello! Take a moment to rest while you're here." }
+          - { voices: [caretaker], say: "Hi." }
+          - { voices: [grand], say: "A greeting! And I return it in full, {asker}, as any decent person should!" }
+          - { voices: [grand], say: "Hello! It is always an honour to be greeted properly!" }
+          - { voices: [grand], say: "Well met!" }
+          - { voices: [vain], say: "Hello! Of course you'd want to say hi to me first, {asker}." }
+          - { voices: [vain], say: "Hello, hello. Yes, it's really me." }
+          - { voices: [vain], say: "Mm, hello." }
+          - { voices: [eager], say: "Oh! Hi, {asker}! I wasn't expecting anyone to say hello to me!" }
+          - { voices: [eager], say: "Hi! Sorry, I always get excited when someone says hello." }
+          - { voices: [eager], say: "Oh, hi!" }
+          - { voices: [hearty], say: "Ha ha, hey there, {asker}! Good to see a friendly face." }
+          - { voices: [hearty], say: "Hey, hey! Hello to you too, buddy." }
+          - { voices: [hearty], say: "Ha ha, hi!" }
+          - { voices: [teasing], say: "Hi, {asker}. Just a hello, or are you after something? Ha, I'm kidding." }
+          - { voices: [teasing], say: "Well hello, {asker}. Go on, admit you just wanted to talk to me." }
+          - { voices: [teasing], say: "Hey, you." }
+          - { voices: [easy], say: "Hey, {asker}." }
+          - { voices: [easy], say: "Oh, hey. Hello." }
+          - { voices: [easy], say: "Mm, hi." }
+          - { voices: [gentle], say: "Oh, hello, {asker}. I hope you're keeping well." }
+          - { voices: [gentle], say: "Hello... it's nice of you to say hi. I hope your day's been kind to you." }
+          - { voices: [gentle], say: "Oh... hello." }
+          - { voices: [shy], say: "Oh! H-hello, {asker}. Um, sorry, you surprised me a little." }
+          - { voices: [shy], say: "Um... hi. Hello. Sorry, I-I'm not used to people saying hi." }
+          - { voices: [shy], say: "H-hi..." }
+          - { voices: [ominous], say: "Hello, {asker}. Happy to talk before things start going downhill today." }
+          - { voices: [ominous], say: "Oh, hi! Nice of you to say hello while you still can." }
+          - { voices: [ominous], say: "Hello there." }
+          - { voices: [cold-certain], say: "{asker}. You have my attention." }
+          - { voices: [cold-certain], say: "Hello. What do you need?" }
+          - { voices: [cold-certain], say: "Hello." }
+          - { voices: [polite-contempt], say: "Good day, {asker}. How very sociable of you." }
+          - { voices: [polite-contempt], say: "Hello, my dear. Do carry on." }
+          - { voices: [polite-contempt], say: "Charmed, I'm sure." }
+          - { voices: [indifferent], say: "Oh. Hi, {asker}." }
+          - { voices: [indifferent], say: "Hello. I'm going to keep doing what I was doing." }
+          - { voices: [indifferent], say: "Hi." }
+          - { voices: [sarcastic], say: "Oh, wonderful, a greeting. Hello, {asker}." }
+          - { voices: [sarcastic], say: "Wow, a hello. Truly the highlight of my day." }
+          - { voices: [sarcastic], say: "Oh good. Hi." }
+          - { voices: [cutting], say: "Hello. Most people only say that when they want something." }
+          - { voices: [cutting], say: "Hello, {asker}. That's more than most people bother with." }
+          - { voices: [cutting], say: "Hello." }
+          - { voices: [arrogant], say: "Hello. You may go on with your day now." }
+          - { voices: [arrogant], say: "Hello, {asker}. A sensible way to start, at least." }
+          - { voices: [arrogant], say: "Yes, hello." }
+          - { voices: [gloomy], say: "Hi. It's nice while it lasts." }
+          - { voices: [gloomy], say: "Hello, {asker}. Something will go wrong later, but hi." }
+          - { voices: [gloomy], say: "Hi..." }
+          - { voices: [mean], say: "Yeah, yeah. Hi." }
+          - { voices: [mean], say: "Hi. Now go bother someone else." }
+          - { voices: [mean], say: "Argh. Hi." }
+          - { voices: [direct], say: "Hi, {asker}." }
+          - { voices: [direct], say: "Hello. I'm here if you need something." }
+          - { voices: [direct], say: "Hi." }
+          - { voices: [mercenary], say: "Ah, {asker}. If it's a favor you need, the answer's no unless you have zeny." }
+          - { voices: [mercenary], say: "Hi. If you need work done, I'm available, for a fee." }
+          - { voices: [mercenary], say: "Hello." }
+  # A greeting from the same player within ten minutes of the bot's last answer to them.
+  - id: answer.greeting.again.voices.1
+    tier: answer
+    moment: answer.greeting.again
+    reviewed: true
+    cast: { a: {} }
+    beats:
+      - who: a
+        say:
+          - { voices: [plain], say: "Hello again, {asker}! We keep running into each other." }
+          - { voices: [plain], say: "Hi again." }
+          - { voices: [verdict], say: "That is twice, now." }
+          - { voices: [verdict], say: "You already said that, {asker}. Hello anyway." }
+          - { voices: [devoted], say: "Hello again. I am still here if you need me." }
+          - { voices: [devoted], say: "Hello again." }
+          - { voices: [blunt], say: "You already said hi. I heard you the first time." }
+          - { voices: [blunt], say: "Yes, hi again." }
+          - { voices: [proud], say: "Once was sufficient, {asker}, but I accept it." }
+          - { voices: [proud], say: "Good day, again." }
+          - { voices: [precise], say: "That's your second hello in a few minutes, {asker}." }
+          - { voices: [precise], say: "Hello again." }
+          - { voices: [courteous], say: "Hello again, {asker}. It is kind of you to say it twice." }
+          - { voices: [courteous], say: "Hello once more." }
+          - { voices: [caretaker], say: "Hello again, {asker}. Don't forget to take a break today." }
+          - { voices: [caretaker], say: "Hi again." }
+          - { voices: [grand], say: "Still here, {asker}? Then I shall greet you again, as warmly as the first time!" }
+          - { voices: [grand], say: "Well met again!" }
+          - { voices: [vain], say: "Twice in a few minutes, {asker}? I have that effect on people." }
+          - { voices: [vain], say: "Yes, hello again." }
+          - { voices: [eager], say: "Hi again, {asker}!" }
+          - { voices: [eager], say: "Oh! Hi again!" }
+          - { voices: [hearty], say: "Ha ha, hello again! At this rate we'll be old friends soon." }
+          - { voices: [hearty], say: "Hey again!" }
+          - { voices: [teasing], say: "Come to see me again, {asker}?" }
+          - { voices: [teasing], say: "Again? Hi." }
+          - { voices: [easy], say: "And again, {asker}." }
+          - { voices: [easy], say: "Mm, hello again." }
+          - { voices: [gentle], say: "Hello again, {asker}. I hope everything's still all right." }
+          - { voices: [gentle], say: "Oh, hello again." }
+          - { voices: [shy], say: "Oh, um, hi again, {asker}. I'm still a bit startled, sorry." }
+          - { voices: [shy], say: "H-hello again." }
+          - { voices: [ominous], say: "Hello again. I'll remember that you came back." }
+          - { voices: [ominous], say: "Again. How nice." }
+          - { voices: [cold-certain], say: "Yes, hello." }
+          - { voices: [cold-certain], say: "Yes. Hello." }
+          - { voices: [polite-contempt], say: "Hello again, my dear. Once would have been ample." }
+          - { voices: [polite-contempt], say: "Charmed, again." }
+          - { voices: [indifferent], say: "You said hi already, {asker}. Hi, I suppose." }
+          - { voices: [indifferent], say: "Hi again." }
+          - { voices: [sarcastic], say: "Hello again. I was so worried you'd forget me." }
+          - { voices: [sarcastic], say: "Oh joy. Hi." }
+          - { voices: [cutting], say: "Hello again. Twice in a few minutes is a lot of hellos." }
+          - { voices: [cutting], say: "Again, {asker}." }
+          - { voices: [arrogant], say: "You have already greeted me. Once is customary." }
+          - { voices: [arrogant], say: "Yes. Hello again." }
+          - { voices: [gloomy], say: "Hi again. Still nothing's gone wrong yet." }
+          - { voices: [gloomy], say: "Hello again." }
+          - { voices: [mean], say: "Twice? Wow. Hi." }
+          - { voices: [mean], say: "You again." }
+          - { voices: [direct], say: "You said hi already. Hi, {asker}." }
+          - { voices: [direct], say: "Hi again." }
+          - { voices: [mercenary], say: "Hello again. Still free, the second time." }
+          - { voices: [mercenary], say: "Again, {asker}." }
