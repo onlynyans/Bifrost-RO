@@ -1,0 +1,49 @@
+# Atelier's greetings (the host's request of 2026-12-18), Atelier's change to Bifrost's behaviour: the answer to a
+# player's greeting, from the bot it names or the nearest bot that can answer (understand/greet.mjs, index.mjs), in
+# public, party chat or a whisper. Plain, natural speech any bot can say, with a neutral variant for the newer voices;
+# voice variants come in a second step. A greeting answer is one short message and never asks a question the bot
+# can't follow up. Every greeting card starts unreviewed: none plays in the host's world until the host has read it.
+schema: 1
+cards:
+  # The first answer to a player's greeting.
+  - id: answer.greeting.plain.1
+    tier: answer
+    moment: answer.greeting
+    reviewed: false
+    cast: { a: {} }
+    beats:
+      - who: a
+        say:
+          - "Hi, {asker}!"
+          - "Hey there, {asker}. Good to see you."
+          - "Hello! Nice to see you."
+          - "Oh, hi! I hope your day's going well."
+          - "Hey, {asker}. Hope the hunting's been good to you."
+          - { neutral: true, say: "Hello, {asker}." }
+          - { neutral: true, say: "Hi." }
+  # A greeting from the same player within ten minutes of the bot's last answer to them.
+  - id: answer.greeting.again.plain.1
+    tier: answer
+    moment: answer.greeting.again
+    reviewed: false
+    cast: { a: {} }
+    beats:
+      - who: a
+        say:
+          - "Hi again, {asker}!"
+          - "Hello again. Still around, I see."
+          - "Hey, {asker}, we keep running into each other."
+          - { neutral: true, say: "Hello again." }
+  # His own line, said for him by the bot: his memory greeting (server/world/life.mjs `memoryGreeting`) once, as a
+  # greeting, or his `socialReply` to what a remembered player whispered. It holds no words of Atelier's, only his,
+  # which the host's world has always said, so it is reviewed.
+  - id: answer.his.1
+    tier: answer
+    moment: answer.his
+    reviewed: true
+    cast: { a: {} }
+    beats:
+      - who: a
+        say:
+          - "{his}"
+          - { neutral: true, say: "{his}" }

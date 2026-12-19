@@ -2247,8 +2247,9 @@ export async function runBots({
       const speaker = this.units.get(event.id)
       if (!speaker || speaker.kind !== 0 || names.has(speaker.name)) return
       if (!this.position || !speaker.position || distance(this.position, speaker.position) > 7) return
-      if (this.#onBuffRequest(event, speaker) || this.#withParty()) return
+      if (this.#onBuffRequest(event, speaker)) return // Atelier: changes Bifrost's behaviour (greetings, 2026-12-18): his "|| this.#withParty()" moved to below the hook, so a bot in a party with a player can answer a greeting in public.
       if (this.understand?.("public", event, speaker)) return // Atelier: Being understood (spec 02) answers a public question it understood, once for every bot that heard it; false leaves it to his reply (the observer of the fork's society layer sets it).
+      if (this.#withParty()) return // Atelier: changes Bifrost's behaviour (greetings, 2026-12-18): his party check, now after the hook; Being understood takes only greetings from a bot in a party with a player, and everything else still stops here, as in his code.
       const mentionsMe = event.text.toLowerCase().includes(this.plan.name.toLowerCase())
       if (!mentionsMe && this.random() > 0.35) return
       if (llmConfig.enabled) {

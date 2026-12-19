@@ -27,6 +27,8 @@ export const moments = Object.freeze([
   "answer.party.no", "answer.party.hired", "answer.party.follow",
   "answer.withSomeone", "answer.unknown", "answer.hint", "answer.busy", "answer.toldYou", "answer.fallback", "answer.thanks",
   "notice.thanks", "notice.level", "notice.job", "notice.sit", "notice.emote", "notice.remembered", "notice.remembered.private",
+  // Atelier's greetings (2026-12-18): a greeting answered, again within ten minutes, and his own line said for him.
+  "answer.greeting", "answer.greeting.again", "answer.his",
 ])
 /** The moments phase 2b plays: each needs an ordinary variant every bot of the first voices may say, and a neutral one for the newer voices. */
 export const requiredMoments = Object.freeze([
@@ -51,6 +53,8 @@ export const noticeMoments = Object.freeze(["notice.thanks", "notice.level", "no
  */
 export const slotLongest = Object.freeze({
   asker: nameLongest, a: nameLongest, level: 2, job: 24, jobLevel: 2,
+  // His own line, for answer.his (greetings): his memory greeting or his social reply, a name and a map name at most.
+  his: 100,
   "gear.weapon": 250, "gear.shield": 250, "gear.armor": 250, "gear.garment": 250, "gear.shoes": 250,
   "gear.accessories": 250, "gear.headgear": 250, "gear.cards": 250, "gear.costume": 90, "gear.pieceCostume": 60, "gear.pieceHidden": 250, "gear.pieceShown": 250, "gear.spot": 17,
   "buff.list": 85, "buff.fresh": 85, "buff.left": 24, "buff.missing": 85, "buff.name": 24,

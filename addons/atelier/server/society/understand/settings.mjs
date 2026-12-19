@@ -18,6 +18,9 @@
  * @property {boolean} playUnreviewed  whether answer cards nobody has read yet may play; on only in the test world
  * @property {boolean} links  whether the gear a bot names in an answer is sent as the original client's item link, so a
  *   player can click it (links.mjs); with it off the answers are words alone, as before
+ * @property {boolean} greetings  Atelier's change to Bifrost's behaviour (greetings, 2026-12-18): a player's greeting is
+ *   answered by the bot it names, or the nearest free bot, in public, party chat and whispers (greet.mjs); with it off
+ *   his `socialReply` answers greetings as before. On by default: the host's choice, 2026-12-18
  */
 
 /** The defaults (spec 02, "Settings"). @type {Readonly<Understood>} */
@@ -31,6 +34,7 @@ export const understoodDefaults = Object.freeze({
   hint: true,
   playUnreviewed: false,
   links: true,
+  greetings: true,
 })
 
 /** What each number may be: lowest, highest, and whether it is whole. */
@@ -54,7 +58,7 @@ export function checkUnderstood(raw) {
   if (raw === undefined) return { settings, problems }
   if (raw === null || typeof raw !== "object" || Array.isArray(raw)) return { settings, problems: ["understood is a map of settings; using the defaults"] }
   for (const [key, value] of Object.entries(raw)) {
-    if (key === "on" || key === "crowd" || key === "hint" || key === "playUnreviewed" || key === "links") {
+    if (key === "on" || key === "crowd" || key === "hint" || key === "playUnreviewed" || key === "links" || key === "greetings") {
       if (typeof value === "boolean") settings[key] = value
       else problems.push(`understood.${key} is true or false; using ${understoodDefaults[key]}`)
     } else if (Object.hasOwn(ranges, key)) {

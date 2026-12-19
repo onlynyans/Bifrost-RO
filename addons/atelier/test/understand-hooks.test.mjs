@@ -59,12 +59,17 @@ test("the public hook sits after his speaker and distance guards, before his 35%
   const body = method("#onPublicChat")
   const at = body.findIndex(line => line.includes("this.understand"))
   const guard = body.findIndex(line => line.includes("distance(this.position, speaker.position) > 7"))
-  const orders = body.findIndex(line => line.includes("if (this.#onBuffRequest(event, speaker) || this.#withParty()) return"))
+  const orders = body.findIndex(line => line.includes("if (this.#onBuffRequest(event, speaker)) return"))
+  const party = body.findIndex(line => line.includes("if (this.#withParty()) return"))
   assert.ok(guard >= 0)
   assert.equal(orders, guard + 1, "his buff requests come right after his 7-cell guard")
   assert.equal(at, orders + 1, "and the hook right after them, so a buff asked for is cast, not talked about")
+  // Atelier's greetings (2026-12-18) moved his party check from his buff line to right after the hook: a bot in a party
+  // with a player reaches the hook, where Being understood takes only greetings from it (observe.mjs `around` leaves
+  // such bots out of every other answer), and stops there as before for everything else.
+  assert.equal(party, at + 1, "his party check right after the hook")
+  for (const line of [body[orders], body[party]]) assert.match(line, /\/\/ Atelier: changes Bifrost's behaviour \(greetings, 2026-12-18\)/)
   assert.ok(at < body.findIndex(line => line.includes("this.random() > 0.35")), "before his roll")
-  // A bot in a party with a player stops at the line before the hook, so it never answers the crowd (spec 02).
   assert.ok(source.includes("if (!event.self) this.#onPublicChat(event)"))
 })
 

@@ -48,10 +48,14 @@ import { listenerKey } from "./pace.mjs"
  *   bots in it that are online, and the other online players besides the speaker
  * @property {boolean} fighting  a target set, or hit in the last 5 seconds
  * @property {boolean} silent  for a whisper: his code would say nothing to it (no memory greeting, no social reply)
+ * @property {string} [remembered]  for a whisper: his memory greeting for the sender, which his fallback would say to
+ *   anything they whisper (Atelier's greetings, 2026-12-18, say it only as a greeting)
+ * @property {string} [his]  for a whisper: his `socialReply` to it, the answer a stranger gets
+ * @property {boolean} [partner]  for a whisper: the sender is in the bot's party
  *
  * A bot round a cell, for choosing who answers the crowd, or who notices a player (`busy`: spec 01's busy; `casting`:
  * casting, or with buffs a player asked for still to cast, his `buffOrders`).
- * @typedef {{ username: string, name: string, at: Cell, free: boolean, fighting: boolean, busy?: boolean, casting?: boolean, sitting?: boolean, settled?: boolean, role?: string }} Near
+ * @typedef {{ username: string, name: string, at: Cell, free: boolean, fighting: boolean, busy?: boolean, casting?: boolean, sitting?: boolean, settled?: boolean, role?: string, partied?: boolean }} Near
  *   `sitting`, `settled` (in its town routine on its home map) and `role` (the routine his `#soloTick` runs it in):
  *   for Being noticed's sitting together (phase 2g)
  *
@@ -207,7 +211,14 @@ export function createObserver({ bots, humanMaps, names, castOf, castVisitors = 
     // His whisper fallback (`#onWhisper`): a memory greeting, else his social reply. Its random pick never decides
     // whether there is one, so a fixed one is enough to ask.
     const silent = channel === "whisper" && !(bot.life && memoryGreeting(bot.life, from.name)) && !socialReply(text, bot.plan.name, bot.plan.job, () => 0)
-    return { channel, username: bot.plan.username, name: bot.plan.name, map: bot.map, at: cellOf(bot, now), text, from, party, fighting: fighting(bot, now), silent }
+    /** @type {Heard} */
+    const heard = { channel, username: bot.plan.username, name: bot.plan.name, map: bot.map, at: cellOf(bot, now), text, from, party, fighting: fighting(bot, now), silent }
+    if (channel === "whisper") {
+      heard.remembered = (bot.life && memoryGreeting(bot.life, from.name)) || undefined
+      heard.his = socialReply(text, bot.plan.name, bot.plan.job, typeof bot.random === "function" ? bot.random : Math.random)
+      heard.partner = [...bot.party?.members?.values?.() ?? []].some(member => member.name === from.name)
+    }
+    return heard
   }
 
   /**
@@ -734,9 +745,11 @@ export function createObserver({ bots, humanMaps, names, castOf, castVisitors = 
      * @param {string} map
      * @param {Cell} cell
      * @param {number} reach
+     * @param {{ withPlayers?: boolean }} [options]  `withPlayers`: also the bots in a party with a player, which are
+     *   left out otherwise (his `#withParty` bots), for Atelier's greetings
      * @returns {{ bots: Near[], players: { name: string, at: Cell }[] }}
      */
-    around(map, cell, reach) {
+    around(map, cell, reach, options = {}) {
       const now = Date.now()
       /** @type {Near[]} */
       const near = []
@@ -746,7 +759,8 @@ export function createObserver({ bots, humanMaps, names, castOf, castVisitors = 
         if (bot.map !== map || bot.session?.idle) continue
         const at = cellOf(bot, now)
         if (!at || distance(at, cell) > reach) continue
-        if (!withPlayers(bot)) near.push({ username: bot.plan.username, name: bot.plan.name, at, free: free(bot, now), fighting: fighting(bot, now), busy: busy(bot), casting: (bot.buffOrders?.length ?? 0) > 0 || (bot.castingUntil ?? 0) > now, sitting: bot.sitting === true, settled: settled(bot), role: townRole(bot) })
+        const partied = withPlayers(bot)
+        if (!partied || options.withPlayers) near.push({ username: bot.plan.username, name: bot.plan.name, at, free: free(bot, now), fighting: fighting(bot, now), busy: busy(bot), casting: (bot.buffOrders?.length ?? 0) > 0 || (bot.castingUntil ?? 0) > now, sitting: bot.sitting === true, settled: settled(bot), role: townRole(bot), partied })
         for (const player of playersSeen(bot)) if (distance(player.at, cell) <= reach) players.set(player.key, { name: player.name, at: player.at })
       }
       return { bots: near, players: [...players.values()] }

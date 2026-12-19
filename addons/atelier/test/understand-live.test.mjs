@@ -16,6 +16,8 @@ import { createUnderstanding } from "../server/society/understand/index.mjs"
 import { understoodDefaults } from "../server/society/understand/settings.mjs"
 import { FakeBot, handClock, tempRoot, writeSettings } from "./society-fakes.mjs"
 import { splitLinks } from "../web/item-link.mjs"
+import { createLife, remember } from "../../../server/world/life.mjs"
+import { greetingOf, rosterOf } from "../server/society/understand/greet.mjs"
 
 // Gear links: a bot's answer names its gear as item links. These tests read what it said, so its whispers and party
 // lines are kept with the links read back as words (the synthetic install's names); `sent` keeps them as sent.
@@ -38,6 +40,7 @@ class AnswerBot extends FakeBot {
   /** @type {number | undefined} */ target = undefined
   lastHitAt = 0
   /** @type {any} */ party = undefined
+  /** @type {any} his world life (server/world/life.mjs), for a remembered player's whispers */ life = undefined
   sp = 500
   maxSp = 600
   /** @param {ConstructorParameters<typeof FakeBot>} args */
@@ -272,8 +275,13 @@ test("the whisper hint: once in 10 minutes, only when his code would say nothing
   assert.match(bot.whispers[0], /not sure what you mean/i)
   clock.pass(60000)
   assert.equal(bot.ask("whisper", { from: "Tester", text: "the weather is strange today" }), false, "not again within 10 minutes")
-  assert.equal(bot.ask("whisper", { from: "Other", text: "hello there" }), false, "his social reply answers a greeting")
+  // A greeting is Atelier's to answer now (greetings, 2026-12-18); with greetings off his social reply answers it.
+  assert.equal(bot.ask("whisper", { from: "Other", text: "hello there" }), true, "a greeting is answered")
   await layer.stop()
+  const quiet = new AnswerBot({ name: "Mira" }, "prontera", 150, 180)
+  const off = await world([quiet], { greetings: false })
+  assert.equal(quiet.ask("whisper", { from: "Other", text: "hello there" }), false, "his social reply answers a greeting")
+  await off.layer.stop()
 })
 
 test("a fight: a public question is left to his code; a whisper gets the busy line", async () => {
@@ -481,6 +489,154 @@ test("his own replies read a player's item links as words while Being understood
     const plain = { from: "Tester", text: "hello there" }
     bot.ask("whisper", plain)
     assert.equal(plain.text, "hello there")
+    await layer.stop()
+  }
+})
+
+// Atelier's greetings (the host's request of 2026-12-18), Atelier's change to Bifrost's behaviour: a greeting is
+// answered by the bot it names, or the nearest bot that can, in public, party chat and whispers.
+const greetingLine = /^(?:Hi|Hey|Hello|Oh, hi)/
+
+test("greetings: the shapes players type, and what only looks like one", () => {
+  const roster = rosterOf(["Noel", "Marco"])
+  for (const text of ["hi", "Tester : hi", "hii", "heyyy", "hiya", "heya", "howdy", "hai", "helo", "hellooo", "hey there", "yo", "sup",
+    "how are you?", "how r u", "good morning!", "good evening all", "morning", "o/", "hi :)", "whats up", "hows it going", "hi everyone!!", "hello again"]) {
+    assert.deepEqual(greetingOf(text, roster), { addressedTo: undefined }, text)
+  }
+  assert.deepEqual(greetingOf("hi Noel", roster), { addressedTo: "Noel" })
+  assert.deepEqual(greetingOf("Noel, hi", roster), { addressedTo: "Noel" })
+  assert.deepEqual(greetingOf("hey noel and marco", roster), { addressedTo: "Noel" })
+  // A greeting with anything else in it is left to the matcher; a name that isn't a bot's is a player greeting a player.
+  for (const text of ["hi, where is the kafra?", "hi, buff pls", "hey, want to party?", "this hit hard", "you there?", "lol", "thanks", "hi Elise", "hi Greeta", "good"]) {
+    assert.equal(greetingOf(text, roster), undefined, text)
+  }
+})
+
+test("greetings in public: the nearest bot answers one naming nobody, and every bot skips his reply", async () => {
+  const bots = [new AnswerBot({ name: "Far" }, "prontera", 156, 180), new AnswerBot({ name: "Near" }, "prontera", 151, 180), new AnswerBot({ name: "Mid" }, "prontera", 153, 180)]
+  const { clock, layer } = await world(bots)
+  // One player, one unit id for every bot, as in the game (his unit id is the player's account id).
+  const id = 900001
+  for (const bot of bots) {
+    bot.units.set(id, { id, kind: 0, name: "Tester", position: { x: 150, y: 180 } })
+    assert.equal(bot.ask("public", { id, text: "Tester : hii" }, bot.units.get(id)), true, bot.plan.name)
+  }
+  clock.pass(3000)
+  assert.deepEqual(bots.map(bot => bot.spoken.length), [0, 1, 0], "the nearest, alone")
+  assert.match(bots[1].spoken[0], greetingLine)
+  await layer.stop()
+})
+
+test("greetings in public: the bot it names answers, never a bystander, and nobody when it isn't in hearing", async () => {
+  const far = new AnswerBot({ name: "Noel" }, "prontera", 156, 180)
+  const near = new AnswerBot({ name: "Marco" }, "prontera", 151, 180)
+  const away = new AnswerBot({ name: "Jaina" }, "prontera", 190, 180)
+  const { clock, layer } = await world([far, near, away])
+  for (const bot of [far, near]) {
+    const id = bot.sees("Tester", 150, 180)
+    assert.equal(bot.ask("public", { id, text: "Tester : hi Noel" }, bot.units.get(id)), true)
+  }
+  clock.pass(3000)
+  assert.equal(far.spoken.length, 1)
+  assert.deepEqual(near.spoken, [], "the bystander stays quiet")
+  // Jaina is 40 cells away: the bot beside the player hears her name and leaves it, and his code is skipped too.
+  const id = near.sees("Tester", 150, 180)
+  assert.equal(near.ask("public", { id, text: "Tester : hey Jaina" }, near.units.get(id)), true)
+  clock.pass(3000)
+  assert.deepEqual([near.spoken, away.spoken], [[], []])
+  await layer.stop()
+})
+
+test("greetings in public: a bot in a party with a player answers a greeting, and only a greeting", async () => {
+  const bot = new AnswerBot({ name: "Mira" }, "prontera", 151, 180)
+  bot.party = { name: "pt", members: new Map([[1, { name: "Leader", accountId: 1, online: true, leader: true }], [bot.accountId, { name: "Mira", accountId: bot.accountId, online: true }]]) }
+  const { clock, layer } = await world([bot])
+  const id = bot.sees("Tester", 150, 180)
+  assert.equal(bot.ask("public", { id, text: "Tester : hello" }, bot.units.get(id)), true)
+  clock.pass(3000)
+  assert.match(bot.spoken[0], greetingLine)
+  // A question still stops at his party check, as in his code: Being understood leaves it, and so does he.
+  assert.equal(bot.ask("public", { id, text: "Tester : where is the kafra?" }, bot.units.get(id)), false)
+  clock.pass(3000)
+  assert.equal(bot.spoken.length, 1)
+  await layer.stop()
+})
+
+test("greetings: one answer per bot and player in 30 seconds, then the 'again' lines within ten minutes", async () => {
+  const bot = new AnswerBot({ name: "Mira" }, "prontera", 151, 180)
+  const { clock, layer } = await world([bot])
+  const id = bot.sees("Tester", 150, 180)
+  const hi = () => bot.ask("public", { id, text: "Tester : hi" }, bot.units.get(id))
+  assert.equal(hi(), true)
+  clock.pass(3000)
+  clock.pass(10000)
+  assert.equal(hi(), true, "taken, with nothing said")
+  clock.pass(3000)
+  assert.equal(bot.spoken.length, 1)
+  clock.pass(60000)
+  assert.equal(hi(), true)
+  clock.pass(3000)
+  assert.equal(bot.spoken.length, 2)
+  assert.match(bot.spoken[1], /again|running into each other/i)
+  await layer.stop()
+})
+
+test("greetings in party chat: the bot it names, else the one that heard it, answers in party chat", async () => {
+  const bot = new AnswerBot({ name: "Mira" }, "prontera", 151, 180)
+  bot.party = { name: "pt", members: new Map([[1, { name: "Tester", accountId: 1, online: true, leader: true }], [bot.accountId, { name: "Mira", accountId: bot.accountId, online: true }]]) }
+  const { clock, layer } = await world([bot])
+  assert.equal(bot.ask("party", { accountId: 1, text: "Tester : hey all" }), true)
+  clock.pass(3000)
+  assert.match(bot.partyLines[0], greetingLine)
+  await layer.stop()
+})
+
+test("greetings in whispers: a remembered player gets the memory once, as a greeting, and a stranger's answers otherwise", async () => {
+  const bot = new AnswerBot({ name: "Mira" }, "prontera", 151, 180)
+  bot.life = createLife("Mira")
+  remember(bot.life, { kind: "party", who: "Tester", map: "prontera" }, 1)
+  const { clock, layer } = await world([bot])
+  const whisper = (/** @type {string} */ text) => {
+    const taken = bot.ask("whisper", { from: "Tester", text })
+    clock.pass(3000)
+    return taken
+  }
+  assert.equal(whisper("hi"), true)
+  assert.equal(bot.whispers.at(-1), "Tester: Tester, shall we travel together again?")
+  // His fallback would say the memory line to each of these; Atelier answers as for a stranger.
+  assert.equal(whisper("thanks"), true)
+  assert.match(bot.whispers.at(-1) ?? "", /^Tester: (?:No problem!|Anytime!|Glad to help!)$/)
+  const before = bot.whispers.length
+  assert.equal(whisper("asdfgh"), true, "taken from his memory line")
+  assert.equal(whisper("lol"), true)
+  assert.equal(bot.whispers.length, before + 1, "the hint once, then nothing")
+  clock.pass(60000)
+  assert.equal(whisper("hello"), true)
+  assert.match(bot.whispers.at(-1) ?? "", /^Tester: (?:Hi|Hey|Hello)/, "an ordinary greeting: the memory waits four hours")
+  await layer.stop()
+})
+
+test("greetings in whispers: never the memory line while the player is in the bot's party", async () => {
+  const bot = new AnswerBot({ name: "Mira" }, "prontera", 151, 180)
+  bot.life = createLife("Mira")
+  remember(bot.life, { kind: "party", who: "Tester", map: "prontera" }, 1)
+  bot.party = { name: "pt", members: new Map([[1, { name: "Tester", accountId: 1, online: true, leader: true }], [bot.accountId, { name: "Mira", accountId: bot.accountId, online: true }]]) }
+  const { clock, layer } = await world([bot])
+  assert.equal(bot.ask("whisper", { from: "Tester", text: "hi" }), true)
+  clock.pass(3000)
+  assert.doesNotMatch(bot.whispers[0], /travel together/)
+  await layer.stop()
+})
+
+test("greetings: off, or with no greeting card the host has read, his code answers as before", async () => {
+  for (const understood of [{ greetings: false }, { playUnreviewed: false }]) {
+    const bot = new AnswerBot({ name: "Mira" }, "prontera", 151, 180)
+    bot.life = createLife("Mira")
+    remember(bot.life, { kind: "party", who: "Tester", map: "prontera" }, 1)
+    const { layer } = await world([bot], understood)
+    const id = bot.sees("Tester", 150, 180)
+    assert.equal(bot.ask("public", { id, text: "Tester : hi" }, bot.units.get(id)), false, JSON.stringify(understood))
+    assert.equal(bot.ask("whisper", { from: "Tester", text: "lol" }), false, JSON.stringify(understood))
     await layer.stop()
   }
 })
