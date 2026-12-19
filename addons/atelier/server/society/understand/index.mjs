@@ -20,11 +20,12 @@ import { chooseAnswer, composeAnswer } from "./answer.mjs"
 import { createClaims } from "./claims.mjs"
 import { lexiconFrom, loadUnderstandContent, unitStamp, understandDir } from "./content.mjs"
 import { gameWords, installNames } from "./install.mjs"
+import { lines as hisLines } from "../../../../../server/bots/social.mjs"
 import { greetingOf, rosterOf } from "./greet.mjs"
 import { createMatcher, youIs } from "./match.mjs"
 import { linkGear, linksAsWords, roomFor } from "./links.mjs"
 import { createRoutes } from "./places.mjs"
-import { installNamesOutsideSlots, voiceNames } from "./schema.mjs"
+import { installNamePattern, installNamesOutsideSlots, voiceNames, withoutNamedLines } from "./schema.mjs"
 
 /** The slice switches itself off after this many errors within this long (spec 02, "Faults"). */
 export const faultLimit = 20
@@ -54,6 +55,13 @@ export const greetingGap = 30000
 export const greetingAgain = 10 * 60000
 /** A remembered player is greeted with the memory at most once in this long, per bot (spec 02's cap for remembered greetings), ms. */
 export const rememberedGap = 4 * 3600000
+/**
+ * His own greeting ("Hi, Name!", his `#greet`) and ours never both come from one bot to one player within this long,
+ * and a bot that gave his greeting this recently is the one that answers the player's (the lead's review, 2026-12-19), ms.
+ */
+export const greetingOverlap = 60000
+/** His greeting lines, as patterns that give back the player's name (server/bots/social.mjs `lines.greetings`). */
+const hisGreetings = hisLines.greetings.map(line => new RegExp(`^${line.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace("%s", "(.+?)")}$`))
 /** The jobs that hear "ar" as Adrenaline Rush when whispered (rAthena's job ids: Blacksmith, Whitesmith, Baby Blacksmith). */
 const smithJobs = new Set([10, 4011, 4033])
 
@@ -135,7 +143,7 @@ export function createUnderstanding(deps) {
   const tally = {
     understood: 0, taken: 0, said: 0, lost: 0, fallbacks: 0, hints: 0, busy: 0, toldYou: 0,
     /** Atelier's greetings: greetings answered, and the ones taken from his code with no line, by reason. */
-    greetings: 0, remembered: 0, relayed: 0,
+    greetings: 0, remembered: 0, relayed: 0, hisHeld: 0,
     /** @type {Record<string, number>} */
     greetingsQuiet: {},
     /** Why messages were left to his code; a buff request is counted as "buffRequest". @type {Record<string, number>} */
@@ -169,9 +177,17 @@ export function createUnderstanding(deps) {
     matcher = createMatcher(lexiconFrom(unit.tables, installed?.map), { roster: names, gameWords: words })
     routes = deps.travelGraph && installed ? createRoutes(deps.travelGraph, installed) : undefined
     // A card that names an install name outside a slot is refused here, on the host, where the tables are (spec 02).
-    nameProblems = tables ? installNamesOutsideSlots([...unit.cards.values()], [...tables.items.values()].map(item => item.name).concat([...tables.skills.values()], [...tables.jobs.values()], [...tables.monsters.values()], [...tables.maps.values()])) : []
-    const refused = new Set(nameProblems.map(problem => problem.where.replace(/^card /, "")))
-    playable = new Map([...unit.byMoment].map(([moment, cards]) => [moment, cards.filter(card => !refused.has(card.id))]))
+    const nameList = tables ? [...tables.items.values()].map(item => item.name).concat([...tables.skills.values()], [...tables.jobs.values()], [...tables.monsters.values()], [...tables.maps.values()]) : []
+    nameProblems = tables ? installNamesOutsideSlots([...unit.cards.values()], nameList) : []
+    // Only the lines that name one are left out, and the rest of their card plays (the lead's review of greetings,
+    // 2026-12-19): the whole card was refused before, so one word could silence 81 lines.
+    const named = new Set(nameProblems.map(problem => problem.where.replace(/^card /, "")))
+    const pattern = named.size ? installNamePattern(nameList) : undefined
+    playable = new Map([...unit.byMoment].map(([moment, cards]) => [moment, cards.flatMap(card => {
+      if (!named.has(card.id)) return [card]
+      const kept = withoutNamedLines(card, pattern)
+      return kept ? [kept] : []
+    })]))
     for (const problem of nameProblems.slice(0, 10)) tell(`Being understood: ${problem.file}: ${problem.where}: ${problem.message}`)
   }
 
@@ -363,6 +379,8 @@ export function createUnderstanding(deps) {
   const greetedAt = new Map()
   /** When each bot last greeted a player with its memory of them. @type {Map<string, number>} */
   const rememberedAt = new Map()
+  /** His own greetings ("Hi, Name!"), by player and bot: when the bot gave it. @type {Map<string, number>} */
+  const hisGreetedAt = new Map()
   let roster = rosterOf(names)
   /** Whether greetings are Atelier's now: switched on, his AI off (with it on his AI answers them), and a card that may play. */
   const greetingsLive = () => {
@@ -383,10 +401,33 @@ export function createUnderstanding(deps) {
   }
   /** A bot that can answer a greeting now: not fighting, speaking, reacting or answering someone else. @param {any} one */
   const canGreet = one => !one.fighting && !stage.speaking(one.username) && !deps.reacting?.(one.username) && !answeringNow(one.username)
+  /** Whether a bot is too busy for a greeting: fighting, in a script, reacting, or answering someone else. @param {string} username */
+  const busyNow = username => observer.fightingNow(username) || stage.speaking(username) || Boolean(deps.reacting?.(username)) || answeringNow(username)
+  /** A busy bot greeted in party chat or a whisper gives its busy line, as a question gets (the lead's review, 2026-12-19). @param {Heard} heardAs @param {string} username */
+  const busyGreeting = (heardAs, username) => {
+    const taken = take(heardAs, undefined, username, { moment: "answer.busy", question: "greeting", crowd: false })
+    if (taken) tally.busy++
+    return taken
+  }
+  /**
+   * One of his own lines, said for him straight away after the typing delay, with no claim or budget of ours: what
+   * a stranger gets from his code (his `socialReply`), for a remembered player whose whisper would otherwise reach
+   * his memory line. @param {Heard} heardAs @param {string} text
+   */
+  const sayHis = (heardAs, text) => {
+    let cancel = () => {}
+    cancel = schedule(() => {
+      timers.delete(cancel)
+      if (performer.whisper(heardAs.username, heardAs.from.name, text)) tally.relayed++
+      else tally.lost++
+    }, Math.min(typingMost, typingLeast + text.length * 10))
+    timers.add(cancel)
+    return true
+  }
 
   /**
    * One bot answers a player's greeting: its "again" lines within ten minutes of its last answer to them, nothing
-   * within thirty seconds.
+   * within thirty seconds. False when the answer couldn't be taken (no line, the player's budget, the map's cap).
    * @param {Heard} heardAs
    * @param {string} username
    * @param {{ crowd: boolean, next?: () => Handed | undefined }} how
@@ -406,14 +447,16 @@ export function createUnderstanding(deps) {
   }
 
   /**
-   * A greeting in public: the bot it names, if it hears it, else nobody; one naming no bot, the nearest bot that can
-   * answer, a bot in a party with a player included (his code keeps those silent in public).
+   * A greeting in public: the bot it names, if it hears it, else nobody (the host, 2026-12-18); one naming no bot, the
+   * nearest bot that can answer, a bot in a party with a player included (his code keeps those silent in public). A bot
+   * that gave his own greeting to the player within a minute answers first; if a bot can't take it, the next one does.
    * @param {Heard} heardAs
    * @param {import("../facts.mjs").Cell} at  where the player stands
    * @param {{ addressedTo: string | undefined }} greeting
    */
   function greetPublic(heardAs, at, greeting) {
     const near = observer.around(heardAs.map, at, hearingReach, { withPlayers: true })
+    const player = heardAs.from.name
     if (greeting.addressedTo) {
       const named = near.bots.find((/** @type {any} */ one) => one.name === greeting.addressedTo)
       // A greeting meant for a bot out of hearing gets no answer from the bots beside the player (the host, 2026-12-18).
@@ -421,32 +464,49 @@ export function createUnderstanding(deps) {
       if (!canGreet(named)) return quietly("namedBusy")
       return greet(heardAs, named.username, { crowd: false })
     }
+    const now = wall()
     const away = (/** @type {any} */ one) => Math.hypot(one.at.x - at.x, one.at.y - at.y)
-    const candidates = near.bots.filter(canGreet).sort((a, b) => away(a) - away(b))
-    if (!candidates.length) return decline("noGreeter")
-    const rest = candidates.slice(1)
-    /** The next bot, when the first lost the player during its typing delay. */
-    const next = () => {
-      if (heardAs.from.id === undefined) return undefined
-      for (let candidate = rest.shift(); candidate; candidate = rest.shift()) {
-        if (!canGreet(candidate) || !observer.within(candidate.username, heardAs.from.id, hearingReach)) continue
-        const cell = observer.cellOfUnit(candidate.username, heardAs.from.id)
-        if (!cell) continue
-        const fresh = { ...heardAs, from: { ...heardAs.from, at: cell } }
-        const built = build(candidate.username, fresh, undefined, "answer.greeting")
-        if (built) return { ...built, username: candidate.username, heardAs: fresh }
+    const gaveHis = (/** @type {any} */ one) => now - (hisGreetedAt.get(`${player}|${one.username}`) ?? -Infinity) < greetingOverlap
+    const candidates = near.bots.filter(canGreet).sort((a, b) => Number(gaveHis(b)) - Number(gaveHis(a)) || away(a) - away(b))
+    for (let index = 0; index < candidates.length; index++) {
+      const first = candidates[index].username
+      const firstKey = `${player}|${first}`
+      const before = greetedAt.get(firstKey)
+      const rest = candidates.slice(index + 1)
+      /** The next bot, when the first lost the player during its typing delay: its "again" lines where they apply, and it is the one recorded as having answered. */
+      const next = () => {
+        if (heardAs.from.id === undefined) return undefined
+        for (let candidate = rest.shift(); candidate; candidate = rest.shift()) {
+          if (!canGreet(candidate) || !observer.within(candidate.username, heardAs.from.id, hearingReach)) continue
+          const cell = observer.cellOfUnit(candidate.username, heardAs.from.id)
+          if (!cell) continue
+          const key = `${player}|${candidate.username}`
+          const then = wall()
+          const last = greetedAt.get(key)
+          if (last !== undefined && then - last < greetingGap) continue
+          const moment = last !== undefined && then - last < greetingAgain ? "answer.greeting.again" : "answer.greeting"
+          const fresh = { ...heardAs, from: { ...heardAs.from, at: cell } }
+          const built = build(candidate.username, fresh, undefined, moment)
+          if (!built) continue
+          greetedAt.set(key, then)
+          if (before === undefined) greetedAt.delete(firstKey)
+          else greetedAt.set(firstKey, before)
+          return { ...built, username: candidate.username, heardAs: fresh }
+        }
+        return undefined
       }
-      return undefined
+      if (greet(heardAs, first, { crowd: true, next })) return true
     }
-    return greet(heardAs, candidates[0].username, { crowd: true, next })
+    return decline("noGreeter")
   }
 
   /**
-   * A greeting whispered: someone the bot remembers, outside its party, gets his memory line, at most every four
-   * hours; anyone else, and everyone in between, a greeting.
+   * A greeting whispered: a busy bot gives its busy line; someone the bot remembers, outside its party, gets his memory
+   * line, at most every four hours; anyone else, and everyone in between, a greeting.
    * @param {Heard} heardAs
    */
   function greetWhisper(heardAs) {
+    if (heardAs.fighting || busyNow(heardAs.username)) return busyGreeting(heardAs, heardAs.username)
     const now = wall()
     const key = `${heardAs.from.name}|${heardAs.username}`
     if (heardAs.remembered && !heardAs.partner && now - (rememberedAt.get(key) ?? -Infinity) >= rememberedGap) {
@@ -462,10 +522,22 @@ export function createUnderstanding(deps) {
   }
 
   /**
-   * A whisper: the bot whispered answers, and takes no shared claim (spec 02, "In memory only").
+   * A whisper. For a player the bot remembers, while greetings are Atelier's, a whisper is never left to his code,
+   * whose fallback says the memory line to anything (the host's report, 2026-12-17): when no answer of ours is taken,
+   * the bot says what a stranger would get from his code, or nothing (the lead's review, 2026-12-19).
    * @param {Heard} heardAs
    */
   function whispered(heardAs) {
+    const taken = answerWhisper(heardAs)
+    if (taken || !heardAs.remembered || !greetingsLive()) return taken
+    return heardAs.his ? sayHis(heardAs, heardAs.his) : quietly("rememberedNothing")
+  }
+
+  /**
+   * A whisper: the bot whispered answers, and takes no shared claim (spec 02, "In memory only").
+   * @param {Heard} heardAs
+   */
+  function answerWhisper(heardAs) {
     const greeting = greetingFor(heardAs)
     if (greeting && (!greeting.addressedTo || greeting.addressedTo === heardAs.name)) return greetWhisper(heardAs)
     const reading = /** @type {ReturnType<typeof createMatcher>} */ (matcher).understand(heardAs.text, {
@@ -575,6 +647,7 @@ export function createUnderstanding(deps) {
       const who = greeting.addressedTo ? party.bots.find(name => name === greeting.addressedTo) : heardAs.name
       const username = who ? observer.usernameOf(who) : undefined
       if (!username) return decline("noGreeter")
+      if (busyNow(username)) return busyGreeting(heardAs, username)
       return greet(heardAs, username, { crowd: false })
     }
     const reading = /** @type {ReturnType<typeof createMatcher>} */ (matcher).understand(heardAs.text, { channel: "party", hearing: party.bots })
@@ -642,6 +715,29 @@ export function createUnderstanding(deps) {
         return false
       }
     },
+    /**
+     * His own greeting from a bot (his `#greet`'s "Hi, Name!"), seen in the say wrapper, while greetings are Atelier's:
+     * false holds it, when the bot answered that player's greeting within a minute (the lead's review, 2026-12-19);
+     * otherwise it is said, and remembered so that the same bot answers the player's greeting back. Never throws.
+     * @param {string} username  the bot
+     * @param {string} text  his line
+     */
+    hisGreeting(username, text) {
+      return guarded("his greeting", () => {
+        if (!listening() || !greetingsLive()) return true
+        const player = hisGreetings.map(pattern => pattern.exec(text)?.[1]).find(Boolean)
+        if (!player) return true
+        const key = `${player}|${username}`
+        const now = wall()
+        const ours = greetedAt.get(key)
+        if (ours !== undefined && now - ours < greetingOverlap) {
+          tally.hisHeld++
+          return false
+        }
+        hisGreetedAt.set(key, now)
+        return true
+      }, true) ?? true
+    },
     /** Whether a bot is answering a player now, for the director (spec 02). @param {string} username */
     answering(username) {
       const until = answering.get(username)
@@ -695,6 +791,7 @@ export function createUnderstanding(deps) {
         for (const [username, until] of answering) if (until <= now) answering.delete(username)
         for (const [key, at] of greetedAt) if (now - at >= greetingAgain) greetedAt.delete(key)
         for (const [key, at] of rememberedAt) if (now - at >= rememberedGap) rememberedAt.delete(key)
+        for (const [key, at] of hisGreetedAt) if (now - at >= greetingOverlap) hisGreetedAt.delete(key)
       })
     },
     /** The settings changed: the host changing the switch after the slice switched itself off is the sign to try again. */

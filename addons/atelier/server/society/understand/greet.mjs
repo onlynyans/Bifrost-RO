@@ -44,7 +44,8 @@ export function greetingOf(text, roster) {
   let addressedTo
   const rest = []
   for (const one of all) {
-    const name = roster.get(one)
+    // A filler word never names a bot, whatever the roster holds: "hi friend" greets everyone (the lead's review, 2026-12-19).
+    const name = filler.has(one) ? undefined : roster.get(one)
     if (name && !word.test(one)) {
       addressedTo ??= name
       continue

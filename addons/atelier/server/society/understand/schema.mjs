@@ -315,10 +315,8 @@ export function checkAnswerCards(list, file, context, error) {
  * @returns {{ file: string, where: string, message: string }[]}
  */
 export function installNamesOutsideSlots(cards, names) {
-  const list = [...new Set([...names].map(name => name.split(",")[0].trim()).filter(name => name.length >= 4 && /^[A-Z]/.test(name)))]
-  if (!list.length) return []
-  const escape = (/** @type {string} */ text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-  const pattern = new RegExp(`(?<![A-Za-z])(${list.map(escape).sort((a, b) => b.length - a.length).join("|")})(?![A-Za-z])`)
+  const pattern = installNamePattern(names)
+  if (!pattern) return []
   /** @type {{ file: string, where: string, message: string }[]} */
   const problems = []
   for (const card of cards) {
@@ -329,4 +327,31 @@ export function installNamesOutsideSlots(cards, names) {
     }
   }
   return problems
+}
+
+/**
+ * The install's names a line may not write out, as one pattern: a name up to its first comma, of four letters or more,
+ * starting with a capital, standing as a word. Undefined when there are none.
+ * @param {Iterable<string>} names
+ */
+export function installNamePattern(names) {
+  const list = [...new Set([...names].map(name => name.split(",")[0].trim()).filter(name => name.length >= 4 && /^[A-Z]/.test(name)))]
+  if (!list.length) return undefined
+  const escape = (/** @type {string} */ text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+  return new RegExp(`(?<![A-Za-z])(${list.map(escape).sort((a, b) => b.length - a.length).join("|")})(?![A-Za-z])`)
+}
+
+/**
+ * A card without the lines that write out an install name, so one bad line never silences the rest of its card (the
+ * lead's review of greetings, 2026-12-19; until then the whole card was refused). Undefined when no line is left in a
+ * beat. The lines taken out are still reported by `installNamesOutsideSlots`.
+ * @param {AnswerCard} card
+ * @param {RegExp | undefined} pattern  `installNamePattern`'s
+ * @returns {AnswerCard | undefined}
+ */
+export function withoutNamedLines(card, pattern) {
+  if (!pattern) return card
+  const named = (/** @type {Variant} */ variant) => variant.some(message => pattern.test(message.parts.map(part => ("text" in part ? part.text : " ")).join("")))
+  const beats = card.beats.map(beat => ({ ...beat, say: beat.say.filter(variant => !named(variant)) }))
+  return beats.some(beat => !beat.say.length) ? undefined : { ...card, beats }
 }

@@ -264,7 +264,9 @@ export async function start({ bots, humanMaps, names, root, log = () => {}, cont
   director = createDirector({ observer, stage, state: () => current, heard, log: talk, fits, playNow, wallNow: wall, hearingMargin, random, answering: username => understanding.answering(username) || noticing.reacting(username) })
   const swap = createSwap({ state: () => current, kindOf, heard, log: talk, fits, playNow, wallNow: wall, random, gapOf: director.gapOf, speaking: stage.speaking, spoke: director.spoke, follow: stage.start })
   /** @type {import("./observe.mjs").Decide} */
-  const decide = (text, look) => meter.time("wrapper", () => swap.decide(text, look))
+  // Atelier's greetings: his own greeting ("Hi, Name!") from a bot that just answered that player's greeting is held, so
+  // one bot never greets one player twice within a minute (the lead's review, 2026-12-19); any other line goes on.
+  const decide = (text, look) => meter.time("wrapper", () => (kindOf(text).kind === "greeting" && !understanding.hisGreeting(look(0).username, text) ? undefined : swap.decide(text, look)))
 
   /**
    * Loads the content when its files changed; content with an error is refused and the last good content stays.

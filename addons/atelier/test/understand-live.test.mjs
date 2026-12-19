@@ -656,3 +656,96 @@ test("greetings: off, his code answers as before; on, the voiced cards the host 
     await layer.stop()
   }
 })
+
+// The lead's review of greetings (2026-12-19): each test below failed on 8b47e943.
+test("greetings, review 1: a remembered player's whisper Being understood takes and can't answer never reaches his memory line", async () => {
+  const bot = new AnswerBot({ name: "Mira" }, "prontera", 151, 180)
+  bot.life = createLife("Mira")
+  remember(bot.life, { kind: "party", who: "Tester", map: "prontera" }, 1)
+  const { clock, layer } = await world([bot], { perMinute: 1 })
+  const whisper = (/** @type {string} */ text) => {
+    const taken = bot.ask("whisper", { from: "Tester", text })
+    clock.pass(3000)
+    return taken
+  }
+  assert.equal(whisper("what lvl are you"), true)
+  // The flood rule and the spent budget both decline these; his fallback would say the memory line to each.
+  assert.equal(whisper("what lvl are you"), true, "taken: never left to his memory line")
+  assert.equal(whisper("hi"), true, "the budget is spent, so the memory can't be said; his own hello is said instead")
+  assert.ok(!bot.whispers.some(line => /travel together/.test(line)), JSON.stringify(bot.whispers))
+  assert.match(bot.whispers.at(-1) ?? "", /^Tester: (?:Hey there!|Hi! Need a hand with anything\?|Hello! Good to see you around\.)$/)
+  await layer.stop()
+})
+
+test("greetings, review 2: a bot that gave his own greeting answers the player first, and his greeting is held after ours", async () => {
+  const near = new AnswerBot({ name: "Nearer" }, "prontera", 151, 180)
+  const greeter = new AnswerBot({ name: "Greeter" }, "prontera", 155, 180)
+  for (const bot of [near, greeter]) bot.life = createLife(bot.plan.name)
+  const { clock, layer } = await world([near, greeter])
+  const id = 900002
+  for (const bot of [near, greeter]) bot.units.set(id, { id, kind: 0, name: "Tester", position: { x: 150, y: 180 } })
+  // His #greet: "Hi, Tester!" from the bot further away, through the say wrapper.
+  greeter.say("Hi, Tester!")
+  assert.deepEqual(greeter.spoken, ["Hi, Tester!"])
+  for (const bot of [near, greeter]) bot.ask("public", { id, text: "Tester : hi" }, bot.units.get(id))
+  clock.pass(3000)
+  assert.equal(greeter.spoken.length, 2, "the bot that greeted answers")
+  assert.deepEqual(near.spoken, [])
+  // The other way round: the nearer bot answers a greeting, then his greeting from it comes; it is held.
+  for (const bot of [near, greeter]) bot.ask("public", { id, text: "Tester : hi Nearer" }, bot.units.get(id))
+  clock.pass(3000)
+  assert.equal(near.spoken.length, 1)
+  near.say("Hello, Tester!")
+  assert.equal(near.spoken.length, 1, "his greeting held: one bot never greets one player twice within a minute")
+  await layer.stop()
+})
+
+test("greetings, review 3: a greeting handed over uses the next bot's 'again' lines and records that bot as the one that answered", async () => {
+  const near = new AnswerBot({ name: "Nearer" }, "prontera", 151, 180)
+  const other = new AnswerBot({ name: "Other" }, "prontera", 153, 180)
+  for (const bot of [near, other]) bot.life = createLife(bot.plan.name)
+  const { clock, layer } = await world([near, other])
+  const id = 900003
+  const at = { x: 150, y: 180 }
+  for (const bot of [near, other]) bot.units.set(id, { id, kind: 0, name: "Tester", position: at })
+  const say = (/** @type {string} */ text) => { for (const bot of [near, other]) bot.ask("public", { id, text: `Tester : ${text}` }, bot.units.get(id)) }
+  say("hi Other")
+  clock.pass(3000)
+  clock.pass(60000)
+  // The nearest bot takes the greeting, then loses sight of the player before it speaks: Other takes over.
+  say("hello")
+  near.units.delete(id)
+  // The bot taking over waits its own typing delay after the first's: up to 2.5 s each.
+  clock.pass(6000)
+  assert.deepEqual(near.spoken, [])
+  assert.equal(other.spoken.length, 2)
+  assert.deepEqual(moments(layer), ["answer.greeting", "answer.greeting.again"])
+  // Nearer never spoke, so it greets the player with its first lines, and Other, within 30 seconds, says nothing more.
+  near.units.set(id, { id, kind: 0, name: "Tester", position: at })
+  clock.pass(5000)
+  say("hi Nearer")
+  clock.pass(3000)
+  assert.equal(near.spoken.length, 1)
+  assert.deepEqual(moments(layer).at(-1), "answer.greeting")
+  await layer.stop()
+})
+
+test("greetings, review 4: a fighting bot greeted in a whisper or party chat gives its busy line", async () => {
+  const bot = new AnswerBot({ name: "Mira" }, "prontera", 151, 180)
+  bot.life = createLife("Mira")
+  bot.party = { name: "pt", members: new Map([[1, { name: "Tester", accountId: 1, online: true, leader: true }], [bot.accountId, { name: "Mira", accountId: bot.accountId, online: true }]]) }
+  const { clock, layer } = await world([bot])
+  bot.target = 12345
+  assert.equal(bot.ask("whisper", { from: "Other", text: "hi" }), true)
+  clock.pass(3000)
+  assert.equal(bot.ask("party", { accountId: 1, text: "Tester : hey all" }), true)
+  clock.pass(3000)
+  assert.deepEqual(moments(layer), ["answer.busy", "answer.busy"])
+  await layer.stop()
+})
+
+test("greetings, review 5: a filler word never names a bot, whatever the roster holds", () => {
+  const roster = rosterOf(["Friend", "There", "Guys", "Noel"])
+  for (const text of ["hi friend", "hi there", "hey guys", "hello there friend"]) assert.deepEqual(greetingOf(text, roster), { addressedTo: undefined }, text)
+  assert.deepEqual(greetingOf("hi Noel", roster), { addressedTo: "Noel" })
+})

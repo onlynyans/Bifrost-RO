@@ -317,3 +317,17 @@ test("asked for buffs it lacks, it names those, and never says it has none when 
   assert.ok(some)
   assert.match(chooseAnswer(unit.byMoment, ask({ ...some }))?.messages.join(" ") ?? "", /I have Blessing. I don.t have Gloria, though./)
 })
+
+test("greetings, review 6: a line that writes out an install name is left out, and the rest of its card plays", async () => {
+  const { installNamePattern, withoutNamedLines } = await import("../server/society/understand/schema.mjs")
+  const message = (/** @type {string} */ text) => ({ text, parts: [{ text }], longest: text.length })
+  const variant = (/** @type {string} */ text, /** @type {string[]} */ voices) => Object.assign([message(text)], { voices })
+  const card = { id: "answer.greeting.test.1", file: "test.yaml", tier: "answer", moment: "answer.greeting", reviewed: true, needs: [], slots: new Set(),
+    beats: [{ who: "a", say: [variant("Hello. Talk business or move along.", ["mercenary"]), variant("Hello, talk business or move along.", ["mercenary"]), variant("Hi.", ["plain"])] }] }
+  const kept = withoutNamedLines(/** @type {any} */ (card), installNamePattern(["Talk", "Zweihander"]))
+  assert.deepEqual(kept?.beats[0].say.map(v => v[0].text), ["Hello, talk business or move along.", "Hi."])
+  const none = { ...card, beats: [{ who: "a", say: [variant("Talk.", ["plain"])] }] }
+  assert.equal(withoutNamedLines(/** @type {any} */ (none), installNamePattern(["Talk"])), undefined, "a card with no line left isn't played")
+  assert.equal(withoutNamedLines(/** @type {any} */ (card), undefined), card)
+})
+
