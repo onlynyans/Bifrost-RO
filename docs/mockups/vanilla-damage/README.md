@@ -44,6 +44,8 @@ Confirmed in footage of the original:
 - The running total: yellow, three times its size, over the head, full within a tenth of a second, counting up with each hit.
 - Miss over the one missed, small: red when your blow misses, white when something misses you.
 - LUCKY!! plays the install's own `msg.act` over the head, at an emote's size, and goes where it is.
-- Every number is widely spaced: its digits stand 13 pixels apart, as far as a digit is tall (a Battle Sage's bolts, and an iRO
-  Chaos Mastersmith in youtube.com/shorts/gHZRg8xfL_I).
+- A number's digits touch: they stand one digit picture's width apart (10 pixels), about three quarters of a digit's height,
+  measured in the original client itself (a 2025 kRO build, filmed losslessly). Footage had read them a whole digit's height
+  apart; the client does not bear that out.
+- Every hit drifts to the right of the screen, whichever side the blow comes from (the original client, Bash from eight sides).
 - Every hit is the same size, whoever deals or takes it.

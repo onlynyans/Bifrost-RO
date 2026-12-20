@@ -11,12 +11,14 @@
 
 const FOLDER = "data/sprite/\uc774\ud329\ud2b8/", DIGITS = "\uc22b\uc790"
 /**
- * A number's digits stand this many pixels apart, centre to centre, at every size: as far as a digit is tall (13 pixels), so a number
- * is widely spaced. Measured on a Battle Sage's bolt numbers (youtube.com/watch?v=im4skWN-7cw at 1:01, magnified to the video's own
- * pixels): in "1084", "895" and "744" the digits stand 42 to 44 video pixels apart and 40 to 43 tall, and a "0" is 32 wide. An iRO Chaos
- * Mastersmith agrees (youtube.com/shorts/gHZRg8xfL_I at 0:04.7): in a resting "3045" they stand 0.94 of a digit's height apart.
+ * A number's digits stand this many of the picture's pixels apart, centre to centre, at every size: one digit picture's width
+ * (10 pixels), so their outlines touch, and they stand about three quarters of a digit's height apart. Measured in the original
+ * client itself (kRO, 2025-06-04 build, filmed losslessly at 1024x768): a resting "1590" and "1774" have their digits 14 screen
+ * pixels apart and 19 tall, at 1.4 times the picture; a Sonic Blow total, small and swollen, gives the same. Footage had read
+ * them wider (13, a digit's height: a Battle Sage at youtube.com/watch?v=im4skWN-7cw 1:01, a Chaos Mastersmith at
+ * youtube.com/shorts/gHZRg8xfL_I 0:04.7), which the client does not bear out.
  */
-const PITCH = 13
+const PITCH = 10
 export const WORDS = { miss: 0, guard: 1, critical: 2, star: 3, bubble: 4, lucky: 5 }
 
 /** What the white set is multiplied by, 0xrrggbb; the words stay white. The star is dimmed to two thirds (OPEN: not yet seen). */
