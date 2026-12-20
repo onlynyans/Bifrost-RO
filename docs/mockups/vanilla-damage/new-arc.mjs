@@ -43,8 +43,10 @@ export function poseOf(blow, frames, facing = 4) {
       // CLIENT: it drifts sideways at an even 2.2 pixels a frame (2.0 to 2.3 in every fit), to the right when the one hit faces
       // north, north-west, west or south-west (server directions 0 to 3) and to the left when it faces south, south-east, east or
       // north-east (4 to 7). Normal attacks from all eight sides and Bash from both sides, on monsters that turn to face the
-      // attacker, all follow it; so a hit goes away from the attacker, and north or south by facing. A monster that cannot turn
-      // (mode 0) sent every hit right whatever facing it was drawn with (OPEN: why). Where it starts sideways is OPEN.
+      // attacker, all follow it, and so does damage the player takes, by the player's facing (facing west with the monster to the
+      // east, its red numbers went right): it is the facing of the one hit, not where the attacker stands. A target that cannot
+      // turn (a Pupa, or a monster in mode 0) sent every hit right, whatever facing it was drawn with (OPEN: why). Where it starts
+      // sideways is OPEN.
       x: (facing <= 3 ? 1 : -1) * 2.2 * frames,
       // CLIENT: it appears about 100 pixels over the target's feet whatever the target's size: on a Poring, an Orc Warrior and a
       // Baphomet it peaks at the same height on the screen. It is thrown up at about 10.5 pixels a frame, slowing evenly by 0.39 a frame: highest about 140 pixels up 0.65
