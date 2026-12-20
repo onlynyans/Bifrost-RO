@@ -21,15 +21,15 @@
 export const FRAME = 24
 /** How many frames each lasts. LUCKY!! lasts as long as msg.act plays it; the page sets it. */
 export const LASTS = {
-  // CLIENT: still faintly seen 1.25 seconds in, gone by 1.3 (Bash, every side).
-  hit: 54,
-  // A total stays over the head until the next one replaces it (FOOT, Sonic Blow 13:18: 16086, then 24129, then 32172); how long
-  // the last one stays is OPEN.
+  // CLIENT: it fades evenly from its first frame and is gone about 1.55 seconds in (Bash, three sides alike).
+  hit: 64,
+  // A total stays over the head until the next one replaces it (FOOT, Sonic Blow 13:18; CLIENT, Sonic Blow, a count every 0.2 s).
+  // CLIENT: the last one was still whole 2.1 seconds after the last hit, when the film ended; how long it stays after that is OPEN.
   total: 120,
-  // Still faintly there after 1.75 seconds (FOOT, the heal at 0:50).
-  heal: 120,
-  // OPEN.
-  miss: 80,
+  // CLIENT (Heal on oneself): gone about 1.9 seconds in; FOOT agrees (still faintly there after 1.75 seconds, the heal at 0:50).
+  heal: 79,
+  // CLIENT (a lucky dodge scene): gone about 1.6 seconds in.
+  miss: 66,
   lucky: 28,
 }
 
@@ -53,7 +53,8 @@ export function poseOf(blow, frames, facing = 4) {
       // CLIENT: about 4 times its picture at first (2.85 times its rest), 0.26 smaller every frame, resting at 1.4 times from about
       // frame 10 (0.25 seconds). A critical's rest is OPEN.
       size: Math.max(4 - 0.26 * frames, 1.4),
-      // OPEN: how it fades. CLIENT shows it whole at first and faint by 1.25 seconds; an even fade is assumed.
+      // CLIENT: it fades evenly from its first frame: its black outline darkens the ground less by the same step every frame, in
+      // a straight line to nothing at about 1.55 seconds.
       seen: Math.max(0, 1 - frames / LASTS.hit),
     }
     // OPEN: the red star behind a critical, its colour, size and fade.
@@ -64,17 +65,20 @@ export function poseOf(blow, frames, facing = 4) {
     return pose
   }
   if (blow.way === "total") {
-    // CLIENT (Sonic Blow): over the head, about 165 pixels over the feet, counting up with each hit at its rest size (1.4 times);
-    // after the last hit it swells to about 3.4 times and rises slowly, 0.65 pixels a frame. Each count also pops briefly larger,
-    // which this page does not draw yet. OPEN: how long it stays once the hits end, and its fade.
-    return { x: 0, y: 165 + 0.65 * frames, size: Math.min(0.5 + 0.65 * frames, 3.4), seen: fade(250, 8, Math.max(0, frames - 90)) }
+    // CLIENT (Sonic Blow, two films): over the head, 135 to 170 pixels over the feet. Each count appears at a hit's rest size (1.4
+    // times) and grows evenly to 3.2 times within 0.12 seconds (5 frames), then holds; the last rises slowly, 0.63 pixels a frame.
+    // OPEN: its fade, and how long the last one stays beyond 2.1 seconds.
+    return { x: 0, y: 150 + 0.63 * frames, size: Math.min(1.4 + 0.36 * frames, 3.2), seen: fade(250, 8, Math.max(0, frames - 90)) }
   }
-  // FOOT (the heal at 0:50) and CLIENT (Heal on oneself): large over the head, then shrinking and rising straight up, never
-  // sideways. OPEN: its pace.
-  if (blow.way === "heal") return { x: 0, y: 54 + 0.8 * frames, size: Math.max(5 - 0.24 * frames, 1), seen: fade(250, 2, frames) }
-  // FOOT (Battle Sage 0:59) and CLIENT (a lucky dodge scene): over the one missed, small, rising straight up, fast and high. OPEN:
-  // its pace and fade.
-  if (blow.way === "miss") return { x: 0, y: 54 + 2.4 * frames, size: 0.5, seen: fade(250, 3, frames) }
+  // CLIENT (Heal on oneself): over the head, about 95 pixels over the feet, at about 5.25 times its picture (3.75 times its rest),
+  // shrinking evenly to rest (1.4 times) in 0.4 seconds, and rising straight up, never sideways, at a steady 1.1 pixels a frame.
+  // Its fade is taken as even (OPEN).
+  if (blow.way === "heal") return { x: 0, y: 95 + 1.1 * frames, size: Math.max(5.25 - 0.23 * frames, 1.4), seen: Math.max(0, 1 - frames / LASTS.heal) }
+  // CLIENT (a lucky dodge scene): small, 0.7 times its picture (msg.spr's 49 by 16 drawn about 35 by 11, half a resting digit), about
+  // 90 pixels over the feet, rising straight up at a steady 3.2 pixels a frame, about 200 pixels in all. In that scene it showed
+  // over the monster that missed, not over the one it missed (OPEN: whether Miss always goes over the attacker). Its fade is taken
+  // as even (OPEN).
+  if (blow.way === "miss") return { x: 0, y: 90 + 3.2 * frames, size: 0.7, seen: Math.max(0, 1 - frames / LASTS.miss) }
   // LUCKY!! does not move: the page plays msg.act over the head (numbers.mjs, luckyAt). FOOT: youtube.com/shorts/kbAvub2htK4 from 0:15.
   return { x: 0, y: 0, size: 1, seen: 1 }
 }
