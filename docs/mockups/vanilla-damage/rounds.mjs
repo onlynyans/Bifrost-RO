@@ -39,7 +39,7 @@ export const ROUNDS = [
     blows: fight => blowsOf(fight, { lasts: FOOTAGE_LASTS }), pose: footagePose(false) },
   { key: "facing", says: "2. The climb by facing", changed: "The up-or-down drift split from the throw: about 46 pixels high drifting down, about 110 drifting up.", pitch: 13, lucky: "act",
     blows: fight => blowsOf(fight, { lasts: FOOTAGE_LASTS }), pose: footagePose(true) },
-  { key: "client", says: "3. Measured in the client", changed: "Filmed in the original client: digits touching (10 apart); hits pop at 4 times over the head, rest at 1.4, always drift right, peak 140 up at 0.65 s, fade evenly to nothing by 1.55 s; each count of the total grows to 3.2; Miss is small (0.7) and rises straight up. Now.", pitch: 10, lucky: "act",
+  { key: "client", says: "3. Measured in the client", changed: "Filmed in the original client: digits touching (10 apart); hits pop at 4 times over the head, rest at 1.4, always drift right, peak 140 up at 0.65 s, fade evenly to nothing by 1.55 s, drift right or left by the target's facing; each count of the total grows to 3.2; Miss is small (0.7), over the one who swung, rising straight up. Now.", pitch: 10, lucky: "act",
     blows: fight => blowsOf(fight), pose: poseOf },
 ]
 ROUNDS.forEach(round => { if (round.today) Object.assign(round, { lucky: "word", blows: blowsToday, poseToday }) })

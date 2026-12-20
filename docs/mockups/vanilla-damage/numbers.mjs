@@ -7,7 +7,7 @@
 //
 // The colours are read off footage of the original: white dealt (a Battle Sage, youtube.com/watch?v=im4skWN-7cw at 1:01), red taken
 // (the same at 0:59, and an Assassin, youtube.com/watch?v=gBANnClJYmY at 13:19), yellow for a total (the same at 1:01), green
-// healing (youtube.com/shorts/lxBwQydC7DE at 0:50). Yellow on the red star for a critical, and blue SP, are not yet seen. The frames' order is read off the pictures themselves.
+// healing (youtube.com/shorts/lxBwQydC7DE at 0:50). Yellow on the red star for a critical is seen in the original client (a 2025 kRO build); blue SP is not yet seen. The frames' order is read off the pictures themselves.
 
 const FOLDER = "data/sprite/\uc774\ud329\ud2b8/", DIGITS = "\uc22b\uc790"
 /**
@@ -21,7 +21,11 @@ const FOLDER = "data/sprite/\uc774\ud329\ud2b8/", DIGITS = "\uc22b\uc790"
 const PITCH = 10
 export const WORDS = { miss: 0, guard: 1, critical: 2, star: 3, bubble: 4, lucky: 5 }
 
-/** What the white set is multiplied by, 0xrrggbb; the words stay white. The star is dimmed to two thirds (OPEN: not yet seen). */
+/**
+ * What the white set is multiplied by, 0xrrggbb; the words stay white. The star is its own red picture dimmed to about two thirds:
+ * msg.spr's star averages (221, 91, 65), and the original client draws it about (140, 62, 40) at full strength (a 2025 kRO build).
+ * Yellow digits on it for a critical, also seen there.
+ */
 export const COLOURS = { dealt: 0xffffff, taken: 0xff0000, critical: 0xffff00, total: 0xffff00, healed: 0x00ff00, spirit: 0x0000ff, star: 0xaaaaaa, word: 0xffffff,
   // Miss is red when the player's blow misses an enemy and white when something misses the player (the host, 2026-12-19, from the
   // original; the white one is seen in footage: youtube.com/shorts/kbAvub2htK4 at 0:16.3).

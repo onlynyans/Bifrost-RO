@@ -33,8 +33,6 @@ export const LASTS = {
   lucky: 28,
 }
 
-const fade = (from, perFrame, frames) => Math.max(0, Math.min(1, (from - perFrame * frames) / 255))
-
 /**
  * A blow `frames` frames in: `x` and `y` from the feet in the art's pixels (y up), `size` times its picture, `seen` from 0 to 1, and
  * for a critical its star, { size, seen, up } with `up` in the star's own pixels.
@@ -42,27 +40,28 @@ const fade = (from, perFrame, frames) => Math.max(0, Math.min(1, (from - perFram
 export function poseOf(blow, frames, facing = 4) {
   if (blow.way === "hit") {
     const pose = {
-      // CLIENT: it always drifts to the right of the screen, at an even 2.2 pixels a frame (2.0 to 2.3 in every fit), whichever
-      // side the target stands on and whichever way it faces: Bash from the west, north-west, south-west and north-east, and with the
-      // target turned away, all drift right, and so do north and south. Where it starts sideways is OPEN (about over the target).
-      x: 2.2 * frames,
+      // CLIENT: it drifts sideways at an even 2.2 pixels a frame (2.0 to 2.3 in every fit), to the right when the one hit faces
+      // north, north-west, west or south-west (server directions 0 to 3) and to the left when it faces south, south-east, east or
+      // north-east (4 to 7). Normal attacks from all eight sides and Bash from both sides, on monsters that turn to face the
+      // attacker, all follow it; so a hit goes away from the attacker, and north or south by facing. A monster that cannot turn
+      // (mode 0) sent every hit right whatever facing it was drawn with (OPEN: why). Where it starts sideways is OPEN.
+      x: (facing <= 3 ? 1 : -1) * 2.2 * frames,
       // CLIENT: it appears about 100 pixels over the target's feet whatever the target's size: on a Poring, an Orc Warrior and a
       // Baphomet it peaks at the same height on the screen. It is thrown up at about 10.5 pixels a frame, slowing evenly by 0.39 a frame: highest about 140 pixels up 0.65
       // seconds in, then falling as fast as it rose. A parabola fits every side to within 1 or 2 pixels, and it already holds while
       // the number is still shrinking: the shrink and the flight start together on its first frame.
       y: 100 + 10.5 * frames - 0.195 * frames * frames,
       // CLIENT: about 4 times its picture at first (2.85 times its rest), 0.26 smaller every frame, resting at 1.4 times from about
-      // frame 10 (0.25 seconds). A critical's rest is OPEN.
+      // frame 10 (0.25 seconds). A critical rests at the same size (CLIENT).
       size: Math.max(4 - 0.26 * frames, 1.4),
       // CLIENT: it fades evenly from its first frame: its black outline darkens the ground less by the same step every frame, in
       // a straight line to nothing at about 1.55 seconds.
       seen: Math.max(0, 1 - frames / LASTS.hit),
     }
-    // OPEN: the red star behind a critical, its colour, size and fade.
-    if (blow.critical) {
-      const size = Math.max(3 - 0.144 * frames, 1)
-      pose.star = { size, seen: fade(255, 3.45, frames), up: 3 * size }
-    }
+    // CLIENT (criticals from both sides): the star pops in with the number at about 3.5 times and shrinks with it to about 1.2
+    // times its picture (msg.spr's 70 by 60 star drawn 86 by 69), centred behind the number, drifting and fading with it. Its
+    // colour is the picture's at about two thirds (numbers.mjs). A critical's digits rest at a hit's size.
+    if (blow.critical) pose.star = { size: Math.max(4.2 - 0.26 * frames, 1.2), seen: pose.seen, up: 0 }
     return pose
   }
   if (blow.way === "total") {

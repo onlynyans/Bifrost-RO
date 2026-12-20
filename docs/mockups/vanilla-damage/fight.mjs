@@ -81,7 +81,13 @@ export function blowsOf({ cast, events }, { lasts = LASTS, pace = paceOf, missCo
       continue
     }
     if (event.type !== "attack") continue
-    if (!(event.damage > 0)) { blows.push({ start: time, way: event.lucky ? "lucky" : "miss", on, colour: missColours && !player.has(on) ? "missedThem" : "missedYou" }); continue }
+    // A Miss shows over the one who swung, not the one missed (the original client: the player's misses over the player, an Orc
+    // Warrior's and a Baphomet's over them); LUCKY!! shows over the one who dodged.
+    if (!(event.damage > 0)) {
+      const over = event.lucky ? on : event.source ?? on
+      blows.push({ start: time, way: event.lucky ? "lucky" : "miss", on: over, colour: missColours && !player.has(on) ? "missedThem" : "missedYou" })
+      continue
+    }
     // White on a monster, red on a player, yellow for a critical on anyone (footage named in new-arc.mjs and numbers.mjs).
     const colour = event.critical ? "critical" : player.has(on) ? "taken" : "dealt"
     const shown = Math.min(event.hits || 1, MOST_HITS)
