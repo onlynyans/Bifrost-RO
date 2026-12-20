@@ -11,6 +11,8 @@ import { poseOf } from "./new-arc.mjs"
 
 const fade = (from, perFrame, frames) => Math.max(0, Math.min(1, (from - perFrame * frames) / 255))
 const FOOTAGE_LASTS = { hit: 57, total: 120, heal: 120, miss: 80, lucky: 28 }
+// The footage rounds' pace: two hits 0.192 s apart (the iRO clip), more hits at Bifrost's own client's pace.
+const footagePace = shown => (shown === 2 ? 192 : Math.min(130, Math.max(70, Math.floor(420 / shown))))
 
 // The motion as footage of the original gave it (the iRO clip, youtube.com/watch?v=xRUaq1N1Uyo 3:59, with the rest size taken as
 // 1.2): a hit drifts sideways and up or down the screen by facing, the total sits 131 over the feet. `split` is round 2's change,
@@ -36,9 +38,9 @@ function footagePose(split) {
 export const ROUNDS = [
   { key: "today", says: "Bifrost today", changed: "How Bifrost's own client moves numbers now: from over the head, rising 62 screen pixels in 1.1 s.", today: true, pitch: 8 },
   { key: "clip", says: "1. Measured in the iRO clip", changed: "Digits 13 apart; hits start on the chest at 4.5 times, climb about 46 pixels, fade by 1.4 s; two hits 0.192 s apart; the total sits 131 over the feet; LUCKY!! plays msg.act.", pitch: 13, lucky: "act",
-    blows: fight => blowsOf(fight, { lasts: FOOTAGE_LASTS }), pose: footagePose(false) },
+    blows: fight => blowsOf(fight, { lasts: FOOTAGE_LASTS, pace: footagePace }), pose: footagePose(false) },
   { key: "facing", says: "2. The climb by facing", changed: "The up-or-down drift split from the throw: about 46 pixels high drifting down, about 110 drifting up.", pitch: 13, lucky: "act",
-    blows: fight => blowsOf(fight, { lasts: FOOTAGE_LASTS }), pose: footagePose(true) },
+    blows: fight => blowsOf(fight, { lasts: FOOTAGE_LASTS, pace: footagePace }), pose: footagePose(true) },
   { key: "client", says: "3. Measured in the client", changed: "Filmed in the original client: digits touching (10 apart); hits pop at 4 times over the head, rest at 1.4, always drift right, peak 140 up at 0.65 s, fade evenly to nothing by 1.55 s, drift right or left by the target's facing; each count of the total grows to 3.2; Miss is small (0.7), over the one who swung, rising straight up. Now.", pitch: 10, lucky: "act",
     blows: fight => blowsOf(fight), pose: poseOf },
 ]

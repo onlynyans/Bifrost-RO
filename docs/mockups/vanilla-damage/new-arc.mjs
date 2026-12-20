@@ -26,10 +26,11 @@ export const LASTS = {
   // A total stays over the head until the next one replaces it (FOOT, Sonic Blow 13:18; CLIENT, Sonic Blow, a count every 0.2 s).
   // CLIENT (Sonic Blow with a long tail): the last one stays whole 2.3 seconds, then fades out in a quarter of a second.
   total: 106,
-  // CLIENT (Heal on oneself): gone about 1.9 seconds in; FOOT agrees (still faintly there after 1.75 seconds, the heal at 0:50).
-  heal: 79,
-  // CLIENT (a lucky dodge scene): gone about 1.6 seconds in.
-  miss: 66,
+  // CLIENT (Heal on oneself and on a monster): whole for about a second, then fading out, gone about 2.8 seconds in. FOOT agrees
+  // (still faintly there after 1.75 seconds, the heal at 0:50).
+  heal: 117,
+  // CLIENT (a lucky dodge scene): fading evenly, gone about 1.75 seconds in.
+  miss: 72,
   lucky: 28,
 }
 
@@ -48,11 +49,12 @@ export function poseOf(blow, frames, facing = 4) {
       // turn (a Pupa, or a monster in mode 0) sent every hit right, whatever facing it was drawn with (OPEN: why). Where it starts
       // sideways is OPEN.
       x: (facing <= 3 ? 1 : -1) * 2.2 * frames,
-      // CLIENT: it appears about 100 pixels over the target's feet whatever the target's size: on a Poring, an Orc Warrior and a
+      // CLIENT: it pops in centred over the one hit (within about 10 pixels, normal attacks from every side), about 160 pixels over
+      // its feet (170 over its HP bar; Bash's about 30 lower), whatever the target's size: on a Poring, an Orc Warrior and a
       // Baphomet it peaks at the same height on the screen. It is thrown up at about 10.5 pixels a frame, slowing evenly by 0.39 a frame: highest about 140 pixels up 0.65
       // seconds in, then falling as fast as it rose. A parabola fits every side to within 1 or 2 pixels, and it already holds while
       // the number is still shrinking: the shrink and the flight start together on its first frame.
-      y: 100 + 10.5 * frames - 0.195 * frames * frames,
+      y: 160 + 10.5 * frames - 0.195 * frames * frames,
       // CLIENT: about 4 times its picture at first (2.85 times its rest), 0.26 smaller every frame, resting at 1.4 times from about
       // frame 10 (0.25 seconds). A critical rests at the same size (CLIENT).
       size: Math.max(4 - 0.26 * frames, 1.4),
@@ -74,12 +76,11 @@ export function poseOf(blow, frames, facing = 4) {
   }
   // CLIENT (Heal on oneself): over the head, about 95 pixels over the feet, at about 5.25 times its picture (3.75 times its rest),
   // shrinking evenly to rest (1.4 times) in 0.4 seconds, and rising straight up, never sideways, at a steady 1.1 pixels a frame.
-  // Its fade is taken as even (OPEN).
-  if (blow.way === "heal") return { x: 0, y: 95 + 1.1 * frames, size: Math.max(5.25 - 0.23 * frames, 1.4), seen: Math.max(0, 1 - frames / LASTS.heal) }
+  // It stays whole for about a second (42 frames), then fades evenly to nothing.
+  if (blow.way === "heal") return { x: 0, y: 95 + 1.1 * frames, size: Math.max(5.25 - 0.23 * frames, 1.4), seen: Math.max(0, Math.min(1, (LASTS.heal - frames) / (LASTS.heal - 42))) }
   // CLIENT (a lucky dodge scene): small, 0.7 times its picture (msg.spr's 49 by 16 drawn about 35 by 11, half a resting digit), about
-  // 90 pixels over the feet, rising straight up at a steady 3.2 pixels a frame, about 200 pixels in all. When a monster missed the
-  // player it showed over the monster, not over the player (an Orc Warrior and a Baphomet); this page still draws it over the one
-  // missed until the player's own miss is filmed. Its fade is taken as even (OPEN).
+  // 90 pixels over the feet, rising straight up at a steady 3.2 pixels a frame, about 200 pixels in all, fading evenly from its
+  // first frame. It shows over the one who swung (fight.mjs places it), not the one missed.
   if (blow.way === "miss") return { x: 0, y: 90 + 3.2 * frames, size: 0.7, seen: Math.max(0, 1 - frames / LASTS.miss) }
   // LUCKY!! does not move: the page plays msg.act over the head (numbers.mjs, luckyAt). FOOT: youtube.com/shorts/kbAvub2htK4 from 0:15.
   return { x: 0, y: 0, size: 1, seen: 1 }

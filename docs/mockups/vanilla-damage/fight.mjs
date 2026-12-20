@@ -64,10 +64,10 @@ export const CASES = {
 // original iRO, a Thief's Double Attacks across a whole levelling video (youtube.com/watch?v=xRUaq1N1Uyo at 3:59, 5:03, 10:41, 15:05
 // and 17:59), all 0.2 seconds apart while the swings themselves came faster. The original client agrees: a Thief's Double Attacks
 // on an Orc Warrior pop in 167 to 216 ms apart, about 195 on average (a 2025 kRO build, filmed at 60 frames a second), and Sonic
-// Blow's counts come every 0.2 seconds. Bolts and other many-hit skills are OPEN; until they are measured they keep
-// Bifrost's own client's pace (client/render/scene.mjs), and at most ten.
+// Blow's counts come every 0.2 seconds, and so do Cold Bolt's ten (200 ms apart to the frame, in two films). So every blow of
+// several hits shows them 0.2 seconds apart, at most ten.
 const MOST_HITS = 10
-export const paceOf = shown => (shown === 2 ? 192 : Math.min(130, Math.max(70, Math.floor(420 / shown))))
+export const paceOf = () => 200
 
 /**
  * Everything the original shows of a fight, each with `start` in milliseconds, `way` (hit, total, heal, miss, lucky), `on` (whose
