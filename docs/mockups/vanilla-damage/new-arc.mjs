@@ -24,8 +24,8 @@ export const LASTS = {
   // CLIENT: it fades evenly from its first frame and is gone about 1.55 seconds in (Bash, three sides alike).
   hit: 64,
   // A total stays over the head until the next one replaces it (FOOT, Sonic Blow 13:18; CLIENT, Sonic Blow, a count every 0.2 s).
-  // CLIENT: the last one was still whole 2.1 seconds after the last hit, when the film ended; how long it stays after that is OPEN.
-  total: 120,
+  // CLIENT (Sonic Blow with a long tail): the last one stays whole 2.3 seconds, then fades out in a quarter of a second.
+  total: 106,
   // CLIENT (Heal on oneself): gone about 1.9 seconds in; FOOT agrees (still faintly there after 1.75 seconds, the heal at 0:50).
   heal: 79,
   // CLIENT (a lucky dodge scene): gone about 1.6 seconds in.
@@ -44,11 +44,12 @@ export function poseOf(blow, frames, facing = 4) {
     const pose = {
       // CLIENT: it always drifts to the right of the screen, at an even 2.2 pixels a frame (2.0 to 2.3 in every fit), whichever
       // side the target stands on and whichever way it faces: Bash from the west, north-west, south-west and north-east, and with the
-      // target turned away, all drift right. Where it starts sideways is OPEN (about over the target).
+      // target turned away, all drift right, and so do north and south. Where it starts sideways is OPEN (about over the target).
       x: 2.2 * frames,
-      // CLIENT: it appears over an Orc Warrior's head, about 100 pixels over the feet (OPEN: whether that follows the target's
-      // height), and is thrown up at about 10.5 pixels a frame, slowing evenly by 0.39 a frame: highest about 140 pixels up 0.65
-      // seconds in, then falling as fast as it rose. A parabola fits every side to within 1 or 2 pixels.
+      // CLIENT: it appears about 100 pixels over the target's feet whatever the target's size: on a Poring, an Orc Warrior and a
+      // Baphomet it peaks at the same height on the screen. It is thrown up at about 10.5 pixels a frame, slowing evenly by 0.39 a frame: highest about 140 pixels up 0.65
+      // seconds in, then falling as fast as it rose. A parabola fits every side to within 1 or 2 pixels, and it already holds while
+      // the number is still shrinking: the shrink and the flight start together on its first frame.
       y: 100 + 10.5 * frames - 0.195 * frames * frames,
       // CLIENT: about 4 times its picture at first (2.85 times its rest), 0.26 smaller every frame, resting at 1.4 times from about
       // frame 10 (0.25 seconds). A critical's rest is OPEN.
@@ -67,17 +68,17 @@ export function poseOf(blow, frames, facing = 4) {
   if (blow.way === "total") {
     // CLIENT (Sonic Blow, two films): over the head, 135 to 170 pixels over the feet. Each count appears at a hit's rest size (1.4
     // times) and grows evenly to 3.2 times within 0.12 seconds (5 frames), then holds; the last rises slowly, 0.63 pixels a frame.
-    // OPEN: its fade, and how long the last one stays beyond 2.1 seconds.
-    return { x: 0, y: 150 + 0.63 * frames, size: Math.min(1.4 + 0.36 * frames, 3.2), seen: fade(250, 8, Math.max(0, frames - 90)) }
+    // The last one stays whole 2.3 seconds (96 frames) and fades out in 10 (CLIENT, Sonic Blow with a long tail).
+    return { x: 0, y: 150 + 0.63 * frames, size: Math.min(1.4 + 0.36 * frames, 3.2), seen: Math.max(0, Math.min(1, 1 - (frames - 96) / 10)) }
   }
   // CLIENT (Heal on oneself): over the head, about 95 pixels over the feet, at about 5.25 times its picture (3.75 times its rest),
   // shrinking evenly to rest (1.4 times) in 0.4 seconds, and rising straight up, never sideways, at a steady 1.1 pixels a frame.
   // Its fade is taken as even (OPEN).
   if (blow.way === "heal") return { x: 0, y: 95 + 1.1 * frames, size: Math.max(5.25 - 0.23 * frames, 1.4), seen: Math.max(0, 1 - frames / LASTS.heal) }
   // CLIENT (a lucky dodge scene): small, 0.7 times its picture (msg.spr's 49 by 16 drawn about 35 by 11, half a resting digit), about
-  // 90 pixels over the feet, rising straight up at a steady 3.2 pixels a frame, about 200 pixels in all. In that scene it showed
-  // over the monster that missed, not over the one it missed (OPEN: whether Miss always goes over the attacker). Its fade is taken
-  // as even (OPEN).
+  // 90 pixels over the feet, rising straight up at a steady 3.2 pixels a frame, about 200 pixels in all. When a monster missed the
+  // player it showed over the monster, not over the player (an Orc Warrior and a Baphomet); this page still draws it over the one
+  // missed until the player's own miss is filmed. Its fade is taken as even (OPEN).
   if (blow.way === "miss") return { x: 0, y: 90 + 3.2 * frames, size: 0.7, seen: Math.max(0, 1 - frames / LASTS.miss) }
   // LUCKY!! does not move: the page plays msg.act over the head (numbers.mjs, luckyAt). FOOT: youtube.com/shorts/kbAvub2htK4 from 0:15.
   return { x: 0, y: 0, size: 1, seen: 1 }
