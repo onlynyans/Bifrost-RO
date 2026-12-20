@@ -1,0 +1,32 @@
+<!doctype html>
+<!--
+  The vanilla damage specimen: damage over a fight, as the original game draws it, to check against footage of the original.
+  The numbers move by new-arc.mjs; the pictures and the ground come from the player's own install. Bifrost's own design tool.
+  Open it through the mockups' server (node docs/mockups/tools/ui-server.mjs). Address choices:
+  case=<a fight in fight.mjs>, ground=paving|dungeon, motion=<a round in rounds.mjs>, scale=1|2, speed=1|0.25|0, at=<milliseconds>.
+  Keys: "." steps a frame forward, "," a frame back, "[" and "]" step through the motion's rounds.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Damage, as the original game draws it</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<header>
+  <h1>Damage, as the original game draws it</h1>
+  <span class="pair"><span class="label">Fight</span><span id="case" role="group" aria-label="Fight"></span></span>
+  <span class="pair"><span class="label">Place</span><span id="ground" role="group" aria-label="Place"></span></span>
+  <span class="pair"><span class="label">Motion</span><span id="motion" role="group" aria-label="Motion"></span></span>
+  <span class="pair"><span class="label">Size</span><span id="scale" role="group" aria-label="Size"></span></span>
+  <span class="pair"><span class="label">Speed</span><span id="speed" role="group" aria-label="Speed"></span><button id="step" type="button" title="One frame forward (.)">Step</button></span>
+  <a class="rounds-link" href="rounds.html">Every round side by side</a>
+  <span id="missing" class="missing" role="status"></span>
+  <p id="changed" class="changed"></p>
+</header>
+<main id="stage"><div id="numbers"></div></main>
+<script type="module" src="page.mjs"></script>
+</body>
+</html>
