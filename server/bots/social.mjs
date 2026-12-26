@@ -1,5 +1,6 @@
 // @ts-check
 // Social pacing, human-like event dialogue, and natural party / whisper command parsing.
+import { itemLinkText } from "../../client/item-links.mjs"
 import { asksForSongs, readBuffRequest } from "./buffs.mjs"
 
 export const lines = {
@@ -298,4 +299,12 @@ export function socialReply(text, botName, jobName, random = Math.random) {
     return replies[Math.floor(random() * replies.length)]
   }
   return undefined
+}
+
+/**
+ * Replaces the item links in a player's chat message with the item names, so the bots' optional AI chat doesn't get
+ * the raw link code. `items` is the bots' item table by id.
+ */
+export function readableChat(text, items) {
+  return itemLinkText(text, { item: id => items?.get(id) ?? { name: "an item" } })
 }

@@ -59,7 +59,7 @@ import {
 import { routineRole } from "./bots/world.mjs"
 import { createGuilds, guildFounders } from "./bots/guilds.mjs"
 import { adventureItems, adventureLine, adventureStep, chooseAdventure, parseAdventureProgress } from "./bots/adventures.mjs"
-import { ChatPacer, companionCommand, lines, nameIn, parseCommand, socialReply } from "./bots/social.mjs"
+import { ChatPacer, companionCommand, lines, nameIn, parseCommand, readableChat, socialReply } from "./bots/social.mjs"
 import { buffOrder, givenKey, listBuffs, readBuffRequest, shareBuffs, supportBuffs } from "./bots/buffs.mjs"
 import { createLlmResponder, defaultLlmConfig } from "./bots/llm.mjs"
 import { canClear, chooseWorldHunt, chooseWorldSquad, engageWalk, loadMvpCatalog, noteBossDanger, worldHuntRules, searchWaypoints, spawnArea } from "./bots/mvps.mjs"
@@ -1039,6 +1039,7 @@ export async function runBots({
     #event(event) {
       const now = Date.now()
       if (telemetry && activeHunt) this.#trace(event, now)
+      if (event.text?.includes?.("<ITEML>")) event = { ...event, text: readableChat(event.text, combatData?.equipment?.items) }
       switch (event.type) {
         case "map":
           this.accountId = event.accountId

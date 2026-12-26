@@ -1,3 +1,5 @@
+import { itemLink } from "../../client/item-links.mjs"
+import { readableChat } from "../bots/social.mjs"
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { test } from "node:test"
@@ -1413,4 +1415,11 @@ test("a bot keeps away for half an hour from a map where it died twice in ten mi
   for (let i = 0; i < 20; i++) many = noteDeath(many, "gl_church", i * minute)
   assert.equal(many.length, 12)
   assert.equal(noteDeath(many, "prt_fild08", 80 * minute).length, 1)
+})
+
+test("item links in messages to bots are replaced with item names", () => {
+  const link = itemLink({ id: 1201, kind: 5, location: 2, refine: 7, cards: [4001, 0, 0, 0] })
+  const items = new Map([[1201, { name: "Knife", slots: 3 }]])
+  assert.equal(readableChat(`Nyx : look ${link}`, items), "Nyx : look [+7 Knife [3]]")
+  assert.equal(readableChat(`Nyx : ${link}`, undefined), "Nyx : [+7 an item]", "without the host's item names")
 })
