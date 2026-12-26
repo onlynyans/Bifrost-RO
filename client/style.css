@@ -1941,7 +1941,8 @@ button, input, select { font: inherit; color: inherit; }
 :root[data-skin="on"] .chat-toggle { margin-top: 0; border: 1px solid #8f96a8; background: #e8ecf4; color: #1b2233; }
 :root[data-theme="night"] .chat-toggle { margin-top: 0; border: 1px solid #2f4062; background: rgba(20, 28, 46, 0.9); color: #dce7ff; }
 .chat-log { flex: 1; overflow-y: auto; padding: 6px 10px; font-size: 12.5px; line-height: 1.45; }
-.chat-log p { margin: 0; overflow-wrap: anywhere; }
+/* A line is a block whatever its channel is called: the trade window's own .trade is a grid. */
+.chat-log p { display: block; margin: 0; overflow-wrap: anywhere; }
 .chat-log p.whisper { color: var(--whisper); cursor: pointer; }
 .chat-log p.whisper:hover { text-decoration: underline; }
 .chat .channel.whisper { color: var(--whisper); border-color: color-mix(in srgb, var(--whisper) 45%, transparent); }
