@@ -6,6 +6,7 @@ import { createDisplay, effectModes } from "./display.mjs"
 import { createExpTracker } from "./exp-tracker.mjs"
 import { askHost, createHostWatch } from "./host-watch.mjs"
 import { preferences as localStorage, createPreferenceSync } from "./preferences.mjs"
+import { createPlayerNames } from "./player-names.mjs"
 import { createKeys } from "./keys.mjs"
 import { Locale } from "./i18n.mjs"
 import { createControls } from "./controls.mjs"
@@ -294,32 +295,8 @@ async function start() {
       // Not in the game just now; the periodic poll retries once on a map.
     }
   }
-  // Gently asks for nearby players' full details (0x0a30) once per map so other parties' names appear too.
-  const askedPlayerNames = new Set()
-  const playerNameQueue = []
-  let playerNameTimer = 0
-  function drainPlayerNames() {
-    if (!playerNameQueue.length || hud?.root.hidden) {
-      clearInterval(playerNameTimer)
-      playerNameTimer = 0
-      return
-    }
-    const id = playerNameQueue.shift()
-    if (!state.entities.has(id)) return
-    try {
-      session.askName(id)
-    } catch {
-      playerNameQueue.length = 0
-      clearInterval(playerNameTimer)
-      playerNameTimer = 0
-    }
-  }
-  function queuePlayerName(id) {
-    if (id === state.accountId || askedPlayerNames.has(id)) return
-    askedPlayerNames.add(id)
-    playerNameQueue.push(id)
-    if (!playerNameTimer) playerNameTimer = setInterval(drainPlayerNames, 50)
-  }
+  // The party and guild of the players nearby (client/player-names.mjs).
+  const playerNames = createPlayerNames({ request: id => session.askName(id), ready: () => !hud?.root.hidden, inView: id => state.entities.has(id) })
   // The server answers a whisper without saying whom it was for, so the last one is remembered.
   let lastWhisper = ""
   let lastWhisperAt = -Infinity
@@ -981,8 +958,9 @@ async function start() {
         if (event.type === "unequipResult" && event.ok) audio.play(uiSounds.unequip, { volume: 0.8 })
         if (event.type === "entity") {
           if (event.kind !== 0 && !event.name) session.askName(event.id)
-          else if (event.kind === 0 && event.id !== state.accountId) queuePlayerName(event.id)
+          else if (event.kind === 0 && event.id !== state.accountId) playerNames.seen(event.id)
         }
+        if (event.type === "vanish") playerNames.gone(event.id)
     }
   }
   // A viewer of a spectator link has no character: the host's hidden camera plays for it (server/spectate.mjs).
@@ -1025,8 +1003,9 @@ async function start() {
     controls.reset()
     audio.music(locale.music(state.map))
     if (sameMap) {
-      // A warp inside the map that is already on screen: nothing to load.
+      // A warp inside the map that is already on screen: nothing to load. The server says who is near anew.
       scene.warp(event.position)
+      playerNames.clear()
       hud.renderLocation()
       return
     }
@@ -1073,10 +1052,9 @@ async function start() {
     canvas.focus()
     showOwnGear()
     showVitals()
-    askedPlayerNames.clear()
-    playerNameQueue.length = 0
+    playerNames.clear()
     for (const entity of state.entities.values()) {
-      if (entity.kind === 0 && entity.id !== state.accountId) queuePlayerName(entity.id)
+      if (entity.kind === 0 && entity.id !== state.accountId) playerNames.seen(entity.id)
     }
     scene.setParty(state.party)
     askPartyVitals()
@@ -1094,10 +1072,7 @@ async function start() {
     scene.map = undefined
     controls?.reset()
     hud?.hide()
-    askedPlayerNames.clear()
-    playerNameQueue.length = 0
-    clearInterval(playerNameTimer)
-    playerNameTimer = 0
+    playerNames.clear()
     noPartyVitals = false
     partyVitalsAskedAt = -Infinity
     noBgAnnounce = false
