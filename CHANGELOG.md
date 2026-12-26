@@ -2,6 +2,13 @@
 
 What changed for players and hosts in each Bifrost release. `./start.sh --check` (or `npm start -- --check`) says when a newer release is out; update with `git pull`, then start again.
 
+## v0.11.12 — 2026-12-26
+
+Thank you, @onlynyans, for the guild name fix in this release and for reporting the item links.
+
+- **Item Links in Chat.** The answers of `@ii`, `@mi`, `@whodrops` and other commands showed rAthena's item links as raw `<ITEML>…` code. The chat and chat rooms now show the item's name, with its refine and slots, as a link that opens the same window as a card drop's link. Speech bubbles and the saved chat (`/savechat`) show the name too.
+- **Guild Names Stay.** A player's guild no longer disappears from under their name when they leave the view and come back, or after a Fly Wing or another warp within the same map.
+
 ## v0.11.11 — 2026-12-21
 
 Thank you, @onlynyans, for the damage numbers in this release, measured frame by frame in the original client.
