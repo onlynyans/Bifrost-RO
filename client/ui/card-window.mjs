@@ -5,7 +5,7 @@
 // games. Neither the line's link nor the window is in the original client.
 import { ui } from "../strings.mjs"
 import { el } from "./dom.mjs"
-import { itemTooltip } from "./inventory.mjs"
+import { cardIdsOf, itemTooltip } from "./inventory.mjs"
 
 // The chat entry for an announcement: `text` is the whole line (the chat log saved by /chat and the page's
 // snapshot read it), `parts` the same line with the item as { itemId, name, text } where the link goes.
@@ -26,7 +26,7 @@ export function lineParts(parts, onOpen) {
     dataset: { item: String(part.itemId) },
     onClick: event => {
       event.stopPropagation()
-      onOpen?.(part.itemId)
+      onOpen?.(part.itemId, part.item)
     },
   })))
 }
@@ -55,9 +55,10 @@ export function createCardWindow({ locale, assets }) {
     close()
   }
 
-  async function open(itemId) {
+  // `item` has the refine and cards from the item's link.
+  async function open(itemId, item) {
     const seq = ++opened
-    await locale.prepareItems([itemId]).catch(() => {})
+    await locale.prepareItems([itemId, ...cardIdsOf(item)]).catch(() => {})
     if (seq !== opened) return
     const info = locale.item(itemId)
     close()
@@ -66,7 +67,7 @@ export function createCardWindow({ locale, assets }) {
       title: ui.cardWindow.close, "aria-label": ui.cardWindow.close, onClick: close,
     })
     const panel = el("section", { class: "tooltip card-window", role: "dialog", "aria-modal": "true", "aria-label": info.name },
-      closeButton, itemTooltip(info, undefined, locale, assets))
+      closeButton, itemTooltip(info, item, locale, assets))
     // A click, not a press: the whole click lands on the backdrop, so closing the card never also walks the
     // character to where the click was (the game moves on its canvas's click, controls.mjs).
     backdrop = el("div", {

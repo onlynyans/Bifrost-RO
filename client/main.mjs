@@ -1739,7 +1739,7 @@ async function start() {
     onSlash: handleSlashCommand,
     onProgressDone: () => session.progressDone(),
     onTargetClick: id => controls?.selectActor(id),
-    onItemLink: id => cardWindow.open(id),
+    onItemLink: cardWindow.open,
     onTouchAction: {
       target: () => controls?.cycleTarget(),
       attack: () => controls?.attackNearest(),
@@ -1756,11 +1756,11 @@ async function start() {
   Object.assign(windows, {
     world: createWorldWindow({ state, session, locale, assets, api: worldApi, costumes: scene.costumes, selfLook: () => scene.selfLook, navigation: worldNavigation, onNotice: tell }),
     inventory: createInventory({
-      state, locale, assets, onActivate: activateItem, onMenu: itemMenu, onInspect: inspectItem,
+      state, locale, assets, onActivate: activateItem, onMenu: itemMenu, onInspect: inspectItem, onShare: hud.linkItem,
       onCompoundDrop: (cardIndex, equipIndex) => compoundDirect(state.items.get(cardIndex), state.items.get(equipIndex)),
     }),
     equipment: createEquipment({
-      state, locale, assets, session, onInspect: inspectItem, onNotice: tell,
+      state, locale, assets, session, onInspect: inspectItem, onShare: hud.linkItem, onNotice: tell,
       drawSelf: canvas => {
         const look = scene.selfLook ?? (character && lookOf(character, character.sex))
         if (look) drawPortrait(canvas, { assets, locale, look, costume: scene.costumes.current(state.characterId) }).catch(error => console.warn(error))
@@ -1785,13 +1785,13 @@ async function start() {
     death: createDeathWindow({ state, session, locale, assets }),
     options: createOptions({ audio, display, keys, skins }),
     emotions: createEmotions({ assets, keys, onEmote: showEmotion }),
-    chatroom: createChatRoom({ state, session, locale, onItemLink: id => cardWindow.open(id) }),
+    chatroom: createChatRoom({ state, session, locale, onItemLink: cardWindow.open }),
     cart: createCart({
       state, locale, assets,
       onTake: carted => takeFromCart(carted),
       onPut: index => putInCart(state.items.get(index)),
       onTakeFromStorage: index => takeStorageToCart(state.storage?.items.get(index)),
-      onInspect: inspectItem,
+      onInspect: inspectItem, onShare: hud.linkItem,
     }),
     crafting: createCrafting({ state, locale, assets, session, onNotice: tell }),
     homunculus: createHomunculus({
@@ -1818,7 +1818,7 @@ async function start() {
     storage: createStorage({
       state, locale, assets, session, onTake: takeFromStorage, onStore: index => storeItem(state.items.get(index)),
       onStoreFromCart: index => storeFromCart(state.cart?.items.get(index)),
-      onTidy: tidyAll, onInspect: inspectItem, onNotice: tell,
+      onTidy: tidyAll, onInspect: inspectItem, onShare: hud.linkItem, onNotice: tell,
     }),
   })
   state.on("self", () => expTracker.observe(state.self))

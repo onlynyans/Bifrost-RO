@@ -8,7 +8,7 @@ import { readDrag } from "./drag.mjs"
 import { itemSlot } from "./inventory.mjs"
 import { createWindow } from "./window.mjs"
 
-export function createCart({ state, locale, assets, onTake, onPut, onTakeFromStorage = () => {}, onInspect }) {
+export function createCart({ state, locale, assets, onTake, onPut, onTakeFromStorage = () => {}, onInspect, onShare }) {
   const words = ui.cart
   const count = el("span", { class: "cart-count" })
   const grid = el("div", { class: "item-grid cart-grid", role: "list" })
@@ -29,7 +29,7 @@ export function createCart({ state, locale, assets, onTake, onPut, onTakeFromSto
     await locale.prepareItems(items.flatMap(item => [item.id, ...(item.cards ?? []).filter(id => id > 0 && id !== 254 && id !== 255)]))
     if (token !== drawing) return
     grid.replaceChildren(...(items.length
-      ? items.map(item => itemSlot({ item, info: locale.item(item.id), assets, locale, drag: "carted", onActivate: onTake, onInspect }))
+      ? items.map(item => itemSlot({ item, info: locale.item(item.id), assets, locale, drag: "carted", onActivate: onTake, onInspect, onShare }))
       : [el("p", { class: "empty-note", style: { gridColumn: "1 / -1" }, textContent: words.empty })]))
   }
 

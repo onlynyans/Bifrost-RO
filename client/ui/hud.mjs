@@ -2,8 +2,9 @@
 import { preferences as localStorage } from "../preferences.mjs"
 import { globalChannels, parseChannel, parseWhisper } from "../chat-commands.mjs"
 import { formatCompact, formatDuration } from "../exp-tracker.mjs"
-import { itemLinkParts, showItemLinks } from "../item-links.mjs"
+import { createLinkedItems, itemDisplayName, itemLinkParts, showItemLinks } from "../item-links.mjs"
 import { restedShare } from "../leveling.mjs"
+import { chatLength } from "../protocol.mjs"
 import { ui } from "../strings.mjs"
 import { lineParts } from "./card-window.mjs"
 import { el } from "./dom.mjs"
@@ -204,6 +205,21 @@ export function createHud(root, { state, locale, assets, windows, scene, questTr
     },
   })))
   const input = el("input", { type: "text", maxLength: 150, placeholder: ui.hud.chatPlaceholder, autocomplete: "off", "aria-label": ui.hud.chatPlaceholder })
+  // Items added with Shift+click. Cleared when the message is sent or deleted.
+  const linkedItems = createLinkedItems()
+  input.addEventListener("input", () => { if (!input.value) linkedItems.clear() })
+  function linkItem(item) {
+    const label = ui.chat.itemLink(itemDisplayName(locale.item(item.id), item))
+    const start = input.selectionStart ?? input.value.length
+    const end = input.selectionEnd ?? start
+    const spaced = `${/\S$/.test(input.value.slice(0, start)) ? " " : ""}${label} `
+    if (chatCollapsed) setChatCollapsed(false)
+    if (input.value.length - (end - start) + spaced.length <= input.maxLength) {
+      input.setRangeText(spaced, start, end, "end")
+      linkedItems.add(label, item)
+    }
+    input.focus()
+  }
   const channelButton = el("button", { type: "button", class: "channel", title: ui.hud.channelHint, onClick: () => nextChannel() })
   function setChannel(value) {
     if (value === "whisper") whisperTo ||= state.whisperPartner
@@ -275,8 +291,10 @@ export function createHud(root, { state, locale, assets, windows, scene, questTr
       class: "chat-form",
       onSubmit: event => {
         event.preventDefault()
-        const text = input.value.trim()
-        sendLine(text)
+        // The limit is 200 bytes, including "name : " (protocol.mjs chatMessage). Whispers and channel messages don't
+        // send all of that, so the result is always within the limit.
+        sendLine(linkedItems.send(input.value.trim(), 200 - chatLength(`${state.self.name} : `)))
+        linkedItems.clear()
         input.value = ""
         input.blur()
       },
@@ -578,6 +596,7 @@ export function createHud(root, { state, locale, assets, windows, scene, questTr
   return {
     root: hud,
     focusChat: () => { if (chatCollapsed) setChatCollapsed(false); input.focus() },
+    linkItem,
     // Sends a line as if it had been typed in the chat box (Alt+1 to Alt+0, client/emotions.mjs).
     send: text => { if (text?.trim()) sendLine(text.trim()) },
     // Chooses the whisper channel for one player and puts the cursor in the chat box.

@@ -14,7 +14,7 @@ const orderKey = "bifrost.storage.order"
 // How long to wait for the server to open the storage a tab asked for.
 const patience = 5000
 
-export function createStorage({ state, locale, assets, session, onTake, onStore, onStoreFromCart = () => {}, onTidy, onInspect, onNotice = () => {} }) {
+export function createStorage({ state, locale, assets, session, onTake, onStore, onStoreFromCart = () => {}, onTidy, onInspect, onShare, onNotice = () => {} }) {
   let order = "stored"
   try {
     order = localStorage.getItem(orderKey) ?? order
@@ -120,7 +120,7 @@ export function createStorage({ state, locale, assets, session, onTake, onStore,
     const infoOf = id => locale.item(id)
     const visible = inOrder(items.filter(item => !query || infoOf(item.id).name.toLowerCase().includes(query)), order, infoOf)
     grid.replaceChildren(...(visible.length
-      ? visible.map(item => itemSlot({ item, info: infoOf(item.id), assets, locale, drag: "stored", onActivate: stored => !busy && onTake(stored), onInspect }))
+      ? visible.map(item => itemSlot({ item, info: infoOf(item.id), assets, locale, drag: "stored", onActivate: stored => !busy && onTake(stored), onInspect, onShare }))
       : [el("p", { class: "empty-note", style: { gridColumn: "1 / -1" }, textContent: items.length ? ui.storage.noMatch : ui.storage.empty })]))
   }
 

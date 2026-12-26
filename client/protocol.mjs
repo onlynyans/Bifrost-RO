@@ -226,6 +226,9 @@ const latin1 = text => Uint8Array.from(text.replace(/[\u2013-\u2026]/g, characte
   return code < 256 ? code : 63
 })
 
+/** The size of a chat text in bytes, as it is sent. */
+export const chatLength = text => latin1(text).length
+
 export function chatMessage(name, message) {
   const body = latin1(`${name} : ${message}`)
   if (body.length > 200) throw new Error("Chat messages are limited to 200 characters.")

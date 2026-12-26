@@ -57,9 +57,10 @@ globalThis.removeEventListener = (type, handler) => {
 }
 
 const { decodeMapPacket } = await import("../map-events.mjs")
-const { PacketStream, lengths } = await import("../protocol.mjs")
-const { itemLinkIds, itemLinkParts, itemLinkText, showItemLinks } = await import("../item-links.mjs")
+const { PacketStream, chatMessage, lengths } = await import("../protocol.mjs")
+const { createLinkedItems, itemLink, itemLinkIds, itemLinkParts, itemLinkText, showItemLinks } = await import("../item-links.mjs")
 const { announcement, createCardWindow, lineParts } = await import("../ui/card-window.mjs")
+const { itemSlot } = await import("../ui/inventory.mjs")
 
 // The packet as rAthena's clif_broadcast_obtain_special_item builds it at PACKETVER 20220406.
 function obtained({ type, itemId, name, monster, box }) {
@@ -219,7 +220,7 @@ test("the answers of @ii and @whodrops name the item as a link instead of showin
   await locale.load()
   const line = `Item: 'Knife'/'${knifeLink}' (1201) Type: Weapon | Extra Effect: None`
   assert.deepEqual(itemLinkParts(line, locale), [
-    "Item: 'Knife'/'", { itemId: 1201, name: "Knife [3]", text: "[Knife [3]]" }, "' (1201) Type: Weapon | Extra Effect: None",
+    "Item: 'Knife'/'", { itemId: 1201, name: "Knife [3]", text: "[Knife [3]]", item: { refine: 0, cards: [0, 0, 0, 0] } }, "' (1201) Type: Weapon | Extra Effect: None",
   ])
   assert.equal(itemLinkText(`Item: '${cardLink}' (ID:4001)`, locale), "Item: '[Poring Card]' (ID:4001)")
 })
@@ -251,4 +252,87 @@ test("a line is shown at once and again when its item names have loaded, and onl
   show(cardLink)
   await locale.load()
   assert.deepEqual(shown, ["[Poring Card]"], "a name that is known is not drawn twice")
+})
+
+// ---- linking your own items with Shift+click ----
+
+const knife = { id: 1201, kind: 5, location: 2, refine: 7, cards: [4001, 0, 0, 0], identified: true, index: 3, count: 1 }
+const knifeName = "[+7 Knife [3]]"
+
+test("an item's link is written as rAthena writes it, and is read back with its refine and cards", async () => {
+  const locale = lateLocale()
+  await locale.load()
+  assert.equal(itemLink(knife), "<ITEML>000021jn%07&00'00)12x)00)00)00</ITEML>")
+  assert.equal(itemLink({ id: 4001, kind: 6, location: 0, cards: [0, 0, 0, 0] }), cardLink, "no refine and no look on an item that isn't gear")
+  assert.deepEqual(itemLinkParts(itemLink(knife), locale), [
+    { itemId: 1201, name: "+7 Knife [3]", text: knifeName, item: { refine: 7, cards: [4001, 0, 0, 0] } },
+  ])
+})
+
+test("a forged weapon's maker is not read as cards", () => {
+  const forged = itemLink({ ...knife, cards: [255, 1280, 5000, 2] })
+  assert.equal(forged, "<ITEML>000021jn%07&00'00)00)00)00)00</ITEML>")
+  const [part] = itemLinkParts("<ITEML>000021jn&02'00)47)kE)1iE)02</ITEML>", lateLocale())
+  assert.deepEqual(part.item.cards, [], "rAthena's own links name the maker there")
+})
+
+test("item names are replaced with links when the message is sent", () => {
+  const linked = createLinkedItems()
+  const plain = { ...knife, cards: [0, 0, 0, 0] }
+  linked.add(knifeName, knife)
+  linked.add(knifeName, plain)
+  assert.equal(linked.send(`S> ${knifeName} or ${knifeName} cheap`, 180), `S> ${itemLink(knife)} or ${itemLink(plain)} cheap`)
+  assert.equal(linked.send("S> [+8 Knife [3]]", 180), "S> [+8 Knife [3]]", "a name the player changed stays text")
+  for (const command of ["@ii", "#item Nyx", "/organize", "%@ii", "$@ii", "/w Nyx @ii", "#trade @ii"]) {
+    assert.equal(linked.send(`${command} ${knifeName}`, 180), `${command} ${knifeName}`, "a command takes names")
+  }
+  for (const prefix of ["%", "$", "/w Nyx ", '/w "Two Words" ', "#trade "]) {
+    assert.equal(linked.send(`${prefix}${knifeName}`, 180), `${prefix}${itemLink(knife)}`)
+  }
+  linked.clear()
+  assert.equal(linked.send(knifeName, 180), knifeName)
+})
+
+test("a link that would make the message too long is sent as the item's name", () => {
+  const linked = createLinkedItems()
+  linked.add(knifeName, knife)
+  linked.add(knifeName, knife)
+  const code = itemLink(knife)
+  const room = code.length + 1 + knifeName.length
+  assert.equal(linked.send(`${knifeName} ${knifeName}`, room), `${code} ${knifeName}`)
+  const sent = linked.send(`\u2026\u00e9 ${knifeName}`, 5 + code.length)
+  assert.equal(sent, `\u2026\u00e9 ${code}`)
+  assert.equal(chatMessage("Nyx", sent).length, 5 + "Nyx : ".length + 5 + code.length, "counted as it is sent")
+  assert.equal(linked.send(`\u2026\u00e9 ${knifeName}`, 4 + code.length), `\u2026\u00e9 ${knifeName}`)
+})
+
+test("Shift+click adds an item once, and Shift+double-click doesn't use it", () => {
+  const shared = []
+  const used = []
+  const slot = (item, more = { onShare: it => shared.push(it) }) =>
+    itemSlot({ item, info: { name: "Knife", slots: 3 }, locale: { item: () => ({}) }, onActivate: it => used.push(it), ...more })
+  const node = slot(knife)
+  node.fire("click", { shiftKey: true, detail: 1 })
+  node.fire("click", { shiftKey: true, detail: 2 })
+  node.fire("dblclick", { shiftKey: true })
+  assert.deepEqual([shared.length, used.length], [1, 0])
+  node.fire("click", { detail: 1 })
+  node.fire("dblclick")
+  assert.deepEqual([shared.length, used.length], [1, 1], "without Shift nothing changes")
+  slot({ ...knife, identified: false }).fire("click", { shiftKey: true, detail: 1 })
+  assert.equal(shared.length, 1, "an unidentified item is not named")
+  slot(knife, {}).fire("dblclick", { shiftKey: true })
+  assert.equal(used.length, 2, "a window that shares nothing keeps its double-click")
+})
+
+test("the window a link opens shows that item's refine and cards", async () => {
+  const locale = lateLocale()
+  await locale.load()
+  const win = createCardWindow({ locale, assets: undefined })
+  const [link] = lineParts(itemLinkParts(itemLink(knife), locale), win.open)
+  link.fire("click")
+  await new Promise(resolve => setImmediate(resolve))
+  assert.match(shown().text, /\+7/)
+  assert.match(shown().text, /Poring Card/)
+  win.close()
 })

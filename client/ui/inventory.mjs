@@ -232,7 +232,14 @@ function slotGearMarks(item) {
   return [ref, cards]
 }
 
-export function itemSlot({ item, info, assets, locale, onActivate, onMenu, onInspect, onCompoundDrop, offered = false, drag = "item" }) {
+/** Shift+click adds the item's link to the chat box. A double-click adds it once. */
+function shareOnShift(node, item, onShare) {
+  node.addEventListener("click", event => {
+    if (event.shiftKey && !(event.detail > 1) && item.identified !== false) onShare?.(item)
+  })
+}
+
+export function itemSlot({ item, info, assets, locale, onActivate, onMenu, onInspect, onCompoundDrop, onShare, offered = false, drag = "item" }) {
   const labelName = itemDisplayName(info, item)
   const [refMark, cardMark] = slotGearMarks(item)
   const node = el("div", {
@@ -242,6 +249,7 @@ export function itemSlot({ item, info, assets, locale, onActivate, onMenu, onIns
   attachTooltip(node, () => itemTooltip(info, item, locale, assets))
   let touchTap = false
   node.addEventListener("pointerdown", event => { touchTap = event.pointerType === "touch" })
+  shareOnShift(node, item, onShare)
   node.addEventListener("click", event => {
     // On touchscreens (no mouse hover, no HTML5 drag-and-drop, flaky double-tap on small slots),
     // a single tap opens the item action menu (Inspect, Use/Equip, To skill bar, Store/Trade/Drop).
@@ -253,7 +261,7 @@ export function itemSlot({ item, info, assets, locale, onActivate, onMenu, onIns
     if (onMenu) onMenu(item, x, y)
     else onInspect?.(info, item)
   })
-  node.addEventListener("dblclick", () => onActivate?.(item))
+  node.addEventListener("dblclick", event => { if (!(event.shiftKey && onShare)) onActivate?.(item) })
   node.addEventListener("keydown", event => {
     if (event.key !== "Enter") return
     event.preventDefault()
@@ -286,7 +294,7 @@ export function itemSlot({ item, info, assets, locale, onActivate, onMenu, onIns
   return node
 }
 
-export function createInventory({ state, locale, assets, onActivate, onMenu, onInspect, onCompoundDrop }) {
+export function createInventory({ state, locale, assets, onActivate, onMenu, onInspect, onCompoundDrop, onShare }) {
   let tab = "items"
   let query = ""
   let renderSeq = 0
@@ -339,7 +347,7 @@ export function createInventory({ state, locale, assets, onActivate, onMenu, onI
     const offered = new Set(state.trade?.mine.items.map(item => item.index) ?? [])
     hideTooltip()
     grid.replaceChildren(...(items.length
-      ? items.map(item => itemSlot({ item, info: locale.item(item.id), assets, locale, onActivate, onMenu, onInspect, onCompoundDrop, offered: offered.has(item.index) }))
+      ? items.map(item => itemSlot({ item, info: locale.item(item.id), assets, locale, onActivate, onMenu, onInspect, onCompoundDrop, onShare, offered: offered.has(item.index) }))
       : [el("p", { class: "empty-note", style: { gridColumn: "1 / -1" }, textContent: query ? ui.storage.noMatch : ui.inventory.empty })]))
     renderFooter()
   }
@@ -364,7 +372,7 @@ const costumeRightSlots = ["costumeMid", "costumeGarment"]
 const costumeMask = equipSlots.costumeTop | equipSlots.costumeMid | equipSlots.costumeLow | equipSlots.costumeGarment
 
 // `drawSelf(canvas)` draws the character as they look now.
-export function createEquipment({ state, locale, assets, session, onInspect, onNotice, drawSelf = () => {} }) {
+export function createEquipment({ state, locale, assets, session, onInspect, onShare, onNotice, drawSelf = () => {} }) {
   let equipTab = "gear"
   const left = el("div", { class: "column" })
   const right = el("div", { class: "column" })
@@ -454,7 +462,8 @@ export function createEquipment({ state, locale, assets, session, onInspect, onN
     const row = el("div", { class: `equip-slot ${side}`, dataset: { slot } }, square, label)
     if (item) {
       attachTooltip(row, () => itemTooltip(info, item, locale, assets))
-      row.addEventListener("dblclick", () => session.unequip(item.index))
+      shareOnShift(row, item, onShare)
+      row.addEventListener("dblclick", event => { if (!(event.shiftKey && onShare)) session.unequip(item.index) })
       row.addEventListener("contextmenu", event => {
         if (!onInspect) return
         event.preventDefault()
