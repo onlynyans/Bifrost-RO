@@ -3,6 +3,7 @@
 // Also answers "what is under the pointer?" for walking, fighting, picking up and talking to NPCs.
 import { GameState } from "../state.mjs"
 import { emotionAction } from "../emotions.mjs"
+import { itemLinkText, showItemLinks } from "../item-links.mjs"
 import { isMvpMob, monsterHealth } from "../mvp.mjs"
 import { areaCells, areaRadius, castTargetSize } from "../skill-area.mjs"
 import { ui } from "../strings.mjs"
@@ -1448,7 +1449,9 @@ export class Scene {
       case "chat": {
         const actor = event.self ? this.actors.get(this.selfId) : this.actors.get(event.id)
         if (actor) {
-          actor.speech = { text: event.text.replace(/^.*? : /, ""), until: now + 6000 }
+          const speech = { text: "", until: now + 6000 }
+          showItemLinks(event.text, this.locale, () => { speech.text = itemLinkText(event.text, this.locale).replace(/^.*? : /, "") })
+          actor.speech = speech
         }
         break
       }

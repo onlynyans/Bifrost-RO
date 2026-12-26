@@ -3,14 +3,16 @@
 // and a line to talk in. The owner changes the room's settings, hands it over and kicks members out from the
 // member list. Closing the window leaves the room, as it does in the original client. Rooms are rAthena's
 // (chat.cpp): a character in one stands still and talks only to its members.
+import { itemLinkParts, showItemLinks } from "../item-links.mjs"
 import { ui } from "../strings.mjs"
+import { lineParts } from "./card-window.mjs"
 import { el } from "./dom.mjs"
 import { openMenu } from "./menu.mjs"
 import { createWindow } from "./window.mjs"
 
 const maxMembers = 20
 
-export function createChatRoom({ state, session }) {
+export function createChatRoom({ state, session, locale, onItemLink }) {
   const words = ui.chatRoom
   // Settings being edited by the owner: the form stays while the room changes underneath it.
   let editing = false
@@ -76,7 +78,9 @@ export function createChatRoom({ state, session }) {
 
   function line(entry) {
     if (entry.note) return el("p", { class: "note", textContent: words.notes[entry.note.type]?.(entry.note.name) ?? "" })
-    return el("p", { class: entry.self ? "self" : "", textContent: entry.text })
+    const node = el("p", { class: entry.self ? "self" : "" })
+    showItemLinks(entry.text, locale, () => node.replaceChildren(...lineParts(itemLinkParts(entry.text, locale), onItemLink)))
+    return node
   }
 
   function render() {

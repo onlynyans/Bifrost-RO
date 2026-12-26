@@ -9,6 +9,7 @@ import { preferences as localStorage, createPreferenceSync } from "./preferences
 import { createPlayerNames } from "./player-names.mjs"
 import { createKeys } from "./keys.mjs"
 import { Locale } from "./i18n.mjs"
+import { itemLinkText } from "./item-links.mjs"
 import { createControls } from "./controls.mjs"
 import * as loginCodec from "./login-codec.mjs"
 import { rankings } from "./protocol.mjs"
@@ -1647,7 +1648,7 @@ async function start() {
         session.whisperBlockAll(true)
         return true
       case "savechat": {
-        const lines = state.chat.map(entry => `[${new Date(entry.time).toLocaleTimeString()}] ${entry.from ? `${entry.from}: ` : entry.to ? `> ${entry.to}: ` : ""}${entry.text}`)
+        const lines = state.chat.map(entry => `[${new Date(entry.time).toLocaleTimeString()}] ${entry.from ? `${entry.from}: ` : entry.to ? `> ${entry.to}: ` : ""}${itemLinkText(entry.text, locale)}`)
         const link = Object.assign(document.createElement("a"), {
           href: URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/plain" })),
           download: `chat-${state.self.name || "bifrost"}-${new Date().toISOString().slice(0, 10)}.txt`,
@@ -1784,7 +1785,7 @@ async function start() {
     death: createDeathWindow({ state, session, locale, assets }),
     options: createOptions({ audio, display, keys, skins }),
     emotions: createEmotions({ assets, keys, onEmote: showEmotion }),
-    chatroom: createChatRoom({ state, session }),
+    chatroom: createChatRoom({ state, session, locale, onItemLink: id => cardWindow.open(id) }),
     cart: createCart({
       state, locale, assets,
       onTake: carted => takeFromCart(carted),
@@ -1967,7 +1968,7 @@ async function start() {
       })),
       groundItems: [...scene.groundItems.values()].map(item => ({ id: item.id, name: item.name, count: item.count, x: item.x, y: item.y })),
       floaters: scene.floaters.map(floater => floater.element.textContent),
-      chat: state.chat.map(entry => entry.text),
+      chat: state.chat.map(entry => itemLinkText(entry.text, locale)),
       shop: state.shop, trade: state.trade, hotkeys: state.hotkeys,
       statuses: [...state.statuses.values()].map(status => ({ ...status, name: locale.status(status.id).name })),
       storage: state.storage && { name: state.storage.name, count: state.storage.count, max: state.storage.max, ready: state.storage.ready, items: [...state.storage.items.values()] },

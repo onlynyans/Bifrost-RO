@@ -1,6 +1,7 @@
 // Inventory and Equipment windows. What happens when an item is used, offered or dropped is decided by
 // main.mjs (it depends on whether a trade or a shop is open); these windows show and pass on.
 import { createGearSets, planGearSwap, setCount } from "../gear-sets.mjs"
+import { itemDisplayName } from "../item-links.mjs"
 import { equipSlots } from "../state.mjs"
 import { ui } from "../strings.mjs"
 import { el } from "./dom.mjs"
@@ -9,6 +10,8 @@ import { bar } from "./hud.mjs"
 import { gameIcon, icon, itemPicture } from "./icons.mjs"
 import { attachTooltip, hideTooltip } from "./tooltip.mjs"
 import { createWindow } from "./window.mjs"
+
+export { itemDisplayName }
 
 // rAthena item types as sent in the inventory list.
 export const usable = new Set([0, 2, 11, 18])
@@ -81,14 +84,6 @@ export function equippedRefineTotals(worn, locale) {
     }
   }
   return { atk, overMax, def: Number((def100 / 100).toFixed(1)), weapons, armors }
-}
-
-// Classic RO display name: "+7 Valkyrie Helm [1]" (or "Unidentified item").
-export function itemDisplayName(info, item) {
-  if (item?.identified === false) return ui.tooltip.unidentified
-  const refine = item?.refine ? `+${item.refine} ` : ""
-  const slots = info?.slots > 0 ? ` [${info.slots}]` : ""
-  return `${refine}${info?.name ?? ""}${slots}`
 }
 
 const metaKeyPattern = /^(Type|Class|Defense|Attack|Magic Attack|MATK|Position|Location|Compound on|Equips on|Weight|Weapon Level|Armor Level|Slots|Required Level|Gender|Jobs|Applicable Job|Range|Element|Property)\s*:\s*(.+)$/i

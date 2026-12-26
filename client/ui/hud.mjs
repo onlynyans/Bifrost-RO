@@ -2,6 +2,7 @@
 import { preferences as localStorage } from "../preferences.mjs"
 import { globalChannels, parseChannel, parseWhisper } from "../chat-commands.mjs"
 import { formatCompact, formatDuration } from "../exp-tracker.mjs"
+import { itemLinkParts, showItemLinks } from "../item-links.mjs"
 import { restedShare } from "../leveling.mjs"
 import { ui } from "../strings.mjs"
 import { lineParts } from "./card-window.mjs"
@@ -310,12 +311,16 @@ export function createHud(root, { state, locale, assets, windows, scene, questTr
     }
   })
 
+  // The entry's text after what the channel puts in front of it, with the items it links to as links.
+  function write(node, before, text) {
+    showItemLinks(text, locale, () => node.replaceChildren(before, ...lineParts(itemLinkParts(text, locale), onItemLink)))
+  }
   const line = entry => {
     const node = el("p", { class: entry.blue ? `${entry.channel} blue` : entry.channel })
     if (entry.channel === "whisper") {
       // Clicking a whisper answers it.
       const partner = entry.from ?? entry.to
-      node.textContent = `${entry.from ? ui.chat.whisperFrom(entry.from) : ui.chat.whisperTo(entry.to)}: ${entry.text}`
+      write(node, `${entry.from ? ui.chat.whisperFrom(entry.from) : ui.chat.whisperTo(entry.to)}: `, entry.text)
       node.addEventListener("click", () => {
         whisperWith(partner)
         input.focus()
@@ -327,7 +332,7 @@ export function createHud(root, { state, locale, assets, windows, scene, questTr
       node.append(...lineParts(entry.parts, onItemLink))
       return node
     }
-    node.textContent = entry.channel === "broadcast" ? `${ui.chat.broadcast}: ${entry.text}` : entry.channel === "party" ? `[${ui.chat.party}] ${entry.text}` : entry.channel === "guild" ? `[${ui.chat.guild}] ${entry.text}` : entry.text
+    write(node, entry.channel === "broadcast" ? `${ui.chat.broadcast}: ` : entry.channel === "party" ? `[${ui.chat.party}] ` : entry.channel === "guild" ? `[${ui.chat.guild}] ` : "", entry.text)
     return node
   }
   function redraw() {

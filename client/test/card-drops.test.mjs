@@ -1,5 +1,6 @@
 // Bifrost's card-drop announcement: the map server's ZC_BROADCASTING_SPECIAL_ITEM_OBTAIN (0x07fd) becomes a chat
-// line whose card name is a link, and the link opens a small window with the card over the game.
+// line whose card name is a link, and the link opens a small window with the card over the game. The links rAthena
+// itself writes into chat text (item-links.mjs) are shown the same way.
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
@@ -57,6 +58,7 @@ globalThis.removeEventListener = (type, handler) => {
 
 const { decodeMapPacket } = await import("../map-events.mjs")
 const { PacketStream, lengths } = await import("../protocol.mjs")
+const { itemLinkIds, itemLinkParts, itemLinkText, showItemLinks } = await import("../item-links.mjs")
 const { announcement, createCardWindow, lineParts } = await import("../ui/card-window.mjs")
 
 // The packet as rAthena's clif_broadcast_obtain_special_item builds it at PACKETVER 20220406.
@@ -189,4 +191,64 @@ test("opening another card replaces the one shown", async () => {
   assert.equal(document.body.children.filter(child => child.className === "card-window-backdrop").length, 1)
   assert.match(shown().text, /Unknown Item #4001/)
   win.close()
+})
+
+// rAthena's links as create_item_link (src/map/itemdb.cpp) writes them at PACKETVER 20220406.
+const knifeLink = "<ITEML>000021jn&02'00)00)00)00)00</ITEML>"
+const cardLink = "<ITEML>00000012x'00)00)00)00)00</ITEML>"
+const refinedLink = "<ITEML>000021jn%07&02'00)12x)00)00)00+01,00-05</ITEML>"
+
+// A locale whose item names arrive when `load` is called, as the item tables do.
+function lateLocale() {
+  const table = { 1201: { name: "Knife", slots: 3 }, 4001: { name: "Poring Card", slots: 0 } }
+  const waiting = []
+  let loaded = false
+  return {
+    item: id => (loaded && table[id]) || { name: `Unknown Item #${id}` },
+    prepareItems: () => new Promise(resolve => { loaded ? resolve() : waiting.push(resolve) }),
+    async load() {
+      loaded = true
+      for (const resolve of waiting.splice(0)) resolve()
+      await new Promise(resolve => setImmediate(resolve))
+    },
+  }
+}
+
+test("the answers of @ii and @whodrops name the item as a link instead of showing its code", async () => {
+  const locale = lateLocale()
+  await locale.load()
+  const line = `Item: 'Knife'/'${knifeLink}' (1201) Type: Weapon | Extra Effect: None`
+  assert.deepEqual(itemLinkParts(line, locale), [
+    "Item: 'Knife'/'", { itemId: 1201, name: "Knife [3]", text: "[Knife [3]]" }, "' (1201) Type: Weapon | Extra Effect: None",
+  ])
+  assert.equal(itemLinkText(`Item: '${cardLink}' (ID:4001)`, locale), "Item: '[Poring Card]' (ID:4001)")
+})
+
+test("a link's refine is in the name, and its cards and options are not taken for the item", async () => {
+  const locale = lateLocale()
+  await locale.load()
+  assert.deepEqual(itemLinkIds(refinedLink + cardLink), [1201, 4001])
+  assert.equal(itemLinkText(refinedLink + cardLink, locale), "[+7 Knife [3]][Poring Card]")
+})
+
+test("text without a whole link stays as it is", () => {
+  const locale = lateLocale()
+  for (const text of ["", "hello", "<b>hi</b>", "<ITEML></ITEML>", "<ITEML>000021jn'00)00", "1 < 2 > 0"]) {
+    assert.equal(itemLinkText(text, locale), text)
+    assert.deepEqual(itemLinkIds(text), [])
+  }
+})
+
+test("a line is shown at once and again when its item names have loaded, and only then", async () => {
+  const locale = lateLocale()
+  const shown = []
+  const show = text => showItemLinks(text, locale, () => shown.push(itemLinkText(text, locale)))
+  show("hello")
+  show(cardLink)
+  assert.deepEqual(shown, ["hello", "[Unknown Item #4001]"])
+  await locale.load()
+  assert.deepEqual(shown.splice(0), ["hello", "[Unknown Item #4001]", "[Poring Card]"])
+  show(cardLink)
+  await locale.load()
+  assert.deepEqual(shown, ["[Poring Card]"], "a name that is known is not drawn twice")
 })

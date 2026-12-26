@@ -1955,13 +1955,13 @@ button, input, select { font: inherit; color: inherit; }
 .chat-log .self { color: #b4f0b8; }
 .chat-log .public { color: #f2f5fa; }
 .chat-log .party { color: var(--party); }
-/* Bifrost's card-drop announcement: the line, and the card's name in it as a link that opens its window. */
+/* Bifrost's card-drop announcement, and an item's name in a chat line as a link that opens its window. */
 .chat-log .drop { color: #ffe3a1; }
-.chat-log .item-link {
+.chat-log .item-link, .chatroom-log .item-link {
   display: inline; margin: 0; padding: 0; border: 0; background: none; font: inherit; font-weight: 700; line-height: inherit;
   color: #cfaeff; cursor: pointer; text-align: left;
 }
-.chat-log .item-link:hover, .chat-log .item-link:focus-visible { text-decoration: underline; outline: none; }
+.item-link:hover, .item-link:focus-visible { text-decoration: underline; outline: none; }
 .chat-form { display: flex; gap: 6px; padding: 6px; border-top: 1px solid var(--line); background: rgba(0, 0, 0, 0.2); }
 .chat-form .channel { flex: none; min-width: 60px; padding: 0 10px; border-radius: var(--radius-sm); border: 1px solid var(--line-strong); background: var(--raised); color: var(--text); font-weight: 700; font-size: 12px; cursor: pointer; }
 .chat-form .channel.general { color: #dce9ff; border-color: rgba(220, 233, 255, 0.4); }
